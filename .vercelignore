@@ -1,0 +1,5 @@
+# Raw source assets are not needed to build; shipped assets live in public/assets.
+# Leading slashes matter: without them these would also match public/assets.
+/assets/
+/docs/
+/.shots/
