@@ -174,8 +174,9 @@ mark it, click again to clear. Marking is optional.
 - **Wave 50:** mid-boss. **Wave 100:** stage boss. Bosses are large, have their
   own kits, get an intro, and drop Starstones.
 - Clearing wave 100 advances to the next stage with a transition.
-- Between waves the squad runs right (parallax scroll), fully heals, and
-  cooldowns reset. *(Carry-over HP is a tunable alternative, see questions.)*
+- Between waves the squad runs right (parallax scroll) and fully heals. Skill
+  cooldowns carry over, so waves do not all open with a full volley.
+  *(Carry-over HP is a tunable alternative, see questions.)*
 - After the last authored theme, stages loop as higher **cycles** with palette
   variants and harder enemies. Progress is endless.
 
@@ -188,7 +189,8 @@ If the squad wipes, the battle switches to **Training Mode**:
   (default 20% gold/XP, 10% gear chance).
 - A **Retry Wave N** button is always available.
 - **Auto-retry** (toggle, on by default) pushes again once team power has grown
-  by a few percent since the wipe, so progress never needs babysitting.
+  by a few percent since the wipe, or after a set number of training rounds,
+  so progress never needs babysitting.
 
 ### 4.10 Away and offline progress
 

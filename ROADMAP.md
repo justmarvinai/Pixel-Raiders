@@ -3,7 +3,7 @@
 Each milestone ends with a playable build and a pause for testing and feedback.
 Feedback from a milestone is folded in at the start of the next one.
 
-Legend: ✅ done · 🚧 in progress · ⬜ planned
+Legend: ✅ done · 🧪 built, waiting for your test · 🚧 in progress · ⬜ planned
 
 ## M0 — Plan and foundation ✅
 
@@ -11,7 +11,7 @@ Legend: ✅ done · 🚧 in progress · ⬜ planned
 - Open questions with recommended defaults (`USER_QUESTIONS.md`)
 - Project scaffold, asset pipeline, tooling
 
-## M1 — The Battlefield 🚧
+## M1 — The Battlefield 🧪
 
 The core that everything else hangs on.
 
@@ -27,7 +27,13 @@ The core that everything else hangs on.
 - First stage backdrops (generated pixel art)
 - Gold, champion XP and levels, player XP and levels
 - Music, ambience, SFX
-- Save/load, dev tools panel for testing
+- Save/load with export/import, basic away rewards, testing tools panel (T)
+
+Not in M1 on purpose: the side-menu screens (Heroes, Summon, Inventory, Quests,
+Challenges, Events, Skill Tree) are visible but locked until their milestone,
+and all 12 legendaries are handed out for testing. Enemies use the placeholder
+sprite, tinted per archetype. Only Stage 1 is tuned; later stages are playable
+but get their balance pass in M6.
 
 ## M2 — Champions and Summoning ⬜
 

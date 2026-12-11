@@ -53,8 +53,11 @@ These rules apply to everything drawn in code and every animation.
   rivet/ornament details on primary windows.
 - Buttons have four states (idle, hover, pressed, disabled) and physically
   depress by one art pixel.
-- Type: a pixel display face for titles and numbers, a readable pixel body
-  face for text. Fonts are bundled (no CDN).
+- Type: **Jacquard 24** (blackletter pixel face) for titles and banners,
+  **Jersey 10** for all other text and numbers. Both are pixel fonts and are
+  only used at whole multiples of their pixel grid (Jersey 10 at 20/30/40 px,
+  Jacquard 24 at 48/72/96 px) so glyph edges stay sharp. Fonts are bundled
+  (no CDN).
 - Every currency, stat, element, role and status has its own pixel icon.
 - Rarity is always shown by frame colour *and* a second cue (stars, label).
 - No browser defaults visible anywhere: custom cursor, custom scrollbars,

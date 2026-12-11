@@ -41,9 +41,10 @@ Answer:
 
 ## B. Combat
 
-**B1 ⭐ HP between waves.** Options: (a) full heal and cooldown reset every
-wave, so each wave is a clean power check; (b) HP and cooldowns carry over with
-partial recovery, so sustain matters and wipes come from attrition.
+**B1 ⭐ HP between waves.** Options: (a) full heal every wave, so each wave is
+a clean power check (skill cooldowns still carry over so waves do not all open
+with every skill at once); (b) HP also carries over with partial recovery, so
+sustain matters and wipes come from attrition.
 Default: (a). It gives a clear wall and is far easier to balance.
 Answer:
 
@@ -88,8 +89,8 @@ farm.
 Default: no stage select.
 Answer:
 
-**B10. Boss stall protection.** Bosses soft-enrage (growing damage) after 60
-turns so fights cannot run forever.
+**B10. Boss stall protection.** Bosses soft-enrage (growing damage) after a
+long fight (about two minutes at x1) so fights cannot run forever.
 Default: yes.
 Answer:
 
@@ -388,6 +389,14 @@ Answer:
 **J7. Merging.** I develop on the working branch. Do you want a pull request
 into `main` after each milestone you approve?
 Default: PR per approved milestone, opened when you ask.
+Answer:
+
+**J8 ⭐ Asset licences.** The champion and enemy sprites, the gear art and all
+music, ambience and sound effects came with the repo without a licence note.
+Where are they from, and are they cleared for a commercial Steam release?
+`docs/CREDITS.md` lists what I could verify myself (VFX packs, fonts, code
+libraries) and marks the rest as unconfirmed.
+Default: none — I need your answer before the Steam build.
 Answer:
 
 ---
