@@ -1,0 +1,216 @@
+import { describe, expect, it } from 'vitest';
+import { CHAMPION_BY_ID, CHAMPIONS } from '@/data/champions';
+import { BASE_STARS } from '@/data/balance';
+import { STATUSES } from '@/data/statuses';
+import type { SkillDef, Stats } from '@/data/types';
+import { Battle, type BattleEvent, type UnitSpec } from './battle';
+import { buildTraining, buildWave, heroSpec } from './waves';
+import { addHeroXp, advance } from './progression';
+import { championStats, upgradedSkill } from './stats';
+
+const stats = (o: Partial<Stats> = {}): Stats => ({ hp: 1000, atk: 100, def: 50, spd: 100, critRate: 0, critDmg: 50, acc: 0, res: 0, ...o });
+
+const hitSkill = (o: Partial<SkillDef> = {}): SkillDef => ({
+  id: 'hit',
+  name: 'Hit',
+  desc: '',
+  icon: 'gl_slash',
+  cooldown: 0,
+  target: 'enemy',
+  effects: [{ type: 'damage', mult: 1 }],
+  fx: { kind: 'melee' },
+  ...o,
+});
+
+const unit = (uid: string, side: 'hero' | 'enemy', o: Partial<UnitSpec> = {}): UnitSpec => ({
+  uid,
+  defId: uid,
+  name: uid,
+  side,
+  slot: 0,
+  element: 'fire',
+  rank: side === 'hero' ? 'hero' : 'normal',
+  stats: stats(),
+  skills: [hitSkill()],
+  view: { sprite: 'x', scale: 1 },
+  ...o,
+});
+
+function play(b: Battle, maxTurns = 500): BattleEvent[] {
+  const all = [...b.start()];
+  for (let i = 0; i < maxTurns && b.outcome === 'ongoing'; i++) all.push(...b.nextTurn());
+  return all;
+}
+
+const hero = (id: string, level = 30) => heroSpec(id, { level, xp: 0, stars: BASE_STARS[CHAMPION_BY_ID[id].rarity], awaken: 0, skillLv: [0, 0] }, 0);
+
+describe('Battle', () => {
+  it('is deterministic for a seed', () => {
+    const make = () => new Battle({ heroes: ['vaelzhor', 'solmara', 'mordrakk'].map((id) => hero(id)), enemies: buildWave(1, 60).enemies, seed: 42 });
+    expect(JSON.stringify(play(make()))).toBe(JSON.stringify(play(make())));
+  });
+
+  it('ends with a winner', () => {
+    const b = new Battle({ heroes: [hero('vaelzhor', 40)], enemies: buildWave(1, 1).enemies, seed: 1 });
+    play(b);
+    expect(b.outcome).toBe('win');
+  });
+
+  it('a hopeless fight is lost', () => {
+    const b = new Battle({ heroes: [hero('vaelzhor', 1)], enemies: buildWave(5, 100).enemies, seed: 1 });
+    play(b);
+    expect(b.outcome).toBe('lose');
+  });
+
+  it('faster units act more often', () => {
+    const b = new Battle({ heroes: [unit('fast', 'hero', { stats: stats({ spd: 200, atk: 1, hp: 1e6 }) })], enemies: [unit('slow', 'enemy', { stats: stats({ spd: 100, atk: 1, hp: 1e6 }) })], seed: 3 });
+    b.start();
+    const turns: string[] = [];
+    for (let i = 0; i < 30; i++) for (const e of b.nextTurn()) if (e.t === 'turn') turns.push(e.uid);
+    const fast = turns.filter((u) => u === 'fast').length;
+    expect(fast).toBeGreaterThanOrEqual(19);
+    expect(fast).toBeLessThanOrEqual(21);
+  });
+
+  it('a cooldown of 4 means the skill is used again on the fifth own turn', () => {
+    const big = hitSkill({ id: 'big', cooldown: 4 });
+    const b = new Battle({ heroes: [unit('h', 'hero', { skills: [hitSkill(), big], stats: stats({ atk: 1 }) })], enemies: [unit('e', 'enemy', { stats: stats({ spd: 0, hp: 1e6 }) })], seed: 5 });
+    b.start();
+    const used: string[] = [];
+    for (let i = 0; i < 10; i++) for (const e of b.nextTurn()) if (e.t === 'actionStart') used.push(e.skill.id);
+    expect(used).toEqual(['big', 'hit', 'hit', 'hit', 'big', 'hit', 'hit', 'hit', 'big', 'hit']);
+  });
+
+  it('carries cooldowns in from the previous wave', () => {
+    const big = hitSkill({ id: 'big', cooldown: 4 });
+    const b = new Battle({ heroes: [unit('h', 'hero', { skills: [hitSkill(), big], cooldowns: [0, 2] })], enemies: [unit('e', 'enemy', { stats: stats({ spd: 0, hp: 1e6 }) })], seed: 5 });
+    b.start();
+    const used: string[] = [];
+    for (let i = 0; i < 3; i++) for (const e of b.nextTurn()) if (e.t === 'actionStart') used.push(e.skill.id);
+    expect(used).toEqual(['hit', 'big', 'hit']);
+  });
+
+  it('burn deals 4% max HP at the start of the turn and stun skips it', () => {
+    const burnStun = hitSkill({
+      effects: [
+        { type: 'damage', mult: 0.0001 },
+        { type: 'status', status: 'burn', turns: 2 },
+        { type: 'status', status: 'stun', turns: 1 },
+      ],
+    });
+    const b = new Battle({
+      heroes: [unit('h', 'hero', { skills: [burnStun], stats: stats({ spd: 150, acc: 1000 }) })],
+      enemies: [unit('e', 'enemy', { stats: stats({ hp: 10000, spd: 100 }) })],
+      seed: 9,
+    });
+    const events = play(b, 3);
+    const dot = events.find((e) => e.t === 'dot');
+    expect(dot).toMatchObject({ uid: 'e', status: 'burn', amount: 400 });
+    expect(events.some((e) => e.t === 'skip' && e.uid === 'e' && e.status === 'stun')).toBe(true);
+  });
+
+  it('poison stacks up to its cap', () => {
+    const poison = hitSkill({ effects: [{ type: 'status', status: 'poison', turns: 3, stacks: 2, target: 'enemy' }] });
+    const b = new Battle({ heroes: [unit('h', 'hero', { skills: [poison], stats: stats({ acc: 1000, spd: 300 }) })], enemies: [unit('e', 'enemy', { stats: stats({ hp: 1e6, spd: 10 }) })], seed: 2 });
+    b.start();
+    for (let i = 0; i < 4; i++) b.nextTurn();
+    expect(b.unit('e').statuses.find((s) => s.id === 'poison')?.stacks).toBe(STATUSES.poison.maxStacks);
+  });
+
+  it('shields absorb before HP', () => {
+    const shield = hitSkill({ id: 'sh', cooldown: 9, target: 'self', effects: [{ type: 'shield', pctMaxHp: 0.5, turns: 5, target: 'self' }] });
+    const b = new Battle({
+      heroes: [unit('h', 'hero', { skills: [hitSkill({ effects: [] }), shield], stats: stats({ spd: 200 }) })],
+      enemies: [unit('e', 'enemy', { stats: stats({ atk: 200 }) })],
+      seed: 4,
+    });
+    const events = play(b, 4);
+    const hit = events.find((e) => e.t === 'hit' && e.target === 'h');
+    expect(hit && hit.t === 'hit' && hit.absorbed).toBeGreaterThan(0);
+    expect(b.unit('h').hp).toBe(1000);
+  });
+
+  it('element advantage raises damage and disadvantage lowers it', () => {
+    const dmg = (a: 'fire' | 'nature' | 'frost', d: 'fire' | 'nature' | 'frost') => {
+      const b = new Battle({ heroes: [unit('h', 'hero', { element: a, stats: stats({ spd: 200 }) })], enemies: [unit('e', 'enemy', { element: d, stats: stats({ hp: 1e6 }) })], seed: 11 });
+      const hit = play(b, 1).find((e) => e.t === 'hit');
+      return hit && hit.t === 'hit' ? hit.amount : 0;
+    };
+    expect(dmg('fire', 'nature')).toBeGreaterThan(dmg('fire', 'fire'));
+    expect(dmg('fire', 'frost')).toBeLessThan(dmg('fire', 'fire'));
+  });
+
+  it('marked enemies are focused by single-target attacks', () => {
+    const b = new Battle({
+      heroes: [unit('h', 'hero', { stats: stats({ spd: 300, atk: 1 }) })],
+      enemies: ['a', 'b', 'c', 'd'].map((id) => unit(id, 'enemy', { stats: stats({ hp: 1e6, spd: 1 }) })),
+      seed: 6,
+      marked: 'c',
+    });
+    const targets = play(b, 12).flatMap((e) => (e.t === 'hit' ? [e.target] : []));
+    expect(new Set(targets)).toEqual(new Set(['c']));
+  });
+
+  it("Vael'Zhor acts again when Hollow Verdict kills", () => {
+    const b = new Battle({ heroes: [hero('vaelzhor', 60)], enemies: [unit('a', 'enemy', { stats: stats({ hp: 10, spd: 1 }) }), unit('b', 'enemy', { stats: stats({ hp: 1e7, spd: 1 }) })], seed: 8, marked: 'a' });
+    const events = play(b, 2);
+    expect(events.some((e) => e.t === 'extraTurn')).toBe(true);
+    const turns = events.filter((e) => e.t === 'turn').map((e) => e.t === 'turn' && e.uid);
+    expect(turns).toEqual(['h:vaelzhor', 'h:vaelzhor']);
+  });
+
+  it('Aetheryn revives the first fallen ally once per wave', () => {
+    const victim = unit('v', 'hero', { stats: stats({ hp: 1, spd: 1 }) });
+    const victim2 = unit('w', 'hero', { stats: stats({ hp: 1, spd: 1 }), slot: 2 });
+    const b = new Battle({ heroes: [hero('aetheryn', 60), victim, victim2], enemies: [unit('e', 'enemy', { stats: stats({ spd: 400, atk: 500, hp: 1e7 }), skills: [hitSkill({ target: 'allEnemies', effects: [{ type: 'damage', mult: 1, target: 'allEnemies' }] })] })], seed: 12 });
+    const events = play(b, 1);
+    expect(events.filter((e) => e.t === 'revive')).toHaveLength(1);
+  });
+
+  it('bosses are immune to stun', () => {
+    const stun = hitSkill({ effects: [{ type: 'status', status: 'stun', turns: 1, target: 'enemy' }] });
+    const wave = buildWave(1, 100).enemies.filter((e) => e.rank === 'boss');
+    const b = new Battle({ heroes: [unit('h', 'hero', { skills: [stun], stats: stats({ spd: 500, acc: 9999 }) })], enemies: wave, seed: 1 });
+    const events = play(b, 1);
+    expect(events.find((e) => e.t === 'status')).toMatchObject({ result: 'immune' });
+  });
+
+  it('training dummies never act and always lose', () => {
+    const b = new Battle({ heroes: [hero('nyxara', 5)], enemies: buildTraining(1, 30, 0).enemies, seed: 1 });
+    const events = play(b);
+    expect(b.outcome).toBe('win');
+    expect(events.some((e) => e.t === 'turn' && e.uid.startsWith('e:'))).toBe(false);
+  });
+});
+
+describe('progression', () => {
+  it('levels stop at the star cap', () => {
+    const p = { level: 1, xp: 0, stars: 1, awaken: 0, skillLv: [0, 0] };
+    addHeroXp(p, 1e9);
+    expect(p.level).toBe(10);
+    expect(p.xp).toBe(0);
+  });
+
+  it('wave 100 advances to the next stage', () => {
+    expect(advance(1, 100)).toEqual({ stage: 2, wave: 1 });
+    expect(advance(1, 99)).toEqual({ stage: 1, wave: 100 });
+  });
+
+  it('stats grow with level, stars and awakening', () => {
+    const def = CHAMPIONS[0];
+    const a = championStats(def, { level: 1, stars: 4, awaken: 0 });
+    const b = championStats(def, { level: 50, stars: 4, awaken: 0 });
+    const c = championStats(def, { level: 50, stars: 6, awaken: 3 });
+    expect(b.atk).toBeGreaterThan(a.atk);
+    expect(c.atk).toBeGreaterThan(b.atk);
+    expect(c.spd).toBe(a.spd);
+  });
+
+  it('skill upgrades raise damage and cut cooldown', () => {
+    const base = CHAMPION_BY_ID.vaelzhor.skill!;
+    const up = upgradedSkill(base, 4);
+    const dmg = (s: SkillDef) => s.effects.flatMap((e) => (e.type === 'damage' ? [e.mult] : []))[0];
+    expect(dmg(up)).toBeCloseTo(dmg(base) * 1.2);
+    expect(up.cooldown).toBe(base.cooldown - 1);
+  });
+});

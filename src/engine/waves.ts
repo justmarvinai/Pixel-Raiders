@@ -1,0 +1,117 @@
+/** Builds the combatants for a wave: the player's squad and the enemy pack. */
+import { BALANCE } from '@/data/balance';
+import { CHAMPION_BY_ID } from '@/data/champions';
+import { ENEMIES } from '@/data/enemies';
+import { ENEMY_ACC_RES_PER_STAGE, ENEMY_BASE, enemyMult, waveSize } from '@/data/scaling';
+import { stageAt } from '@/data/stages';
+import type { EnemyDef, StageDef } from '@/data/types';
+import type { UnitSpec } from './battle';
+import { Rng, hashSeed } from './rng';
+import { championStats, upgradedSkill, type ChampionProgress } from './stats';
+
+export type WaveKind = 'normal' | 'elite' | 'midboss' | 'boss' | 'training';
+
+export function waveKind(wave: number): WaveKind {
+  if (wave === BALANCE.wave.bossAt) return 'boss';
+  if (wave === BALANCE.wave.midbossAt) return 'midboss';
+  if (wave % BALANCE.wave.eliteEvery === 0) return 'elite';
+  return 'normal';
+}
+
+export function heroSpec(id: string, progress: ChampionProgress, slot: number, cooldowns?: number[]): UnitSpec {
+  const def = CHAMPION_BY_ID[id];
+  if (!def) throw new Error(`Unknown champion ${id}`);
+  const skills = [upgradedSkill(def.basic, progress.skillLv[0] ?? 0)];
+  if (def.skill) skills.push(upgradedSkill(def.skill, progress.skillLv[1] ?? 0));
+  return {
+    uid: `h:${id}`,
+    defId: id,
+    name: def.name,
+    side: 'hero',
+    slot,
+    element: def.element,
+    rank: 'hero',
+    stats: championStats(def, progress),
+    skills,
+    passive: def.passive,
+    cooldowns,
+    view: { sprite: def.sprite, scale: 1 },
+  };
+}
+
+function enemySpec(def: EnemyDef, stage: StageDef, stageNumber: number, mult: number, slot: number, index: number, name?: string): UnitSpec {
+  const accRes = ENEMY_ACC_RES_PER_STAGE * (stageNumber - 1);
+  return {
+    uid: `e:${index}:${def.id}`,
+    defId: def.id,
+    name: name ?? def.name,
+    side: 'enemy',
+    slot,
+    element: stage.element,
+    rank: def.rank,
+    stats: {
+      hp: Math.round(ENEMY_BASE.hp * def.stat.hp * mult),
+      atk: Math.round(ENEMY_BASE.atk * def.stat.atk * mult),
+      def: Math.round(ENEMY_BASE.def * def.stat.def * mult),
+      spd: Math.round(ENEMY_BASE.spd * def.stat.spd),
+      critRate: def.stat.critRate ?? ENEMY_BASE.critRate,
+      critDmg: def.stat.critDmg ?? ENEMY_BASE.critDmg,
+      acc: (def.stat.acc ?? ENEMY_BASE.acc) + accRes,
+      res: (def.stat.res ?? ENEMY_BASE.res) + accRes,
+    },
+    skills: [def.basic, ...(def.skills ?? [])],
+    passive: def.passive,
+    signature: stage.signature,
+    view: { sprite: def.sprite, scale: def.scale, tint: def.rank === 'dummy' ? undefined : blendTint(def.tint, stage.enemyTint) },
+  };
+}
+
+/** Multiply two 0xRRGGBB tints. */
+function blendTint(a = 0xffffff, b = 0xffffff): number {
+  const ch = (shift: number) => Math.round((((a >> shift) & 255) * ((b >> shift) & 255)) / 255);
+  return (ch(16) << 16) | (ch(8) << 8) | ch(0);
+}
+
+export interface WavePlan {
+  kind: WaveKind;
+  enemies: UnitSpec[];
+  /** For battle RNG; same wave always plays the same opening. */
+  seed: number;
+  bossName?: string;
+}
+
+/** The enemy pack for a stage (1-based, endless) and wave (1..100). Deterministic. */
+export function buildWave(stageNumber: number, wave: number): WavePlan {
+  const { def: stage } = stageAt(stageNumber);
+  const seed = hashSeed('wave', stageNumber, wave);
+  const rng = new Rng(seed);
+  const mult = enemyMult(stageNumber, wave);
+  const kind = waveKind(wave);
+  const ids: { id: string; name?: string }[] = [];
+
+  if (kind === 'boss') {
+    ids.push({ id: 'grunt' }, { id: stage.boss, name: stage.bossName }, { id: 'grunt' });
+  } else if (kind === 'midboss') {
+    ids.push({ id: 'grunt' }, { id: stage.midboss, name: stage.midbossName }, { id: 'grunt' });
+  } else if (kind === 'elite') {
+    const adds = rng.int(2, 3);
+    ids.push({ id: stage.elite });
+    for (let i = 0; i < adds; i++) ids.push({ id: rng.pick(stage.pool) });
+  } else {
+    const { min, max } = waveSize(wave);
+    const n = rng.int(min, max);
+    for (let i = 0; i < n; i++) ids.push({ id: rng.pick(stage.pool) });
+  }
+
+  const enemies = ids.map((e, i) => enemySpec(ENEMIES[e.id], stage, stageNumber, mult, i, i, e.name));
+  const boss = enemies.find((e) => e.rank === 'boss' || e.rank === 'midboss');
+  return { kind, enemies, seed, bossName: boss?.name };
+}
+
+/** Training-mode pack: dummies scaled to the farm wave. `round` varies the seed. */
+export function buildTraining(stageNumber: number, wave: number, round: number): WavePlan {
+  const { def: stage } = stageAt(stageNumber);
+  const mult = enemyMult(stageNumber, Math.max(1, wave)) * BALANCE.training.dummyHp;
+  const enemies = Array.from({ length: BALANCE.training.dummies }, (_, i) => enemySpec(ENEMIES.dummy, stage, stageNumber, mult, i, i));
+  return { kind: 'training', enemies, seed: hashSeed('training', stageNumber, wave, round) };
+}
