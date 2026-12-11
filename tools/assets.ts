@@ -1,0 +1,261 @@
+/**
+ * Asset pipeline: raw `assets/` -> optimised `public/assets/`.
+ *
+ *   npm run assets            # everything
+ *   npm run assets -- sprites gear vfx audio   # only some steps
+ *
+ * Requires ffmpeg on PATH for the audio step. Outputs are committed, so the
+ * production build (Vercel) never runs this.
+ */
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import sharp from 'sharp';
+
+const run = promisify(execFile);
+const ROOT = path.resolve(import.meta.dirname, '..');
+const RAW = path.join(ROOT, 'assets');
+const OUT = path.join(ROOT, 'public', 'assets');
+
+const DIRECTIONS = ['south', 'south-east', 'east', 'north-east', 'north', 'north-west', 'west', 'south-west'];
+
+const slug = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+
+async function ensureDir(dir: string) {
+  await fs.mkdir(dir, { recursive: true });
+}
+
+async function listDirs(dir: string) {
+  const entries = await fs.readdir(dir, { withFileTypes: true });
+  return entries.filter((e) => e.isDirectory()).map((e) => e.name);
+}
+
+async function pool<T>(items: T[], size: number, fn: (item: T) => Promise<void>) {
+  let i = 0;
+  await Promise.all(
+    Array.from({ length: size }, async () => {
+      while (i < items.length) await fn(items[i++]);
+    }),
+  );
+}
+
+// ---------------------------------------------------------------- sprites
+
+/** "1 Vael'Zhor" -> "vaelzhor"; "X. Placeholder Enemie" -> "placeholder_enemie" */
+function unitId(folder: string) {
+  return slug(folder.replace(/^[0-9a-z]+\.?\s+/i, '')).replace(/_/g, '');
+}
+
+async function sprites() {
+  const index: Record<string, { name: string; kind: 'champion' | 'enemy'; size: number }> = {};
+  for (const [kind, sub] of [
+    ['champion', 'Champions'],
+    ['enemy', 'Enemies'],
+  ] as const) {
+    for (const folder of await listDirs(path.join(RAW, sub))) {
+      const id = unitId(folder);
+      const outDir = path.join(OUT, 'units', id);
+      await ensureDir(outDir);
+      let size = 32;
+      for (const dir of DIRECTIONS) {
+        const src = path.join(RAW, sub, folder, 'Still', `${dir}.png`);
+        const meta = await sharp(src).metadata();
+        size = meta.width ?? size;
+        await fs.copyFile(src, path.join(outDir, `${dir}.png`));
+      }
+      index[id] = { name: folder.replace(/^[0-9a-z]+\.?\s+/i, ''), kind, size };
+    }
+  }
+  await fs.writeFile(path.join(OUT, 'units', 'units.json'), JSON.stringify(index, null, 2));
+  console.log(`sprites: ${Object.keys(index).length} units`);
+}
+
+// ------------------------------------------------------------------- gear
+
+const SLOT_WORDS: [RegExp, string][] = [
+  [/weapon|sword/, 'weapon'],
+  [/helmet/, 'helmet'],
+  [/chest/, 'chestplate'],
+  [/gaunt/, 'gauntlets'],
+  [/boot/, 'boots'],
+  [/shield/, 'shield'],
+];
+
+async function gear() {
+  const src = path.join(RAW, 'gear_sets');
+  const index: Record<string, string[]> = {};
+  for (const set of await listDirs(src)) {
+    if (set.startsWith('!')) continue;
+    const outDir = path.join(OUT, 'gear', set);
+    await ensureDir(outDir);
+    index[set] = [];
+    for (const file of await fs.readdir(path.join(src, set))) {
+      if (!file.endsWith('.png')) continue;
+      const slot = SLOT_WORDS.find(([re]) => re.test(file.slice(set.length)))?.[1];
+      if (!slot) throw new Error(`gear: cannot tell slot of ${set}/${file}`);
+      await sharp(path.join(src, set, file))
+        .resize(192, 192, { kernel: 'lanczos3' })
+        .webp({ quality: 84 })
+        .toFile(path.join(outDir, `${slot}.webp`));
+      index[set].push(slot);
+    }
+    if (index[set].length !== 6) throw new Error(`gear: ${set} has ${index[set].length} slots`);
+
+    // Set emblem: coloured glyph on black -> transparent background.
+    const emblem = path.join(src, '!gear_set_identifier_icons', `${set}_identifier.png`);
+    const { data, info } = await sharp(emblem).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    for (let i = 0; i < data.length; i += 4) {
+      const a = Math.max(data[i], data[i + 1], data[i + 2]);
+      if (a > 0) {
+        data[i] = Math.min(255, (data[i] * 255) / a);
+        data[i + 1] = Math.min(255, (data[i + 1] * 255) / a);
+        data[i + 2] = Math.min(255, (data[i + 2] * 255) / a);
+      }
+      data[i + 3] = a;
+    }
+    await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
+      .resize(96, 96, { kernel: 'lanczos3' })
+      .webp({ quality: 90 })
+      .toFile(path.join(outDir, 'emblem.webp'));
+  }
+  await fs.writeFile(path.join(OUT, 'gear', 'gear.json'), JSON.stringify(index, null, 2));
+  console.log(`gear: ${Object.keys(index).length} sets`);
+}
+
+// -------------------------------------------------------------------- vfx
+
+interface PackEffect {
+  id: string;
+  size: [number, number];
+  pivot: [number, number];
+  frames: number;
+  frame_ms: number;
+  loop: boolean;
+  impact_ms?: number;
+  variants?: Record<string, unknown>;
+}
+
+async function vfx() {
+  const src = path.join(RAW, 'vfx', 'pvfx-foundry');
+  const pack = JSON.parse(await fs.readFile(path.join(src, 'pack.json'), 'utf8')) as { effects: PackEffect[] };
+  const index: Record<string, { w: number; h: number; px: number; py: number; n: number; ms: number; loop?: 1; hit?: number; v?: string[] }> = {};
+  let files = 0;
+  for (const e of pack.effects) {
+    const [family, name] = e.id.split('/');
+    const outDir = path.join(OUT, 'vfx', family);
+    await ensureDir(outDir);
+    await fs.copyFile(path.join(src, 'effects', family, name, 'lit', 'grid', 'sprite-sheet.png'), path.join(outDir, `${name}.png`));
+    files++;
+    const variants = Object.keys(e.variants ?? {});
+    for (const v of variants) {
+      await fs.copyFile(
+        path.join(src, 'effects', family, name, 'variants', v, 'lit', 'grid', 'sprite-sheet.png'),
+        path.join(outDir, `${name}@${v}.png`),
+      );
+      files++;
+    }
+    index[e.id] = {
+      w: e.size[0],
+      h: e.size[1],
+      px: e.pivot[0],
+      py: e.pivot[1],
+      n: e.frames,
+      ms: e.frame_ms,
+      ...(e.loop ? { loop: 1 as const } : {}),
+      ...(e.impact_ms != null ? { hit: e.impact_ms } : {}),
+      ...(variants.length ? { v: variants } : {}),
+    };
+  }
+  await fs.writeFile(path.join(OUT, 'vfx', 'vfx.json'), JSON.stringify(index));
+  console.log(`vfx: ${Object.keys(index).length} effects, ${files} sheets`);
+}
+
+// ------------------------------------------------------------------ audio
+
+const AMBIENCE = [
+  'Forest Day/Forest Day',
+  'Forest Day/Forest Day Rain',
+  'Forest Night/Forest Night',
+  'Forest Night/Forest Night Rain',
+  'Cave/Cave',
+  'Cave/Cave Storm',
+  'Beach/Beach',
+  'Beach/Beach Storm',
+  'Sea/Sea',
+];
+
+/** SFX folders to ship. Footstep "Chain" variants and long loops are skipped. */
+const SFX_INCLUDE = [/^Attacks\//, /^Spells\//, /^Doors Gates and Chests\//, /^Chopping and Mining\//, /^Torch\/Torch (Attack|Impact)/, /^Footsteps\/(Dirt|Stone)\/(Dirt|Stone) (Run|Land|Jump)/];
+
+async function walk(dir: string, base = dir): Promise<string[]> {
+  const out: string[] = [];
+  for (const e of await fs.readdir(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) out.push(...(await walk(p, base)));
+    else out.push(path.relative(base, p));
+  }
+  return out;
+}
+
+async function duration(file: string) {
+  const { stdout } = await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file]);
+  return Math.round(parseFloat(stdout) * 1000) / 1000;
+}
+
+async function encode(src: string, outBase: string, kind: 'sfx' | 'ambience' | 'music') {
+  const common = ['-y', '-v', 'error', '-i', src, '-vn', '-ar', '44100'];
+  if (kind === 'music') {
+    await run('ffmpeg', [...common, '-c:a', 'libmp3lame', '-b:a', '128k', `${outBase}.mp3`]);
+    return ['mp3'];
+  }
+  const oggQ = kind === 'sfx' ? '4' : '2';
+  const mp3B = kind === 'sfx' ? '112k' : '96k';
+  await run('ffmpeg', [...common, '-c:a', 'libvorbis', '-q:a', oggQ, `${outBase}.ogg`]);
+  await run('ffmpeg', [...common, '-c:a', 'libmp3lame', '-b:a', mp3B, `${outBase}.mp3`]);
+  return ['ogg', 'mp3'];
+}
+
+async function audio() {
+  const src = path.join(RAW, 'music_and_sounds');
+  const index: Record<string, { kind: string; file: string; ext: string[]; dur: number }> = {};
+  const jobs: { src: string; id: string; kind: 'sfx' | 'ambience' | 'music' }[] = [];
+
+  for (const f of await fs.readdir(path.join(src, 'background_music'))) {
+    if (f.endsWith('.mp3')) jobs.push({ src: path.join(src, 'background_music', f), id: slug(f.replace(/\.mp3$/, '')), kind: 'music' });
+  }
+  for (const a of AMBIENCE) {
+    jobs.push({ src: path.join(src, 'ambience_sounds', `${a}.wav`), id: slug(path.basename(a)), kind: 'ambience' });
+  }
+  for (const f of await walk(path.join(src, 'sfx'))) {
+    const rel = f.split(path.sep).join('/');
+    if (!rel.endsWith('.wav') || !SFX_INCLUDE.some((re) => re.test(rel))) continue;
+    jobs.push({ src: path.join(src, 'sfx', f), id: slug(path.basename(rel, '.wav')), kind: 'sfx' });
+  }
+
+  for (const kind of ['music', 'ambience', 'sfx']) await ensureDir(path.join(OUT, 'audio', kind));
+  await pool(jobs, 4, async (job) => {
+    const file = `${job.kind}/${job.id}`;
+    const ext = await encode(job.src, path.join(OUT, 'audio', file), job.kind);
+    index[job.id] = { kind: job.kind, file, ext, dur: await duration(job.src) };
+  });
+
+  const sorted = Object.fromEntries(Object.entries(index).sort(([a], [b]) => a.localeCompare(b)));
+  await fs.writeFile(path.join(OUT, 'audio', 'audio.json'), JSON.stringify(sorted, null, 1));
+  console.log(`audio: ${jobs.length} sounds`);
+}
+
+// ------------------------------------------------------------------- main
+
+const steps = { sprites, gear, vfx, audio };
+const wanted = process.argv.slice(2).filter((a) => a in steps) as (keyof typeof steps)[];
+for (const name of wanted.length ? wanted : (Object.keys(steps) as (keyof typeof steps)[])) {
+  const t = Date.now();
+  await steps[name]();
+  console.log(`  ${name} done in ${((Date.now() - t) / 1000).toFixed(1)}s`);
+}

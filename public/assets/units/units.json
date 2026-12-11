@@ -1,0 +1,67 @@
+{
+  "vaelzhor": {
+    "name": "Vael'Zhor",
+    "kind": "champion",
+    "size": 32
+  },
+  "raijaku": {
+    "name": "Raijaku",
+    "kind": "champion",
+    "size": 32
+  },
+  "ossyrian": {
+    "name": "Ossyrian",
+    "kind": "champion",
+    "size": 32
+  },
+  "zeroix": {
+    "name": "Zero-IX",
+    "kind": "champion",
+    "size": 32
+  },
+  "solmara": {
+    "name": "Solmara",
+    "kind": "champion",
+    "size": 32
+  },
+  "mordrakk": {
+    "name": "Mordrakk",
+    "kind": "champion",
+    "size": 32
+  },
+  "nyxara": {
+    "name": "Nyxara",
+    "kind": "champion",
+    "size": 32
+  },
+  "thalkor": {
+    "name": "Thal'Kor",
+    "kind": "champion",
+    "size": 32
+  },
+  "aetheryn": {
+    "name": "Aetheryn",
+    "kind": "champion",
+    "size": 32
+  },
+  "vesperion": {
+    "name": "Vesperion",
+    "kind": "champion",
+    "size": 32
+  },
+  "kharzul": {
+    "name": "Khar'Zul",
+    "kind": "champion",
+    "size": 32
+  },
+  "sylvaris": {
+    "name": "Sylvaris",
+    "kind": "champion",
+    "size": 32
+  },
+  "placeholderenemie": {
+    "name": "Placeholder Enemie",
+    "kind": "enemy",
+    "size": 32
+  }
+}

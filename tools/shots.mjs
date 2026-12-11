@@ -1,0 +1,55 @@
+/**
+ * Headless screenshots of the running game, for reviewing visual changes.
+ *
+ *   npm run dev            # in another terminal (or `npm run preview`)
+ *   npm run shots          # writes .shots/*.png
+ *   npm run shots -- --url http://localhost:4173 --wait 6000 --name boss
+ *
+ * Options: --url, --wait (ms of play before the battle shot), --name (file prefix),
+ * --width/--height (viewport), --eval "js" (run in the page before the battle shot),
+ * --frames N --every ms (a sequence of shots), --clip x,y,w,h (crop).
+ */
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+
+const arg = (name, fallback) => {
+  const i = process.argv.indexOf(`--${name}`);
+  return i >= 0 ? process.argv[i + 1] : fallback;
+};
+const url = arg('url', 'http://localhost:5173');
+const wait = Number(arg('wait', '5000'));
+const prefix = arg('name', 'game');
+const width = Number(arg('width', '1920'));
+const height = Number(arg('height', '1080'));
+const script = arg('eval', '');
+const frames = Number(arg('frames', '1'));
+const every = Number(arg('every', '400'));
+const clip = arg('clip', '');
+
+fs.mkdirSync('.shots', { recursive: true });
+const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
+const problems = [];
+page.on('console', (m) => (m.type() === 'error' || m.type() === 'warning') && problems.push(`[${m.type()}] ${m.text()}`));
+page.on('pageerror', (e) => problems.push(`[pageerror] ${e.message}`));
+
+await page.goto(url, { waitUntil: 'networkidle' });
+await page.waitForSelector('.title-start:not([disabled])', { timeout: 20000 });
+await page.waitForTimeout(600);
+await page.screenshot({ path: `.shots/${prefix}-title.png` });
+
+await page.click('.title-start');
+await page.waitForSelector('.battle-canvas canvas', { timeout: 20000 });
+if (script) await page.evaluate(script);
+await page.waitForTimeout(wait);
+const [cx, cy, cw, ch] = clip ? clip.split(',').map(Number) : [];
+for (let i = 0; i < frames; i++) {
+  if (i) await page.waitForTimeout(every);
+  await page.screenshot({ path: `.shots/${prefix}-battle${frames > 1 ? `-${i}` : ''}.png`, ...(clip ? { clip: { x: cx, y: cy, width: cw, height: ch } } : {}) });
+}
+
+console.log(problems.length ? problems.slice(0, 30).join('\n') : 'no console errors');
+await browser.close();

@@ -1,0 +1,200 @@
+{
+  "plains": {
+    "name": "Greenreach Plains",
+    "layers": [
+      {
+        "file": "plains/sky.png",
+        "factor": 0
+      },
+      {
+        "file": "plains/far.png",
+        "factor": 0.1
+      },
+      {
+        "file": "plains/mid.png",
+        "factor": 0.3
+      },
+      {
+        "file": "plains/near.png",
+        "factor": 0.6
+      },
+      {
+        "file": "plains/ground.png",
+        "factor": 1
+      },
+      {
+        "file": "plains/fore.png",
+        "factor": 1.4
+      }
+    ],
+    "horizon": 170,
+    "ambient": "#fffaf0",
+    "shadow": "#5d4a33",
+    "particles": "ambient/dust-motes"
+  },
+  "forest": {
+    "name": "Whisperwood",
+    "layers": [
+      {
+        "file": "forest/sky.png",
+        "factor": 0
+      },
+      {
+        "file": "forest/far.png",
+        "factor": 0.1
+      },
+      {
+        "file": "forest/mid.png",
+        "factor": 0.3
+      },
+      {
+        "file": "forest/near.png",
+        "factor": 0.6
+      },
+      {
+        "file": "forest/ground.png",
+        "factor": 1
+      },
+      {
+        "file": "forest/fore.png",
+        "factor": 1.4
+      }
+    ],
+    "horizon": 170,
+    "ambient": "#f1ffe6",
+    "shadow": "#3a3524",
+    "particles": "ambient/falling-leaves"
+  },
+  "desert": {
+    "name": "Scorched Dunes",
+    "layers": [
+      {
+        "file": "desert/sky.png",
+        "factor": 0
+      },
+      {
+        "file": "desert/far.png",
+        "factor": 0.1
+      },
+      {
+        "file": "desert/mid.png",
+        "factor": 0.3
+      },
+      {
+        "file": "desert/near.png",
+        "factor": 0.6
+      },
+      {
+        "file": "desert/ground.png",
+        "factor": 1
+      },
+      {
+        "file": "desert/fore.png",
+        "factor": 1.4
+      }
+    ],
+    "horizon": 170,
+    "ambient": "#fff1d6",
+    "shadow": "#9a6a3c",
+    "particles": "ambient/dust-motes"
+  },
+  "cave": {
+    "name": "Hollowdeep Caverns",
+    "layers": [
+      {
+        "file": "cave/sky.png",
+        "factor": 0
+      },
+      {
+        "file": "cave/far.png",
+        "factor": 0.1
+      },
+      {
+        "file": "cave/mid.png",
+        "factor": 0.3
+      },
+      {
+        "file": "cave/near.png",
+        "factor": 0.6
+      },
+      {
+        "file": "cave/ground.png",
+        "factor": 1
+      },
+      {
+        "file": "cave/fore.png",
+        "factor": 1.4
+      }
+    ],
+    "horizon": 170,
+    "ambient": "#e3e8ff",
+    "shadow": "#1f1e40",
+    "particles": "ambient/magic-motes"
+  },
+  "swamp": {
+    "name": "Mirefen",
+    "layers": [
+      {
+        "file": "swamp/sky.png",
+        "factor": 0
+      },
+      {
+        "file": "swamp/far.png",
+        "factor": 0.1
+      },
+      {
+        "file": "swamp/mid.png",
+        "factor": 0.3
+      },
+      {
+        "file": "swamp/near.png",
+        "factor": 0.6
+      },
+      {
+        "file": "swamp/ground.png",
+        "factor": 1
+      },
+      {
+        "file": "swamp/fore.png",
+        "factor": 1.4
+      }
+    ],
+    "horizon": 170,
+    "ambient": "#e6f5ea",
+    "shadow": "#353c2a",
+    "particles": "ambient/fireflies"
+  },
+  "training": {
+    "name": "Training Grounds",
+    "layers": [
+      {
+        "file": "training/sky.png",
+        "factor": 0
+      },
+      {
+        "file": "training/far.png",
+        "factor": 0.1
+      },
+      {
+        "file": "training/mid.png",
+        "factor": 0.3
+      },
+      {
+        "file": "training/near.png",
+        "factor": 0.6
+      },
+      {
+        "file": "training/ground.png",
+        "factor": 1
+      },
+      {
+        "file": "training/fore.png",
+        "factor": 1.4
+      }
+    ],
+    "horizon": 170,
+    "ambient": "#fff0d8",
+    "shadow": "#86603a",
+    "particles": "ambient/dust-motes"
+  }
+}

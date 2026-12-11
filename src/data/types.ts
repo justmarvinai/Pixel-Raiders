@@ -1,0 +1,298 @@
+/** Shared content types. Data files hold records of these; the engine interprets them. */
+
+export type Element = 'fire' | 'frost' | 'nature' | 'storm' | 'light' | 'shadow';
+export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
+export type Role = 'attacker' | 'defender' | 'support' | 'controller';
+
+export type StatKey = 'hp' | 'atk' | 'def' | 'spd' | 'critRate' | 'critDmg' | 'acc' | 'res';
+export type Stats = Record<StatKey, number>;
+
+/**
+ * Modifiers contributed by statuses, auras, gear and the skill tree.
+ * `*Pct` values are fractions (0.25 = +25%) and add up within the battle.
+ */
+export interface Mods {
+  hpPct: number;
+  atkPct: number;
+  defPct: number;
+  spdPct: number;
+  /** Flat percentage points. */
+  critRate: number;
+  critDmg: number;
+  acc: number;
+  res: number;
+  dmgDealtPct: number;
+  dmgTakenPct: number;
+  healReceivedPct: number;
+}
+
+export type StatusId =
+  // debuffs
+  | 'burn'
+  | 'poison'
+  | 'bleed'
+  | 'freeze'
+  | 'stun'
+  | 'shock'
+  | 'slow'
+  | 'weaken'
+  | 'armorBreak'
+  | 'mark'
+  | 'curse'
+  | 'silence'
+  | 'provoke'
+  // buffs
+  | 'atkUp'
+  | 'defUp'
+  | 'haste'
+  | 'critUp'
+  | 'shield'
+  | 'regen'
+  | 'counter'
+  | 'reflect'
+  | 'immunity'
+  | 'fortify'
+  | 'veil'
+  // champion-specific stacking buffs
+  | 'crystalMight'
+  | 'plating'
+  | 'enrage';
+
+export interface StatusDef {
+  id: StatusId;
+  name: string;
+  kind: 'buff' | 'debuff';
+  desc: string;
+  /** Icon name in the UI atlas. */
+  icon: string;
+  color: string;
+  /** Defaults to 1. Re-applying adds a stack up to this and refreshes duration. */
+  maxStacks?: number;
+  /** Stat modifiers, per stack. */
+  mods?: Partial<Mods>;
+  /** Bearer loses its turn. */
+  skipTurn?: boolean;
+  /** Chance per turn to lose the turn (Shock). */
+  skipChance?: number;
+  /** Damage at the start of the bearer's turn, per stack. */
+  dot?: { pctMaxHp?: number; atkMult?: number };
+  /** Healing at the start of the bearer's turn. */
+  hot?: { pctMaxHp: number };
+  /** Bearer must target the applier with single-target attacks. */
+  provoke?: boolean;
+  /** Bearer can only use its basic attack. */
+  silence?: boolean;
+  /** New debuffs are blocked. */
+  immunity?: boolean;
+  /** HP cannot drop below 1. */
+  fortify?: boolean;
+  /** Cannot be chosen by single-target attacks while other targets exist. */
+  veil?: boolean;
+  /** Chance to counterattack with the basic attack when hit. */
+  counterChance?: number;
+  /** Fraction of damage taken returned to the attacker. */
+  reflectPct?: number;
+  /** Cannot be cleansed or dispelled, and does not expire (stacking passives). */
+  permanent?: boolean;
+  /** Looping VFX on the bearer. */
+  aura?: string;
+  /** One-shot VFX when applied. */
+  applyFx?: string;
+}
+
+/** Who an effect lands on. */
+export type TargetRule =
+  /** Single enemy: marked > provoker > random. */
+  | 'enemy'
+  | 'enemyLowestHp'
+  | 'enemyHighestAtk'
+  | 'allEnemies'
+  /** `count` picks with repetition spread over living enemies. */
+  | 'randomEnemies'
+  /** A random enemy other than the primary target. */
+  | 'otherEnemy'
+  | 'self'
+  | 'allAllies'
+  | 'allyLowestHp'
+  /** The units hit by this action's damage so far. Default for riders. */
+  | 'hitTargets'
+  /** Passive context: the unit that caused the trigger (attacker, dead ally, crit ally...). */
+  | 'source';
+
+export type EffectCondition =
+  /** This action killed at least one target. */
+  | 'onKill'
+  /** This action landed at least one crit. */
+  | 'onCrit';
+
+interface EffectCommon {
+  target?: TargetRule;
+  /** 0..1, defaults to 1. For statuses this is the base chance before resistance. */
+  chance?: number;
+  when?: EffectCondition;
+}
+
+export type Effect =
+  | (EffectCommon & {
+      type: 'damage';
+      mult: number;
+      /** Scaling stat, default 'atk'. */
+      stat?: 'atk' | 'def' | 'hp';
+      hits?: number;
+      /** For 'randomEnemies'. */
+      count?: number;
+      /** Fraction of target DEF ignored. */
+      ignoreDef?: number;
+      /** Extra multiplier when the target is below a HP fraction. */
+      execute?: { below: number; mult: number };
+    })
+  | (EffectCommon & {
+      type: 'heal';
+      /** Fraction of the *target's* max HP. */
+      pctMaxHp?: number;
+      /** Multiple of the caster's ATK. */
+      atkMult?: number;
+      /** Fraction of the damage dealt by this action, split across targets. */
+      ofDamage?: number;
+    })
+  | (EffectCommon & { type: 'status'; status: StatusId | '$signature'; turns: number; stacks?: number })
+  | (EffectCommon & { type: 'shield'; /** Fraction of the caster's max HP. */ pctMaxHp: number; turns: number })
+  | (EffectCommon & { type: 'turnMeter'; /** Percentage points, may be negative. */ amount: number })
+  | (EffectCommon & { type: 'cleanse'; count: number })
+  | (EffectCommon & { type: 'revive'; pctHp: number })
+  | (EffectCommon & { type: 'extraTurn' });
+
+/** How the renderer stages a skill. All ids are VFX ids (`family/effect[@variant]`) or SFX ids. */
+export interface SkillFx {
+  /** melee: dash to the target. ranged: fire a projectile. cast: stay put, effect appears. */
+  kind: 'melee' | 'ranged' | 'cast';
+  /** On the caster as it winds up. */
+  cast?: string;
+  /** Flight loop for ranged skills. */
+  projectile?: string;
+  /** On each target per hit. */
+  impact?: string;
+  /** Once, centred on the target group (AoE). */
+  area?: string;
+  /** On each ally affected by a heal/buff/shield effect. */
+  ally?: string;
+  sfxCast?: string;
+  sfxHit?: string;
+  /** 0..1 camera shake on impact. */
+  shake?: number;
+  /** Signature moment: backdrop dims, name banner, small camera punch. */
+  cutIn?: boolean;
+}
+
+export interface SkillUpgrade {
+  /** Shown in UI, e.g. "Damage +10%". */
+  label: string;
+  dmgPct?: number;
+  chancePct?: number;
+  healPct?: number;
+  cooldown?: number;
+}
+
+export interface SkillDef {
+  id: string;
+  name: string;
+  desc: string;
+  /** UI: glyph icon name (gl_*). */
+  icon: string;
+  /** Turns between uses. 0 = basic attack. */
+  cooldown: number;
+  /** Primary target rule used to pick who the animation aims at. */
+  target: TargetRule;
+  effects: Effect[];
+  /** AI: only use when true. */
+  useWhen?: { allyBelowHp?: number; enemiesAtLeast?: number };
+  fx: SkillFx;
+  upgrades?: SkillUpgrade[];
+}
+
+export type PassiveTrigger =
+  | 'waveStart'
+  | 'turnStart'
+  | 'onKill'
+  | 'onCrit'
+  | 'onDamaged'
+  | 'onAllyCrit'
+  | 'onAllyDeath'
+  | 'onEnemyDeath'
+  | 'onHpBelow';
+
+export interface PassiveDef {
+  id: string;
+  name: string;
+  desc: string;
+  icon: string;
+  triggers?: {
+    on: PassiveTrigger;
+    effects: Effect[];
+    chance?: number;
+    /** Max activations per wave. */
+    perWave?: number;
+    /** For 'onHpBelow'. */
+    hpBelow?: number;
+    /** For 'onEnemyDeath': only if the dead unit carried this status. */
+    deadHad?: StatusId;
+    fx?: string;
+  }[];
+  /** Always-on modifiers while the owner is alive. */
+  aura?: { scope: 'self' | 'allies'; mods: Partial<Mods> };
+  immune?: StatusId[];
+}
+
+export interface ChampionDef {
+  id: string;
+  name: string;
+  title: string;
+  rarity: Rarity;
+  element: Element;
+  role: Role;
+  lore: string;
+  /** Sprite folder id in public/assets/units. */
+  sprite: string;
+  /** Per-champion multipliers on the role template. Use sparingly, with a comment. */
+  statBias?: Partial<Record<StatKey, number>>;
+  basic: SkillDef;
+  skill?: SkillDef;
+  passive?: PassiveDef;
+}
+
+export type EnemyRank = 'normal' | 'elite' | 'midboss' | 'boss' | 'dummy';
+
+export interface EnemyDef {
+  id: string;
+  name: string;
+  rank: EnemyRank;
+  sprite: string;
+  /** Visual scale relative to a hero. */
+  scale: number;
+  /** Multiplies the sprite colour (0xRRGGBB); stage themes may override. */
+  tint?: number;
+  /** Multipliers on the enemy base stats for the wave. */
+  stat: Record<'hp' | 'atk' | 'def' | 'spd', number> & Partial<Record<'critRate' | 'critDmg' | 'acc' | 'res', number>>;
+  basic: SkillDef;
+  skills?: SkillDef[];
+  passive?: PassiveDef;
+}
+
+export interface StageDef {
+  id: string;
+  name: string;
+  /** Backdrop theme id in public/assets/backdrops. */
+  backdrop: string;
+  element: Element;
+  /** Debuff used by this stage's Hexers and bosses. */
+  signature: StatusId;
+  ambience: string;
+  /** Enemy tint for this stage, so the placeholder sprite reads differently per biome. */
+  enemyTint: number;
+  pool: string[];
+  elite: string;
+  midboss: string;
+  boss: string;
+  bossName: string;
+  midbossName: string;
+}

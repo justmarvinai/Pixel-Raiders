@@ -1,0 +1,93 @@
+import type { StageDef } from './types';
+
+/**
+ * Stage themes in play order. After the last one the list repeats as higher cycles.
+ * `backdrop` must exist in public/assets/backdrops (see tools/art/backdrops).
+ */
+export const STAGES: StageDef[] = [
+  {
+    id: 'plains',
+    name: 'Greenreach Plains',
+    backdrop: 'plains',
+    element: 'storm',
+    signature: 'shock',
+    ambience: 'forest_day',
+    enemyTint: 0xffffff,
+    pool: ['grunt', 'grunt', 'stalker', 'brute', 'mender'],
+    elite: 'elite',
+    midboss: 'midboss',
+    boss: 'boss',
+    midbossName: 'Garrow the Reaver',
+    bossName: 'Stormcaller Varn',
+  },
+  {
+    id: 'forest',
+    name: 'Whisperwood',
+    backdrop: 'forest',
+    element: 'nature',
+    signature: 'poison',
+    ambience: 'forest_day_rain',
+    enemyTint: 0xb9e6a0,
+    pool: ['grunt', 'stalker', 'stalker', 'hexer', 'mender', 'brute'],
+    elite: 'elite',
+    midboss: 'midboss',
+    boss: 'boss',
+    midbossName: 'Thornhide Alpha',
+    bossName: 'The Rootmother',
+  },
+  {
+    id: 'desert',
+    name: 'Scorched Dunes',
+    backdrop: 'desert',
+    element: 'fire',
+    signature: 'burn',
+    ambience: 'beach',
+    enemyTint: 0xffc890,
+    pool: ['grunt', 'brute', 'brute', 'hexer', 'stalker', 'mender'],
+    elite: 'elite',
+    midboss: 'midboss',
+    boss: 'boss',
+    midbossName: 'Sandscour Khet',
+    bossName: 'Ashen Pharaoh Sutekh',
+  },
+  {
+    id: 'cave',
+    name: 'Hollowdeep Caverns',
+    backdrop: 'cave',
+    element: 'shadow',
+    signature: 'weaken',
+    ambience: 'cave',
+    enemyTint: 0xb0a0ff,
+    pool: ['grunt', 'hexer', 'hexer', 'stalker', 'brute', 'mender'],
+    elite: 'elite',
+    midboss: 'midboss',
+    boss: 'boss',
+    midbossName: 'The Gloom Warden',
+    bossName: 'Umbral Devourer',
+  },
+  {
+    id: 'swamp',
+    name: 'Mirefen',
+    backdrop: 'swamp',
+    element: 'nature',
+    signature: 'slow',
+    ambience: 'forest_night_rain',
+    enemyTint: 0x9ad6c0,
+    pool: ['grunt', 'brute', 'hexer', 'mender', 'mender', 'stalker'],
+    elite: 'elite',
+    midboss: 'midboss',
+    boss: 'boss',
+    midbossName: 'Bogfather Murl',
+    bossName: 'The Drowned Matron',
+  },
+];
+
+/** Scene used while in training mode. */
+export const TRAINING_BACKDROP = 'training';
+export const TRAINING_AMBIENCE = 'forest_day';
+
+/** Roman numeral suffix for cycles: stage 6 = "Greenreach Plains II". */
+export function stageAt(stageNumber: number): { def: StageDef; cycle: number } {
+  const i = (stageNumber - 1) % STAGES.length;
+  return { def: STAGES[i], cycle: Math.floor((stageNumber - 1) / STAGES.length) + 1 };
+}

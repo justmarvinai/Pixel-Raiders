@@ -1,0 +1,47 @@
+{
+  "name": "pixel-raiders",
+  "version": "0.0.1-m1",
+  "private": true,
+  "type": "module",
+  "description": "Pixel Raiders - endless-wave auto-battler and hero collection RPG",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src tools",
+    "test": "vitest run",
+    "sim": "tsx tools/sim.ts",
+    "assets": "tsx tools/assets.ts",
+    "art": "tsx tools/art/index.ts",
+    "shots": "node tools/shots.mjs"
+  },
+  "dependencies": {
+    "@fontsource/jacquard-24": "^5.3.1",
+    "@fontsource/jersey-10": "^5.3.1",
+    "howler": "^2.2.4",
+    "pixi.js": "^8.23.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zustand": "^5.1.0",
+    "zzfx": "^1.4.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/howler": "^2.2.13",
+    "@types/node": "^26.6.12",
+    "@types/pngjs": "^6.0.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "pngjs": "^7.0.0",
+    "sharp": "^0.35.6",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.75.0",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

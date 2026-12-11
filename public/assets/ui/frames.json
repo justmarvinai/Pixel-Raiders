@@ -1,0 +1,177 @@
+{
+ "panel": {
+  "w": 34,
+  "h": 34,
+  "slice": 11
+ },
+ "panel_plain": {
+  "w": 16,
+  "h": 16,
+  "slice": 5
+ },
+ "inset": {
+  "w": 12,
+  "h": 12,
+  "slice": 4
+ },
+ "button": {
+  "w": 18,
+  "h": 18,
+  "slice": [
+   5,
+   5,
+   6,
+   5
+  ]
+ },
+ "button_hover": {
+  "w": 18,
+  "h": 18,
+  "slice": [
+   5,
+   5,
+   6,
+   5
+  ]
+ },
+ "button_down": {
+  "w": 18,
+  "h": 18,
+  "slice": [
+   5,
+   5,
+   6,
+   5
+  ]
+ },
+ "button_blue": {
+  "w": 18,
+  "h": 18,
+  "slice": [
+   5,
+   5,
+   6,
+   5
+  ]
+ },
+ "button_blue_hover": {
+  "w": 18,
+  "h": 18,
+  "slice": [
+   5,
+   5,
+   6,
+   5
+  ]
+ },
+ "button_blue_down": {
+  "w": 18,
+  "h": 18,
+  "slice": [
+   5,
+   5,
+   6,
+   5
+  ]
+ },
+ "button_red": {
+  "w": 18,
+  "h": 18,
+  "slice": [
+   5,
+   5,
+   6,
+   5
+  ]
+ },
+ "button_red_hover": {
+  "w": 18,
+  "h": 18,
+  "slice": [
+   5,
+   5,
+   6,
+   5
+  ]
+ },
+ "button_red_down": {
+  "w": 18,
+  "h": 18,
+  "slice": [
+   5,
+   5,
+   6,
+   5
+  ]
+ },
+ "button_disabled": {
+  "w": 18,
+  "h": 18,
+  "slice": [
+   5,
+   5,
+   6,
+   5
+  ]
+ },
+ "tab": {
+  "w": 16,
+  "h": 16,
+  "slice": [
+   3,
+   3,
+   3,
+   6
+  ]
+ },
+ "tab_active": {
+  "w": 16,
+  "h": 16,
+  "slice": [
+   3,
+   3,
+   3,
+   6
+  ]
+ },
+ "card_common": {
+  "w": 26,
+  "h": 26,
+  "slice": 8
+ },
+ "card_rare": {
+  "w": 26,
+  "h": 26,
+  "slice": 8
+ },
+ "card_epic": {
+  "w": 26,
+  "h": 26,
+  "slice": 8
+ },
+ "card_legendary": {
+  "w": 26,
+  "h": 26,
+  "slice": 8
+ },
+ "bar": {
+  "w": 9,
+  "h": 9,
+  "slice": 3
+ },
+ "tooltip": {
+  "w": 12,
+  "h": 12,
+  "slice": 4
+ },
+ "banner": {
+  "w": 50,
+  "h": 22,
+  "slice": [
+   0,
+   17,
+   0,
+   17
+  ]
+ }
+}

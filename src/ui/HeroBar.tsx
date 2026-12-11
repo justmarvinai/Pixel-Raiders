@@ -1,0 +1,248 @@
+import { BALANCE } from '@/data/balance';
+import { CHAMPION_BY_ID } from '@/data/champions';
+import { heroXpToNext } from '@/data/scaling';
+import { STATUSES } from '@/data/statuses';
+import type { ChampionDef, PassiveDef, SkillDef } from '@/data/types';
+import { championPower, championStats, levelCap, upgradedSkill, type ChampionProgress } from '@/engine/stats';
+import { fmt } from '@/game/format';
+import { useHud } from '@/game/hud';
+import { teamPower, useGame } from '@/game/store';
+import type { HudUnit } from '@/game/types';
+import { Bar, Button, Icon, SkillIcon, Stars, UnitSprite } from './kit';
+import { Tip } from './tooltip';
+import { live } from './uiStore';
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+function ChampionTip({ def, p }: { def: ChampionDef; p: ChampionProgress }) {
+  const s = championStats(def, p);
+  const max = levelCap(p.stars);
+  return (
+    <>
+      <b className={`rar-${def.rarity}`}>{def.name}</b>
+      <p className="dim">
+        {def.title} · {cap(def.rarity)} {cap(def.element)} {cap(def.role)}
+      </p>
+      <div className="stat-grid">
+        <span>
+          <Icon name="hp" scale={2} /> {fmt(s.hp)}
+        </span>
+        <span>
+          <Icon name="atk" scale={2} /> {fmt(s.atk)}
+        </span>
+        <span>
+          <Icon name="def" scale={2} /> {fmt(s.def)}
+        </span>
+        <span>
+          <Icon name="spd" scale={2} /> {s.spd}
+        </span>
+        <span>
+          <Icon name="crit_rate" scale={2} /> {s.critRate}%
+        </span>
+        <span>
+          <Icon name="crit_dmg" scale={2} /> +{s.critDmg}%
+        </span>
+        <span>
+          <Icon name="acc" scale={2} /> {s.acc}
+        </span>
+        <span>
+          <Icon name="res" scale={2} /> {s.res}
+        </span>
+      </div>
+      <p className="dim">
+        Level {p.level} / {max}
+        {p.level < max ? ` · ${fmt(p.xp)} / ${fmt(heroXpToNext(p.level))} XP` : ' · level cap for these stars'}
+      </p>
+    </>
+  );
+}
+
+function SkillTip({ skill, label }: { skill: SkillDef; label: string }) {
+  return (
+    <>
+      <b>{skill.name}</b>
+      <p className="dim">{skill.cooldown > 0 ? `${label} · cooldown ${skill.cooldown} turns` : label}</p>
+      <p>{skill.desc}</p>
+    </>
+  );
+}
+
+function PassiveTip({ passive }: { passive: PassiveDef }) {
+  return (
+    <>
+      <b>{passive.name}</b>
+      <p className="dim">Passive</p>
+      <p>{passive.desc}</p>
+    </>
+  );
+}
+
+function HeroCard({ id, slot }: { id: string; slot: number }) {
+  const def = CHAMPION_BY_ID[id];
+  const p = useGame((s) => s.heroes[id]);
+  const unit: HudUnit | undefined = useHud((s) => s.units[`h:${id}`]);
+  const active = useHud((s) => s.active === `h:${id}`);
+  if (!def || !p) return null;
+
+  const stats = championStats(def, p);
+  const hp = unit ? unit.hp : stats.hp;
+  const maxHp = unit ? unit.maxHp : stats.hp;
+  const dead = unit ? !unit.alive : false;
+  const max = levelCap(p.stars);
+  const skills = [upgradedSkill(def.basic, p.skillLv[0] ?? 0), ...(def.skill ? [upgradedSkill(def.skill, p.skillLv[1] ?? 0)] : [])];
+  const statuses = unit?.statuses ?? [];
+
+  return (
+    <div className={`hero-card f-card_${def.rarity} ${dead ? 'is-dead' : ''} ${active ? 'is-active' : ''}`}>
+      <div className="hero-top">
+        <Tip tip={<ChampionTip def={def} p={p} />}>
+          <div className="hero-portrait">
+            <UnitSprite sprite={def.sprite} scale={3} />
+            <span className="hero-el">
+              <Icon name={`el_${def.element}`} scale={2} />
+            </span>
+            {dead && (
+              <span className="hero-skull">
+                <Icon name="skull" scale={3} />
+              </span>
+            )}
+          </div>
+        </Tip>
+        <div className="hero-info">
+          <div className={`hero-name rar-${def.rarity}`}>{def.name}</div>
+          <div className="hero-level">
+            <span>Lv {p.level}</span>
+            <Icon name={`role_${def.role}`} scale={2} />
+          </div>
+          <Stars count={p.stars} awaken={p.awaken} scale={2} />
+          <Bar value={p.level >= max ? 1 : p.xp / heroXpToNext(p.level)} color="#4fb8ff" height={6} className="hero-xp" />
+        </div>
+      </div>
+
+      <Bar value={hp / maxHp} color="linear-gradient(#7af05c, #3fae36)" height={21} className="hero-hp">
+        {fmt(hp)} / {fmt(maxHp)}
+        {unit && unit.shield > 0 ? <span className="shield-text"> +{fmt(unit.shield)}</span> : null}
+      </Bar>
+      <Bar value={(unit?.tm ?? 0) / 100} color="#f2c14e" height={6} className="hero-tm" />
+
+      <div className="hero-bottom">
+        <div className="hero-skills">
+          {skills.map((sk, i) => {
+            const cd = unit?.cooldowns[i] ?? 0;
+            return (
+              <Tip key={sk.id} tip={<SkillTip skill={sk} label={i === 0 ? 'Basic attack' : 'Skill'} />}>
+                <span className={`skill-slot ${cd > 0 ? 'on-cd' : ''}`}>
+                  <SkillIcon element={def.element} glyph={sk.icon} scale={2} />
+                  {cd > 0 && <span className="skill-cd">{cd}</span>}
+                </span>
+              </Tip>
+            );
+          })}
+          {def.passive && (
+            <Tip tip={<PassiveTip passive={def.passive} />}>
+              <span className="skill-slot">
+                <SkillIcon element={def.element} glyph={def.passive.icon} passive scale={2} />
+              </span>
+            </Tip>
+          )}
+        </div>
+        <div className="hero-statuses">
+          {statuses.slice(0, 6).map((s) => {
+            const sd = STATUSES[s.id];
+            return (
+              <Tip
+                key={s.id}
+                tip={
+                  <>
+                    <b style={{ color: sd.color }}>
+                      {sd.name}
+                      {s.stacks > 1 ? ` x${s.stacks}` : ''}
+                    </b>
+                    <p>{sd.desc}</p>
+                    {!sd.permanent && <p className="dim">{s.turns} turn{s.turns === 1 ? '' : 's'} left</p>}
+                  </>
+                }
+              >
+                <span className="status-chip">
+                  <Icon name={sd.icon} scale={2} />
+                  {s.stacks > 1 && <span className="status-stacks">{s.stacks}</span>}
+                </span>
+              </Tip>
+            );
+          })}
+        </div>
+      </div>
+      <span className="hero-slot">{slot + 1}</span>
+    </div>
+  );
+}
+
+function Controls() {
+  const speed = useGame((s) => s.settings.speed);
+  const setSetting = useGame((s) => s.setSetting);
+  const paused = useHud((s) => s.paused);
+  return (
+    <div className="controls f-inset">
+      <div className="speed-row">
+        {BALANCE.speeds.map((sp) => (
+          <Tip key={sp} tip={`Game speed x${sp} (key ${sp})`}>
+            <Button small className={speed === sp ? 'is-down is-selected' : ''} onClick={() => setSetting('speed', sp)}>
+              x{sp}
+            </Button>
+          </Tip>
+        ))}
+      </div>
+      <Tip tip="Pause or resume the battle (Space)" block>
+        <Button kind={paused ? 'blue' : 'gold'} className="pause-btn" onClick={() => live.director?.setPaused(!paused)}>
+          <Icon name={paused ? 'play' : 'pause'} scale={2} /> {paused ? 'Resume' : 'Pause'}
+        </Button>
+      </Tip>
+      <div className="auto-note">
+        <Icon name="target" scale={2} /> Click an enemy to focus it
+      </div>
+    </div>
+  );
+}
+
+export function HeroBar() {
+  const team = useGame((s) => s.team);
+  const power = useGame((s) => teamPower(s));
+  const heroes = useGame((s) => s.heroes);
+  const strongest = team.reduce((best, id) => Math.max(best, championPower(CHAMPION_BY_ID[id], heroes[id])), 0);
+  return (
+    <footer className="herobar f-panel">
+      <Tip
+        tip={
+          <>
+            <b>Squad power</b>
+            <p>A single rating built from every champion's stats. Compare it with what a wave demands to judge a wall.</p>
+            <p className="dim">Strongest champion: {fmt(strongest)}</p>
+          </>
+        }
+      >
+        <div className="squad-block f-inset">
+          <Icon name="menu_heroes" scale={2} />
+          <div className="squad-title">Squad</div>
+          <div className="squad-count">
+            {team.length} / {BALANCE.team.max}
+          </div>
+          <div className="squad-power">
+            <Icon name="power" scale={2} />
+            <span>{fmt(power)}</span>
+          </div>
+        </div>
+      </Tip>
+      <div className="hero-cards">
+        {team.map((id, i) => (
+          <HeroCard key={id} id={id} slot={i} />
+        ))}
+        {Array.from({ length: BALANCE.team.max - team.length }, (_, i) => (
+          <div key={`empty-${i}`} className="hero-card is-empty f-card_common">
+            <span>Empty slot</span>
+          </div>
+        ))}
+      </div>
+      <Controls />
+    </footer>
+  );
+}

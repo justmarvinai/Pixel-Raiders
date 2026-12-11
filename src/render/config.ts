@@ -1,0 +1,108 @@
+/**
+ * Layout and timing of the battle presentation. Purely visual: nothing here
+ * changes an outcome. Coordinates are logical pixels of the 1704x780 battlefield.
+ */
+export const VIEW = { w: 1704, h: 780 };
+
+/** Where the backdrop horizon sits, and the nominal art scales at 1080p. */
+export const HORIZON_Y = 330;
+export const ART = { backdrop: 3, unit: 6, vfx: 4, ui: 3 };
+
+type Pt = readonly [number, number];
+
+/** Feet positions by squad size. Front line is nearest the centre. */
+export const HERO_SLOTS: Record<number, readonly Pt[]> = {
+  1: [[560, 590]],
+  2: [
+    [620, 500],
+    [520, 690],
+  ],
+  3: [
+    [640, 480],
+    [600, 700],
+    [400, 590],
+  ],
+  4: [
+    [650, 470],
+    [610, 690],
+    [430, 580],
+    [250, 660],
+  ],
+  5: [
+    [650, 470],
+    [610, 695],
+    [440, 580],
+    [270, 480],
+    [230, 700],
+  ],
+};
+
+const mirror = (slots: readonly Pt[]): Pt[] => slots.map(([x, y]) => [VIEW.w - x, y] as const);
+
+export const ENEMY_SLOTS: Record<number, readonly Pt[]> = {
+  1: mirror(HERO_SLOTS[1]),
+  2: mirror(HERO_SLOTS[2]),
+  3: mirror(HERO_SLOTS[3]),
+  4: mirror(HERO_SLOTS[4]),
+  5: mirror(HERO_SLOTS[5]),
+};
+
+/** Boss waves: escorts in front, the boss behind them in the middle. */
+export const BOSS_SLOTS: readonly Pt[] = [
+  [1064, 470],
+  [1330, 640],
+  [1094, 720],
+];
+
+/** Loot flies here (towards the gold counter in the top bar). */
+export const GOLD_TARGET: Pt = [330, -30];
+
+/** Floating numbers and labels: pixels risen over their life, and the minimum gap between two of them. */
+export const FLOAT = { rise: 58, popRise: 46, gap: 30 };
+
+/** Milliseconds at x1 speed. */
+export const TIME = {
+  travel: 950,
+  travelDistance: 1100,
+  enter: 700,
+  turnGap: 50,
+  anticipation: 80,
+  dash: 150,
+  strike: 60,
+  stepGap: 90,
+  recover: 200,
+  castWindup: 220,
+  projectile: 230,
+  cutIn: 420,
+  hurt: 220,
+  death: 420,
+  dotTick: 150,
+  skip: 340,
+  floater: 900,
+  victory: 380,
+  bossIntro: 1500,
+  defeat: 1900,
+};
+
+export const COLORS = {
+  ink: 0x0b0d1a,
+  white: 0xffffff,
+  dmg: 0xfff3d6,
+  crit: 0xffc640,
+  heal: 0x7dff7a,
+  shield: 0x8fd8ff,
+  weak: 0xa8b0c0,
+  strong: 0xff7a3d,
+  resist: 0xb8c0d0,
+  gold: 0xffd24a,
+  xp: 0x8fe8ff,
+  buff: 0x9dff8a,
+  debuff: 0xff6b6b,
+  heroHp: 0x5fdc4a,
+  enemyHp: 0xe9483d,
+  bossHp: 0xff8a2a,
+  hpBack: 0x2a1420,
+  hpTrail: 0xfff0b0,
+  tm: 0xf2c14e,
+  tmBack: 0x1b2040,
+};

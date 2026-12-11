@@ -1,0 +1,54 @@
+# Pixel Raiders — Credits and Licences
+
+Everything that ships in the game, where it comes from, and under which terms.
+Update this file whenever an asset or dependency is added.
+
+## Made for Pixel Raiders
+
+| What | Where | Notes |
+| --- | --- | --- |
+| Stage backdrops | `public/assets/backdrops/` | Code-drawn pixel art, reproducible with `npm run art -- backdrops` |
+| UI frames, icons, cursor, logo, coin, training dummy | `public/assets/ui/` | Code-drawn pixel art, reproducible with `npm run art -- ui` |
+| UI sounds (clicks, coins, level-up, victory, defeat) | `src/audio/audio.ts` | Synthesised at runtime with zzfx |
+| Game design, code, balance data | `src/`, `docs/` | — |
+
+## Supplied by the project owner
+
+These came with the repository under `assets/`. **Their sources and licences
+must be confirmed before the Steam release** (see `USER_QUESTIONS.md`, J8).
+
+| What | Raw location | Shipped as |
+| --- | --- | --- |
+| Champion sprites (12 legendaries, 8 directions) | `assets/Champions/` | `public/assets/units/` |
+| Placeholder enemy sprite | `assets/Enemies/` | `public/assets/units/` |
+| Gear set art | `assets/gear_sets/` | `public/assets/gear/` |
+| Music, ambience and sound effects | `assets/music_and_sounds/` | `public/assets/audio/` |
+
+## Third-party art
+
+| What | Author | Licence | Notes |
+| --- | --- | --- | --- |
+| PVFX Foundry effect sheets (`assets/vfx/pvfx-foundry/`) | Studio Deimos | CC0 1.0 Universal | Credit not required; given anyway: "VFX from PVFX Foundry by Studio Deimos". The dedication covers the sprite sheets and manifests only. |
+| Free Pixel Effects Pack (`assets/vfx/Free Pixel Effects Pack/`) | Davit Masia and CodeManu | Public domain | Not shipped yet; kept as source material. |
+
+## Fonts
+
+| Font | Use | Licence |
+| --- | --- | --- |
+| Jersey 10 | UI text, numbers | SIL Open Font License 1.1 |
+| Jacquard 24 | Titles, banners | SIL Open Font License 1.1 |
+
+Both are bundled from the `@fontsource` packages; no font is loaded from a CDN.
+
+## Software
+
+| Library | Use | Licence |
+| --- | --- | --- |
+| PixiJS | Battle renderer | MIT |
+| React, React DOM | Interface | MIT |
+| Zustand | State | MIT |
+| Howler | Audio playback | MIT |
+| zzfx | Synthesised UI sounds | MIT |
+
+Build tools (Vite, TypeScript, Vitest, ESLint, sharp, Playwright) are not part
+of the shipped game.

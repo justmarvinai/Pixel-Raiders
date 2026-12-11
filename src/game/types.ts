@@ -1,0 +1,115 @@
+import type { CurrencyId } from '@/data/currencies';
+import type { Element, EnemyRank, StatusId } from '@/data/types';
+import type { BattleEvent, Side, UnitSpec } from '@/engine/battle';
+import type { ChampionProgress } from '@/engine/stats';
+import type { WaveKind } from '@/engine/waves';
+
+export interface Settings {
+  speed: number;
+  music: number;
+  sfx: number;
+  ambience: number;
+  muted: boolean;
+  screenShake: boolean;
+  damageNumbers: boolean;
+}
+
+export type RunMode = 'push' | 'training';
+
+export interface RunState {
+  /** 1-based, endless. */
+  stage: number;
+  /** 1..100, the wave being fought (or the wave the squad is stuck on while training). */
+  wave: number;
+  mode: RunMode;
+  trainingRound: number;
+  /** Squad power at the last wipe; auto-retry compares against it. */
+  powerAtDefeat: number;
+  autoRetry: boolean;
+  bestStage: number;
+  bestWave: number;
+}
+
+export interface SaveData {
+  v: number;
+  createdAt: number;
+  lastSeen: number;
+  player: { level: number; xp: number };
+  currencies: Record<CurrencyId, number>;
+  heroes: Record<string, ChampionProgress>;
+  /** Champion ids in formation order, 1..5. */
+  team: string[];
+  run: RunState;
+  settings: Settings;
+  stats: { kills: number; waves: number; wipes: number; bosses: number; playSeconds: number };
+}
+
+// ------------------------------------------------------------------ HUD
+
+export interface HudStatus {
+  id: StatusId;
+  stacks: number;
+  turns: number;
+}
+
+/** What the UI shows for one combatant, kept in step with the animation (not the engine, which runs ahead). */
+export interface HudUnit {
+  uid: string;
+  defId: string;
+  name: string;
+  side: Side;
+  rank: EnemyRank | 'hero';
+  element: Element;
+  hp: number;
+  maxHp: number;
+  shield: number;
+  tm: number;
+  alive: boolean;
+  cooldowns: number[];
+  statuses: HudStatus[];
+}
+
+export type Phase = 'boot' | 'travel' | 'fight' | 'victory' | 'defeat';
+
+// ---------------------------------------------------------------- scene
+
+export interface WaveIntro {
+  heroes: UnitSpec[];
+  enemies: UnitSpec[];
+  /** Backdrop theme id. */
+  backdrop: string;
+  kind: WaveKind;
+  bossName?: string;
+  /** Heroes must (re)enter: first wave, after a wipe, or after a squad change. */
+  fresh: boolean;
+}
+
+export interface LevelUp {
+  uid: string;
+  level: number;
+}
+
+/**
+ * What the director needs from the battle presentation. Implemented by the Pixi
+ * scene; a no-op implementation is enough for headless runs.
+ */
+export interface SceneApi {
+  /** Bring in the combatants. Resolves when the fight may begin. */
+  enterWave(intro: WaveIntro): Promise<void>;
+  /**
+   * Animate a batch of engine events. `onShow` fires as each event becomes visible;
+   * for an enemy death it may return the gold that dropped, which the scene shows.
+   */
+  play(events: BattleEvent[], onShow: (ev: BattleEvent) => { gold: number } | undefined): Promise<void>;
+  /** Wave cleared: celebration, XP and level-up feedback. */
+  victory(info: { heroXp: number; levelUps: LevelUp[]; boss: boolean }): Promise<void>;
+  /** Squad wiped. */
+  defeat(): Promise<void>;
+  setMarked(uid: string | null): void;
+  /** Called with an enemy uid when the player clicks one. */
+  onPick: ((uid: string) => void) | null;
+  setSpeed(speed: number): void;
+  setPaused(paused: boolean): void;
+  /** Fast-forward whatever is playing (used when the wave is being replaced). */
+  skip(on: boolean): void;
+}
