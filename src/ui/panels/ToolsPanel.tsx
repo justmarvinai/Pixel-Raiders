@@ -1,0 +1,158 @@
+import { useState } from 'react';
+import { BALANCE, MAX_STARS } from '@/data/balance';
+import { CHAMPIONS } from '@/data/champions';
+import { stageAt } from '@/data/stages';
+import { levelCap } from '@/engine/stats';
+import { fmt } from '@/game/format';
+import { teamPower, useGame } from '@/game/store';
+import { Button, Icon, Stars, UnitSprite } from '../kit';
+import { live } from '../uiStore';
+import { Modal } from './Modal';
+
+/**
+ * Milestone 1 testing tools: the real game has no summoning or ascension yet,
+ * so this panel lets the tester pick a squad and set levels, stars and progress.
+ */
+export function ToolsPanel() {
+  const team = useGame((s) => s.team);
+  const heroes = useGame((s) => s.heroes);
+  const run = useGame((s) => s.run);
+  const power = useGame((s) => teamPower(s));
+  const [selected, setSelected] = useState(team[0] ?? CHAMPIONS[0].id);
+  const g = useGame.getState;
+  const refresh = () => live.director?.restart();
+
+  const toggle = (id: string) => {
+    setSelected(id);
+    const cur = g().team;
+    if (cur.includes(id)) {
+      if (cur.length > BALANCE.team.min) g().setTeam(cur.filter((x) => x !== id));
+    } else if (cur.length < BALANCE.team.max) {
+      g().setTeam([...cur, id]);
+    } else return;
+    refresh();
+  };
+  const setHero = (id: string, patch: { level?: number; stars?: number }) => {
+    g().devSetHero(id, patch);
+    if (g().team.includes(id)) refresh();
+  };
+  const setAll = (level: number) => {
+    for (const id of g().team) {
+      const stars = Math.max(g().heroes[id].stars, [1, 2, 3, 4, 5, 6].find((s) => levelCap(s) >= level) ?? MAX_STARS);
+      g().devSetHero(id, { stars, level });
+    }
+    refresh();
+  };
+  const jump = (stage: number, wave: number) => {
+    const s = Math.max(1, stage);
+    const w = Math.max(1, Math.min(BALANCE.wave.perStage, wave));
+    g().patchRun({ stage: s, wave: w, mode: 'push', trainingRound: 0 });
+    refresh();
+  };
+
+  const sel = heroes[selected];
+  return (
+    <Modal title="Testing Tools" width={1320}>
+      <p className="dim">Only for testing Milestone 1. Summoning, ascension and gear arrive in later milestones; until then, set things up by hand here. Every change restarts the current wave.</p>
+      <div className="tools-grid">
+        <section>
+          <h3>
+            Squad <small>click to add or remove · {team.length}/{BALANCE.team.max} · power {fmt(power)}</small>
+          </h3>
+          <div className="roster">
+            {CHAMPIONS.map((c) => {
+              const p = heroes[c.id];
+              const slot = team.indexOf(c.id);
+              return (
+                <button type="button" key={c.id} className={`roster-card f-card_${c.rarity} ${slot >= 0 ? 'in-team' : ''} ${selected === c.id ? 'is-selected' : ''}`} onClick={() => toggle(c.id)}>
+                  <UnitSprite sprite={c.sprite} scale={3} />
+                  <span className={`roster-name rar-${c.rarity}`}>{c.name}</span>
+                  <span className="roster-meta">
+                    <Icon name={`el_${c.element}`} scale={2} />
+                    <Icon name={`role_${c.role}`} scale={2} />
+                    Lv {p.level}
+                  </span>
+                  {slot >= 0 && <span className="roster-slot">{slot + 1}</span>}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+        <section>
+          <h3>Champion</h3>
+          {sel && (
+            <div className="tools-box f-inset">
+              <div className="tools-line">
+                <b>{CHAMPIONS.find((c) => c.id === selected)?.name}</b>
+                <Stars count={sel.stars} scale={2} />
+              </div>
+              <div className="tools-line">
+                <span>
+                  Level {sel.level} / {levelCap(sel.stars)}
+                </span>
+                <span className="tools-btns">
+                  <Button small onClick={() => setHero(selected, { level: sel.level - 10 })}>-10</Button>
+                  <Button small onClick={() => setHero(selected, { level: sel.level - 1 })}>-1</Button>
+                  <Button small onClick={() => setHero(selected, { level: sel.level + 1 })}>+1</Button>
+                  <Button small onClick={() => setHero(selected, { level: sel.level + 10 })}>+10</Button>
+                </span>
+              </div>
+              <div className="tools-line">
+                <span>Stars {sel.stars}</span>
+                <span className="tools-btns">
+                  <Button small onClick={() => setHero(selected, { stars: sel.stars - 1 })}>-1</Button>
+                  <Button small onClick={() => setHero(selected, { stars: sel.stars + 1 })}>+1</Button>
+                </span>
+              </div>
+            </div>
+          )}
+          <h3>Whole squad to level</h3>
+          <div className="tools-btns">
+            {[1, 10, 25, 40, 65, 80, 100].map((lv) => (
+              <Button small key={lv} onClick={() => setAll(lv)}>
+                {lv}
+              </Button>
+            ))}
+          </div>
+          <h3>
+            Progress <small>{stageAt(run.stage).def.name}</small>
+          </h3>
+          <div className="tools-box f-inset">
+            <div className="tools-line">
+              <span>Stage {run.stage}</span>
+              <span className="tools-btns">
+                <Button small onClick={() => jump(run.stage - 1, 1)}>-1</Button>
+                <Button small onClick={() => jump(run.stage + 1, 1)}>+1</Button>
+              </span>
+            </div>
+            <div className="tools-line">
+              <span>Wave {run.wave}</span>
+              <span className="tools-btns">
+                <Button small onClick={() => jump(run.stage, run.wave - 10)}>-10</Button>
+                <Button small onClick={() => jump(run.stage, run.wave - 1)}>-1</Button>
+                <Button small onClick={() => jump(run.stage, run.wave + 1)}>+1</Button>
+                <Button small onClick={() => jump(run.stage, run.wave + 10)}>+10</Button>
+              </span>
+            </div>
+            <div className="tools-line">
+              <span>Jump to</span>
+              <span className="tools-btns">
+                <Button small onClick={() => jump(run.stage, BALANCE.wave.eliteEvery)}>Elite</Button>
+                <Button small onClick={() => jump(run.stage, BALANCE.wave.midbossAt)}>Warlord</Button>
+                <Button small onClick={() => jump(run.stage, BALANCE.wave.bossAt)}>Boss</Button>
+              </span>
+            </div>
+          </div>
+          <div className="tools-btns" style={{ marginTop: 18 }}>
+            <Button small onClick={() => g().addCurrency('gold', 10000)}>
+              <Icon name="gold" scale={2} /> +10K
+            </Button>
+            <Button small onClick={() => g().addCurrency('starstones', 50)}>
+              <Icon name="starstone" scale={2} /> +50
+            </Button>
+          </div>
+        </section>
+      </div>
+    </Modal>
+  );
+}

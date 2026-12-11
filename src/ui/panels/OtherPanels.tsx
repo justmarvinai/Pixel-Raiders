@@ -1,0 +1,65 @@
+import { BALANCE } from '@/data/balance';
+import { CHAMPION_BY_ID } from '@/data/champions';
+import { FEATURES } from '@/data/features';
+import { fmt, fmtDuration } from '@/game/format';
+import { useGame } from '@/game/store';
+import { Button, Icon } from '../kit';
+import { closeModal } from '../uiStore';
+import { Modal } from './Modal';
+
+export function LockedPanel({ feature }: { feature: string }) {
+  const f = FEATURES.find((x) => x.id === feature);
+  if (!f) return null;
+  return (
+    <Modal title={f.name} width={760}>
+      <div className="locked">
+        <Icon name={f.icon} scale={5} />
+        <div>
+          <p>{f.desc}</p>
+          <p className="gold-text">
+            <Icon name="lock" scale={2} /> Arrives with Milestone {f.milestone}.
+          </p>
+        </div>
+      </div>
+      <div className="modal-actions">
+        <Button onClick={closeModal}>Back to battle</Button>
+      </div>
+    </Modal>
+  );
+}
+
+export function AwayPanel() {
+  const away = useGame((s) => s.away);
+  const dismiss = useGame((s) => s.dismissAway);
+  if (!away) return null;
+  const ups = Object.entries(away.heroLevels);
+  return (
+    <Modal title="While you were away" width={820} onClose={dismiss}>
+      <p>
+        Your squad kept training for <b className="gold-text">{fmtDuration(Math.min(away.seconds, BALANCE.offline.capHours * 3600))}</b>
+        {away.capped ? ` (the most that counts is ${BALANCE.offline.capHours} hours)` : ''}.
+      </p>
+      <div className="away-rewards">
+        <div className="away-reward f-inset">
+          <Icon name="gold" scale={4} />
+          <span>+{fmt(away.gold)}</span>
+        </div>
+        <div className="away-reward f-inset">
+          <Icon name="xp" scale={4} />
+          <span>+{fmt(away.heroXp)} each</span>
+        </div>
+      </div>
+      {(ups.length > 0 || away.playerLevels > 0) && (
+        <p className="dim">
+          {ups.map(([id, n]) => `${CHAMPION_BY_ID[id]?.name ?? id} +${n} Lv`).join(' · ')}
+          {away.playerLevels > 0 ? `${ups.length ? ' · ' : ''}Player +${away.playerLevels} Lv` : ''}
+        </p>
+      )}
+      <div className="modal-actions">
+        <Button kind="blue" onClick={dismiss}>
+          Collect
+        </Button>
+      </div>
+    </Modal>
+  );
+}
