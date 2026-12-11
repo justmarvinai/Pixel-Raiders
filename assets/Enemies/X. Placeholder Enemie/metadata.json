@@ -1,0 +1,36 @@
+{
+  "group_id": "68e2b6e0-982a-4a48-b90e-75e39e88b179",
+  "states": [
+    {
+      "character": {
+        "id": "f6a10cc1-8647-43ef-ba9a-21a7dc4b277b",
+        "name": "Idle",
+        "prompt": "A sinister armored figure in a hunched combat stance, battered dark iron plates with small glowing red eyes, a faint red core in the chest, holding a chipped cleaver, torn grey waist cloth, sharp silhouette.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-11T14:23:38.539732+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-11T14:58:51.857510"
+}

@@ -1,0 +1,36 @@
+{
+  "group_id": "fb340ab7-d431-42a8-be86-dad26fb3071f",
+  "states": [
+    {
+      "character": {
+        "id": "d65cb6c7-fa98-4f4b-8fcd-bec54e418314",
+        "name": "Idle",
+        "prompt": "A majestic fallen solar goddess wearing elegant ivory and gold ceremonial battle armor decorated with radiant sun symbols. Long flowing crimson hair resembling controlled flames, glowing golden eyes, and a fractured circular sun halo floating behind her head. Her shoulder armor resembles sculpted golden sun rays, while a deep red ceremonial cloth hangs from her waist. She wields a long golden spear crowned with a small burning sun held between curved metallic blades. One arm is covered in divine golden armor while the other reveals glowing celestial markings. Regal and intimidating appearance. Standing calmly in a balanced combat-ready idle pose, holding her spear with relaxed authority. Full-body, high-quality dark fantasy RPG pixel art, crisp pixel clusters, strong contrast, isolated character.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-11T14:28:12.780990+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-11T15:02:14.436173"
+}

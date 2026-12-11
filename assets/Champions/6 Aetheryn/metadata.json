@@ -1,0 +1,36 @@
+{
+  "group_id": "c57fc2db-1089-4ef4-86c9-ed6e06292138",
+  "states": [
+    {
+      "character": {
+        "id": "7d2667dc-d2fc-470b-b7bd-7c823e7be09d",
+        "name": "Idle",
+        "prompt": "A slender celestial figure in layered white robes and gold armor, wearing a smooth mask with a single cyan eye, holding an ornate staff with a glowing hourglass, standing in a composed combat-ready stance.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-11T14:36:32.443975+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-11T15:04:57.193958"
+}

@@ -1,0 +1,36 @@
+{
+  "group_id": "58a805c1-8748-42a9-a25a-e0de39f20d63",
+  "states": [
+    {
+      "character": {
+        "id": "1ed8d53b-441c-4a68-aa6a-7784495ff3d5",
+        "name": "Idle",
+        "prompt": "Massive muscular dragon blacksmith, dark basalt scales, horned reptilian head, glowing orange eyes, heavy blackened bronze armor, chest furnace with molten energy, iron ribs, heavy chains on forearms, dragon skull shoulder pauldron, holding a heavy rectangular forge hammer, thick reptilian tail, wide heavy combat stance, side view.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-11T14:30:00.672919+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-11T15:02:44.874415"
+}

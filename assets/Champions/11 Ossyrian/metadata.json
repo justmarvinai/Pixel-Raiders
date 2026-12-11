@@ -1,0 +1,36 @@
+{
+  "group_id": "91eb7bf9-9218-4a0d-8965-89077f64f5fc",
+  "states": [
+    {
+      "character": {
+        "id": "4cf0efb0-d17d-41e9-9ad0-41abc0fe2c06",
+        "name": "Idle",
+        "prompt": "An undead pharaoh with a skeletal body, weathered bandages, black and gold jackal crown, glowing green eyes, gold chest armor, and a ceremonial crook staff, standing in a regal idle pose.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-11T14:54:06.546236+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-11T15:09:16.155823"
+}

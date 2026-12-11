@@ -1,0 +1,36 @@
+{
+  "group_id": "d4a5f1a3-82c0-4280-8c3a-8e0080127789",
+  "states": [
+    {
+      "character": {
+        "id": "9f257460-f6de-4011-869b-9f23b202f701",
+        "name": "Idle",
+        "prompt": "A tall, angular executioner in jagged black armor, sharp crown helmet with two glowing purple eyes, chest featuring a dark hole, holding a large crescent blade, grounded combat stance, black outline.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-11T14:25:52.098205+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-11T15:00:57.525088"
+}

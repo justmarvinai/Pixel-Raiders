@@ -1,0 +1,36 @@
+{
+  "group_id": "a3227bac-394b-445b-9624-ddb3e655415a",
+  "states": [
+    {
+      "character": {
+        "id": "d50b2255-1d4c-46e8-8b69-f2efecbb2918",
+        "name": "Idle",
+        "prompt": "An angular automaton with ivory ceramic plates and gunmetal machinery, faceless helmet with a single glowing red eye, chest-mounted red reactor, integrated rail cannon arm and claw hand, compact back fins, heavy reinforced legs, combat-ready stance.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-11T14:57:04.424996+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-11T15:09:41.088546"
+}

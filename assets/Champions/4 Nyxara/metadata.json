@@ -1,0 +1,36 @@
+{
+  "group_id": "cfc6a317-2c2d-4ee6-abce-4a21e427639f",
+  "states": [
+    {
+      "character": {
+        "id": "f3655035-c3c2-42a9-a1cf-47cb06b5aff7",
+        "name": "Idle",
+        "prompt": "A silver-skinned female assassin with long white hair in a high ponytail, wearing midnight-blue leather armor with crescent-shaped silver plates, a dark face mask, and a split cloak. She holds two glowing moonstone daggers in a low, crouched combat stance.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-11T14:31:54.170228+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-11T15:03:59.258158"
+}

@@ -1,0 +1,36 @@
+{
+  "group_id": "c7f9e169-d556-46b9-b0d9-de1250d2f4a3",
+  "states": [
+    {
+      "character": {
+        "id": "2265dceb-593c-4f34-8ef9-acebd9c897a8",
+        "name": "Idle",
+        "prompt": "A powerful demon with charcoal skin and jagged amethyst crystal growths, asymmetrical horned head, one massive crystalline claw, one armored arm, glowing magenta eyes, aggressive combat-ready idle pose.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-11T14:40:00.445738+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-11T15:06:27.756345"
+}
