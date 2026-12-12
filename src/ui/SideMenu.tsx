@@ -9,7 +9,7 @@ const WINDOWS: Record<string, WindowId> = { heroes: 'heroes', summon: 'summon' }
 export function SideMenu() {
   const open = useUi((s) => s.window);
   return (
-    <nav className="sidemenu f-panel">
+    <nav className="sidemenu f-rail">
       <div className="sidemenu-items">
         {FEATURES.map((f) => {
           const locked = f.milestone > CURRENT_MILESTONE;

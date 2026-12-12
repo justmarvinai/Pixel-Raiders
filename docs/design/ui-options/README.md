@@ -1,7 +1,8 @@
 # UI style options
 
-**Chosen: B — Glass & Ember** (after Milestone 2). It is applied to every screen
-at the start of Milestone 3.
+**Chosen: B — Glass & Ember** (after Milestone 2), and applied to every screen in
+Milestone 3. The rules now live in `docs/ART_DIRECTION.md` §2; this folder is the
+record of the choice.
 
 Three directions for the game's interface, to choose from. Every screenshot is the
 real game running with that style switched on, at 1920×1080, in the same battle
@@ -76,7 +77,7 @@ titles" and I will build that.
 
 ## Where the styles live
 
-The three styles are not part of the game yet. Their code and generated frames
-are kept in `skins.patch` in this folder (made against the Milestone 1 build).
-Once you have chosen, the chosen style is rebuilt on the current game and
-extended to the newer screens (Heroes, Summon, prologue, main menu).
+The code and generated frames of all three proposals are kept in `skins.patch` in
+this folder (made against the Milestone 1 build). B is now the game's only style:
+its frames are drawn by `tools/art/ui/frames.ts` and its colours are the variables
+in `src/ui/styles/base.css`.

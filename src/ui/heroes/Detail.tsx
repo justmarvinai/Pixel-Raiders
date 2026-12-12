@@ -199,7 +199,7 @@ function Pips({ skill, done, fresh }: { skill: SkillDef; done: number; fresh: nu
         <>
           <b>Upgrades {done} / {steps.length}</b>
           {steps.map((s, i) => (
-            <p key={i} className={i < done ? 'gold-text' : 'dim'}>
+            <p key={i} className={i < done ? 'accent-text' : 'dim'}>
               {i < done ? '+ ' : '· '}
               {s.label}
             </p>
@@ -341,7 +341,7 @@ export function Detail({ id, fx, onFx }: { id: string; fx: Fx | null; onFx: (kin
 
       <div className="hz-skills f-inset">
         <div className="hz-skills-head">
-          <span className="gold-text">Skills</span>
+          <span className="accent-text">Skills</span>
           <span className="hz-tomes">
             {TOME_ORDER.map((t) => (
               <Purse key={t} id={t} />

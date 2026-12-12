@@ -152,7 +152,7 @@ export function StarterScreen() {
               <span>You also start with</span>
               <Cost cost={STARTER_GIFT} sign="x" />
             </div>
-            <Button kind="blue" className="starter-go" data-tut="starter-go" onClick={begin}>
+            <Button className="starter-go" data-tut="starter-go" onClick={begin}>
               March with {chosen.name}
             </Button>
           </>

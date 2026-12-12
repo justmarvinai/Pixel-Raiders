@@ -5,21 +5,23 @@ These rules apply to everything drawn in code and every animation.
 
 ## 1. Look
 
-- **Dark fantasy storybook.** Deep navy and ink backgrounds, warm gold trim,
-  parchment text, saturated accents reserved for rarity, affinities and damage.
+- **Smoked glass over a dark-fantasy world.** The interface is near-black glass
+  with thin cool-blue lines; ember orange marks what the player acts on.
+  Saturated colour is reserved for rarity, affinities and damage, and the world
+  itself (backdrops, champions, effects) carries the rest.
 - **Chunky sprites over finer backdrops.** Champions are 32×32 sprites shown
   large (about 6× at 1080p). Backdrops use a finer pixel (about 3×) so they sit
   behind the action, as in the battle-screen reference.
-- **64×64 sprites stand the same height.** A 64px sprite (the Placeholder
-  Champion, to judge whether future art moves to 64px) is drawn at about 3×, so
-  it occupies the same space as a 32px champion with twice the detail. In
-  cards and portraits it is drawn at a whole-number scale, centred, and
-  cropped towards the head if it does not fit. Never scale a sprite by a
-  fraction.
-- **One placeholder, many champions.** The 28 champions without art share the
-  Placeholder Champion and are told apart by a per-champion tint (multiply),
-  light enough that the sprite's shading survives. Real art replaces the tint
-  one champion at a time.
+- **32×32 for every unit.** Champions and enemies are 32×32 (the owner's
+  choice). In cards and portraits a sprite is drawn at a whole-number scale,
+  centred, and cropped towards the head if it does not fit. Never scale a
+  sprite by a fraction. (The pipeline still accepts 64×64 art, drawn at half
+  the scale so it stands the same height, should that ever return.)
+- **One placeholder, many champions.** Champions without art yet (11 of 41)
+  share Flint's sprite, the placeholder model, and are told apart by a
+  per-champion tint (multiply), light enough that the sprite's shading
+  survives. Real art replaces the tint one champion at a time
+  (`docs/CONTENT.md`, "New champion art").
 - **Supplied art is the star.** Champion sprites, gear icons and the VFX
   library carry the colour. UI chrome stays restrained so they pop.
 
@@ -27,20 +29,21 @@ These rules apply to everything drawn in code and every animation.
 
 | Use | Colours |
 |---|---|
-| Ink / deepest | `#0b0d1a` `#12152b` |
-| Panel | `#1b2040` `#262d57` `#34407a` |
-| Gold trim | `#7a4a1a` `#c8892a` `#f2c14e` `#fff0b0` |
-| Parchment text | `#f4e9d0`, dim `#b9b2a0` |
+| Ink / deepest | `#05070c` `#0b0e16` |
+| Glass slab, lines | `#121621` `#1a1f2d`, lines `#2a3245` `#465170` |
+| Glass light: structure, headings, information | `#12384a` `#3b8fae` `#7fe3ff` `#e2fbff` |
+| Ember: actions, the current selection, progress | `#4d200d` `#c4581c` `#ff9438` `#ffe0b0` |
+| Text | `#dfe7f2`, dim `#7f8aa3` |
 | Positive / heal | `#3ecf6e` |
 | Danger / damage | `#e5484d` |
 | Info / mana | `#4fb3ff` |
 
 | Rarity | Colour |
 |---|---|
-| Common | `#9aa3b2` |
-| Rare | `#4f9dff` |
-| Epic | `#b266ff` |
-| Legendary | `#ffc640` |
+| Common | `#c9d0dc` |
+| Rare | `#6bb8ff` |
+| Epic | `#c79bff` |
+| Legendary | `#ffc857` |
 | Awakened (blue star) | `#4fe0ff` |
 
 | Affinity | Colour | Icon |
@@ -97,24 +100,36 @@ Element colours remain for skill tiles and effects only (cosmetic):
 
 ## 2. UI
 
-The owner chose **B — Glass & Ember** from the three proposals in
-`docs/design/ui-options/` (README there, `b-*.png`, and the working style in
-`skins.patch`): near-black smoked-glass panels with thin cool-blue corner
-brackets, ember orange only for what the player acts on, hero cards lit along
-the top edge in their rarity colour, the stage name and wave tracker floating
-on the battlefield, and spaced capitals for titles (blackletter stays on the
-logo and skill call-outs). It is applied to every screen at the start of
-Milestone 3; until then the rules below describe the current look.
+The style is **B — Glass & Ember**, chosen by the owner from the three
+proposals in `docs/design/ui-options/` (`b-*.png`) and applied to every screen
+in Milestone 3. Frames are drawn by `tools/art/ui/frames.ts`; colours are the
+CSS variables at the top of `src/ui/styles/base.css`.
 
-- Frames are 9-slice pixel panels: dark fill, gold bevel, cut corners, small
-  rivet/ornament details on primary windows.
-- Buttons have four states (idle, hover, pressed, disabled) and physically
-  depress by one art pixel.
-- Type: **Jacquard 24** (blackletter pixel face) for titles and banners,
-  **Jersey 10** for all other text and numbers. Both are pixel fonts and are
-  only used at whole multiples of their pixel grid (Jersey 10 at 20/30/40 px,
-  Jacquard 24 at 48/72/96 px) so glyph edges stay sharp. Fonts are bundled
-  (no CDN).
+- **Glass, not plaques.** Windows are near-black, slightly see-through slabs
+  (the fight stays visible behind them) with thin luminous corner brackets.
+  Boxes inside them are flatter still: an inset field, or four dim corner
+  ticks (`well`) when a group needs no box at all.
+- **Ember means "act here".** Ember orange is kept for the main button, the
+  open menu row, the selected speed, the current selection (card outline,
+  filter chip, tutorial ring) and progress (wave bar, training bar). Cool glass
+  light is for structure, headings and information. Blue buttons are for
+  secondary actions, red for destructive ones.
+- **Rarity lights the card.** Champion cards have no box, only a top edge lit
+  in the rarity colour; Epic also lights the bottom-right cut and Legendary the
+  left edge.
+- **The battlefield is the stage.** The stage name and wave tracker float on
+  the field without a plate; HUD boxes on the field (`hud`) are more
+  transparent than windows. The top bar, side menu and hero bar are flat dark
+  chrome (`topbar`, `rail`, `tray`).
+- Buttons are outlined slabs with two cut corners and four states: idle (dark,
+  dim outline), hover (lit outline, tinted fill), pressed (solid light, dark
+  text), disabled (grey).
+- Type: **Jersey 10** for all text; titles are spaced capitals (uppercase,
+  3–8px letter spacing). **Jacquard 24** (blackletter) stays only on skill
+  call-outs and the champion name in a summon reveal; the logo is its own art.
+  Both are pixel fonts and are only used at whole multiples of their pixel grid
+  (Jersey 10 at 20/30/40/50/60 px, Jacquard 24 at 48/72/96 px) so glyph edges
+  stay sharp. Fonts are bundled (no CDN).
 - Every currency, stat, affinity, role and status has its own pixel icon.
 - Rarity is always shown by frame colour *and* a second cue (stars, label).
 - No browser defaults visible anywhere: custom cursor, custom scrollbars,

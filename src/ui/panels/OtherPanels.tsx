@@ -15,7 +15,7 @@ export function LockedPanel({ feature }: { feature: string }) {
         <Icon name={f.icon} scale={5} />
         <div>
           <p>{f.desc}</p>
-          <p className="gold-text">
+          <p className="accent-text">
             <Icon name="lock" scale={2} /> Arrives with Milestone {f.milestone}.
           </p>
         </div>
@@ -35,7 +35,7 @@ export function AwayPanel() {
   return (
     <Modal title="While you were away" width={820} onClose={dismiss}>
       <p>
-        You were gone for <b className="gold-text">{fmtDuration(away.seconds)}</b>. The camp kept a little of the march going: <b>{pct(away.rate)}</b> of what the squad earns in battle
+        You were gone for <b className="accent-text">{fmtDuration(away.seconds)}</b>. The camp kept a little of the march going: <b>{pct(away.rate)}</b> of what the squad earns in battle
         {away.capped ? `, for the first ${fmtDuration(away.capSeconds)}` : ''}.
       </p>
       <div className="away-rewards">

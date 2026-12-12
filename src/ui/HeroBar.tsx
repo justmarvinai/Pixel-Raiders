@@ -179,7 +179,7 @@ function Controls() {
   const fastest = useGame((s) => maxSpeed(s));
   const paused = useHud((s) => s.paused);
   return (
-    <div className="controls f-inset" data-tut="controls">
+    <div className="controls f-well" data-tut="controls">
       <div className="speed-row">
         {BALANCE.speeds.map(({ speed: sp, stage }) => {
           const locked = sp > fastest;
@@ -193,7 +193,7 @@ function Controls() {
         })}
       </div>
       <Tip tip="Pause or resume the battle (Space)" block>
-        <Button kind={paused ? 'blue' : 'gold'} className="pause-btn" onClick={() => live.director?.setPaused(!paused)}>
+        <Button kind={paused ? 'blue' : 'ember'} className="pause-btn" onClick={() => live.director?.setPaused(!paused)}>
           <Icon name={paused ? 'play' : 'pause'} scale={2} /> {paused ? 'Resume' : 'Pause'}
         </Button>
       </Tip>
@@ -210,7 +210,7 @@ export function HeroBar() {
   const heroes = useGame((s) => s.heroes);
   const strongest = team.reduce((best, id) => Math.max(best, championPower(CHAMPION_BY_ID[id], heroes[id])), 0);
   return (
-    <footer className="herobar f-panel" data-tut="squad">
+    <footer className="herobar f-tray" data-tut="squad">
       <Tip
         tip={
           <>
@@ -220,7 +220,7 @@ export function HeroBar() {
           </>
         }
       >
-        <div className="squad-block f-inset">
+        <div className="squad-block f-well">
           <Icon name="menu_heroes" scale={2} />
           <div className="squad-title">Squad</div>
           <div className="squad-count">

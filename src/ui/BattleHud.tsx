@@ -121,7 +121,7 @@ function RewardsBox() {
         </>
       }
     >
-      <div className="rewards-box f-panel_plain">
+      <div className="rewards-box f-hud">
         <Icon name="chest" scale={3} />
         <div className="rewards-lines">
           <div>
@@ -150,7 +150,7 @@ function TrainingBox() {
   const progress = target > run.powerAtDefeat ? (power - run.powerAtDefeat) / (target - run.powerAtDefeat) : 1;
   const roundsLeft = Math.max(0, t.autoRetryRounds - run.trainingRound);
   return (
-    <div className="training-box f-panel_plain">
+    <div className="training-box f-hud">
       <div className="training-head">
         <Icon name="target" scale={2} />
         <span>Training Grounds</span>
@@ -174,7 +174,7 @@ function TrainingBox() {
           </span>
           <small>{run.autoRetry ? `or ${roundsLeft} more round${roundsLeft === 1 ? '' : 's'}` : 'auto-retry off'}</small>
         </div>
-        <Bar value={progress} color="#f2c14e" height={12} />
+        <Bar value={progress} color="var(--ember3)" height={12} />
       </Tip>
       <div className="training-actions">
         <Button kind="blue" onClick={() => live.director?.retry()}>

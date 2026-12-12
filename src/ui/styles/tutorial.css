@@ -7,12 +7,12 @@
 }
 .tut-ring {
   position: absolute;
-  border: 3px solid var(--gold3);
-  box-shadow: 0 0 0 3px #000, 0 0 24px 6px #f2c14e88, inset 0 0 18px #f2c14e44;
+  border: 3px solid var(--ember3);
+  box-shadow: 0 0 0 3px #000, 0 0 24px 6px #ff943888, inset 0 0 18px #ff943844;
   animation: tut-pulse 1s steps(4) infinite;
 }
 @keyframes tut-pulse {
-  50% { transform: scale(1.015); box-shadow: 0 0 0 3px #000, 0 0 34px 12px #f2c14ecc, inset 0 0 24px #f2c14e77; }
+  50% { transform: scale(1.015); box-shadow: 0 0 0 3px #000, 0 0 34px 12px #ff9438cc, inset 0 0 24px #ff943877; }
 }
 .tut-bubble {
   position: absolute;
@@ -26,17 +26,18 @@
   to { opacity: 1; transform: translateY(0); }
 }
 .tut-title {
-  font-family: 'Jacquard 24', serif;
-  font-size: 44px;
-  line-height: 46px;
-  color: var(--gold3);
-  text-shadow: 0 3px 0 #000;
+  margin-top: 6px;
+  font-size: 30px;
+  line-height: 36px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--accent3);
 }
 .tut-bubble p {
   margin: 6px 0 12px;
   font-size: 28px;
   line-height: 32px;
-  color: var(--parch);
+  color: var(--text);
 }
 .tut-actions {
   display: flex;
@@ -55,14 +56,14 @@
   text-decoration: underline;
 }
 .tut-skip:hover {
-  color: var(--parch);
+  color: var(--text);
 }
 .tut-wait {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   font-size: 26px;
-  color: var(--gold3);
+  color: var(--accent3);
   animation: intro-blink 1s steps(2) infinite;
 }
 .tut-count {

@@ -3,7 +3,7 @@
 /* ---------------------------------------------------------- battlefield */
 .battle-canvas {
   position: fixed;
-  background: #0b0d1a;
+  background: var(--ink);
   overflow: hidden;
 }
 
@@ -20,9 +20,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none !important;
-  box-shadow:
-    inset 0 0 0 3px var(--ink),
-    inset 0 0 160px rgba(5, 6, 15, 0.4);
+  box-shadow: inset 0 0 160px rgba(3, 4, 6, 0.45);
 }
 
 .stage-banner {
@@ -39,7 +37,7 @@
 .stage-title {
   height: 66px;
   min-width: 560px;
-  padding: 0 12px;
+  padding: 0 12px 9px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -48,29 +46,34 @@
 }
 
 .stage-num {
-  color: var(--gold3);
+  color: var(--accent3);
+  letter-spacing: 3px;
+  text-transform: uppercase;
   text-shadow: 3px 3px 0 var(--ink);
 }
 
 .stage-name {
-  font-family: 'Jacquard 24', serif;
-  font-size: 48px;
-  line-height: 48px;
-  color: var(--parch);
-  text-shadow: 2px 2px 0 var(--ink);
+  font-size: 40px;
+  line-height: 40px;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: #f2f7ff;
+  text-shadow: 3px 3px 0 var(--ink);
 }
 
+/* The wave tracker floats on the field: no box, outlined text. */
 .wave-track {
   width: 520px;
-  padding: 3px 12px 9px;
-  background: rgba(11, 13, 26, 0.78);
-  border: 3px solid var(--ink);
-  box-shadow: inset 0 0 0 3px rgba(52, 64, 122, 0.8);
+  padding: 0 12px 9px;
 }
 
 .wave-label {
   text-align: center;
-  text-shadow: 3px 3px 0 var(--ink);
+  text-shadow:
+    3px 3px 0 var(--ink),
+    -3px 0 0 var(--ink),
+    0 -3px 0 var(--ink),
+    3px 0 0 var(--ink);
 }
 
 .wave-track.is-training .wave-label {
@@ -79,10 +82,10 @@
 
 .wave-bar {
   position: relative;
-  height: 15px;
+  height: 9px;
   margin: 6px 18px 3px;
   background: var(--ink);
-  box-shadow: 0 0 0 3px var(--panel3);
+  box-shadow: 0 0 0 3px var(--ink);
 }
 
 .wave-fill {
@@ -90,15 +93,13 @@
   left: 0;
   top: 0;
   bottom: 0;
-  background: var(--gold3);
-  box-shadow:
-    inset 0 3px 0 var(--gold4),
-    inset 0 -3px 0 var(--gold2);
+  background: var(--ember3);
+  box-shadow: inset 0 3px 0 var(--ember4);
 }
 
 .wave-mark {
   position: absolute;
-  top: 3px;
+  top: 0;
   width: 3px;
   height: 9px;
   margin-left: -1px;
@@ -106,7 +107,7 @@
 }
 
 .wave-mark.is-done {
-  background: var(--gold1);
+  background: var(--ember1);
 }
 
 .wave-mark.is-boss {
@@ -115,7 +116,7 @@
 
 .wave-skull {
   position: absolute;
-  top: -9px;
+  top: -12px;
   margin-left: -16px;
   line-height: 0;
   filter: drop-shadow(0 3px 0 var(--ink));
@@ -135,11 +136,16 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  font-family: 'Jacquard 24', serif;
-  font-size: 48px;
+  font-size: 40px;
   line-height: 48px;
+  letter-spacing: 6px;
+  text-transform: uppercase;
   color: #ffb36a;
-  text-shadow: 2px 2px 0 var(--ink), 4px 4px 0 rgba(11, 13, 26, 0.6);
+  text-shadow:
+    3px 3px 0 var(--ink),
+    -3px 0 0 var(--ink),
+    0 -3px 0 var(--ink),
+    3px 0 0 var(--ink);
 }
 
 .boss-hp {
@@ -194,7 +200,7 @@
   align-items: center;
   gap: 9px;
   margin-top: -6px;
-  color: var(--gold3);
+  color: var(--accent3);
   text-shadow: 3px 3px 0 var(--ink);
 }
 
@@ -236,7 +242,7 @@
   gap: 9px;
   padding: 0 9px;
   white-space: nowrap;
-  color: var(--gold4);
+  color: var(--accent4);
   pointer-events: none !important;
 }
 
@@ -245,11 +251,12 @@
   left: 50%;
   top: 44%;
   transform: translate(-50%, -50%);
-  font-family: 'Jacquard 24', serif;
-  font-size: 144px;
-  line-height: 144px;
-  color: var(--gold4);
-  text-shadow: 6px 6px 0 var(--ink), 12px 12px 0 rgba(11, 13, 26, 0.5);
+  font-size: 120px;
+  line-height: 120px;
+  letter-spacing: 18px;
+  text-transform: uppercase;
+  color: var(--accent4);
+  text-shadow: 6px 6px 0 var(--ink), 12px 12px 0 rgba(3, 4, 8, 0.5);
   pointer-events: none !important;
 }
 
@@ -301,11 +308,10 @@
   justify-content: space-between;
   align-items: baseline;
   margin-bottom: 3px;
-  text-shadow: 3px 3px 0 var(--ink);
 }
 
 .player-level {
-  color: var(--parch);
+  color: var(--text);
 }
 
 .currencies {
@@ -330,7 +336,6 @@
 .currency-value {
   flex: 1;
   text-align: right;
-  text-shadow: 3px 3px 0 var(--ink);
 }
 
 .topbar-actions {
@@ -350,12 +355,12 @@
 }
 
 .sidemenu-items {
-  margin: -15px -21px 0;
+  margin: -21px -30px 0 -33px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
 }
 
+/* Menu rows: no box. The open one gets the ember bar (frame tab_active). */
 .menu-item {
   position: relative;
   width: 100%;
@@ -363,19 +368,18 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 0;
+  padding: 0 0 0 15px;
   text-align: left;
-  color: var(--parch);
-  text-shadow: 3px 3px 0 var(--ink);
+  color: #a3aec2;
   white-space: nowrap;
 }
 
 .menu-item:hover {
-  filter: brightness(1.25);
+  background: var(--panel);
 }
 
 .menu-item.is-locked {
-  color: #6c7498;
+  color: #4f586c;
 }
 
 .menu-icon {
@@ -389,7 +393,7 @@
 }
 
 .menu-item.f-tab_active {
-  color: var(--gold4);
+  color: var(--ember4);
 }
 
 .menu-lock {
@@ -405,7 +409,7 @@
   bottom: -18px;
   text-align: center;
   font-size: 20px;
-  color: #6c7498;
+  color: #4f586c;
 }
 
 /* ----------------------------------------------------------- hero bar */
@@ -441,15 +445,14 @@
 }
 
 .squad-title {
-  color: var(--gold3);
-  text-shadow: 3px 3px 0 var(--ink);
+  color: var(--accent3);
 }
 
 .squad-power {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--gold4);
+  color: var(--accent4);
 }
 
 .hero-cards {
@@ -488,7 +491,7 @@
 .hero-card.is-empty {
   align-items: center;
   justify-content: center;
-  color: #6c7498;
+  color: #4f586c;
 }
 
 .hero-top {
@@ -502,8 +505,8 @@
   width: 84px;
   height: 84px;
   overflow: hidden;
-  background: linear-gradient(#2b3566, #141833);
-  border: 3px solid var(--ink);
+  background: linear-gradient(#222838, #0c0e14);
+  border: 3px solid var(--panel3);
 }
 
 .hero-portrait img {
@@ -526,7 +529,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(11, 13, 26, 0.55);
+  background: rgba(5, 7, 12, 0.55);
 }
 
 .hero-info {
@@ -541,7 +544,6 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: clip;
-  text-shadow: 3px 3px 0 var(--ink);
   line-height: 24px;
 }
 
@@ -643,8 +645,8 @@
 
 .hero-slot {
   position: absolute;
-  right: -18px;
-  top: -21px;
+  right: -9px;
+  top: -9px;
   margin: 0 !important;
   font-size: 20px;
   line-height: 20px;
@@ -721,7 +723,7 @@
 .setting-value {
   width: 48px;
   text-align: right;
-  color: var(--gold4);
+  color: var(--accent4);
 }
 
 .settings-buttons {
@@ -772,7 +774,7 @@
 }
 
 .roster-card.is-selected {
-  outline: 3px solid var(--gold4);
+  outline: 3px solid var(--ember3);
   outline-offset: 0;
 }
 
@@ -787,7 +789,7 @@
   align-items: center;
   gap: 6px;
   font-size: 20px;
-  color: var(--parch);
+  color: var(--text);
 }
 
 .roster-slot {
@@ -797,7 +799,7 @@
   width: 30px;
   height: 30px;
   margin: 0 !important;
-  background: var(--gold3);
+  background: var(--ember3);
   color: var(--ink);
   border: 3px solid var(--ink);
   line-height: 22px;
@@ -846,7 +848,7 @@
   justify-content: center;
   gap: 15px;
   font-size: 40px;
-  color: var(--gold4);
+  color: var(--accent4);
 }
 
 /* ------------------------------------------------------------------- toasts */

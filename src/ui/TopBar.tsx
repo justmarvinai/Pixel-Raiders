@@ -39,7 +39,7 @@ export function TopBar() {
   };
 
   return (
-    <header className="topbar f-panel_plain">
+    <header className="topbar f-topbar">
       <Tip
         tip={
           <>
@@ -50,12 +50,12 @@ export function TopBar() {
         }
       >
         <div className="player">
-          <div className="player-badge f-inset">
+          <div className="player-badge f-chip">
             <Icon name="power" scale={3} />
           </div>
           <div className="player-info">
             <div className="player-line">
-              <span className="gold-text">{player.name}</span>
+              <span className="accent-text">{player.name}</span>
               <span className="player-level">Lv {player.level}</span>
             </div>
             <Bar value={capped ? 1 : player.xp / need} color="#4fb8ff" height={15} className="xp-bar" />
@@ -77,7 +77,7 @@ export function TopBar() {
                 </>
               }
             >
-              <div className="currency f-inset">
+              <div className="currency f-chip">
                 <Icon name={c.icon} scale={3} />
                 <span key={currencies[id]} className="currency-value pop">
                   {fmt(currencies[id])}

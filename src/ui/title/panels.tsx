@@ -42,7 +42,7 @@ export function NewGameConfirm({ name, where, onCancel, onConfirm }: { name: str
     <Modal title="New Game" width={760} onClose={onCancel}>
       <div className="tt-confirm">
         <p>
-          Starting over erases the journey of <span className="gold-text">Commander {name}</span> ({where}).
+          Starting over erases the journey of <span className="accent-text">Commander {name}</span> ({where}).
         </p>
         <p className="dim">Every champion, shard and upgrade is lost. This cannot be undone.</p>
         <div className="modal-actions">
