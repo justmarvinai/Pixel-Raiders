@@ -74,6 +74,8 @@ function newAccount(starter: string): Account {
     currencies: Object.fromEntries(Object.keys(CURRENCIES).map((id) => [id, 0])) as Record<CurrencyId, number>,
     heroes: { [starter]: freshHero(starter) },
     pity: { stone: 0, arcane: 0, astral: 0, mythic: 0 },
+    gear: [],
+    gearSeq: 0,
   };
   addCurrencies(acc, STARTER_GIFT);
   return acc;

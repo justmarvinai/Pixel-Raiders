@@ -13,7 +13,9 @@ export function useAccount(): Account {
   const currencies = useGame((s) => s.currencies);
   const heroes = useGame((s) => s.heroes);
   const pity = useGame((s) => s.pity);
-  return useMemo(() => ({ player, currencies, heroes, pity }), [player, currencies, heroes, pity]);
+  const gear = useGame((s) => s.gear);
+  const gearSeq = useGame((s) => s.gearSeq);
+  return useMemo(() => ({ player, currencies, heroes, pity, gear, gearSeq }), [player, currencies, heroes, pity, gear, gearSeq]);
 }
 
 /** A currency counter with an explaining tooltip. */

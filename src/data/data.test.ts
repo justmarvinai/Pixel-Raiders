@@ -6,6 +6,7 @@ import { ENEMIES } from './enemies';
 import { CURRENCIES } from './currencies';
 import { FEATURES } from './features';
 import { FX, MUSIC, SFX } from './fx';
+import { GEAR_SETS, GEAR_SLOTS, GEAR_STATS, MAIN_STATS, SET_ORDER, SUB_STATS } from './gear';
 import { STAGES } from './stages';
 import { STARTERS } from './starter';
 import { STATUSES } from './statuses';
@@ -28,7 +29,8 @@ const skills: SkillDef[] = [
   ...CHAMPIONS.flatMap((c) => [c.basic, ...(c.skill ? [c.skill] : [])]),
   ...Object.values(ENEMIES).flatMap((e) => [e.basic, ...(e.skills ?? [])]),
 ];
-const passives: PassiveDef[] = [...CHAMPIONS, ...Object.values(ENEMIES)].flatMap((c) => (c.passive ? [c.passive] : []));
+const passives: PassiveDef[] = [...CHAMPIONS, ...Object.values(ENEMIES), ...Object.values(GEAR_SETS)].flatMap((c) => (c.passive ? [c.passive] : []));
+const gearArt = JSON.parse(fs.readFileSync('public/assets/gear/gear.json', 'utf8')) as Record<string, string[]>;
 
 describe('content data', () => {
   it('skill VFX exist', () => {
@@ -59,8 +61,20 @@ describe('content data', () => {
       ...Object.values(STATUSES).map((s) => s.icon),
       ...Object.values(CURRENCIES).map((c) => c.icon),
       ...FEATURES.map((f) => f.icon),
+      ...Object.values(GEAR_STATS).map((s) => s.icon),
     ];
     expect(ids.filter((id) => !icons.includes(id))).toEqual([]);
+  });
+
+  it('every gear set has art for all six slots', () => {
+    expect(Object.keys(gearArt).sort()).toEqual([...SET_ORDER].sort());
+    for (const set of SET_ORDER) expect([...gearArt[set]].sort()).toEqual([...GEAR_SLOTS].sort());
+    expect(Object.keys(GEAR_SETS).sort()).toEqual([...SET_ORDER].sort());
+  });
+
+  it('gear stats have values where slots and substats need them', () => {
+    for (const slot of GEAR_SLOTS) for (const stat of MAIN_STATS[slot]) expect(GEAR_STATS[stat].main, `${slot} ${stat}`).toBeGreaterThan(0);
+    for (const stat of SUB_STATS) expect(GEAR_STATS[stat].sub, stat).toBeGreaterThan(0);
   });
 
   it('skill ids are unique', () => {

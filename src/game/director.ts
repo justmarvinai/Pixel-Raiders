@@ -1,5 +1,6 @@
 import { BALANCE } from '@/data/balance';
 import type { Drops } from '@/data/currencies';
+import { featureOpen } from '@/data/features';
 import { TRAINING_BACKDROP, stageAt } from '@/data/stages';
 import { Battle, type BattleEvent } from '@/engine/battle';
 import { advance, killGold, retryPowerGain, trainingRewards, waveRewards } from '@/engine/progression';
@@ -186,6 +187,7 @@ export class BattleDirector {
     const rewards = waveRewards(stage, wave);
     const res = g.grant(rewards, team);
     this.announce(rewards.drops, res);
+    this.dropGear(stage, plan);
     g.bump('waves');
     const boss = plan.kind === 'boss' || plan.kind === 'midboss';
     if (boss) {
@@ -200,6 +202,16 @@ export class BattleDirector {
     const run = useGame.getState().run;
     const better = next.stage > run.bestStage || (next.stage === run.bestStage && next.wave > run.bestWave);
     useGame.getState().patchRun({ ...next, ...(better ? { bestStage: next.stage, bestWave: next.wave } : {}) });
+  }
+
+  /** Gear from a cleared wave, once the Inventory is open. */
+  private dropGear(stage: number, plan: WavePlan) {
+    const g = useGame.getState();
+    if (plan.kind === 'training' || !featureOpen('inventory', g.player.level)) return;
+    const drop = g.dropGear(stage, plan.kind);
+    for (const item of drop.kept) hud.gear(item);
+    if (drop.sold.length > 0) hud.toast('gold', `Sold ${drop.sold.length} item${drop.sold.length > 1 ? 's' : ''}: +${drop.gold} Gold`);
+    if (drop.kept.length > 0) hud.tip('gear', g.seeTip('gear'));
   }
 
   private async trainingRoundDone(stage: number, wave: number, team: string[]) {

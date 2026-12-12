@@ -84,4 +84,47 @@ describe('save', () => {
     s.flags.allSpeeds = true;
     expect(maxSpeed(s)).toBe(Math.max(...BALANCE.speeds.map((x) => x.speed)));
   });
+
+  it('keeps valid gear, drops junk and sends orphaned items back to the bag', () => {
+    const base = newSave(1);
+    const good = { id: 4, slot: 'helmet', set: 'warcry', rarity: 'epic', stars: 3, level: 7, awaken: 0, main: 'hp', subs: [{ stat: 'spd', rolls: [101] }, { stat: 'hp', rolls: [90] }], fails: 0, owner: 'bronzebark' };
+    const raw = {
+      ...base,
+      flags: { ...base.flags, started: true },
+      heroes: { bronzebark: freshHero('bronzebark') },
+      team: ['bronzebark'],
+      gear: [
+        good,
+        { ...good, id: 4 },
+        { ...good, id: 5 },
+        { ...good, id: 6, owner: 'ghost', level: 99, stars: 0 },
+        { ...good, id: 7, slot: 'cape' },
+        { ...good, id: 8, set: 'nope' },
+        { ...good, id: 9, main: 'atk' },
+        'junk',
+      ],
+      gearSeq: 2,
+      autoSell: 9,
+    };
+    const s = migrate(JSON.parse(JSON.stringify(raw)), 3);
+    expect(s.gear.map((g) => g.id)).toEqual([4, 5, 6]);
+    expect(s.gear[0]).toMatchObject({ owner: 'bronzebark', subs: [{ stat: 'spd', rolls: [101] }] });
+    // Only one helmet fits on Bronzebark; the ghost's item goes back to the bag with its numbers clamped.
+    expect(s.gear[1].owner).toBeUndefined();
+    expect(s.gear[2]).toMatchObject({ level: 20, stars: 1 });
+    expect(s.gear[2].owner).toBeUndefined();
+    expect(s.gearSeq).toBe(6);
+    expect(s.autoSell).toBe(3);
+  });
+
+  it('gives a save from before gear an empty bag', () => {
+    const base = newSave(1);
+    const raw: Record<string, unknown> = { ...base, v: 3, heroes: { bronzebark: freshHero('bronzebark') }, team: ['bronzebark'] };
+    delete raw.gear;
+    delete raw.gearSeq;
+    const s = migrate(JSON.parse(JSON.stringify(raw)), 3);
+    expect(s.v).toBe(SAVE_VERSION);
+    expect(s.gear).toEqual([]);
+    expect(s.gearSeq).toBe(0);
+  });
 });

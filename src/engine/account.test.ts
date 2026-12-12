@@ -15,6 +15,8 @@ function account(heroes: string[] = []): Account {
     currencies: Object.fromEntries(Object.keys(CURRENCIES).map((id) => [id, 0])) as Record<CurrencyId, number>,
     heroes: Object.fromEntries(heroes.map((id) => [id, freshHero(id)])),
     pity: { stone: 0, arcane: 0, astral: 0, mythic: 0 },
+    gear: [],
+    gearSeq: 0,
   };
 }
 

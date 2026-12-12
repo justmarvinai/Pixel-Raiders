@@ -386,7 +386,7 @@ export class BattleScene implements SceneApi {
         for (const id of [sk.fx.cast, sk.fx.projectile, sk.fx.impact, sk.fx.area, sk.fx.ally]) if (id) ids.add(id);
         for (const id of [sk.fx.sfxCast, sk.fx.sfxHit]) if (id) sounds.add(id);
       }
-      for (const t of u.passive?.triggers ?? []) if (t.fx) ids.add(t.fx);
+      for (const p of u.passives ?? []) for (const t of p.triggers ?? []) if (t.fx) ids.add(t.fx);
     }
     const particles = backdropMeta(intro.backdrop)?.particles;
     if (particles) ids.add(particles);

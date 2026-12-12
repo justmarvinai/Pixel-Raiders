@@ -7,7 +7,8 @@ import { stageAt } from '@/data/stages';
 import type { EnemyDef, StageDef } from '@/data/types';
 import type { UnitSpec } from './battle';
 import { Rng, hashSeed } from './rng';
-import { championStats, upgradedSkill, type ChampionProgress } from './stats';
+import { gearPassives, type GearItem } from './gear';
+import { heroStats, upgradedSkill, type ChampionProgress } from './stats';
 
 export type WaveKind = 'normal' | 'elite' | 'midboss' | 'boss' | 'training';
 
@@ -18,7 +19,8 @@ export function waveKind(wave: number): WaveKind {
   return 'normal';
 }
 
-export function heroSpec(id: string, progress: ChampionProgress, slot: number, cooldowns?: number[]): UnitSpec {
+/** A champion ready for battle. `gear` = the items it wears. */
+export function heroSpec(id: string, progress: ChampionProgress, slot: number, cooldowns?: number[], gear: readonly GearItem[] = []): UnitSpec {
   const def = CHAMPION_BY_ID[id];
   if (!def) throw new Error(`Unknown champion ${id}`);
   const skills = [upgradedSkill(def.basic, progress.skillLv[0] ?? 0)];
@@ -31,9 +33,9 @@ export function heroSpec(id: string, progress: ChampionProgress, slot: number, c
     slot,
     affinity: def.affinity,
     rank: 'hero',
-    stats: championStats(def, progress),
+    stats: heroStats(def, progress, gear),
     skills,
-    passive: def.passive,
+    passives: [...(def.passive ? [def.passive] : []), ...gearPassives(gear)],
     cooldowns,
     view: { sprite: def.sprite, scale: 1, tint: def.tint },
   };
@@ -60,7 +62,7 @@ function enemySpec(def: EnemyDef, stage: StageDef, stageNumber: number, mult: nu
       res: (def.stat.res ?? ENEMY_BASE.res) + accRes,
     },
     skills: [def.basic, ...(def.skills ?? [])],
-    passive: def.passive,
+    passives: def.passive ? [def.passive] : [],
     signature: stage.signature,
     view: { sprite: def.sprite, scale: def.scale, tint: def.rank === 'dummy' ? undefined : blendTint(def.tint, stage.enemyTint) },
   };

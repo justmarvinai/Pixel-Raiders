@@ -1,24 +1,32 @@
 /**
  * Everything the player owns and the rules for growing it: rewards, summoning,
- * ascension, awakening and skill upgrades. Pure functions over a plain object,
- * shared by the game store and the simulator. Functions that change the account
- * do so in place; callers pass a copy.
+ * ascension, awakening, skill upgrades and gear. Pure functions over a plain
+ * object, shared by the game store and the simulator. Functions that change the
+ * account do so in place; callers pass a copy (gear items are copied by
+ * `editItem` before they change, so a shallow copy of the list is enough).
  */
 import { BASE_STARS, LEVEL_CAP, MAX_STARS } from '@/data/balance';
 import { CHAMPIONS, CHAMPION_BY_ID } from '@/data/champions';
 import type { CurrencyId, Drops } from '@/data/currencies';
 import { ASCEND, AWAKEN, SKILL_UP, addDrops, awakenCost, playerLevelGifts } from '@/data/economy';
+import { GEAR, GEAR_SLOTS } from '@/data/gear';
 import { SHARDS, SUMMON, type ShardId } from '@/data/summon';
-import type { ChampionDef, Rarity } from '@/data/types';
+import type { ChampionDef, GearSlot, Rarity } from '@/data/types';
+import { levelUp, rollDrops, salvageOre, sellValue, upgradeChance, upgradeGold, type GearItem } from './gear';
 import { addHeroXp, addPlayerXp, type WaveRewards } from './progression';
 import type { Rng } from './rng';
-import type { ChampionProgress } from './stats';
+import { championPower, type ChampionProgress } from './stats';
+import type { WaveKind } from './waves';
 
 export interface Account {
   player: { level: number; xp: number };
   currencies: Record<CurrencyId, number>;
   heroes: Record<string, ChampionProgress>;
   pity: Record<ShardId, number>;
+  /** Every item, worn or in the bag. */
+  gear: GearItem[];
+  /** Last item id handed out. */
+  gearSeq: number;
 }
 
 export function freshHero(id: string): ChampionProgress {
@@ -181,4 +189,252 @@ export function upgradeSkill(acc: Account, id: string, index: number): boolean {
   p.skillLv = [p.skillLv[0] ?? 0, p.skillLv[1] ?? 0];
   p.skillLv[index] += 1;
   return true;
+}
+
+// --------------------------------------------------------------------- gear
+
+const RARITIES: Rarity[] = ['common', 'rare', 'epic', 'legendary'];
+
+/** Items a champion wears. */
+export const gearOf = (acc: Pick<Account, 'gear'>, heroId: string) => acc.gear.filter((g) => g.owner === heroId);
+/** Unworn items: what counts against the bag size. */
+export const bagCount = (acc: Pick<Account, 'gear'>) => acc.gear.reduce((n, g) => n + (g.owner ? 0 : 1), 0);
+
+export function heroPower(acc: Pick<Account, 'heroes' | 'gear'>, heroId: string): number {
+  return championPower(CHAMPION_BY_ID[heroId], acc.heroes[heroId], gearOf(acc, heroId));
+}
+
+/** The item, copied in place so the caller's earlier copy of the list stays untouched. */
+function editItem(acc: Account, id: number): GearItem | null {
+  const i = acc.gear.findIndex((g) => g.id === id);
+  if (i < 0) return null;
+  const item = { ...acc.gear[i], subs: acc.gear[i].subs.map((s) => ({ ...s, rolls: [...s.rolls] })) };
+  acc.gear[i] = item;
+  return item;
+}
+
+export interface GearDropResult {
+  kept: GearItem[];
+  /** Sold on the spot: caught by the auto-sell filter, or no room in the bag. */
+  sold: GearItem[];
+  gold: number;
+}
+
+/**
+ * Roll the gear a cleared wave drops and put it in the bag. `autoSell` sells
+ * drops of the lowest rarities right away (0 = off, 1 = Common, 2 = up to Rare,
+ * 3 = up to Epic); a drop that does not fit in the bag is sold as well.
+ */
+export function dropGear(acc: Account, stage: number, kind: Exclude<WaveKind, 'training'>, autoSell: number, rng: Rng): GearDropResult {
+  const items = rollDrops(rng, stage, kind, () => ++acc.gearSeq);
+  const res: GearDropResult = { kept: [], sold: [], gold: 0 };
+  let room = GEAR.bagSize - bagCount(acc);
+  for (const item of items) {
+    if (RARITIES.indexOf(item.rarity) < autoSell || room <= 0) {
+      res.sold.push(item);
+      res.gold += sellValue(item);
+    } else {
+      acc.gear.push(item);
+      res.kept.push(item);
+      room--;
+    }
+  }
+  addCurrencies(acc, { gold: res.gold });
+  return res;
+}
+
+/** Put an item on a champion. Whatever it wore in that slot goes back to the bag; an item worn by someone else moves. */
+export function equip(acc: Account, itemId: number, heroId: string): boolean {
+  const target = acc.gear.find((g) => g.id === itemId);
+  if (!target || !acc.heroes[heroId] || target.owner === heroId) return false;
+  const current = acc.gear.find((g) => g.owner === heroId && g.slot === target.slot);
+  if (current) delete editItem(acc, current.id)!.owner;
+  editItem(acc, itemId)!.owner = heroId;
+  return true;
+}
+
+export function unequip(acc: Account, itemId: number): boolean {
+  const target = acc.gear.find((g) => g.id === itemId);
+  if (!target?.owner) return false;
+  delete editItem(acc, itemId)!.owner;
+  return true;
+}
+
+export function unequipAll(acc: Account, heroId: string): number {
+  const worn = gearOf(acc, heroId);
+  for (const g of worn) delete editItem(acc, g.id)!.owner;
+  return worn.length;
+}
+
+/**
+ * Dress a champion in the strongest gear from the bag (and its own), by power:
+ * a few rounds of best single swaps, tried from scratch and from each complete
+ * four-piece set the bag can offer, so set effects are not missed. Returns the
+ * number of slots changed.
+ */
+export function autoEquip(acc: Account, heroId: string): number {
+  const def = CHAMPION_BY_ID[heroId];
+  const p = acc.heroes[heroId];
+  if (!def || !p) return 0;
+  const pool = acc.gear.filter((g) => !g.owner || g.owner === heroId);
+  const bySlot = Object.fromEntries(GEAR_SLOTS.map((s) => [s, pool.filter((g) => g.slot === s)])) as Record<GearSlot, GearItem[]>;
+  const power = (load: Partial<Record<GearSlot, GearItem>>) => championPower(def, p, Object.values(load) as GearItem[]);
+
+  const improve = (start: Partial<Record<GearSlot, GearItem>>, fixed: GearSlot[] = []) => {
+    const load = { ...start };
+    let best = power(load);
+    for (let round = 0; round < 4; round++) {
+      let changed = false;
+      for (const slot of GEAR_SLOTS) {
+        if (fixed.includes(slot)) continue;
+        for (const cand of [undefined, ...bySlot[slot]]) {
+          if (cand === load[slot]) continue;
+          const trial = { ...load, [slot]: cand };
+          if (!cand) delete trial[slot];
+          const pw = power(trial);
+          if (pw > best) {
+            best = pw;
+            Object.assign(load, trial);
+            if (!cand) delete load[slot];
+            changed = true;
+          }
+        }
+      }
+      if (!changed) break;
+    }
+    return { load, best };
+  };
+
+  const current = Object.fromEntries(gearOf(acc, heroId).map((g) => [g.slot, g])) as Partial<Record<GearSlot, GearItem>>;
+  let winner = improve(current);
+  // Seeds: the best pieces of each four-piece set that can be completed, kept fixed while the rest fills in.
+  const sets = new Set(pool.map((g) => g.set));
+  for (const set of sets) {
+    const pieces = GEAR_SLOTS.map((slot) => ({ slot, items: bySlot[slot].filter((g) => g.set === set) })).filter((x) => x.items.length > 0);
+    if (pieces.length < 4) continue;
+    const ranked = pieces
+      .map(({ slot, items }) => {
+        const top = items.reduce((a, b) => (power({ [slot]: b }) > power({ [slot]: a }) ? b : a));
+        return { slot, top, gain: power({ [slot]: top }) };
+      })
+      .sort((a, b) => b.gain - a.gain)
+      .slice(0, 4);
+    const seed = Object.fromEntries(ranked.map((r) => [r.slot, r.top])) as Partial<Record<GearSlot, GearItem>>;
+    const tried = improve(seed, ranked.map((r) => r.slot));
+    const freed = improve(tried.load);
+    if (freed.best > winner.best) winner = freed;
+  }
+
+  let changed = 0;
+  for (const slot of GEAR_SLOTS) {
+    const want = winner.load[slot];
+    const had = current[slot];
+    if (want?.id === had?.id) continue;
+    if (had) delete editItem(acc, had.id)!.owner;
+    if (want) editItem(acc, want.id)!.owner = heroId;
+    changed++;
+  }
+  return changed;
+}
+
+export function lockGear(acc: Account, itemId: number, locked: boolean): boolean {
+  const item = editItem(acc, itemId);
+  if (!item) return false;
+  if (locked) item.locked = true;
+  else delete item.locked;
+  return true;
+}
+
+/** Mark items as looked at. */
+export function seeGear(acc: Account, ids: number[]) {
+  for (const id of ids) {
+    const item = acc.gear.find((g) => g.id === id);
+    if (item?.fresh) delete editItem(acc, id)!.fresh;
+  }
+}
+
+export interface UpgradeCheck extends Check {
+  /** Success chance of the next attempt. */
+  chance: number;
+}
+
+export function upgradeGearCheck(acc: Account, itemId: number): UpgradeCheck {
+  const item = acc.gear.find((g) => g.id === itemId);
+  if (!item) return { ok: false, reason: 'No such item', cost: {}, chance: 0 };
+  if (item.level >= GEAR.maxLevel) return { ok: false, reason: `Already at +${GEAR.maxLevel}`, cost: {}, chance: 0 };
+  const cost: Drops = { gold: upgradeGold(item) };
+  const chance = upgradeChance(item);
+  if (!affordable(acc, cost)) return { ok: false, reason: 'Not enough gold', cost, chance };
+  return { ok: true, cost, chance };
+}
+
+/** One upgrade attempt. A failure costs the gold and raises the next chance; the item is never harmed. */
+export function upgradeGear(acc: Account, itemId: number, rng: Rng): 'success' | 'fail' | null {
+  const c = upgradeGearCheck(acc, itemId);
+  if (!c.ok) return null;
+  pay(acc, c.cost);
+  const item = editItem(acc, itemId)!;
+  if (!rng.chance(c.chance)) {
+    item.fails += 1;
+    return 'fail';
+  }
+  levelUp(item, rng);
+  return 'success';
+}
+
+export function enhanceGearCheck(acc: Account, itemId: number): Check {
+  const item = acc.gear.find((g) => g.id === itemId);
+  if (!item) return { ok: false, reason: 'No such item', cost: {} };
+  if (item.stars >= GEAR.maxStars) return { ok: false, reason: `Already at ${GEAR.maxStars} stars`, cost: {} };
+  const cost: Drops = { star_ore: GEAR.enhance.ore[item.stars], gold: GEAR.enhance.gold[item.stars] };
+  if (!affordable(acc, cost)) return { ok: false, reason: 'Not enough materials', cost };
+  return { ok: true, cost };
+}
+
+export function enhanceGear(acc: Account, itemId: number): boolean {
+  const c = enhanceGearCheck(acc, itemId);
+  if (!c.ok) return false;
+  pay(acc, c.cost);
+  editItem(acc, itemId)!.stars += 1;
+  return true;
+}
+
+export function awakenGearCheck(acc: Account, itemId: number): Check {
+  const item = acc.gear.find((g) => g.id === itemId);
+  if (!item) return { ok: false, reason: 'No such item', cost: {} };
+  if (item.awaken >= GEAR.maxAwaken) return { ok: false, reason: 'Fully awakened', cost: {} };
+  const cost: Drops = { aether: GEAR.awaken.aether[item.awaken] };
+  if (!affordable(acc, cost)) return { ok: false, reason: 'Not enough Aether Crystals', cost };
+  return { ok: true, cost };
+}
+
+export function awakenGear(acc: Account, itemId: number): boolean {
+  const c = awakenGearCheck(acc, itemId);
+  if (!c.ok) return false;
+  pay(acc, c.cost);
+  editItem(acc, itemId)!.awaken += 1;
+  return true;
+}
+
+/** Locked and worn items cannot be sold or salvaged. */
+const disposable = (acc: Account, ids: number[]) => acc.gear.filter((g) => ids.includes(g.id) && !g.locked && !g.owner);
+
+export function sellGear(acc: Account, ids: number[]): number {
+  const items = disposable(acc, ids);
+  const gold = items.reduce((sum, g) => sum + sellValue(g), 0);
+  acc.gear = acc.gear.filter((g) => !items.includes(g));
+  addCurrencies(acc, { gold });
+  return gold;
+}
+
+export function salvageGear(acc: Account, ids: number[], rng: Rng): Drops {
+  const items = disposable(acc, ids);
+  const out: Drops = {};
+  for (const g of items) {
+    addDrops(out, { star_ore: salvageOre(g) });
+    if (rng.chance(GEAR.salvage.aether[g.rarity])) addDrops(out, { aether: 1 });
+  }
+  acc.gear = acc.gear.filter((g) => !items.includes(g));
+  addCurrencies(acc, out);
+  return out;
 }

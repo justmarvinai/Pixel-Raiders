@@ -4,14 +4,40 @@ import { CHAMPIONS, CHAMPION_BY_ID } from '@/data/champions';
 import type { CurrencyId, Drops } from '@/data/currencies';
 import { COMMANDER_NAME_MAX, DEFAULT_COMMANDER_NAME, STARTERS, STARTER_GIFT } from '@/data/starter';
 import type { ShardId } from '@/data/summon';
-import { addCurrencies, ascend, awaken, freshHero, grantRewards, summonOnce, upgradeSkill, type Account, type GrantResult, type SummonResult } from '@/engine/account';
+import {
+  addCurrencies,
+  ascend,
+  autoEquip,
+  awaken,
+  awakenGear,
+  dropGear,
+  enhanceGear,
+  equip,
+  freshHero,
+  gearOf,
+  grantRewards,
+  lockGear,
+  salvageGear,
+  seeGear,
+  sellGear,
+  summonOnce,
+  unequip,
+  unequipAll,
+  upgradeGear,
+  upgradeSkill,
+  type Account,
+  type GearDropResult,
+  type GrantResult,
+  type SummonResult,
+} from '@/engine/account';
 import { awayRewards, type WaveRewards } from '@/engine/progression';
 import { Rng, hashSeed } from '@/engine/rng';
 import { championPower, levelCap, type ChampionProgress } from '@/engine/stats';
+import type { WaveKind } from '@/engine/waves';
 import { clearSave, loadSave, maxSpeed, newSave, writeSave } from './save';
 import type { Flags, RunState, SaveData, Settings } from './types';
 
-export type { GrantResult, SummonResult };
+export type { GearDropResult, GrantResult, SummonResult };
 
 export interface AwayReport {
   seconds: number;
@@ -49,6 +75,23 @@ interface Actions {
   awaken(id: string): boolean;
   upgradeSkill(id: string, index: number): boolean;
 
+  /** Roll and keep the gear a cleared wave drops. */
+  dropGear(stage: number, kind: Exclude<WaveKind, 'training'>): GearDropResult;
+  equipGear(itemId: number, heroId: string): boolean;
+  unequipGear(itemId: number): boolean;
+  unequipAll(heroId: string): number;
+  /** Strongest gear from the bag for these champions, in order (earlier ones choose first). Returns slots changed. */
+  autoEquip(heroIds: string[]): number;
+  upgradeGear(itemId: number): 'success' | 'fail' | null;
+  enhanceGear(itemId: number): boolean;
+  awakenGear(itemId: number): boolean;
+  sellGear(ids: number[]): number;
+  salvageGear(ids: number[]): Drops;
+  lockGear(itemId: number, locked: boolean): boolean;
+  /** Clear the "new" mark. */
+  seeGear(ids: number[]): void;
+  setAutoSell(level: number): void;
+
   /** Rewards for time spent away (game closed or tab hidden). */
   applyAway(seconds: number): void;
   dismissAway(): void;
@@ -71,15 +114,27 @@ export type GameState = SaveData & { away: AwayReport | null; session: SessionTo
 
 const initial = (): SaveData => loadSave(Date.now()) ?? newSave(Date.now());
 
-/** A private copy of the parts of the state the account rules may change. */
+/** A private copy of the parts of the state the account rules may change (gear items are copied on write, see editItem). */
 const draft = (s: SaveData): Account => ({
   player: { ...s.player },
   currencies: { ...s.currencies },
   heroes: Object.fromEntries(Object.entries(s.heroes).map(([id, p]) => [id, { ...p, skillLv: [...p.skillLv] }])),
   pity: { ...s.pity },
+  gear: [...s.gear],
+  gearSeq: s.gearSeq,
 });
+const sameList = <T>(a: T[], b: T[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 /** Write a changed account back, keeping fields the rules do not know about (the player's name). */
-const commit = (s: SaveData, acc: Account) => ({ player: { ...s.player, ...acc.player }, currencies: acc.currencies, heroes: acc.heroes, pity: acc.pity });
+const commit = (s: SaveData, acc: Account) => ({
+  player: { ...s.player, ...acc.player },
+  currencies: acc.currencies,
+  heroes: acc.heroes,
+  pity: acc.pity,
+  gear: sameList(acc.gear, s.gear) ? s.gear : acc.gear,
+  gearSeq: acc.gearSeq,
+});
+/** Seed for one gear roll: the same attempt on the same item always ends the same way, so reloading does not help. */
+const gearRng = (s: SaveData, ...parts: (string | number)[]) => new Rng(hashSeed('gear', s.createdAt, ...parts));
 
 export const useGame = create<GameState>()((set, get) => ({
   ...initial(),
@@ -161,6 +216,65 @@ export const useGame = create<GameState>()((set, get) => ({
   awaken: (id) => change(set, get, (acc) => awaken(acc, id)),
   upgradeSkill: (id, index) => change(set, get, (acc) => upgradeSkill(acc, id, index)),
 
+  dropGear: (stage, kind) => {
+    const s = get();
+    const acc = draft(s);
+    const res = dropGear(acc, stage, kind, s.autoSell, gearRng(s, 'drop', s.gearSeq, s.stats.waves));
+    if (res.kept.length || res.sold.length) set(commit(s, acc));
+    return res;
+  },
+  equipGear: (itemId, heroId) => change(set, get, (acc) => equip(acc, itemId, heroId)),
+  unequipGear: (itemId) => change(set, get, (acc) => unequip(acc, itemId)),
+  unequipAll: (heroId) => {
+    let n = 0;
+    change(set, get, (acc) => (n = unequipAll(acc, heroId)) > 0);
+    return n;
+  },
+  autoEquip: (heroIds) => {
+    let n = 0;
+    change(set, get, (acc) => {
+      for (const id of heroIds) n += autoEquip(acc, id);
+      return n > 0;
+    });
+    return n;
+  },
+  upgradeGear: (itemId) => {
+    const s = get();
+    const item = s.gear.find((g) => g.id === itemId);
+    if (!item) return null;
+    const acc = draft(s);
+    const res = upgradeGear(acc, itemId, gearRng(s, 'upgrade', itemId, item.level, item.fails));
+    if (!res) return null;
+    set(commit(s, acc));
+    saveNow();
+    return res;
+  },
+  enhanceGear: (itemId) => change(set, get, (acc) => enhanceGear(acc, itemId)),
+  awakenGear: (itemId) => change(set, get, (acc) => awakenGear(acc, itemId)),
+  sellGear: (ids) => {
+    let gold = 0;
+    change(set, get, (acc) => (gold = sellGear(acc, ids)) > 0);
+    return gold;
+  },
+  salvageGear: (ids) => {
+    let out: Drops = {};
+    const s = get();
+    change(set, get, (acc) => {
+      out = salvageGear(acc, ids, gearRng(s, 'salvage', ...ids));
+      return Object.keys(out).length > 0;
+    });
+    return out;
+  },
+  lockGear: (itemId, locked) => change(set, get, (acc) => lockGear(acc, itemId, locked)),
+  seeGear: (ids) => {
+    const s = get();
+    if (!s.gear.some((g) => g.fresh && ids.includes(g.id))) return;
+    const acc = draft(s);
+    seeGear(acc, ids);
+    set(commit(s, acc));
+  },
+  setAutoSell: (level) => set({ autoSell: Math.max(0, Math.min(3, Math.round(level))) }),
+
   applyAway: (seconds) => {
     const s = get();
     if (!s.flags.started || seconds < BALANCE.away.minSeconds) return;
@@ -206,12 +320,12 @@ function change(set: Set, get: () => GameState, rule: (acc: Account) => boolean)
 
 /** The persistent part of the state. */
 export function saveOf(s: GameState): SaveData {
-  const { v, createdAt, lastSeen, player, currencies, pity, heroes, team, run, settings, stats, flags, upgrades } = s;
-  return { v, createdAt, lastSeen, player, currencies, pity, heroes, team, run, settings, stats, flags, upgrades };
+  const { v, createdAt, lastSeen, player, currencies, pity, heroes, gear, gearSeq, autoSell, team, run, settings, stats, flags, upgrades } = s;
+  return { v, createdAt, lastSeen, player, currencies, pity, heroes, gear, gearSeq, autoSell, team, run, settings, stats, flags, upgrades };
 }
 
-export function teamPower(s: Pick<SaveData, 'team' | 'heroes'>): number {
-  return s.team.reduce((sum, id) => sum + championPower(CHAMPION_BY_ID[id], s.heroes[id]), 0);
+export function teamPower(s: Pick<SaveData, 'team' | 'heroes' | 'gear'>): number {
+  return s.team.reduce((sum, id) => sum + championPower(CHAMPION_BY_ID[id], s.heroes[id], gearOf(s, id)), 0);
 }
 
 export function saveNow() {

@@ -36,6 +36,7 @@ export const INTRO_STAGE: StageDef = {
   boss: 'boss',
   midbossName: 'Vault Sentinel',
   bossName: 'The Echo Warden',
+  gearSets: [],
 };
 
 export const INTRO = {

@@ -2,6 +2,7 @@ import type { CurrencyId } from '@/data/currencies';
 import type { ShardId } from '@/data/summon';
 import type { Affinity, EnemyRank, StatusId } from '@/data/types';
 import type { BattleEvent, Side, UnitSpec } from '@/engine/battle';
+import type { GearItem } from '@/engine/gear';
 import type { ChampionProgress } from '@/engine/stats';
 import type { WaveKind } from '@/engine/waves';
 
@@ -42,6 +43,12 @@ export interface SaveData {
   /** Summons per shard type since the last top-rarity pull. */
   pity: Record<ShardId, number>;
   heroes: Record<string, ChampionProgress>;
+  /** Every gear item, worn (owner set) or in the bag. */
+  gear: GearItem[];
+  /** Last gear item id handed out. */
+  gearSeq: number;
+  /** Gear drops sold on the spot: 0 = none, 1 = Common, 2 = up to Rare, 3 = up to Epic. */
+  autoSell: number;
   /** Champion ids in formation order, 1..5. */
   team: string[];
   run: RunState;

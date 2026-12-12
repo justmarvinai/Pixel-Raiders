@@ -18,6 +18,7 @@ export const STAGES: StageDef[] = [
     midboss: 'midboss',
     boss: 'boss',
     midbossName: 'Garrow the Reaver',
+    gearSets: ['warcry', 'swiftfoot', 'bulwark'],
     bossName: 'Stormcaller Varn',
   },
   {
@@ -33,6 +34,7 @@ export const STAGES: StageDef[] = [
     midboss: 'midboss',
     boss: 'boss',
     midbossName: 'Thornhide Alpha',
+    gearSets: ['keen_eye', 'truesight', 'lifedrinker'],
     bossName: 'The Rootmother',
   },
   {
@@ -48,6 +50,7 @@ export const STAGES: StageDef[] = [
     midboss: 'midboss',
     boss: 'boss',
     midbossName: 'Sandscour Khet',
+    gearSets: ['ember_guard', 'executioner', 'relentless'],
     bossName: 'Ashen Pharaoh Sutekh',
   },
   {
@@ -63,6 +66,7 @@ export const STAGES: StageDef[] = [
     midboss: 'midboss',
     boss: 'boss',
     midbossName: 'The Gloom Warden',
+    gearSets: ['ironhide', 'warding', 'stunlock'],
     bossName: 'Umbral Devourer',
   },
   {
@@ -78,6 +82,7 @@ export const STAGES: StageDef[] = [
     midboss: 'midboss',
     boss: 'boss',
     midbossName: 'Bogfather Murl',
+    gearSets: ['immortal', 'retaliation', 'warcry'],
     bossName: 'The Drowned Matron',
   },
 ];

@@ -128,6 +128,8 @@ export const ZERO_MODS: Mods = {
   dmgDealtPct: 0,
   dmgTakenPct: 0,
   healReceivedPct: 0,
+  lifesteal: 0,
+  counter: 0,
 };
 
 /** Single display rating for a stat block. */
