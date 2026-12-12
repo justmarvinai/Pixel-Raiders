@@ -135,43 +135,58 @@ keeps the values before stage N.
 
 ### Pacing
 
-Milestone 2 pacing is **provisional**. Only champion levels, stars, awakening
-and skill upgrades exist; gear and the skill tree will add most of the
-long-term growth, and the curve will be refitted when they arrive (M3, M5 and
-the full pass in M6). The earlier targets (Stage 1 in 45–90 min, Stage 3 in
-8–12 h, all ten themes in 80–120 h) are withdrawn until then.
+The target is the pace approved after the Milestone 2 test: a stage in about
+half an hour at ×1, ×2 speed (Stage 10) after about 4–5 hours, stages slowly
+getting longer. Since Milestone 3 the curve is fitted to a player who equips
+and upgrades gear. It stays **provisional**: the skill tree (M5) and the full
+balance pass (M6) add growth and refit it. The earlier long-term targets
+(Stage 1 in 45–90 min, Stage 3 in 8–12 h, all ten themes in 80–120 h) stay
+withdrawn until then.
 
 Intended feel right now: a normal wave takes 10–20 s at ×1, the wave-50 boss
 about 2 minutes, a stage boss 2–4 minutes, and a boss fight that cannot be won
 ends at about 5 minutes.
 
 <!-- PACING-TABLE -->
-Measured with the simulator: 16 fresh accounts (four starters × four seeds),
-play time at ×1. "Typical" is the median account, "slow" the one three quarters
-are faster than.
+Measured with `npm run sim -- --table --hours 14`: 16 fresh accounts (four
+starters × four seeds) that work their gear, play time at ×1. "Typical" is the
+median account, "slow" the one three quarters are faster than. The first ten
+stages, the ones the curve is fitted to:
 
 | Stage | Typical | Slow | Total so far (typical / slow) |
 |---|---|---|---|
-| 1 | 26 min | 32 min | 0.4 h / 0.5 h |
-| 2 | 21 min | 24 min | 0.8 h / 0.9 h |
-| 3 | 28 min | 37 min | 1.2 h / 1.5 h |
-| 4 | 31 min | 33 min | 1.8 h / 2.1 h |
-| 5 | 31 min | 48 min | 2.3 h / 2.9 h |
-| 6 | 32 min | 33 min | 2.8 h / 3.5 h |
-| 7 | 25 min | 30 min | 3.2 h / 3.9 h |
-| 8 | 26 min | 30 min | 3.7 h / 4.4 h |
-| 9 | 27 min | 28 min | 4.1 h / 4.9 h |
-| 10 | 25 min | 30 min | 4.5 h / 5.4 h |
+| 1 | 25 min | 31 min | 0.4 h / 0.5 h |
+| 2 | 22 min | 26 min | 0.8 h / 0.9 h |
+| 3 | 25 min | 27 min | 1.2 h / 1.4 h |
+| 4 | 24 min | 28 min | 1.6 h / 1.9 h |
+| 5 | 23 min | 29 min | 2.0 h / 2.3 h |
+| 6 | 24 min | 28 min | 2.4 h / 2.8 h |
+| 7 | 22 min | 28 min | 2.8 h / 3.3 h |
+| 8 | 29 min | 33 min | 3.3 h / 3.8 h |
+| 9 | 26 min | 30 min | 3.7 h / 4.3 h |
+| 10 | 26 min | 33 min | 4.1 h / 4.9 h |
 
-- Normal wave: about 13 s. Wave-50 boss: about 2 min (1.4–2.7). Stage boss:
-  about 2.4 min (1.6–3.6).
-- ×2 speed (Stage 10) arrives after roughly 4–5 hours.
-- Most accounts clear the first ten stages with few wipes; an unlucky roster
-  can lose an hour to one boss. The simulated player spends everything at once
-  and always fields its best squad, so real players will meet walls earlier.
-- With Milestone 2's systems alone, squads top out between Stage 13 and 20
-  (everything at the 5★ cap, 6★ costs more Starstones than bosses have paid).
-  Gear and the skill tree lift that; the curve is refitted then.
+- Normal wave: about 13 s. Wave-50 boss: about 1.9 min (1.4–2.9). Stage boss:
+  about 2.6 min (1.7–3.9).
+- ×2 speed (Stage 10) arrives after roughly 4–5 hours, as approved.
+- Stages 1–10 cost an account about one wipe and almost no time in training
+  (1%). The simulated player spends everything at once and always fields its
+  best squad, so real players will meet walls earlier.
+- Gear habits (`--gear`), where the typical account stands after 3 hours: the
+  middle of Stage 8 when it upgrades, enhances and awakens its gear, late
+  Stage 7 with Auto-equip only, and the middle of Stage 4 without gear, after
+  about seven wipes instead of one or none.
+- Past Stage 10 the fitted table ends and enemies grow 8% a stage
+  (`STAGE_MULT_BEYOND`). Squads keep climbing, but walls arrive: a stage takes
+  30 minutes to 3 hours at ×1 (half that at ×2). The typical account clears
+  Stage 15 after about 7 hours of play and Stage 20 after about 12.
+- Within one to two days of play squads top out between Stage 20 and 26:
+  gear reaches 6★ +20, gold piles up with nothing left to buy, and only
+  Aether (awakening) and new champions still add strength. The longest walls
+  are the Hollowdeep bosses, Arcana enemies that Weaken the squad (the
+  simulated player never picks a squad by affinity): four of eight 48-hour
+  runs sat at the Stage 19 or Stage 24 boss for the whole second day. The
+  Merchant (M4), the skill tree (M5) and the full pass (M6) lift that.
 <!-- /PACING-TABLE -->
 
 ## 4. Guard rails

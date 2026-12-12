@@ -513,11 +513,11 @@ Answer: Sounds fine so far, but the main menu had no music and should be more ep
 strength, as in other hero collectors. The enemy curve is fitted to a player who
 equips gear and upgrades it, so the pace stays where you approved it after
 Milestone 2 (a stage in about 25–35 minutes, ×2 after about 4–5 hours). After
-3 hours from a new account, the simulator's typical player reaches {FULL}
-working their gear, {AUTO} if they only press Auto-equip, and {NONE} if they
-never touch gear, with walls arriving early. The Training Grounds point at
-Auto-equip when the squad is beaten with empty slots. Is that the weight you
-want for gear, or should it matter less?
+3 hours from a new account, the simulator's typical player reaches the middle
+of Stage 8 working their gear, late Stage 7 if they only press Auto-equip, and
+the middle of Stage 4 if they never touch gear, with walls arriving early. The
+Training Grounds point at Auto-equip when the squad is beaten with empty slots.
+Is that the weight you want for gear, or should it matter less?
 Default: keep gear this central.
 Answer:
 
@@ -540,8 +540,8 @@ Answer:
 
 **M4. Windows over the battle.** The Heroes and Inventory windows sit on the
 battlefield while the fight goes on; with the glass style you can see the
-stage title through their headers (the Summon screen covers the battle). Fine, or should a window hide the
-battle completely?
+stage title through their headers (the Summon screen covers the battle). Fine,
+or should a window hide the battle completely?
 Default: as it is.
 Answer:
 
@@ -551,4 +551,15 @@ tinted placeholder. When you send it: one folder per enemy or boss,
 champions (enemies face `south-west`), but without a rarity in the name. Which
 ones become bosses is decided in the data. Is that convenient?
 Default: yes.
+Answer:
+
+**M6. Past Stage 10.** The fitted pace ends at Stage 10. After it, enemies grow
+8% a stage and squads still climb, but walls arrive: a stage takes 30 minutes
+to 3 hours at ×1 (half that at ×2). Within one to two days of play squads top
+out between Stage 20 and 26, with gear at 6★ +20 and gold piling up; the
+longest walls are the Hollowdeep bosses (Arcana, and they Weaken the squad).
+The Merchant (Milestone 4) and the skill tree (Milestone 5) add growth and
+something to spend gold on, and the curve is refitted with them. Fine to leave
+it until then?
+Default: leave it until the skill tree.
 Answer:

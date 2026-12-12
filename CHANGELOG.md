@@ -82,6 +82,10 @@ would have dropped.
 - **Hidden tab:** while the game's tab is not visible, the battle fights at
   normal speed (×1). The chosen speed returns when you come back.
 - Locked menu entries say which Commander level or milestone opens them.
+- **Balance tools:** `npm run sim` plays with gear (`--gear none|auto|full`
+  compares habits) and prints the pacing table (`--table`). `npm run tune`
+  aims at the approved pace and checks every stage against the next one, so
+  a fitted boss cannot leave the next stage a wall.
 - Save version 4.
 
 ### Fixed
@@ -97,7 +101,19 @@ would have dropped.
 All gear numbers are in `src/data/gear.ts`; how they work is in
 `docs/BALANCE.md`.
 
-<!-- CURVE -->
+- **Enemy curve refitted for gear.** With gear, simulated squads were about
+  four stages ahead after 3 hours (midway through Stage 10 instead of Stage 6
+  on average), so stages 1–10 were refitted to the pace approved after
+  Milestone 2: the typical account clears a stage in 22–29 minutes and
+  reaches ×2 speed after about 4 hours (slower accounts 26–33 minutes and
+  about 5 hours). Enemy multiplier at the start of stages 1–11: 0.55, 2.85,
+  4.3, 6.0, 7.8, 8.7, 9.5, 10.3, 11.1, 11.9, 12.7 → 0.55, 3.21, 5.69, 6.49,
+  8.01, 11.01, 11.53, 16.12, 16.5, 17.66, 21.39. It rises in steps, as squads
+  do (gear star tiers, ascensions). A player who ignores gear meets walls
+  early: the middle of Stage 4 after 3 hours instead of Stage 8.
+- **Materials from waves:** elites drop 2 Star Ore (+1 per stage), the
+  wave-50 boss 8 Star Ore (+4 per stage) and an Aether Crystal, the stage
+  boss 20 Star Ore (+8 per stage) and 2 Aether Crystals (+1 per stage).
 - **Away rewards** stay within 5–20% of active earnings: the share starts at
   5% and grows 5% → 7.5% → 10% → 12.5% → 15% → 20% with the upgrades that
   arrive in Milestone 4 (was 1% → 20%). The time cap is unchanged (1 h at the
