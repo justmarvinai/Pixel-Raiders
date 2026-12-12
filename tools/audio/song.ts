@@ -10,7 +10,7 @@
  * A length may be followed by `s` (staccato), `>` (accent) or `<` (soft).
  */
 import { loudness } from './analyse.ts';
-import { Buses, SR, Stereo, finalise, foldTail, pingPong, renderNote, resetSynth, reverb, tone, type Mix, type Patch } from './synth.ts';
+import { Buses, SR, Stereo, finalise, foldTail, pingPong, renderNote, resetSynth, reverb, tone, trimTail, type Mix, type Patch } from './synth.ts';
 
 const STEP: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const PC_NAMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'];
@@ -40,6 +40,8 @@ export interface SongSpec {
   lufs: number;
   /** Seconds rendered past the loop end for echoes and reverb to die away in (default 9). */
   tail?: number;
+  /** A one-off sound instead of a loop: the tail is kept and trimmed where it falls silent, not folded onto the start. */
+  oneShot?: boolean;
   fx: {
     /** Echo time in beats. */
     delayBeats: number;
@@ -173,7 +175,7 @@ export class Song {
     return { key: this.spec.key, allowed: names(this.allowed), used: names(used), notes };
   }
 
-  /** Render the seamless loop, levelled to the target loudness. `stems` is each part's own level in dB while it plays, for balancing by numbers. */
+  /** Render the seamless loop (or the one-shot), levelled to the target loudness. `stems` is each part's own level in dB while it plays, for balancing by numbers. */
   render(): { audio: Stereo; stems: Record<string, number>; shaped: number } {
     resetSynth();
     const tailSeconds = this.spec.tail ?? 9;
@@ -197,7 +199,7 @@ export class Song {
     pingPong(bus.delay, mix, f.delayBeats * spb, f.delayFeedback, f.delayLevel);
     reverb(bus.reverb, mix, f.reverbSize, f.reverbDamp, f.reverbLevel);
     tone(mix, f.lowpassHz);
-    const audio = foldTail(mix, loop);
+    const audio = this.spec.oneShot ? trimTail(mix) : foldTail(mix, loop);
     finalise(audio, 10 ** ((this.spec.lufs - loudness(audio)) / 20));
     // The soft knee can shave a little level off; one correction pass is enough.
     const shaped = finalise(audio, 10 ** ((this.spec.lufs - loudness(audio)) / 20));

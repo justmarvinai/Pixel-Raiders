@@ -1,8 +1,9 @@
+import { STUDIO } from '@/data/features';
 import { Button } from '../kit';
 import { Modal } from '../panels/Modal';
 
 const CREDITS: { title: string; lines: string[] }[] = [
-  { title: 'Champions and enemies', lines: ['Original character art made for Pixel Raiders'] },
+  { title: 'Champions and enemies', lines: [`Original character art by ${STUDIO.name}`] },
   { title: 'World, interface and logo', lines: ['Pixel art drawn in code for Pixel Raiders: stages, the title scene, frames, icons'] },
   { title: 'Music', lines: ['Original soundtrack composed for Pixel Raiders'] },
   { title: 'Visual effects', lines: ['PVFX Foundry by Studio Deimos (CC0)'] },
@@ -16,6 +17,7 @@ export function CreditsPanel() {
     <Modal title="Credits" width={900}>
       <div className="tt-credits">
         <p className="tt-credits-lead">Pixel Raiders</p>
+        <p className="tt-credits-studio">A game by {STUDIO.name}</p>
         <p className="dim">An endless march through the rifts. No shop, no timers, no tricks: just your raiders and the road.</p>
         {CREDITS.map((c) => (
           <section key={c.title}>
@@ -26,6 +28,9 @@ export function CreditsPanel() {
           </section>
         ))}
         <p className="tt-credits-lead tt-credits-thanks">Thank you for playing.</p>
+        <p className="dim tt-credits-copy">
+          © {STUDIO.year} {STUDIO.name}
+        </p>
       </div>
     </Modal>
   );

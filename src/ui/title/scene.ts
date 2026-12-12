@@ -83,6 +83,8 @@ export class TitleScene {
   private meteors: Spark[] = [];
   private nextMeteor = 5;
   private readonly stars: { x: number; y: number; a: number; s: number }[] = [];
+  /** Moments the soundscape follows: the rift strikes, a shard of the Gate falls. */
+  on: { bolt?: () => void; meteor?: () => void } = {};
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -157,6 +159,7 @@ export class TitleScene {
     if (t > this.nextBolt) {
       this.bolt = 1;
       this.nextBolt = t + rand(3.5, 8);
+      this.on.bolt?.();
     }
     if (t > this.nextRift) {
       this.riftFrame ^= 1;
@@ -173,6 +176,7 @@ export class TitleScene {
     // A shard of the Gate still falls, now and then.
     if (t > this.nextMeteor) {
       this.nextMeteor = t + rand(7, 15);
+      this.on.meteor?.();
       this.meteors.push({ x: OX + rand(120, VW + 40), y: OY + rand(-10, 30), vx: rand(-120, -80), vy: rand(42, 60), age: 0, life: rand(0.8, 1.2), seed: 0 });
     }
     for (const list of [this.embers, this.motes, this.meteors]) {

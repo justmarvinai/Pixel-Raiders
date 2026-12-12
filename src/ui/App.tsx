@@ -41,10 +41,9 @@ function useSoundscape() {
   }, [settings.music, settings.sfx, settings.ambience, settings.muted]);
 
   useEffect(() => {
-    if (screen === 'title') {
-      audio.music(MUSIC.title);
-      audio.ambience(null);
-    } else if (screen !== 'game') {
+    // The title screen starts its own music and ambience when its opening begins.
+    if (screen === 'title') return;
+    if (screen !== 'game') {
       audio.music(MUSIC.intro);
       audio.ambience(null);
     } else {

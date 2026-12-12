@@ -3,17 +3,21 @@ import { STAGE, useStage } from '../stage';
 import { loadTitleArt } from './art';
 import { TitleScene } from './scene';
 
-/** The animated backdrop. `settled` skips the opening camera move; `onLoaded` fires once the art is on screen. */
-export function TitleCanvas({ settled, onLoaded }: { settled: boolean; onLoaded: () => void }) {
+/**
+ * The animated backdrop. `settled` skips the opening camera move; `onLoaded` fires once the art is
+ * on screen; `on` hears the scene's sound moments (the rift strikes, a shard falls).
+ */
+export function TitleCanvas({ settled, onLoaded, on }: { settled: boolean; onLoaded: () => void; on: TitleScene['on'] }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<TitleScene | null>(null);
   const box = useStage();
-  const latest = useRef({ settled, onLoaded });
+  const latest = useRef({ settled, onLoaded, on });
 
   useEffect(() => {
-    latest.current = { settled, onLoaded };
+    latest.current = { settled, onLoaded, on };
     if (settled) scene.current?.skipIntro();
-  }, [settled, onLoaded]);
+    if (scene.current) scene.current.on = on;
+  }, [settled, onLoaded, on]);
 
   useEffect(() => {
     let alive = true;
@@ -21,6 +25,7 @@ export function TitleCanvas({ settled, onLoaded }: { settled: boolean; onLoaded:
       (art) => {
         if (!alive || !canvas.current) return;
         scene.current = new TitleScene(canvas.current, art);
+        scene.current.on = latest.current.on;
         if (latest.current.settled) scene.current.skipIntro();
         scene.current.start();
         latest.current.onLoaded();

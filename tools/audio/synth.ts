@@ -382,6 +382,25 @@ export function foldTail(buf: Stereo, loopSamples: number): Stereo {
   return out;
 }
 
+/** End a one-shot where it has fallen 70 dB below its peak, with a short fade so it does not click. */
+export function trimTail(buf: Stereo, fadeSeconds = 0.03): Stereo {
+  let peak = 0;
+  for (let i = 0; i < buf.length; i++) peak = Math.max(peak, Math.abs(buf.l[i]), Math.abs(buf.r[i]));
+  const floor = peak * 10 ** (-70 / 20);
+  let end = buf.length;
+  while (end > 1 && Math.abs(buf.l[end - 1]) < floor && Math.abs(buf.r[end - 1]) < floor) end--;
+  const out = new Stereo(end);
+  out.l.set(buf.l.subarray(0, end));
+  out.r.set(buf.r.subarray(0, end));
+  const fade = Math.min(end, Math.round(fadeSeconds * SR));
+  for (let i = 0; i < fade; i++) {
+    const k = i / fade;
+    out.l[end - 1 - i] *= k;
+    out.r[end - 1 - i] *= k;
+  }
+  return out;
+}
+
 /**
  * Static gain followed by a soft knee so stray peaks round off instead of clipping.
  * Returns the fraction of samples the knee touched (should stay tiny).

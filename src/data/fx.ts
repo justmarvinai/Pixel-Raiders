@@ -45,6 +45,21 @@ export const SFX = {
   chest: 'chest_open',
 } as const;
 
+/** The sounds of the title screen. Stings are rendered by `npm run music` (tools/audio/stings.ts). */
+export const TITLE_SOUND = {
+  /** The studio ident at start-up. */
+  ident: 'ident',
+  /** Night at the Raider camp with the fire crackling (mixed by `npm run assets`). */
+  ambience: 'camp_night',
+  /** The rift's lightning; the thunder follows the flash, as from far away. */
+  thunder: 'rift_thunder',
+  thunderDelayMs: 1100,
+  /** A shard of the Gate falling past. */
+  shard: 'shard_fall',
+  /** Leaving the menu for the march. */
+  start: 'sword_unsheath',
+} as const;
+
 /** Music tracks: original scores rendered by `npm run music` (tools/audio). */
 export const MUSIC = {
   title: 'music_title',
