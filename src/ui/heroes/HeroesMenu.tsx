@@ -5,6 +5,7 @@ import type { GearSlot } from '@/data/types';
 import { useUi } from '../uiStore';
 import { MenuScreen, useEscapeBack } from '../menu/Menu';
 import { ChampionPage, type ChampionTab } from './Champion';
+import { DragGhost, useSquadDrag } from './drag';
 import { ROSTER_VIEW, Roster, useRosterList, type RosterView } from './Roster';
 
 /**
@@ -20,6 +21,7 @@ export function HeroesMenu() {
   const [tab, setTab] = useState<ChampionTab>('overview');
   const [picking, setPicking] = useState<GearSlot | null>(null);
   const list = useRosterList(view);
+  const dnd = useSquadDrag();
 
   const show = (id: string | null) => {
     setOpen(id);
@@ -53,8 +55,9 @@ export function HeroesMenu() {
   return (
     <MenuScreen id="heroes" title="Raiders" tone="camp">
       <div className={open ? 'is-hidden' : undefined}>
-        <Roster view={view} onView={setView} list={list} onOpen={show} />
+        <Roster view={view} onView={setView} list={list} onOpen={show} dnd={dnd} />
       </div>
+      <DragGhost dnd={dnd} />
       {open && (
         <ChampionPage
           id={open}

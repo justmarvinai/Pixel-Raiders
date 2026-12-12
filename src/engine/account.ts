@@ -33,6 +33,37 @@ export function freshHero(id: string): ChampionProgress {
   return { level: 1, xp: 0, stars: BASE_STARS[CHAMPION_BY_ID[id].rarity], awaken: 0, skillLv: [0, 0] };
 }
 
+/**
+ * The squad after a champion is dropped on squad slot `slot` (from 0), or off the
+ * squad when `slot` is null. A champion from the bench takes an occupied slot and
+ * sends whoever stood there to the bench, or joins at the back on a free slot. Two
+ * squad members swap places; a member dropped on a free slot moves to the back.
+ * Null when nothing would change or the move is not allowed (the last champion
+ * cannot leave, a full squad has no free slot). Ownership is the caller's check.
+ */
+export function arrangeSquad(team: readonly string[], id: string, slot: number | null): string[] | null {
+  const { max, min } = BALANCE.team;
+  const at = team.indexOf(id);
+  if (slot === null) return at >= 0 && team.length > min ? team.filter((t) => t !== id) : null;
+  if (slot < 0 || slot >= max) return null;
+  const next = [...team];
+  if (at >= 0) {
+    if (slot >= team.length) {
+      if (at === team.length - 1) return null;
+      next.splice(at, 1);
+      return [...next, id];
+    }
+    if (slot === at) return null;
+    [next[at], next[slot]] = [next[slot], next[at]];
+    return next;
+  }
+  if (slot < team.length) {
+    next[slot] = id;
+    return next;
+  }
+  return team.length < max ? [...next, id] : null;
+}
+
 export function addCurrencies(acc: Pick<Account, 'currencies'>, drops: Drops) {
   for (const [id, n] of Object.entries(drops) as [CurrencyId, number][]) acc.currencies[id] = Math.max(0, (acc.currencies[id] ?? 0) + n);
 }

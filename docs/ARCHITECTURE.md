@@ -77,7 +77,8 @@ src/ui/
   menu/             the full-screen menu shell (MenuScreen, BattleStrip, Esc and
                     Back), drop-downs and toggles, generated menu backdrops
   heroes/           Raiders menu (window id `heroes`): the roster with the
-                    squad, the champion page (Overview, Skills and Gear tabs)
+                    squad and drag and drop, the champion page (Overview,
+                    Skills and Gear tabs)
   gear/             Inventory menu, item panel, a champion's gear and picker,
                     gear tiles, comparisons
   summon/           Summon menu (the Sanctum scene and the ritual)

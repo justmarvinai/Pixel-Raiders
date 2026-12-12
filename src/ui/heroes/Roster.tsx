@@ -12,6 +12,7 @@ import { Tip } from '../tooltip';
 import { live } from '../uiStore';
 import { useWornBy } from '../gear/parts';
 import { Select, Toggle, type Option } from '../menu/Select';
+import { dropClass, type SquadDrag } from './drag';
 import { StarRow, freshProgress, shardsFor } from './parts';
 import { RARITY_INFO, RARITY_ORDER, ROLE_INFO, ROLE_ORDER, SORTS, type SortKey } from './text';
 
@@ -68,8 +69,8 @@ export function useRosterList(view: RosterView): ChampionDef[] {
   }, [heroes, worn, view]);
 }
 
-/** The squad in formation order, large: click a champion to open it, the arrows swap neighbours. */
-function SquadBand({ onOpen }: { onOpen: (id: string) => void }) {
+/** The squad in formation order, large: click a champion to open it, drag to rearrange, the arrows swap neighbours. */
+function SquadBand({ onOpen, dnd }: { onOpen: (id: string) => void; dnd: SquadDrag }) {
   const team = useGame((s) => s.team);
   const heroes = useGame((s) => s.heroes);
   const power = useGame((s) => teamPower(s));
@@ -114,7 +115,7 @@ function SquadBand({ onOpen }: { onOpen: (id: string) => void }) {
           const def = id ? CHAMPION_BY_ID[id] : undefined;
           const p = id ? heroes[id] : undefined;
           return (
-            <div className="hs-cell" key={i}>
+            <div className={`hs-cell ${dropClass(dnd, String(i))}`} key={i} data-drop={i}>
               {i > 0 && (
                 <Tip tip={team[i] ? `Swap slots ${i} and ${i + 1}` : 'Nothing to swap yet'}>
                   <button type="button" className={`hs-swap ${team[i] ? '' : 'is-off'}`} onMouseEnter={() => audio.ui('hover')} onClick={() => swap(i - 1)}>
@@ -126,8 +127,9 @@ function SquadBand({ onOpen }: { onOpen: (id: string) => void }) {
               {def && p ? (
                 <button
                   type="button"
-                  className={`hs-slot is-${def.rarity}`}
+                  className={`hs-slot is-${def.rarity} ${dnd.drag?.id === def.id ? 'is-carried' : ''}`}
                   onMouseEnter={() => audio.ui('hover')}
+                  onPointerDown={(e) => dnd.begin(e, def.id)}
                   onClick={() => {
                     audio.ui('click');
                     onOpen(def.id);
@@ -142,7 +144,7 @@ function SquadBand({ onOpen }: { onOpen: (id: string) => void }) {
                   <span className="hs-level">Lv {p.level}</span>
                 </button>
               ) : (
-                <Tip tip={`Slot ${i + 1} is free. Open a champion below and press Add to squad.`}>
+                <Tip tip={`Slot ${i + 1} is free. Drag a champion here, or open one below and press Add to squad.`}>
                   <span className="hs-slot is-empty">
                     <span className="hs-art">
                       <Icon name="plus" scale={2} />
@@ -157,17 +159,28 @@ function SquadBand({ onOpen }: { onOpen: (id: string) => void }) {
         })}
       </div>
       <p className="hs-hint">
-        Slot 1 is the front line.
-        <br />
-        Changing the squad restarts the wave.
+        {dnd.drag ? (
+          <>
+            Drop on a slot to place or swap,
+            <br />
+            on empty space below to take off the squad.
+          </>
+        ) : (
+          <>
+            Drag champions to arrange the squad.
+            <br />
+            Slot 1 is the front line. A change restarts the wave.
+          </>
+        )}
       </p>
     </div>
   );
 }
 
-function Card({ def, slot, pick, onOpen }: { def: ChampionDef; slot: number; pick: boolean; onOpen: () => void }) {
+function Card({ def, slot, pick, onOpen, dnd }: { def: ChampionDef; slot: number; pick: boolean; onOpen: () => void; dnd: SquadDrag }) {
   const p = useGame((s) => s.heroes[def.id]);
   const owned = !!p;
+  const drop = `card:${def.id}`;
   return (
     <Tip
       tip={
@@ -176,15 +189,23 @@ function Card({ def, slot, pick, onOpen }: { def: ChampionDef; slot: number; pic
           <p className="dim">
             {RARITY_INFO[def.rarity].name} {ROLE_INFO[def.role].name} · {AFFINITIES[def.affinity].name}
           </p>
-          {owned ? <p>{slot >= 0 ? `In the squad, slot ${slot + 1}.` : 'On the bench.'} Click to open.</p> : <p>Not summoned yet. Answers to: {shardsFor(def.rarity)}.</p>}
+          {owned ? (
+            <p>
+              {slot >= 0 ? `In the squad, slot ${slot + 1}.` : 'On the bench.'} Click to open; drag onto a squad slot to {slot >= 0 ? 'move' : 'deploy'}.
+            </p>
+          ) : (
+            <p>Not summoned yet. Answers to: {shardsFor(def.rarity)}.</p>
+          )}
         </>
       }
     >
       <button
         type="button"
-        className={`hr-card is-${def.rarity} ${owned ? '' : 'is-locked'}`}
+        className={`hr-card is-${def.rarity} ${owned ? '' : 'is-locked'} ${owned ? dropClass(dnd, drop) : ''} ${dnd.drag?.id === def.id ? 'is-carried' : ''}`}
         data-tut={pick ? 'heroes-pick' : undefined}
+        data-drop={owned ? drop : 'none'}
         onMouseEnter={() => audio.ui('hover')}
+        onPointerDown={owned ? (e) => dnd.begin(e, def.id) : undefined}
         onClick={() => {
           audio.ui('click');
           onOpen();
@@ -204,7 +225,7 @@ function Card({ def, slot, pick, onOpen }: { def: ChampionDef; slot: number; pic
 }
 
 /** The roster page of the Raiders menu: the squad on top, then everyone you own. */
-export function Roster({ view, onView, list, onOpen }: { view: RosterView; onView: (view: RosterView) => void; list: ChampionDef[]; onOpen: (id: string) => void }) {
+export function Roster({ view, onView, list, onOpen, dnd }: { view: RosterView; onView: (view: RosterView) => void; list: ChampionDef[]; onOpen: (id: string) => void; dnd: SquadDrag }) {
   const heroes = useGame((s) => s.heroes);
   const team = useGame((s) => s.team);
   const owned = CHAMPIONS.filter((c) => heroes[c.id]).length;
@@ -215,7 +236,7 @@ export function Roster({ view, onView, list, onOpen }: { view: RosterView; onVie
 
   return (
     <div className="mn-page hr">
-      <SquadBand onOpen={onOpen} />
+      <SquadBand onOpen={onOpen} dnd={dnd} />
       <div className="mn-toolbar hr-tools">
         <Tip
           tip={
@@ -238,10 +259,10 @@ export function Roster({ view, onView, list, onOpen }: { view: RosterView; onVie
         </Toggle>
         <Select label="Sort" value={view.sort} options={SORTS} onChange={(sort) => set({ sort })} right />
       </div>
-      <div className="hr-scroll">
+      <div className={`hr-scroll ${dropClass(dnd, 'bench')}`} data-drop="bench">
         <div className="hr-grid">
           {list.map((c) => (
-            <Card key={c.id} def={c} slot={team.indexOf(c.id)} pick={c.id === bench} onOpen={() => onOpen(c.id)} />
+            <Card key={c.id} def={c} slot={team.indexOf(c.id)} pick={c.id === bench} onOpen={() => onOpen(c.id)} dnd={dnd} />
           ))}
         </div>
         {list.length === 0 && (

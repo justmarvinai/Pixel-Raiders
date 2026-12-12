@@ -6,6 +6,7 @@ import { COMMANDER_NAME_MAX, DEFAULT_COMMANDER_NAME, STARTERS, STARTER_GIFT } fr
 import type { ShardId } from '@/data/summon';
 import {
   addCurrencies,
+  arrangeSquad,
   ascend,
   autoEquip,
   awaken,
@@ -65,6 +66,8 @@ interface Actions {
   setTeam(team: string[]): void;
   /** Add to the first free slot, or remove. The squad never drops below one champion. */
   toggleTeam(id: string): boolean;
+  /** Drag and drop: put a champion on a squad slot, or off the squad (null). */
+  placeInSquad(id: string, slot: number | null): boolean;
   bump(stat: keyof SaveData['stats'], by?: number): void;
 
   /** Finish the intro: name the commander, take the starter champion and the first shards. */
@@ -181,6 +184,13 @@ export const useGame = create<GameState>()((set, get) => ({
     if (inTeam && s.team.length <= BALANCE.team.min) return false;
     if (!inTeam && s.team.length >= BALANCE.team.max) return false;
     set({ team: inTeam ? s.team.filter((t) => t !== id) : [...s.team, id] });
+    return true;
+  },
+  placeInSquad: (id, slot) => {
+    const s = get();
+    const next = s.heroes[id] ? arrangeSquad(s.team, id, slot) : null;
+    if (!next) return false;
+    set({ team: next });
     return true;
   },
   bump: (stat, by = 1) => set((s) => ({ stats: { ...s.stats, [stat]: s.stats[stat] + by } })),

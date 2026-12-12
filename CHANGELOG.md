@@ -11,8 +11,21 @@ at once, everywhere. Every feature in the side menu now opens a full-screen
 menu, as the Summoning Gate did, and each menu opens on an overview with the
 details one level down.
 
+### Added
+
+- **Drag and drop in Raiders.** Drag a champion onto a squad slot to put it
+  in the squad (it takes that place, and whoever stood there goes to the
+  bench) or to swap two members. Drop a squad member on a bench card to trade
+  places, or on empty roster space to take it off the squad. The champion
+  follows the pointer, the target lights up, and Esc lets go. A click still
+  opens the champion, and the arrows still swap neighbours.
+- **Affinity and role at a glance.** Every roster card and squad portrait
+  shows its affinity (lower left) and role (lower right).
+
 ### Changed
 
+- **Heroes is now Raiders**: the side menu, the menu title, the tooltips and
+  the tour.
 - **Full-screen menus.** Heroes and Inventory no longer open as windows over
   the battle. Like the Summoning Gate, each menu has its own backdrop and a
   header with its title, a strip that shows the running battle (stage, wave,
