@@ -10,6 +10,11 @@
  * data file. Targets are minutes of play at x1 and live in TARGET_MINUTES below.
  * The fit uses the slower runs (three quarters of the accounts are faster), so
  * an unlucky roster is not stuck for hours.
+ *
+ * Squads grow in steps (a new gear star tier every other stage, ascensions), so
+ * a boss can use up its own stage's time and leave the next stage hopeless.
+ * Each candidate is therefore also checked against the next stage's target with
+ * that stage held flat (no stronger than the candidate boss).
  */
 import { STAGE_START_MULT } from '../src/data/scaling';
 import { STARTERS } from '../src/data/starter';
@@ -31,34 +36,39 @@ const seeds = Number(arg('seeds', '2'));
 const from = Number(arg('from', '1'));
 const table = STAGE_START_MULT as number[];
 
-/** Minutes the slower accounts need for `stage` with the current table; unfinished runs count as very slow. */
-function minutesFor(stage: number): number {
-  const budget = (TARGET_MINUTES.slice(0, stage).reduce((a, b) => a + b, 0) * 2) / 60;
-  const times: number[] = [];
-  for (const starter of STARTERS)
-    for (let seed = 1; seed <= seeds; seed++) {
-      const r = simulate({ starter, seed, hours: budget, untilStage: stage });
-      const s = r.stages.find((x) => x.stage === stage);
-      times.push(s ? s.seconds / 60 : Infinity);
-    }
-  return quantile(times, 0.75);
+/**
+ * Minutes the slower accounts need for each stage up to `last` with the current
+ * table (index 0 = stage 1); a stage a run did not finish counts as very slow.
+ */
+function slowMinutes(last: number): number[] {
+  const budget = (TARGET_MINUTES.slice(0, last).reduce((a, b) => a + b, 0) * 2) / 60;
+  const runs = STARTERS.flatMap((starter) => Array.from({ length: seeds }, (_, i) => simulate({ starter, seed: i + 1, hours: budget, untilStage: last })));
+  return Array.from({ length: last }, (_, i) => quantile(runs.map((r) => (r.stages.find((s) => s.stage === i + 1)?.seconds ?? Infinity) / 60), 0.75));
 }
 
 for (let stage = from; stage <= stages; stage++) {
+  const next = stage < stages ? stage + 1 : 0;
+  // The candidate ends this stage; the next one is held flat at it, and later entries must not drag the curve down.
+  const setEnd = (m: number) => {
+    table[stage] = m;
+    if (next) table[next] = m;
+    for (let i = (next || stage) + 1; i < table.length; i++) table[i] = Math.max(m, table[i]);
+  };
+  const fits = () => {
+    const m = slowMinutes(next || stage);
+    return m[stage - 1] <= TARGET_MINUTES[stage - 1] && (!next || m[next - 1] <= TARGET_MINUTES[next - 1]);
+  };
   let lo = table[stage - 1];
   let hi = Math.max(table[stage - 1] * 4, table[stage] * 2);
-  // Entries after this one must not drag the boss down: keep the tail above the candidate.
-  const setEnd = (m: number) => {
-    for (let i = stage; i < table.length; i++) table[i] = Math.max(m, i === stage ? m : table[i]);
-    table[stage] = m;
-  };
   for (let i = 0; i < 7; i++) {
     const mid = (lo + hi) / 2;
     setEnd(mid);
-    if (minutesFor(stage) > TARGET_MINUTES[stage - 1]) hi = mid;
-    else lo = mid;
+    if (fits()) lo = mid;
+    else hi = mid;
   }
   setEnd(Number(lo.toFixed(2)));
-  console.log(`stage ${stage}: boss multiplier ${table[stage]} -> ${minutesFor(stage).toFixed(0)} min (target ${TARGET_MINUTES[stage - 1]})`);
+  const m = slowMinutes(next || stage);
+  const ahead = next ? `; stage ${next} held flat: ${m[next - 1].toFixed(0)} min (target ${TARGET_MINUTES[next - 1]})` : '';
+  console.log(`stage ${stage}: boss multiplier ${table[stage]} -> ${m[stage - 1].toFixed(0)} min (target ${TARGET_MINUTES[stage - 1]})${ahead}`);
 }
 console.log(`\nexport const STAGE_START_MULT = [${table.slice(0, stages + 1).join(', ')}];`);
