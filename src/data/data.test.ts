@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { CHAMPIONS } from './champions';
+import { CHAMPIONS, CHAMPION_BY_ID, RENAMED_CHAMPIONS, currentChampionId } from './champions';
 import { ENEMIES } from './enemies';
 import { CURRENCIES } from './currencies';
 import { FEATURES } from './features';
@@ -13,7 +13,8 @@ import type { Affinity, PassiveDef, Rarity, SkillDef } from './types';
 /** Content sanity: every id the data points at must exist in the shipped assets. */
 const vfx = JSON.parse(fs.readFileSync('public/assets/vfx/vfx.json', 'utf8')) as Record<string, { v?: string[] }>;
 const audio = Object.keys(JSON.parse(fs.readFileSync('public/assets/audio/audio.json', 'utf8')));
-const units = Object.keys(JSON.parse(fs.readFileSync('public/assets/units/units.json', 'utf8')));
+const unitIndex = JSON.parse(fs.readFileSync('public/assets/units/units.json', 'utf8')) as Record<string, { rarity?: Rarity }>;
+const units = Object.keys(unitIndex);
 const icons = Object.keys(JSON.parse(fs.readFileSync('public/assets/ui/icons.json', 'utf8')));
 
 function vfxExists(id: string) {
@@ -117,6 +118,18 @@ describe('champion roster', () => {
 
   it('every basic attack deals damage', () => {
     expect(CHAMPIONS.filter((c) => !c.basic.effects.some((e) => e.type === 'damage')).map((c) => c.id)).toEqual([]);
+  });
+
+  it('champion art drawn for a rarity is used by a champion of that rarity', () => {
+    // Folders named like "13 Iron Maw EPIC" carry their rarity into units.json.
+    expect(CHAMPIONS.filter((c) => unitIndex[c.sprite]?.rarity && unitIndex[c.sprite].rarity !== c.rarity).map((c) => c.id)).toEqual([]);
+  });
+
+  it('renamed champions point at a current champion', () => {
+    for (const [old, to] of Object.entries(RENAMED_CHAMPIONS)) {
+      expect(CHAMPION_BY_ID[old], `${old} is still a champion`).toBeUndefined();
+      expect(CHAMPION_BY_ID[currentChampionId(to)], `${old} -> ${to}`).toBeDefined();
+    }
   });
 
   it('champions sharing the placeholder sprite have distinct tints', () => {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from '@/data/balance';
+import { RENAMED_CHAMPIONS } from '@/data/champions';
 import { freshHero } from '@/engine/account';
 import { SAVE_VERSION, maxSpeed, migrate, newSave } from './save';
 
@@ -43,6 +44,22 @@ describe('save', () => {
     expect(s.flags.tips).toEqual(['a']);
     expect(s.flags.allSpeeds).toBe(false);
     expect(s.upgrades).toEqual(base.upgrades);
+  });
+
+  it('keeps a renamed champion with its progress', () => {
+    RENAMED_CHAMPIONS.oldplaceholder = 'brakka';
+    try {
+      const base = newSave(1);
+      const raw = { ...base, flags: { ...base.flags, started: true }, heroes: { oldplaceholder: { ...freshHero('brakka'), level: 37, stars: 4 } }, team: ['oldplaceholder'] };
+      const s = migrate(raw, 2);
+      expect(Object.keys(s.heroes)).toEqual(['brakka']);
+      expect(s.heroes.brakka.level).toBe(37);
+      expect(s.heroes.brakka.stars).toBe(4);
+      expect(s.team).toEqual(['brakka']);
+      expect(s.flags.started).toBe(true);
+    } finally {
+      delete RENAMED_CHAMPIONS.oldplaceholder;
+    }
   });
 
   it('unlocks battle speeds by best stage', () => {

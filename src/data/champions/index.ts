@@ -11,3 +11,5 @@ import { RARE } from './rare';
 export const CHAMPIONS: ChampionDef[] = [...LEGENDARY, ...EPIC, ...RARE, ...COMMON];
 
 export const CHAMPION_BY_ID = Object.fromEntries(CHAMPIONS.map((c) => [c.id, c])) as Record<string, ChampionDef>;
+
+export { RENAMED_CHAMPIONS, currentChampionId } from './renamed';

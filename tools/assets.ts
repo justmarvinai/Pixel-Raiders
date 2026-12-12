@@ -49,19 +49,29 @@ async function pool<T>(items: T[], size: number, fn: (item: T) => Promise<void>)
 
 // ---------------------------------------------------------------- sprites
 
-/** "1 Vael'Zhor" -> "vaelzhor"; "X. Placeholder Enemie" -> "placeholder_enemie" */
-function unitId(folder: string) {
-  return slug(folder.replace(/^[0-9a-z]+\.?\s+/i, '')).replace(/_/g, '');
+type UnitRarity = 'common' | 'rare' | 'epic' | 'legendary';
+
+/**
+ * A unit folder is "<number> <name>" with an optional rarity at the end:
+ * "1 Vael'Zhor" -> vaelzhor; "13 Iron Maw EPIC" -> ironmaw, epic; "X. Placeholder Enemie" -> placeholderenemie.
+ */
+function unitFolder(folder: string): { id: string; name: string; rarity?: UnitRarity } {
+  let name = folder.replace(/^[0-9a-z]+\.?\s+/i, '').trim();
+  const tag = /\s+(common|rare|epic|legendary)$/i.exec(name);
+  const rarity = tag ? (tag[1].toLowerCase() as UnitRarity) : undefined;
+  if (tag) name = name.slice(0, tag.index).trim();
+  return { id: slug(name).replace(/_/g, ''), name, rarity };
 }
 
 async function sprites() {
-  const index: Record<string, { name: string; kind: 'champion' | 'enemy'; size: number }> = {};
+  const index: Record<string, { name: string; kind: 'champion' | 'enemy'; size: number; rarity?: string }> = {};
   for (const [kind, sub] of [
     ['champion', 'Champions'],
     ['enemy', 'Enemies'],
   ] as const) {
     for (const folder of await listDirs(path.join(RAW, sub))) {
-      const id = unitId(folder);
+      const { id, name, rarity } = unitFolder(folder);
+      if (index[id]) throw new Error(`sprites: "${folder}" and "${index[id].name}" both become "${id}"`);
       const outDir = path.join(OUT, 'units', id);
       await ensureDir(outDir);
       let size = 32;
@@ -71,7 +81,7 @@ async function sprites() {
         size = meta.width ?? size;
         await fs.copyFile(src, path.join(outDir, `${dir}.png`));
       }
-      index[id] = { name: folder.replace(/^[0-9a-z]+\.?\s+/i, ''), kind, size };
+      index[id] = { name, kind, size, ...(rarity ? { rarity } : {}) };
     }
   }
   await fs.writeFile(path.join(OUT, 'units', 'units.json'), JSON.stringify(index, null, 2));

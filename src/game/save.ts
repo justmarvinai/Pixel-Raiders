@@ -1,5 +1,5 @@
 import { BALANCE } from '@/data/balance';
-import { CHAMPION_BY_ID } from '@/data/champions';
+import { CHAMPION_BY_ID, currentChampionId } from '@/data/champions';
 import { CURRENCIES, type CurrencyId } from '@/data/currencies';
 import { DEFAULT_COMMANDER_NAME } from '@/data/starter';
 import { SHARD_ORDER } from '@/data/summon';
@@ -96,12 +96,16 @@ export function migrate(raw: unknown, now: number): SaveData {
   const save = withDefaults(base, raw);
   save.v = SAVE_VERSION;
 
-  // Champions removed from the game disappear from the save.
+  // Renamed champions (a placeholder that got its own art) carry over; removed ones disappear.
   const heroes: Record<string, ChampionProgress> = {};
-  for (const [id, p] of Object.entries(save.heroes)) if (CHAMPION_BY_ID[id]) heroes[id] = withDefaults(freshHero(id), p);
+  for (const [old, p] of Object.entries(save.heroes)) {
+    const id = currentChampionId(old);
+    if (CHAMPION_BY_ID[id] && !heroes[id]) heroes[id] = withDefaults(freshHero(id), p);
+  }
   save.heroes = heroes;
 
-  save.team = [...new Set((Array.isArray(save.team) ? save.team : []).filter((id) => typeof id === 'string' && heroes[id]))].slice(0, BALANCE.team.max);
+  const team = (Array.isArray(save.team) ? save.team : []).filter((id): id is string => typeof id === 'string').map(currentChampionId);
+  save.team = [...new Set(team.filter((id) => heroes[id]))].slice(0, BALANCE.team.max);
   if (save.team.length === 0) save.team = Object.keys(heroes).slice(0, 1);
   // A started game needs at least one champion; anything else goes back to the intro.
   if (save.team.length === 0) save.flags.started = false;
