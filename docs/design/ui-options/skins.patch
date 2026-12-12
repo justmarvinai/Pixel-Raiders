@@ -1,0 +1,5005 @@
+From 242d30df141356d5593514d9eeb8fd7d52da83ae Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 15:27:50 +0000
+Subject: [PATCH] Add three UI style options as switchable skins
+
+A Gilded Ledger (the current look refined), B Glass & Ember (smoked glass,
+thin lines, ember accents) and C Parchment & Iron (storybook). Each skin
+redraws the 9-slice frame kit under the same names and adds a stylesheet;
+a dev build picks one with ?skin=a|b|c (or the skin id). Without the
+parameter the game looks as before.
+
+- tools/art/ui/skins: frame generators per skin, written by npm run art
+- kit: frames can come from a skin folder; new frame roles rail, tray,
+  topbar, hud, chip, well fall back to existing frames in the default kit
+- base styles: --shadow variable for label shadows, window tab strip
+- tools/skinshots.mjs: comparison screenshots per skin
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_014SN3b5kkf2CbQ8dLPiy6Nw
+---
+ public/assets/ui/skins/gilded/frames.json     | 207 +++++++++
+ .../assets/ui/skins/gilded/frames/banner.png  | Bin 0 -> 991 bytes
+ public/assets/ui/skins/gilded/frames/bar.png  | Bin 0 -> 156 bytes
+ .../assets/ui/skins/gilded/frames/button.png  | Bin 0 -> 190 bytes
+ .../ui/skins/gilded/frames/button_blue.png    | Bin 0 -> 195 bytes
+ .../skins/gilded/frames/button_blue_down.png  | Bin 0 -> 187 bytes
+ .../skins/gilded/frames/button_blue_hover.png | Bin 0 -> 195 bytes
+ .../skins/gilded/frames/button_disabled.png   | Bin 0 -> 193 bytes
+ .../ui/skins/gilded/frames/button_down.png    | Bin 0 -> 186 bytes
+ .../ui/skins/gilded/frames/button_hover.png   | Bin 0 -> 191 bytes
+ .../ui/skins/gilded/frames/button_red.png     | Bin 0 -> 186 bytes
+ .../skins/gilded/frames/button_red_down.png   | Bin 0 -> 182 bytes
+ .../skins/gilded/frames/button_red_hover.png  | Bin 0 -> 189 bytes
+ .../ui/skins/gilded/frames/card_common.png    | Bin 0 -> 231 bytes
+ .../ui/skins/gilded/frames/card_epic.png      | Bin 0 -> 365 bytes
+ .../ui/skins/gilded/frames/card_legendary.png | Bin 0 -> 376 bytes
+ .../ui/skins/gilded/frames/card_rare.png      | Bin 0 -> 236 bytes
+ public/assets/ui/skins/gilded/frames/chip.png | Bin 0 -> 135 bytes
+ public/assets/ui/skins/gilded/frames/hud.png  | Bin 0 -> 173 bytes
+ .../assets/ui/skins/gilded/frames/inset.png   | Bin 0 -> 135 bytes
+ .../assets/ui/skins/gilded/frames/panel.png   | Bin 0 -> 730 bytes
+ .../ui/skins/gilded/frames/panel_plain.png    | Bin 0 -> 174 bytes
+ public/assets/ui/skins/gilded/frames/rail.png | Bin 0 -> 159 bytes
+ public/assets/ui/skins/gilded/frames/tab.png  | Bin 0 -> 83 bytes
+ .../ui/skins/gilded/frames/tab_active.png     | Bin 0 -> 218 bytes
+ .../assets/ui/skins/gilded/frames/tooltip.png | Bin 0 -> 166 bytes
+ .../assets/ui/skins/gilded/frames/topbar.png  | Bin 0 -> 131 bytes
+ public/assets/ui/skins/gilded/frames/tray.png | Bin 0 -> 169 bytes
+ public/assets/ui/skins/gilded/frames/well.png | Bin 0 -> 135 bytes
+ public/assets/ui/skins/glass/frames.json      | 207 +++++++++
+ .../assets/ui/skins/glass/frames/banner.png   | Bin 0 -> 249 bytes
+ public/assets/ui/skins/glass/frames/bar.png   | Bin 0 -> 118 bytes
+ .../assets/ui/skins/glass/frames/button.png   | Bin 0 -> 186 bytes
+ .../ui/skins/glass/frames/button_blue.png     | Bin 0 -> 192 bytes
+ .../skins/glass/frames/button_blue_down.png   | Bin 0 -> 180 bytes
+ .../skins/glass/frames/button_blue_hover.png  | Bin 0 -> 165 bytes
+ .../ui/skins/glass/frames/button_disabled.png | Bin 0 -> 167 bytes
+ .../ui/skins/glass/frames/button_down.png     | Bin 0 -> 179 bytes
+ .../ui/skins/glass/frames/button_hover.png    | Bin 0 -> 166 bytes
+ .../ui/skins/glass/frames/button_red.png      | Bin 0 -> 189 bytes
+ .../ui/skins/glass/frames/button_red_down.png | Bin 0 -> 179 bytes
+ .../skins/glass/frames/button_red_hover.png   | Bin 0 -> 163 bytes
+ .../ui/skins/glass/frames/card_common.png     | Bin 0 -> 241 bytes
+ .../ui/skins/glass/frames/card_epic.png       | Bin 0 -> 259 bytes
+ .../ui/skins/glass/frames/card_legendary.png  | Bin 0 -> 255 bytes
+ .../ui/skins/glass/frames/card_rare.png       | Bin 0 -> 239 bytes
+ public/assets/ui/skins/glass/frames/chip.png  | Bin 0 -> 130 bytes
+ public/assets/ui/skins/glass/frames/hud.png   | Bin 0 -> 182 bytes
+ public/assets/ui/skins/glass/frames/inset.png | Bin 0 -> 123 bytes
+ public/assets/ui/skins/glass/frames/panel.png | Bin 0 -> 369 bytes
+ .../ui/skins/glass/frames/panel_plain.png     | Bin 0 -> 221 bytes
+ public/assets/ui/skins/glass/frames/rail.png  | Bin 0 -> 142 bytes
+ public/assets/ui/skins/glass/frames/tab.png   | Bin 0 -> 74 bytes
+ .../ui/skins/glass/frames/tab_active.png      | Bin 0 -> 141 bytes
+ .../assets/ui/skins/glass/frames/tooltip.png  | Bin 0 -> 149 bytes
+ .../assets/ui/skins/glass/frames/topbar.png   | Bin 0 -> 112 bytes
+ public/assets/ui/skins/glass/frames/tray.png  | Bin 0 -> 143 bytes
+ public/assets/ui/skins/glass/frames/well.png  | Bin 0 -> 124 bytes
+ public/assets/ui/skins/parchment/frames.json  | 220 ++++++++++
+ .../ui/skins/parchment/frames/banner.png      | Bin 0 -> 448 bytes
+ .../assets/ui/skins/parchment/frames/bar.png  | Bin 0 -> 141 bytes
+ .../ui/skins/parchment/frames/button.png      | Bin 0 -> 202 bytes
+ .../ui/skins/parchment/frames/button_blue.png | Bin 0 -> 204 bytes
+ .../parchment/frames/button_blue_down.png     | Bin 0 -> 206 bytes
+ .../parchment/frames/button_blue_hover.png    | Bin 0 -> 204 bytes
+ .../parchment/frames/button_disabled.png      | Bin 0 -> 192 bytes
+ .../ui/skins/parchment/frames/button_down.png | Bin 0 -> 209 bytes
+ .../skins/parchment/frames/button_hover.png   | Bin 0 -> 204 bytes
+ .../ui/skins/parchment/frames/button_red.png  | Bin 0 -> 202 bytes
+ .../parchment/frames/button_red_down.png      | Bin 0 -> 206 bytes
+ .../parchment/frames/button_red_hover.png     | Bin 0 -> 211 bytes
+ .../ui/skins/parchment/frames/card_common.png | Bin 0 -> 2576 bytes
+ .../ui/skins/parchment/frames/card_epic.png   | Bin 0 -> 2628 bytes
+ .../skins/parchment/frames/card_legendary.png | Bin 0 -> 2743 bytes
+ .../ui/skins/parchment/frames/card_rare.png   | Bin 0 -> 2562 bytes
+ .../assets/ui/skins/parchment/frames/chip.png | Bin 0 -> 2053 bytes
+ .../assets/ui/skins/parchment/frames/hud.png  | Bin 0 -> 2216 bytes
+ .../ui/skins/parchment/frames/inset.png       | Bin 0 -> 137 bytes
+ .../ui/skins/parchment/frames/panel.png       | Bin 0 -> 2990 bytes
+ .../ui/skins/parchment/frames/panel_plain.png | Bin 0 -> 2216 bytes
+ .../assets/ui/skins/parchment/frames/rail.png | Bin 0 -> 1940 bytes
+ .../assets/ui/skins/parchment/frames/tab.png  | Bin 0 -> 223 bytes
+ .../ui/skins/parchment/frames/tab_active.png  | Bin 0 -> 177 bytes
+ .../ui/skins/parchment/frames/tooltip.png     | Bin 0 -> 2053 bytes
+ .../ui/skins/parchment/frames/topbar.png      | Bin 0 -> 460 bytes
+ .../assets/ui/skins/parchment/frames/tray.png | Bin 0 -> 1940 bytes
+ .../assets/ui/skins/parchment/frames/well.png | Bin 0 -> 179 bytes
+ src/main.tsx                                  |   4 +
+ src/ui/BattleHud.tsx                          |   4 +-
+ src/ui/HeroBar.tsx                            |   6 +-
+ src/ui/SideMenu.tsx                           |   2 +-
+ src/ui/TopBar.tsx                             |   6 +-
+ src/ui/kit.tsx                                |  27 +-
+ src/ui/skin.ts                                |  22 +
+ src/ui/styles/base.css                        |  35 +-
+ src/ui/styles/game.css                        |  20 +-
+ src/ui/styles/skins/gilded.css                | 139 ++++++
+ src/ui/styles/skins/glass.css                 | 298 +++++++++++++
+ src/ui/styles/skins/parchment.css             | 262 +++++++++++
+ tools/art/ui/frames.ts                        |  29 +-
+ tools/art/ui/index.ts                         |  87 ++--
+ tools/art/ui/skins/gilded.ts                  | 314 ++++++++++++++
+ tools/art/ui/skins/glass.ts                   | 331 ++++++++++++++
+ tools/art/ui/skins/index.ts                   |  14 +
+ tools/art/ui/skins/parchment.ts               | 407 ++++++++++++++++++
+ tools/art/ui/skins/shared.ts                  |  63 +++
+ tools/skinshots.mjs                           | 144 +++++++
+ 107 files changed, 2776 insertions(+), 72 deletions(-)
+ create mode 100644 public/assets/ui/skins/gilded/frames.json
+ create mode 100644 public/assets/ui/skins/gilded/frames/banner.png
+ create mode 100644 public/assets/ui/skins/gilded/frames/bar.png
+ create mode 100644 public/assets/ui/skins/gilded/frames/button.png
+ create mode 100644 public/assets/ui/skins/gilded/frames/button_blue.png
+ create mode 100644 public/assets/ui/skins/gilded/frames/button_blue_down.png
+ create mode 100644 public/assets/ui/skins/gilded/frames/button_blue_hover.png
+ create mode 100644 public/assets/ui/skins/gilded/frames/button_disabled.png
+ create mode 100644 public/assets/ui/skins/gilded/frames/button_down.png
+ create mode 100644 public/assets/ui/skins/gilded/frames/button_hover.png
+ create mode 100644 public/assets/ui/skins/gilded/frames/button_red.png
+ create mode 100644 public/assets/ui/skins/gilded/frames/button_red_down.png
+ create mode 100644 public/assets/ui/skins/gilded/frames/button_red_hover.png
+ create mode 100644 public/assets/ui/skins/gilded/frames/card_common.png
+ create mode 100644 public/assets/ui/skins/gilded/frames/card_epic.png
+ create mode 100644 public/assets/ui/skins/gilded/frames/card_legendary.png
+ create mode 100644 public/assets/ui/skins/gilded/frames/card_rare.png
+ create mode 100644 public/assets/ui/skins/gilded/frames/chip.png
+ create mode 100644 public/assets/ui/skins/gilded/frames/hud.png
+ create mode 100644 public/assets/ui/skins/gilded/frames/inset.png
+ create mode 100644 public/assets/ui/skins/gilded/frames/panel.png
+ create mode 100644 public/assets/ui/skins/gilded/frames/panel_plain.png
+ create mode 100644 public/assets/ui/skins/gilded/frames/rail.png
+ create mode 100644 public/assets/ui/skins/gilded/frames/tab.png
+ create mode 100644 public/assets/ui/skins/gilded/frames/tab_active.png
+ create mode 100644 public/assets/ui/skins/gilded/frames/tooltip.png
+ create mode 100644 public/assets/ui/skins/gilded/frames/topbar.png
+ create mode 100644 public/assets/ui/skins/gilded/frames/tray.png
+ create mode 100644 public/assets/ui/skins/gilded/frames/well.png
+ create mode 100644 public/assets/ui/skins/glass/frames.json
+ create mode 100644 public/assets/ui/skins/glass/frames/banner.png
+ create mode 100644 public/assets/ui/skins/glass/frames/bar.png
+ create mode 100644 public/assets/ui/skins/glass/frames/button.png
+ create mode 100644 public/assets/ui/skins/glass/frames/button_blue.png
+ create mode 100644 public/assets/ui/skins/glass/frames/button_blue_down.png
+ create mode 100644 public/assets/ui/skins/glass/frames/button_blue_hover.png
+ create mode 100644 public/assets/ui/skins/glass/frames/button_disabled.png
+ create mode 100644 public/assets/ui/skins/glass/frames/button_down.png
+ create mode 100644 public/assets/ui/skins/glass/frames/button_hover.png
+ create mode 100644 public/assets/ui/skins/glass/frames/button_red.png
+ create mode 100644 public/assets/ui/skins/glass/frames/button_red_down.png
+ create mode 100644 public/assets/ui/skins/glass/frames/button_red_hover.png
+ create mode 100644 public/assets/ui/skins/glass/frames/card_common.png
+ create mode 100644 public/assets/ui/skins/glass/frames/card_epic.png
+ create mode 100644 public/assets/ui/skins/glass/frames/card_legendary.png
+ create mode 100644 public/assets/ui/skins/glass/frames/card_rare.png
+ create mode 100644 public/assets/ui/skins/glass/frames/chip.png
+ create mode 100644 public/assets/ui/skins/glass/frames/hud.png
+ create mode 100644 public/assets/ui/skins/glass/frames/inset.png
+ create mode 100644 public/assets/ui/skins/glass/frames/panel.png
+ create mode 100644 public/assets/ui/skins/glass/frames/panel_plain.png
+ create mode 100644 public/assets/ui/skins/glass/frames/rail.png
+ create mode 100644 public/assets/ui/skins/glass/frames/tab.png
+ create mode 100644 public/assets/ui/skins/glass/frames/tab_active.png
+ create mode 100644 public/assets/ui/skins/glass/frames/tooltip.png
+ create mode 100644 public/assets/ui/skins/glass/frames/topbar.png
+ create mode 100644 public/assets/ui/skins/glass/frames/tray.png
+ create mode 100644 public/assets/ui/skins/glass/frames/well.png
+ create mode 100644 public/assets/ui/skins/parchment/frames.json
+ create mode 100644 public/assets/ui/skins/parchment/frames/banner.png
+ create mode 100644 public/assets/ui/skins/parchment/frames/bar.png
+ create mode 100644 public/assets/ui/skins/parchment/frames/button.png
+ create mode 100644 public/assets/ui/skins/parchment/frames/button_blue.png
+ create mode 100644 public/assets/ui/skins/parchment/frames/button_blue_down.png
+ create mode 100644 public/assets/ui/skins/parchment/frames/button_blue_hover.png
+ create mode 100644 public/assets/ui/skins/parchment/frames/button_disabled.png
+ create mode 100644 public/assets/ui/skins/parchment/frames/button_down.png
+ create mode 100644 public/assets/ui/skins/parchment/frames/button_hover.png
+ create mode 100644 public/assets/ui/skins/parchment/frames/button_red.png
+ create mode 100644 public/assets/ui/skins/parchment/frames/button_red_down.png
+ create mode 100644 public/assets/ui/skins/parchment/frames/button_red_hover.png
+ create mode 100644 public/assets/ui/skins/parchment/frames/card_common.png
+ create mode 100644 public/assets/ui/skins/parchment/frames/card_epic.png
+ create mode 100644 public/assets/ui/skins/parchment/frames/card_legendary.png
+ create mode 100644 public/assets/ui/skins/parchment/frames/card_rare.png
+ create mode 100644 public/assets/ui/skins/parchment/frames/chip.png
+ create mode 100644 public/assets/ui/skins/parchment/frames/hud.png
+ create mode 100644 public/assets/ui/skins/parchment/frames/inset.png
+ create mode 100644 public/assets/ui/skins/parchment/frames/panel.png
+ create mode 100644 public/assets/ui/skins/parchment/frames/panel_plain.png
+ create mode 100644 public/assets/ui/skins/parchment/frames/rail.png
+ create mode 100644 public/assets/ui/skins/parchment/frames/tab.png
+ create mode 100644 public/assets/ui/skins/parchment/frames/tab_active.png
+ create mode 100644 public/assets/ui/skins/parchment/frames/tooltip.png
+ create mode 100644 public/assets/ui/skins/parchment/frames/topbar.png
+ create mode 100644 public/assets/ui/skins/parchment/frames/tray.png
+ create mode 100644 public/assets/ui/skins/parchment/frames/well.png
+ create mode 100644 src/ui/skin.ts
+ create mode 100644 src/ui/styles/skins/gilded.css
+ create mode 100644 src/ui/styles/skins/glass.css
+ create mode 100644 src/ui/styles/skins/parchment.css
+ create mode 100644 tools/art/ui/skins/gilded.ts
+ create mode 100644 tools/art/ui/skins/glass.ts
+ create mode 100644 tools/art/ui/skins/index.ts
+ create mode 100644 tools/art/ui/skins/parchment.ts
+ create mode 100644 tools/art/ui/skins/shared.ts
+ create mode 100644 tools/skinshots.mjs
+
+diff --git a/public/assets/ui/skins/gilded/frames.json b/public/assets/ui/skins/gilded/frames.json
+new file mode 100644
+index 0000000..ed004c6
+--- /dev/null
++++ b/public/assets/ui/skins/gilded/frames.json
+@@ -0,0 +1,207 @@
++{
++ "panel": {
++  "w": 34,
++  "h": 34,
++  "slice": 11
++ },
++ "panel_plain": {
++  "w": 16,
++  "h": 16,
++  "slice": 5
++ },
++ "hud": {
++  "w": 16,
++  "h": 16,
++  "slice": 5
++ },
++ "inset": {
++  "w": 12,
++  "h": 12,
++  "slice": 4
++ },
++ "chip": {
++  "w": 12,
++  "h": 12,
++  "slice": 4
++ },
++ "well": {
++  "w": 12,
++  "h": 12,
++  "slice": 4
++ },
++ "button": {
++  "w": 18,
++  "h": 18,
++  "slice": [
++   5,
++   5,
++   6,
++   5
++  ]
++ },
++ "button_hover": {
++  "w": 18,
++  "h": 18,
++  "slice": [
++   5,
++   5,
++   6,
++   5
++  ]
++ },
++ "button_down": {
++  "w": 18,
++  "h": 18,
++  "slice": [
++   5,
++   5,
++   6,
++   5
++  ]
++ },
++ "button_blue": {
++  "w": 18,
++  "h": 18,
++  "slice": [
++   5,
++   5,
++   6,
++   5
++  ]
++ },
++ "button_blue_hover": {
++  "w": 18,
++  "h": 18,
++  "slice": [
++   5,
++   5,
++   6,
++   5
++  ]
++ },
++ "button_blue_down": {
++  "w": 18,
++  "h": 18,
++  "slice": [
++   5,
++   5,
++   6,
++   5
++  ]
++ },
++ "button_red": {
++  "w": 18,
++  "h": 18,
++  "slice": [
++   5,
++   5,
++   6,
++   5
++  ]
++ },
++ "button_red_hover": {
++  "w": 18,
++  "h": 18,
++  "slice": [
++   5,
++   5,
++   6,
++   5
++  ]
++ },
++ "button_red_down": {
++  "w": 18,
++  "h": 18,
++  "slice": [
++   5,
++   5,
++   6,
++   5
++  ]
++ },
++ "button_disabled": {
++  "w": 18,
++  "h": 18,
++  "slice": [
++   5,
++   5,
++   6,
++   5
++  ]
++ },
++ "tab": {
++  "w": 16,
++  "h": 16,
++  "slice": [
++   3,
++   3,
++   3,
++   6
++  ]
++ },
++ "tab_active": {
++  "w": 16,
++  "h": 16,
++  "slice": [
++   3,
++   3,
++   3,
++   6
++  ]
++ },
++ "card_common": {
++  "w": 26,
++  "h": 26,
++  "slice": 8
++ },
++ "card_rare": {
++  "w": 26,
++  "h": 26,
++  "slice": 8
++ },
++ "card_epic": {
++  "w": 26,
++  "h": 26,
++  "slice": 8
++ },
++ "card_legendary": {
++  "w": 26,
++  "h": 26,
++  "slice": 8
++ },
++ "bar": {
++  "w": 9,
++  "h": 9,
++  "slice": 3
++ },
++ "tooltip": {
++  "w": 12,
++  "h": 12,
++  "slice": 4
++ },
++ "banner": {
++  "w": 50,
++  "h": 22,
++  "slice": [
++   0,
++   17,
++   0,
++   17
++  ]
++ },
++ "topbar": {
++  "w": 16,
++  "h": 16,
++  "slice": 5
++ },
++ "rail": {
++  "w": 34,
++  "h": 34,
++  "slice": 11
++ },
++ "tray": {
++  "w": 34,
++  "h": 34,
++  "slice": 11
++ }
++}
+\ No newline at end of file
+diff --git a/public/assets/ui/skins/gilded/frames/banner.png b/public/assets/ui/skins/gilded/frames/banner.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..2668d57cf68cca5eec5810a33f8049389f6c596f
+GIT binary patch
+literal 991
+zcmeAS@N?(olHy`uVBq!ia0vp^MnEja!3HFon9fgRU|?S6>Eakt!FcqbefI4Ph64}p
+z-)<0Gb>PvtAk8L)U3Zgo`2R^s?yBI)+i3K{+M@AXWY&ti2U~oke7~P#<29`~ImxkG
+zahuD;jzyP4J4*#qI8^KRm{iFfoTd_~y~1G{TazxwHieT>f>mar870S3G8HP?9!O4F
+zBf2pCabL`;3$`yVz34f4$>9UbL1CZ{r}M{TcUnxIp~X{Ox{EzlYOZ0V6o;H*MT<(d
+z>x-K^l*QA97OzkX^-!9hxZdyk0`JAfYTnETnOXQJq^#wzl`ens$R|nUs*AbKsts}H
+zJW*BUv+SRUrs~mryU-Q?Q#WC#wY9#Z40iOp6Gvwr(OA`)7jeYCcGai*`vvRw|7^E8
+zKjU23n|pJLt?oVl@#M`1EC2o-$~(|?teIZy<@p5YUVY8Z8j-6@mPm`eemY0xljOHo
+zCH%WgtdcjG2;8~#a2kr=b|r3%JEy5S(f?(*Sm5N4I47Z>Q|eL$O+BB!`owg1!->y5
+zFLRE*J8QZ8ac!UfIllFuzr2`=-2lxmIY8?_F9(_hVFpL(KY!8Ix@Z<KfcfS3e|VfN
+z?0Ky#JV)_MPTc<L^BcmSFKwB3_I3GtpaXM~p94JwvcdoOZ=g?&=dL~Rndk0?9lQ1{
+zP+M8^>(AWn56$Oz_AHw9Cllzl%g^8M;obib6!>s&-ptOEu+Y8rmo-wVLpCq=`OAwR
+zPu_g^vSR+-*~QB?i&oBCC@mH~UHpp5)R#FxN9~z1Yl+d^wE-cMC*?%|gKpA^^z}Ov
+zA8g6^E)GmJJGLI4``X6V%Ffc-M)v*Y>f&=H+my~5mmGfd>QmFKC7&*3P4e<I*SU7u
+z((}pY>vs$aqPG0z28Hj<hx2gi(|XZ%w8~Pwv*z0@X*R#^vU*2gdacHpnD#zvYrMSZ
+zZv2F$jStM5+&wmhwan|aE-F+r?8*viRr!SEVGcQkiY7#~1h*pV6>Lfe>pk1vAHU+z
+zfy|5V^iP0ufEX|b)Yaq$wL)By&aqA9WRxQ-&>J}q>ltHrzWn=R5is8}FnGH9xvX<a
+GXaWFjHQGS{
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/gilded/frames/bar.png b/public/assets/ui/skins/gilded/frames/bar.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..924b62eccbee3056065c5d87554c9a572af9ce2e
+GIT binary patch
+literal 156
+zcmeAS@N?(olHy`uVBq!ia0vp^oFL4>1|%O$WD@{V$(}BbAr*|h2RCvy7zj9AtXFjM
+zNS<n{BXjalXOQKT*6bVI3Kd!s97ziAInAFp2W`k--SOG+`O3vh<i&N?*Twwkaz1@{
+zlHlbDFDfTUXh~>A7*)yr*|_J?g&?InbNIau?ps^L*u6z`m6W%v3(z_SPgg&ebxsLQ
+E0B@r<y#N3J
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/gilded/frames/button.png b/public/assets/ui/skins/gilded/frames/button.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..fdc381f18edddd73ab5158bcd2a984a620f04637
+GIT binary patch
+literal 190
+zcmeAS@N?(olHy`uVBq!ia0vp^LLkh+1|-AI^@RheR!<klkP61N2RHH_G7xaMSg$UA
+z%v3CiZP|i_Y2HznmL;-^baFDdYFtozc_y{>$30;mpPd1Ta_kdl6dm-rKh4zawlH_6
+z=JfM#eR}VH^g8h8o`066pNM*w@X^jkE`^IM0_SJ|xr~?Z#$Vx@;e9*UopZ*rV7}jn
+nr269`IMkNKtT5<r{=;Z?TBg2k<6|?RgBUzr{an^LB{Ts5D_BLN
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/gilded/frames/button_blue.png b/public/assets/ui/skins/gilded/frames/button_blue.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..b2c406134b121b97825959f6ebed1fec99dedeec
+GIT binary patch
+literal 195
+zcmeAS@N?(olHy`uVBq!ia0vp^LLkh+1|-AI^@RheE>9Q7kP61N2RCvuISM#jw13QY
+zy6K_R?dF9E+GUA?Wr^xaF-kX@WHO3oX&fq4*mQ1df%SV%wPi6Y48HhJoKbX8#*cs5
+zjXbd)m1Qy4c5|D~`rFm;GOs*K(@#XbOZaH#BbUNO7J+j#fLzAUS?8~C&G`P+V{OCF
+sGTzNUCu!ErpEfZe=~OG1^ZzOKOKW7mhkTp#9Ox<rPgg&ebxsLQ05?ZV?f?J)
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/gilded/frames/button_blue_down.png b/public/assets/ui/skins/gilded/frames/button_blue_down.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..e38e329e2adb929c78cc9b78da21403e88edc566
+GIT binary patch
+literal 187
+zcmeAS@N?(olHy`uVBq!ia0vp^LLkh+1|-AI^@RheCQlc~kP61N2N&`(8A`N0++Ob$
+zq{Ye0caY@<H`}sC*$ZzDC}oHo+{D}^^Q(w+(U-7{{m&hb2DZ#F;yt#oT<^#f&9v3B
+zrgih#h5a|aITv#K%}+c1imsnYzS_=51Ponx1d%D5qrb~is&@rHF10l%6j5B}(_HxC
+au6#v;$g{JPH}L~q!{F)a=d#Wzp$P!{EkgPL
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/gilded/frames/button_blue_hover.png b/public/assets/ui/skins/gilded/frames/button_blue_hover.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..2dceb289ed05d8b4858bc9a9f1005ebf5d1aa8e8
+GIT binary patch
+literal 195
+zcmeAS@N?(olHy`uVBq!ia0vp^LLkh+1|-AI^@RheE>9Q7kP61N2RCvuISM#jw13QY
+zy6K^mbY$Dw8CkBgZZ(*8Br&H+b*zk2VL#q@!s_~=w|mrQ%qUvubl+6T@M+V{`S*G@
+zMxB%J@Y$JDR-Tn}otx>|uZ)#TEdu9g_=%`@2_Nlz<Wjf@$YnY6wq`-tff_mYEY>sM
+sOB0Re8XsF<Yb4;~vom1fd#Rty+V5m%B}i?Z4|ElSr>mdKI;Vst0OCMPO8@`>
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/gilded/frames/button_disabled.png b/public/assets/ui/skins/gilded/frames/button_disabled.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..0eaf340fb716dc81d90993d9c8a9f8ad4f46c14c
+GIT binary patch
+literal 193
+zcmeAS@N?(olHy`uVBq!ia0vp^LLkh+1|-AI^@Rhe4o?@ykP61N2RHH_G7xaM_<k~L
+zn9FO{pcF=_S!X6n&TMXLW7W`@s34?pbQ6>Bjx`DQtNBD{?FdLbx43v=CwEr8ghrvI
+zd}L+F?XP>{%e}V5o_|~AWS}G=*u&w*qTD2Sup_|*%&iESWq0M%3KQEEPXjG&Z|0Ow
+n`B5vZ-OlA3v%=u{#lMVOp2`WgyNcxl-NfMO>gTe~DWM4fC#pm5
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/gilded/frames/button_down.png b/public/assets/ui/skins/gilded/frames/button_down.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..87d2a6054cc8e0316c9744992725708479618c11
+GIT binary patch
+literal 186
+zcmeAS@N?(olHy`uVBq!ia0vp^LLkh+1|-AI^@RheMo$;VkP61N2RHH_G7xCH_`YuG
+zhC2a~99n7#99&)*iTuYB1fnDw6lXM;dC4z56cbkP&UTT6-qWDS1S$5-Q@oGP{cay+
+zW1n>Gq1<-Uwd>q>+^M#@leRl)rktP)i=d;605YZXG^p_Y^+vJXmuJs>7^F9qby?vC
+Z`_ILqmc}xl_W>Ql;OXk;vd$@?2>=-ZKkxtm
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/gilded/frames/button_hover.png b/public/assets/ui/skins/gilded/frames/button_hover.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..100a79e8ffb5f6659ba866fde29f1f2714bddd64
+GIT binary patch
+literal 191
+zcmeAS@N?(olHy`uVBq!ia0vp^LLkh+1|-AI^@RheHcuDFkP61N2RHH_G7xaMSg$UA
+zOg1RSfH{fx*(tLtA|{y{nSvdXK`KJA9hYXD=K8o-ea4KUg@<f-l?<OY{p^*EelyEh
+zyHj)e``t^A{ktM$aQerRX^&hA7g+?((eM*d?-D-R3FHbHe81fs#aR5Z>Xim#ajoWY
+n=frM*{WUDY!FnMxmOK9Yc~{0X$Jnh2=pqJBS3j3^P6<r_ioQmG
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/gilded/frames/button_red.png b/public/assets/ui/skins/gilded/frames/button_red.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..0407501b118a8f2a07440002b247ccf2ffc780af
+GIT binary patch
+literal 186
+zcmeAS@N?(olHy`uVBq!ia0vp^LLkh+1|-AI^@RheMo$;VkP61N2RHH_G7xaMSg$UA
+zY_GN0!iLm{Cc%iN)FuJhU>7H)ybPyZj}uyc+!Kz`yZU0onaLh{R}1E!o@r`!T-bh+
+z_txM49QyB;Dm*;)ygSZIK(#~2g>w;0V3UU96a^sH;}GxKi`ozK-n*@Dsg}rT4Rw3$
+iU$8S|@nIwXPpnVPWQ@=CoLUKV41=eupUXO@geCxkn?-{F
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/gilded/frames/button_red_down.png b/public/assets/ui/skins/gilded/frames/button_red_down.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..530c222f38ec3c43479fb399658cbbbf3f07c843
+GIT binary patch
+literal 182
+zcmeAS@N?(olHy`uVBq!ia0vp^LLkh+1|-AI^@RheT2B|pkP61N2N#MSG7xFI_<pbO
+z#K}@Dkqx{ICmDR26U3G!awM>^tP%~iEmbsd`gFg$EAZ$PZrN+8Cf%CitC}x9iTuGG
+zGX3ndF!cv!{w%BR8eB-7SKuNe=zc`75Q$O=h_%mu_gh)_+<JC<H_>3dl8EUS_Z2XS
+VUb34vJrU>-22WQ%mvv4FO#rzwJo5km
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/gilded/frames/button_red_hover.png b/public/assets/ui/skins/gilded/frames/button_red_hover.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..d27f927dddcb4f24c0dae848a2d6dffded12de08
+GIT binary patch
+literal 189
+zcmeAS@N?(olHy`uVBq!ia0vp^LLkh+1|-AI^@Rhe7Ec$)kP61N2Nw!5Ir2DMoPVY(
+z^{<sotD?aa2hJ%4Y>f+rb=nw@Cj`i_70=;r6w3QN??KT@x8}kZu0<=`e!tn~V;G(L
+zV`9vzyVty<bavTte&2H^b16$;lZN9I1up^B4j~uLML@2~org6`Ll4Q`*N;-Yb235C
+l=aa!dmg(N6Qa#T4@g54&7Xwx6tAXxe@O1TaS?83{1OT??Lty{_
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/gilded/frames/card_common.png b/public/assets/ui/skins/gilded/frames/card_common.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..74ead8ef3fe3c68e375b4705d3b3af5e93745a0b
+GIT binary patch
+literal 231
+zcmeAS@N?(olHy`uVBq!ia0vp^QXtI11|(N{`J4k%>pWc?Ln;{e9yH856d>Yq@prpp
+zS<G?mPVRCYrXyM_HXSYzxp2wN%R5V9s<Vnx<o;)Si@C~kuluv?iaob<ORW7{es`tb
+z!_v<Zw^yqls@naqf2QRd`-)|WF(1!|%$goP@8R=bXXkh*P3lll>O`iNDRpvy@um+=
+z9Lthsb1d5wGmB%{B@<pjpQo=syRaA=_h>Jg(f+l}dC8&J+h2tn^QIU7WM%G_v`*Re
+RdO6VL44$rjF6*2UngD}NT^j%Z
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/gilded/frames/card_epic.png b/public/assets/ui/skins/gilded/frames/card_epic.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..6460accc05e71d8eebd72b5404dfdf226535d037
+GIT binary patch
+literal 365
+zcmeAS@N?(olHy`uVBq!ia0vp^QXtI11|(N{`J7{5U^MY`aSW+o+<VY4ui1dX;bMNf
+zSzqW%@3U=37;kL)!shWtCpO?pvB6UXQDbYN_7le#C*1HzpXH}F?NY1hgYPWHOM6qD
+zx4+bCxpd6v^{k01+%IQMG*yZ8xZa}@*`YkeY+JV5oYU7`0*@~VJgI!^q0iLsGX7HP
+zC!Ij*SAUwfs4p^j>UWXS9*ELOI!A8G--|f>{=B&#Son!vuh+F{ZmR!P=6TpmtWf&s
+z@~HEOaHqPEKS+Qx;znnKE{o2aBf`-f5gaW^+>G4kKOGQb68rY4RhQ+?*29v|H&mzU
+zzAbq6_^+_LMy}3gt@oO*W|)Rn`Uf7jaLP>Hopxkrjju?lkJMC~MY88YD$jphQaDM+
+z1*CMHr01pyTJIyB1CN)S^_bLZ(KPeYu}uqamx$I+SQ<91_u6D$U@$Uxy85}Sb4q9e
+E01&mDDgXcg
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/gilded/frames/card_legendary.png b/public/assets/ui/skins/gilded/frames/card_legendary.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..447ad0629bfbc6ef33387c416345c6d8b5c10166
+GIT binary patch
+literal 376
+zcmeAS@N?(olHy`uVBq!ia0vp^QXtI11|(N{`J7{5V6^viaSW+o+<VZ_@2~-b!^Ql`
+z0k=6qog%t6JrkMJFj0#=f&2K23)xTj0<DUg<|$>1tkj7$Sdr!1bjsnHTAlxe;A2&3
+zU%u`XcanVla_2Ue<*e&;XEyn9$3!o>+|(Fwtm^u-4K)ux{BxOPo)hN2ZsWS-U0TUM
+z_cR|Cn=8hVx@P(HP)W~w220nS^7zySQT}2}!iEd|J`Zo#8oXH5qmn-%2B>k_wn*8Z
+z%A77j9V!Bz3X>dE8a<dMvM2!sJdSwOJf3;T{J(3@oqH9}1Pm8FHZJav*cm-%rt^^#
+zd#w!HJGx6{jVlb)mu*^?d@t^&>XeQ1;=)r^Di2TDrKNmQnhogk*yux_S`Ysg_Pn<t
+zQg-LDU41WC^*sH|#}{1^r2teuFWb8$>O!bwu*WC1>(hV^RCuA8Y-{}M*PU+pUyl<*
+Ur6(n207I0))78&qol`;+0P>5aRsaA1
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/gilded/frames/card_rare.png b/public/assets/ui/skins/gilded/frames/card_rare.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..f764e2aad36b34b99307783118dcf108ce1a9fb8
+GIT binary patch
+literal 236
+zcmeAS@N?(olHy`uVBq!ia0vp^QXtI11|(N{`J4k%n>}3|Ln;{e9z4s-m?+Tjuw3o%
+zx~V%hoO-a1=OQzExv9kq7gnx-1}2dNOV2-Z#5hkrvz}ck_fS{=l$3jawCW`B)V;QI
+zKA1@J8t!}6%`128vZ}n>;ne-l=Kq>3YVW4>n&(IR^S?fmg<Lonu>>}0I8IUU5>V{`
+za}9&CDhz}c>DoweZsg&2b6V5PuB`Z0Pp+pW&DKVu^L1f6`{IT6kq?jlkn*2iA$0H4
+gqBVtIc7%RnGL4mV+Y=}98|ZunPgg&ebxsLQ0G(1*mH+?%
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/gilded/frames/chip.png b/public/assets/ui/skins/gilded/frames/chip.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..2fbdd5d7d746bff9b10f6e75c7af1f659120cada
+GIT binary patch
+literal 135
+zcmeAS@N?(olHy`uVBq!ia0vp^JRr=$1|-8uW1a&kKTj9OkP61B2Mq-q3`ATGe$V&N
+zQj^nIc%0QrpmpgNj)g5sE>3yoFM{-X8SnpgSrT(=O1hiQ>qZ04$q2-Hcia44#`3+7
+Z*q7yT-cqiup9nOW!PC{xWt~$(69BICDv<yH
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/gilded/frames/hud.png b/public/assets/ui/skins/gilded/frames/hud.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..63fe718ec1fb1b3dd19a4e16c8069936b306d1cd
+GIT binary patch
+literal 173
+zcmeAS@N?(olHy`uVBq!ia0vp^0wB!61|;P_|4#%`C7v#hAr*{E4=VDt7zj9Aw4a=}
+zZRN^WreOstEb2~$8Z6fx5;<5dwz3GRl-v_8vs>cRm@4O5<FWI7-INux7>}>aV!M~|
+z`ozJ)&p+Mf-MH4-owP(k)2(YFjC!);=C#i4GRwF1O%Z_Ve#*boQ*^1&4_{fJ{S2P2
+KelF{r5}E+iNI$#)
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/gilded/frames/inset.png b/public/assets/ui/skins/gilded/frames/inset.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..2fbdd5d7d746bff9b10f6e75c7af1f659120cada
+GIT binary patch
+literal 135
+zcmeAS@N?(olHy`uVBq!ia0vp^JRr=$1|-8uW1a&kKTj9OkP61B2Mq-q3`ATGe$V&N
+zQj^nIc%0QrpmpgNj)g5sE>3yoFM{-X8SnpgSrT(=O1hiQ>qZ04$q2-Hcia44#`3+7
+Z*q7yT-cqiup9nOW!PC{xWt~$(69BICDv<yH
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/gilded/frames/panel.png b/public/assets/ui/skins/gilded/frames/panel.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..b2b3bc0bc333ef7fcc3099c4353a007a2b2a9961
+GIT binary patch
+literal 730
+zcmeAS@N?(olHy`uVBq!ia0vp^N+8U^1|+TAxeqZgFfH_SaSW+oJbTbE`?inFfrs<?
+z<<sXJV$I^88?|R@!vZ;<m(w*A?<+KKeepPDgKfsOY55l}HnZ`!<*2gkVo~zqclsp0
+zYxRAZ5)P%vNgtxlUw%CQV8Nbb{wMF29dDN7XFL3HomTL-M3ZQxa`V0S5-je8rh0AE
+zxY3>;Z*Md=|K(?oY1aSz?@!)e^ZVCCkBf_XRac#w;vwB_CYGynD`LyWjO2^Q7WKMf
+z6PUI_D_AL4C%0?bva*m=uPu?PCR-nGopmd4s^-PCsTZ#FZL`x2ohc;i;}@aNb<R&W
+z^4$y>+0R1L#h(LJml#+k?$xlc-kP%W@kTq{#WyFN)dC81Y`XLD-(m4P@3rF|{cYFp
+zN%J;a-STyj!l@$n*^6AIPnYadJymr4;Sb}3-1uSp<MTexqZjFvXC!C7{>+lA6Zx*9
+z{0Ha#JD<hw$<`^IUVq`(Cy}GZYVODPY(06=@O)rN%OYhF*@Z7ST-`OSoGuD>^#vdc
+z%`2=dJQuxtkHvG#E_IWwi?xFD{>KRJ5g-T)en0P8<&&9pJXl26_w9;PQ!+Mt?byHf
+z+17XY>sNw#8CmYp^QW!y>Eu&WUn9<%zI>X_{<NZ!Gu|<AbAo|kdGHA^1RlJ(GU;jG
+z@n2hzf~4JSTD*Pz2ccULZkttShaRd56iD5<*cTXysaE%eQg=E_pU%!qo_TJ&OXRx?
+z$1Yu4zI3H*;56$+%gXjl)hT!JeVg(6^NH_I^nYJ^d=Qv0a>F=(8_dn0xO;Y7e?2hW
+i^x00>JzI|dAM=_u241Pso$<gl%i!ti=d#Wzp$P!}K~(Vo
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/gilded/frames/panel_plain.png b/public/assets/ui/skins/gilded/frames/panel_plain.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..949ff03b8b1c7f40bba180a878f08007ccc41dd8
+GIT binary patch
+literal 174
+zcmeAS@N?(olHy`uVBq!ia0vp^0wB!61|;P_|4#%`rJgR1Ar*{E4=VDt7zj9Aw4dCy
+zEV6OIJYj{Mm*#QywLIXd5a4hsX!X6p!a4VQ%Vd7TiHY~s1m%-v{nocUwd`o2=Im+a
+zZR?&LFZ`^jH7{cNMEj#2hCw|d$}s9g;buMMd`ms&@X5{=KLvy(zvWJ17WgM7pTkqL
+Q1Lyz-Pgg&ebxsLQ0LTeEKL7v#
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/gilded/frames/rail.png b/public/assets/ui/skins/gilded/frames/rail.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..0d8d9bf7199b078966ac2f899df82b572ed03d5e
+GIT binary patch
+literal 159
+zcmeAS@N?(olHy`uVBq!ia0vp^N+8U^1|+TAxeo!UG*1`DkP61L2N#Mq2QVBsAkhDU
+z?@e2xLde(oOE)J>uyK)WzT^8j{paVV-&U4&+R5@c_k}wraFB*781^3J$~qOMJPl|g
+NgQu&X%Q~loCIEXzHlzRm
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/gilded/frames/tab.png b/public/assets/ui/skins/gilded/frames/tab.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..2e23b0fbc4bc6ca0b87247f26b7d4b21e213d36b
+GIT binary patch
+literal 83
+zcmeAS@N?(olHy`uVBq!ia0vp^0wB!61|;P_|4#%`Ql2i3Ar*|t60D08M0msxoM>QK
+gGWG61;|UxL{*H{TAqg5UfvOlhUHx3vIVCg!0L<JJr2qf`
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/gilded/frames/tab_active.png b/public/assets/ui/skins/gilded/frames/tab_active.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..869ae9c116c4e2aaea2651cab66cf6323cbcc1d1
+GIT binary patch
+literal 218
+zcmeAS@N?(olHy`uVBq!ia0vp^0wB!61|;P_|4#%`3q4&NLn;`T9yH`*bQEcLc)$Cc
+zuFPTHE9(}9>}up*aYgFgLbZ#TDvJW%sGK?X=G^V$Vw2w9|K59V`qqz|@4t(D$F%up
+zTby5`TIdt23ro7@Fj<D0lqxLm+W#?S*Mnl~58wC9e>v4`k!sMbj%l+lxp_$k=1K_7
+zVNpNmS%6L*yZ*Rq;q}KZ=Y2N%83v!3vM%_H$m=N!_3u9p`u=S7`jtS(GI+ZBxvX<a
+GXaWFsJz#MF
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/gilded/frames/tooltip.png b/public/assets/ui/skins/gilded/frames/tooltip.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..31b2c220aee528aa716b9872bd630fc386c7caf5
+GIT binary patch
+literal 166
+zcmeAS@N?(olHy`uVBq!ia0vp^JRr=$1|-8uW1a)4Tu&FrkP61B2RHII8wfaDtXE$g
+zk(cp7YRZ}^GZR#}#2VY!8Z~$(cDM+#-mgA%vVF#h4SI_^_zivk&Xx(i{Afpr?`eDI
+z@Xrr-XvV4Te{=iH^rR&cnr>Yalb-CjxqYU3-{}iip9uKb9dT(Zm3+#uH&@I;`jhlC
+Ppv4THu6{1-oD!M<r&2!j
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/gilded/frames/topbar.png b/public/assets/ui/skins/gilded/frames/topbar.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..9a92ac3315cefea6022249786fa612278cf2d71c
+GIT binary patch
+literal 131
+zcmeAS@N?(olHy`uVBq!ia0vp^0wB!61|;P_|4#%`UY;(FAr*{E4{j862oP~S`1qW0
+zkINFb&L)?ntt(tVIV&&d*nGS9@+ZX*`!f=bTtO3>M3yM9YI*>fd;Jfu_#I{V>W+WU
+dt-iL8%t6&$0UKkDf`O(oc)I$ztaD0e0ss}tEaU(H
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/gilded/frames/tray.png b/public/assets/ui/skins/gilded/frames/tray.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..b847e7305d0fd15d2aa18f807f72803fa5b9b9a4
+GIT binary patch
+literal 169
+zcmeAS@N?(olHy`uVBq!ia0vp^N+8U^1|+TAxeo!U0#6smkP61L2RHIMGKx4{eEm#R
+z>7s{Ef<<p*$SeEqNE5D!AB3;%c%HLu_v8MC$~)&p&J@LJ%sBnl^WYnPb*{9(do*Tz
+i{k_aVNyUjM^v`-0@5DtrYrTPXGkCiCxvX<aXaWFDoi>aB
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/gilded/frames/well.png b/public/assets/ui/skins/gilded/frames/well.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..c905d183313cecc53319b10d8d4088cfb11be2c7
+GIT binary patch
+literal 135
+zcmeAS@N?(olHy`uVBq!ia0vp^JRr=$1|-8uW1a&kKTj9OkP61B2Mq-q3`ATGe$Q81
+z$StNJS>=+z5*XptFW{x&r1GS!S?}p3i4S}IT}~}snwfTFlN`rn15P*!zL5L-rbNMY
+a?YiY=oVOaMJedwOnZeW5&t;ucLK6Up=_>93
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/glass/frames.json b/public/assets/ui/skins/glass/frames.json
+new file mode 100644
+index 0000000..ed004c6
+--- /dev/null
++++ b/public/assets/ui/skins/glass/frames.json
+@@ -0,0 +1,207 @@
++{
++ "panel": {
++  "w": 34,
++  "h": 34,
++  "slice": 11
++ },
++ "panel_plain": {
++  "w": 16,
++  "h": 16,
++  "slice": 5
++ },
++ "hud": {
++  "w": 16,
++  "h": 16,
++  "slice": 5
++ },
++ "inset": {
++  "w": 12,
++  "h": 12,
++  "slice": 4
++ },
++ "chip": {
++  "w": 12,
++  "h": 12,
++  "slice": 4
++ },
++ "well": {
++  "w": 12,
++  "h": 12,
++  "slice": 4
++ },
++ "button": {
++  "w": 18,
++  "h": 18,
++  "slice": [
++   5,
++   5,
++   6,
++   5
++  ]
++ },
++ "button_hover": {
++  "w": 18,
++  "h": 18,
++  "slice": [
++   5,
++   5,
++   6,
++   5
++  ]
++ },
++ "button_down": {
++  "w": 18,
++  "h": 18,
++  "slice": [
++   5,
++   5,
++   6,
++   5
++  ]
++ },
++ "button_blue": {
++  "w": 18,
++  "h": 18,
++  "slice": [
++   5,
++   5,
++   6,
++   5
++  ]
++ },
++ "button_blue_hover": {
++  "w": 18,
++  "h": 18,
++  "slice": [
++   5,
++   5,
++   6,
++   5
++  ]
++ },
++ "button_blue_down": {
++  "w": 18,
++  "h": 18,
++  "slice": [
++   5,
++   5,
++   6,
++   5
++  ]
++ },
++ "button_red": {
++  "w": 18,
++  "h": 18,
++  "slice": [
++   5,
++   5,
++   6,
++   5
++  ]
++ },
++ "button_red_hover": {
++  "w": 18,
++  "h": 18,
++  "slice": [
++   5,
++   5,
++   6,
++   5
++  ]
++ },
++ "button_red_down": {
++  "w": 18,
++  "h": 18,
++  "slice": [
++   5,
++   5,
++   6,
++   5
++  ]
++ },
++ "button_disabled": {
++  "w": 18,
++  "h": 18,
++  "slice": [
++   5,
++   5,
++   6,
++   5
++  ]
++ },
++ "tab": {
++  "w": 16,
++  "h": 16,
++  "slice": [
++   3,
++   3,
++   3,
++   6
++  ]
++ },
++ "tab_active": {
++  "w": 16,
++  "h": 16,
++  "slice": [
++   3,
++   3,
++   3,
++   6
++  ]
++ },
++ "card_common": {
++  "w": 26,
++  "h": 26,
++  "slice": 8
++ },
++ "card_rare": {
++  "w": 26,
++  "h": 26,
++  "slice": 8
++ },
++ "card_epic": {
++  "w": 26,
++  "h": 26,
++  "slice": 8
++ },
++ "card_legendary": {
++  "w": 26,
++  "h": 26,
++  "slice": 8
++ },
++ "bar": {
++  "w": 9,
++  "h": 9,
++  "slice": 3
++ },
++ "tooltip": {
++  "w": 12,
++  "h": 12,
++  "slice": 4
++ },
++ "banner": {
++  "w": 50,
++  "h": 22,
++  "slice": [
++   0,
++   17,
++   0,
++   17
++  ]
++ },
++ "topbar": {
++  "w": 16,
++  "h": 16,
++  "slice": 5
++ },
++ "rail": {
++  "w": 34,
++  "h": 34,
++  "slice": 11
++ },
++ "tray": {
++  "w": 34,
++  "h": 34,
++  "slice": 11
++ }
++}
+\ No newline at end of file
+diff --git a/public/assets/ui/skins/glass/frames/banner.png b/public/assets/ui/skins/glass/frames/banner.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..9b5191bb7c0cfbc1fc73e38b549341f3a26bed08
+GIT binary patch
+literal 249
+zcmeAS@N?(olHy`uVBq!ia0vp^MnEja!3HFon9ffGQU^R;978G??;bSFVhR*#yZAni
+z!z^s&vJ(wFku4L<LU(zTJ>ZHtm>l+iD~;W8cSvTdjuKB}x?$+Hf~^Ag6mE1rsOQsq
+zlW3H>WMPKJJk2x_|CsCZ9`!$(zG(Ri%R(0mB^kj!4)+%2LxK-G3Q)KjUY1SP6N^}s
+zk9nRFJk7O>@z$+3se3uk?Wx;S?0tWJ^trcT+}@T+k&fmL(X$IvdX~ssyp|U8!J?i!
+n@5TS;r*|kk?bv4Ke3ntyR_o8MSDs!#zc6^Z`njxgN@xNAfKy<y
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/glass/frames/bar.png b/public/assets/ui/skins/glass/frames/bar.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..108c0c8343b04f9137a5163647075c31f482944c
+GIT binary patch
+literal 118
+zcmeAS@N?(olHy`uVBq!ia0vp^oFL4>1|%O$WD@{Vww^AIAr*|h2Mt9V3<O*bp5JF&
+z#_MWj<Kn=wuvskgq-4XJGlg-<n*^tP-}!UWT4kO?3ScBKC1<WZw}=%Rx7*SUDnNr6
+NJYD@<);T3K0RYmyB0c~B
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/glass/frames/button.png b/public/assets/ui/skins/glass/frames/button.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..1310914091c550345d1c19841191c350067b923f
+GIT binary patch
+literal 186
+zcmeAS@N?(olHy`uVBq!ia0vp^LLkh+1|-AI^@RheMo$;VkP61N2RHJz7znr?+#Y|S
+zmD{oD1gk(W%hP}(NA(&`c!)TO^VP7hOqaVS`Plt#Th)_p^B(s&r@7zfnFr}~M1xsk
+zt8NE8-@ANjU(G{D3qijY;fF48itm`Fg4EK84PQ+zDjYrZWoJ+HaowYb_8-$sc%5mp
+YuTxsyyJV9`1<)}Jp00i_>zopr068v2Hvj+t
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/glass/frames/button_blue.png b/public/assets/ui/skins/glass/frames/button_blue.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..70586a7f03ba2687d239baa60036a5b3a0a55b48
+GIT binary patch
+literal 192
+zcmeAS@N?(olHy`uVBq!ia0vp^LLkh+1|-AI^@Rhec25__kP61N2RHII8;H1G{5^jY
+z8*>F)l$b)&#Ew&<UaqMdIht5AjG37YI-DIRn*Erc{70g1&i2Zue2;_tz3&~LXYJ(E
+z5p1hlDPQfCVNnDW2)gx5l>bm?fzlifbp&;xM0Zg@M`wAe8duAVAA9B<dwEdv$dUcC
+g);*1#S@@HQgH7(V!iC<wKqoPHy85}Sb4q9e09?aI#{d8T
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/glass/frames/button_blue_down.png b/public/assets/ui/skins/glass/frames/button_blue_down.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..41a5b04329f67f79593c2d4d5cfa168e106593a6
+GIT binary patch
+literal 180
+zcmeAS@N?(olHy`uVBq!ia0vp^LLkh+1|-AI^@RheYEKu(kP61N2QP9SQ4nywXx+bM
+zVqT8J26<2WCf*yptv)dylItg*u{<{4>Tc!98?Q>_*M4@>n%TV6@B2lol_~S2)_z`W
+zb=Up%l1V?ESOgti1O#1>sgDOU=7tzu&n(-}d#zGy>Y3768)bA>rrg`%XS_|CBUQ0;
+U_wn*fpfeaeUHx3vIVCg!0KA(+oB#j-
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/glass/frames/button_blue_hover.png b/public/assets/ui/skins/glass/frames/button_blue_hover.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..eb2da604d62a7b72eae01199e4f848f3da357405
+GIT binary patch
+literal 165
+zcmeAS@N?(olHy`uVBq!ia0vp^LLkh+1|-AI^@Rhe98VX=kP61N2Mq;T6a`!ln(sfy
+z*3~hwk&TP@go2x(QyQn)j*6LikNt1It4Y~&t4v<?v+G>$!Yyy@yq>jzxW(Qqf{rc%
+zf-cBZ;mUKa{%Mb#=626JV^Jqls<-dO$)4-X>-I<mSqPq83$&NP)78&qol`;+09i&g
+A>i_@%
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/glass/frames/button_disabled.png b/public/assets/ui/skins/glass/frames/button_disabled.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..b7fb1f83e87bace1d7e4099dbf49e301fbf6564e
+GIT binary patch
+literal 167
+zcmeAS@N?(olHy`uVBq!ia0vp^LLkh+1|-AI^@RheJWm(LkP61N2N&|PD2ljVJbn6G
+zqhq4Si^f$i8(EsAoK<;}j%59KZt?F(j99zO{28Zb`9E*r=iGQS=30%Fxkz#3=a+Yc
+z+*$+^T_gmNshCfShEb)Dn)o{}u1fyB@#h2!Ah#yYz)9SE-wLL5pv?@Pu6{1-oD!M<
+Dpl3TI
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/glass/frames/button_down.png b/public/assets/ui/skins/glass/frames/button_down.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..4088d9223688517f2d882a139ba2ef9ef87f2aa7
+GIT binary patch
+literal 179
+zcmeAS@N?(olHy`uVBq!ia0vp^LLkh+1|-AI^@RheDo+>3kP61N2M_WdQQ&bs_+0<g
+z0s$2b&8GoE9-1w7bJiS5T<>X<{O4oboasGht3O(b<zJcRd1sIK{N%vsXDcnm>_5fT
+z^ttBF)OQgObYT&6M4{x*Y+Rw6d_1!=x9@21*3>r^z0r@tqMz|v`z7yYP_0(@tp9I<
+Q7tj?9p00i_>zopr0Q$o|KmY&$
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/glass/frames/button_hover.png b/public/assets/ui/skins/glass/frames/button_hover.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..56072330824ab367dcfc260a151cea29b9aed840
+GIT binary patch
+literal 166
+zcmeAS@N?(olHy`uVBq!ia0vp^LLkh+1|-AI^@RheTu&FrkP61N2MtA86a`!k+W$Sr
+z%NDTFi({f=hfqiYgY9M(=@_2i)IT5R&2>I@y!zX6UB8}L0<*ur@sGYU0Za-xx(Eom
+zum~bkF;b?9sk3$%WF0zXvQ7T>icaCMWgjaU1qCD>cqe+x11)CoboFyt=akR{0GVtw
+AasU7T
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/glass/frames/button_red.png b/public/assets/ui/skins/glass/frames/button_red.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..e7647f48f040fb8cc46e41a8013c730725250b7e
+GIT binary patch
+literal 189
+zcmeAS@N?(olHy`uVBq!ia0vp^LLkh+1|-AI^@Rhe7Ec$)kP61N2Mq<A9YkC&{=V<R
+znX_4J!T|wJ9yTR*W^0dz&X$M;jB9c<G%mIMeJ){N^#9c9x`Ot?nX}FKZ=aIYbUBil
+zcgrS6TXo9saJg+$gQC7M^B?LgP@2P`j-W1F6<rj-B{<tnm^G-w#y<b?mj_dvp2Ww-
+dCSJ~n+2{LC&a=?2v=ZnZ22WQ%mvv4FO#o7iL*M`a
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/glass/frames/button_red_down.png b/public/assets/ui/skins/glass/frames/button_red_down.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..48ce41dd445a5b21d7ca7243ee2c05805d26fb6e
+GIT binary patch
+literal 179
+zcmeAS@N?(olHy`uVBq!ia0vp^LLkh+1|-AI^@RheDo+>3kP61N2OR~EC<wS7G~d67
+z<xK)3`-#rxhy#2PGdG0Fe4CZBtJgkm_UB0(D|7E1f6_Zin7#Y@vsxc7Kbxz^pSZ`(
+z{%)vg`LUHlsi{LjsRNmM)NH4ws{Y36ZNls1Pa!8ccl#w<MtJ${NxYt!WB%iZ!iV@b
+Srd2>!FnGH9xvX<aXaWEpdqbH3
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/glass/frames/button_red_hover.png b/public/assets/ui/skins/glass/frames/button_red_hover.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..c9206054a0d7106adc2e3d6f157e27d5e6b6f5bc
+GIT binary patch
+literal 163
+zcmeAS@N?(olHy`uVBq!ia0vp^LLkh+1|-AI^@RheEKe85kP61N2MtA86a`!k+W+;F
+zanU%ySX9u!q*P$;z2V@|(;<@ed(56IKYqHkGHSAZnO?`??9W@&%%6a`(Mla0N=+RK
+xD3rIgcutA1c$waf7soz6zOnN|Yj55jxyKfgHkPN0!hp6ic)I$ztaD0e0syV$IFbMW
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/glass/frames/card_common.png b/public/assets/ui/skins/glass/frames/card_common.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..7a2c0cde5ad2c3981a03f32cd5540cdbf6062c62
+GIT binary patch
+literal 241
+zcmeAS@N?(olHy`uVBq!ia0vp^QXtI11|(N{`J4k%J3L(+Ln;{e9#qUbY#`D0@cMl%
+z-&M=}w2TbC2y&^v%{t2FsJ655{RC?kHnAQzuf7LTA|Z!A{<rC?57L|3{P*7-fqWpt
+zPexyJx|i{@MmZVZQ%f)PR3_XH>wD(x0uii@e(7qGEO%r3)OmJt{ri9KTl?ip>CQ#x
+zKbwoS2qwBn2)bcXCC{8wW~!@OeNx<XX7XaexjzIVpPl?zwCJN^(U#PCGWqk&Uh8LH
+Te*J+D=m!Q*S3j3^P6<r_5td(c
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/glass/frames/card_epic.png b/public/assets/ui/skins/glass/frames/card_epic.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..076855db834b145fd21a0c1776f27a8833e970e1
+GIT binary patch
+literal 259
+zcmeAS@N?(olHy`uVBq!ia0vp^QXtI11|(N{`J4k%r#xL8Ln;{e9#qUb>>%QL@prtp
+zQYfoqpvVl_64_&pQ{RO0$i9j_a-pK^L8{0NRb8Hvhb3A|gF<edu|NJpxpmIY&C|mL
+z%!5wM^y*nHQnaii*_+pGqSHB%!kox!oz=Hx`!rhTXg<2JX^rsK4y8Wb(^i3(58pms
+z9doU7*1UP!Uu6I8WPj*lA?Vj4jG%7BeB)3*<Y+S&Bpi72!da8OGgoB1NSk%9$0@|9
+y#Mn3g*j44D?+TvSn@zX1fAsRq`eo*ikC{*AG-baOo2Co&6@#a%pUXO@geCxV=4$`|
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/glass/frames/card_legendary.png b/public/assets/ui/skins/glass/frames/card_legendary.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..888f92b5aac55b862e05a5cf1842b5078bab94c8
+GIT binary patch
+literal 255
+zcmeAS@N?(olHy`uVBq!ia0vp^QXtI11|(N{`J4k%$2?seLn;{e9$c7v*g>N0;rIU`
+zG6^985kgW4l`T05CBi9<(g&+0W=chvH;D$k(Dm7M;Hj2sP*l*Q-}8_EP+njA>}sF*
+zk;!|$&GhQo4J4J0xbV77ylxlVG9zMJTX^;VA1;+|ja@rBQ?pmNiYTg0Tf0#0p^Jr}
+zUyCpb)qMG3SAmjD&tXZB@YJ`(-KCQ|yT0u_y6dEdi|X$?Nq1B3>@D15!1qTe>Cwa2
+pyPw)GKRi|balx~LyG~XVG5eP2vweT;?gjJ_gQu&X%Q~loCIAE<Y{UQn
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/glass/frames/card_rare.png b/public/assets/ui/skins/glass/frames/card_rare.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..5bf96603066dd6c5ce88b0c20c4f5d7c6a65d231
+GIT binary patch
+literal 239
+zcmeAS@N?(olHy`uVBq!ia0vp^QXtI11|(N{`J4k%+dN$yLn;{e9$c7v)Ig-|;`#mD
+ztDD+&u3m^PVa}fr+9h{Z?Vh5Af{H<qW1`2>a|PKS4g?q0oag)#JX=!y_aBCjOU#Vf
+zIBl+^xotlutjx0O)|nUADwXC*hkNf_0Anxi$eXMFXs2P&pP&DB9WPE^a(%mW761MU
+z0lyaEhb|U^7?feesn+E9CJBwFhc@ar`teLEdU#{{fy3Ofr&?Fb{uZkE#J=ULPJ3tw
+RV+GI$44$rjF6*2Ung9xgV8#Fd
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/glass/frames/chip.png b/public/assets/ui/skins/glass/frames/chip.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..fc9d4e20a37fc03f4f3f5ae0496dc1080e88afb6
+GIT binary patch
+literal 130
+zcmeAS@N?(olHy`uVBq!ia0vp^JRr=$1|-8uW1a&kPfr)ekP61B2Mt9V9C%y~&Y#-E
+z%A&+1y{DaV&yoe+g<|hC1SZVwd_4E_9rImZV$Asxh16iEEl_e%W(b@7MFXwo`%HpL
+WeDj?}c+LS0W$<+Mb6Mw<&;$UJnk8%i
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/glass/frames/hud.png b/public/assets/ui/skins/glass/frames/hud.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..be39b1a10867443131625371d5c91ebe95d308e6
+GIT binary patch
+literal 182
+zcmeAS@N?(olHy`uVBq!ia0vp^0wB!61|;P_|4#%`wVp1HAr*{E4{qc<Y#`up@%>>%
+z-)9$Dq8t=<_!Y14UTwLq>%aq6o5pJ=6#O19F**4C-j|y9zqhTa>5Z~dcQSq|P@Hsc
+z+SEYr=l+YQo$FuuK*hp$`|roC%|HgHU(;kTB{WM@yfsY=C{TQc)8MH=*2_5@XQw!y
+a>EyQ+m6f~sML!DY5C%_IKbLh*2~7ZiYevxk
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/glass/frames/inset.png b/public/assets/ui/skins/glass/frames/inset.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..9b9bacbc0d21dd9644b4cd17421f1ae3172f2999
+GIT binary patch
+literal 123
+zcmeAS@N?(olHy`uVBq!ia0vp^JRr=$1|-8uW1a&kCr=m0kP61B2R8~fC@`=b{M;Vq
+zp<<k<ap0CLx4|Zfr7U^nxBEXkYxuk`zN@n$_lp9nriUX}(1a$DB?_X;Zn>pj<k#h8
+VtML-oIS(|A!PC{xWt~$(69B+LB!2(^
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/glass/frames/panel.png b/public/assets/ui/skins/glass/frames/panel.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..25a9eeb33b469874e117a1c54dffaa7c8d01b2d0
+GIT binary patch
+literal 369
+zcmeAS@N?(olHy`uVBq!ia0vp^N+8U^1|+TAxeqZgFj{!JIEGX(o;|4O?-VG}@bLQi
+z-FKhJc%J&ne7$ORpi*n^6SqYN)*p~hP@j0iBS%Ep<rb%y-}U5%od>tfm7K8q?tvS!
+zc}gE_&mX=0z3T4l;0zm?iIHD-%PhK*F?r>cY>~`qim%Q-eEIFz=kDFV+tdFgSV@M&
+zTk9I>&lPJ;;})LSJ^4z2g2n5bGyK>>`2^HgE_5ikwpnnas>N%|Ne|YfyU$tDHfKQ#
+z2==rqpUbt8QGC+0d7d!$xvHY+;qs@CpMUzO+qmog->ncuxX39|x#!ki$xwdsNX2wc
+z1jx{kSElFI2CY}r070OIenE%(9;|sTf5bEEhO(0QoUby0K$o~*(P7@)y6`}Sh0^9%
+n<(4ihFRBHvysmLc=P>`52VpCw97}o)3`z!1S3j3^P6<r_Reh<P
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/glass/frames/panel_plain.png b/public/assets/ui/skins/glass/frames/panel_plain.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..fe049a1258065387727c28da5cabfaeb00af0eaa
+GIT binary patch
+literal 221
+zcmeAS@N?(olHy`uVBq!ia0vp^0wB!61|;P_|4#%`OFUg1Ln;`T9^A;=6d>Yo@%7{*
+zr)I=^9%fm0kV$3#(nXD$1q{_%T2Vq`2^`Yw0Xhn50=c>d^^8ds&vWGNSL#(~yk<*Z
+z#Wih)#bM4|mq*Rv-wG^ct^bvr51x}f?@%tslC{#;vR<<}X6~-<eg55|CL;0s8@{GV
+z3sf{Xy}(pwr|~tT!nOq}3wtB9w+O~PV&1NZYUW}7>wUUB$}DynK=(3uy85}Sb4q9e
+E06C^m`v3p{
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/glass/frames/rail.png b/public/assets/ui/skins/glass/frames/rail.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..c72a68e6a6149b0cf437a0a711af52bd7d0311da
+GIT binary patch
+literal 142
+zcmeAS@N?(olHy`uVBq!ia0vp^N+8U^1|+TAxeo!UP)`@fkP61L2MrkyC@>t@uui`E
+w!hv?CKi0`c*Pcke-}5KuZL^C<3u&n4q!8ni%=Z)i0WDzgboFyt=akR{0F@0dSpWb4
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/glass/frames/tab.png b/public/assets/ui/skins/glass/frames/tab.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..2f03e180c01a69de6e58621de01413bf147af438
+GIT binary patch
+literal 74
+zcmeAS@N?(olHy`uVBq!ia0vp^0wB!61|;P_|4#%`f}SppAr*|t60D08M0%Js7#LUt
+V7#QCMtASKAc)I$ztaD0e0sz$b4mJP)
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/glass/frames/tab_active.png b/public/assets/ui/skins/glass/frames/tab_active.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..31073e5c35803130ed10ce57e6a813d9ae9e27bc
+GIT binary patch
+literal 141
+zcmeAS@N?(olHy`uVBq!ia0vp^0wB!61|;P_|4#%`A)YRdAr*{E4{qc<#K6FE;Ix1K
+zwv7cWtnMDl9vos~O-b{YoMxyuUvvKRtD>UaddGg37gZ!2>tWU3^YI{m{ca6cO|QVN
+hpec()mcp4^7-uXNnl<CB_gA3#44$rjF6*2UngEvIFsJ|k
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/glass/frames/tooltip.png b/public/assets/ui/skins/glass/frames/tooltip.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..a895a32de5d8b869bde4f1b12927cbbbd5b4bb97
+GIT binary patch
+literal 149
+zcmeAS@N?(olHy`uVBq!ia0vp^JRr=$1|-8uW1a)47*7|+kP61B2RHIMI54z6yx+|$
+z(q_=~WY+CRZ4+)B=6bfV-D~k4ufmW;iub;Uz79OKr!cy0qW;%C2d`|kw*O*idPv15
+xs!g!nfOE0|r!ya8qR_Hg-txhRyJeXC)ou3+9AIUNP667(;OXk;vd$@?2>>M`Gx-1j
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/glass/frames/topbar.png b/public/assets/ui/skins/glass/frames/topbar.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..c881c9dd4900ff97154afc3d2cfbaad5f82a5c55
+GIT binary patch
+literal 112
+zcmeAS@N?(olHy`uVBq!ia0vp^0wB!61|;P_|4#%`=AJH&Ar*{E4;l&{P+&N4z~p$4
+zn8}8P4FAtX3I43Vx6_WPQ)QBe5;7t6JElwi+Y!b?(Pia2KqDADUHx3vIVCg!0E1>C
+AYybcN
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/glass/frames/tray.png b/public/assets/ui/skins/glass/frames/tray.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..21e2efd4bc3552e0919a04b3b2c7ad992eefe8c1
+GIT binary patch
+literal 143
+zcmeAS@N?(olHy`uVBq!ia0vp^N+8U^1|+TAxeo!UFi#i9kP61L2OR|uC@>t@u&#ZU
+y?Z<{nkq^$N(iWfmeD15D!MmFx9xW~;p+Cv{S<?5uwrB;~z~JfX=d#Wzp$Py0889jU
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/glass/frames/well.png b/public/assets/ui/skins/glass/frames/well.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..085f51dc972938be5536025c3075251febf3c074
+GIT binary patch
+literal 124
+zcmeAS@N?(olHy`uVBq!ia0vp^JRr=$1|-8uW1a&kXHOT$kP61P2NyCPP!M1~U~~9r
+z`sAKNY8BJGc}qD2O807?I%wpspA*0rH>KHm%H<EgnVvoncxn=(1rwjfZd@*+{cYX(
+R6+q({JYD@<);T3K0RU|6D1rb0
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/parchment/frames.json b/public/assets/ui/skins/parchment/frames.json
+new file mode 100644
+index 0000000..ed85720
+--- /dev/null
++++ b/public/assets/ui/skins/parchment/frames.json
+@@ -0,0 +1,220 @@
++{
++ "panel": {
++  "w": 70,
++  "h": 70,
++  "slice": 11,
++  "repeat": true
++ },
++ "panel_plain": {
++  "w": 58,
++  "h": 58,
++  "slice": 5,
++  "repeat": true
++ },
++ "hud": {
++  "w": 58,
++  "h": 58,
++  "slice": 5,
++  "repeat": true
++ },
++ "chip": {
++  "w": 56,
++  "h": 56,
++  "slice": 4,
++  "repeat": true
++ },
++ "tooltip": {
++  "w": 56,
++  "h": 56,
++  "slice": 4,
++  "repeat": true
++ },
++ "inset": {
++  "w": 12,
++  "h": 12,
++  "slice": 4
++ },
++ "well": {
++  "w": 14,
++  "h": 14,
++  "slice": 4
++ },
++ "button": {
++  "w": 18,
++  "h": 18,
++  "slice": [
++   5,
++   5,
++   6,
++   5
++  ]
++ },
++ "button_hover": {
++  "w": 18,
++  "h": 18,
++  "slice": [
++   5,
++   5,
++   6,
++   5
++  ]
++ },
++ "button_down": {
++  "w": 18,
++  "h": 18,
++  "slice": [
++   5,
++   5,
++   6,
++   5
++  ]
++ },
++ "button_blue": {
++  "w": 18,
++  "h": 18,
++  "slice": [
++   5,
++   5,
++   6,
++   5
++  ]
++ },
++ "button_blue_hover": {
++  "w": 18,
++  "h": 18,
++  "slice": [
++   5,
++   5,
++   6,
++   5
++  ]
++ },
++ "button_blue_down": {
++  "w": 18,
++  "h": 18,
++  "slice": [
++   5,
++   5,
++   6,
++   5
++  ]
++ },
++ "button_red": {
++  "w": 18,
++  "h": 18,
++  "slice": [
++   5,
++   5,
++   6,
++   5
++  ]
++ },
++ "button_red_hover": {
++  "w": 18,
++  "h": 18,
++  "slice": [
++   5,
++   5,
++   6,
++   5
++  ]
++ },
++ "button_red_down": {
++  "w": 18,
++  "h": 18,
++  "slice": [
++   5,
++   5,
++   6,
++   5
++  ]
++ },
++ "button_disabled": {
++  "w": 18,
++  "h": 18,
++  "slice": [
++   5,
++   5,
++   6,
++   5
++  ]
++ },
++ "tab": {
++  "w": 17,
++  "h": 14,
++  "slice": [
++   3,
++   3,
++   3,
++   6
++  ],
++  "repeat": true
++ },
++ "tab_active": {
++  "w": 16,
++  "h": 16,
++  "slice": [
++   3,
++   3,
++   3,
++   6
++  ]
++ },
++ "card_common": {
++  "w": 64,
++  "h": 64,
++  "slice": 8,
++  "repeat": true
++ },
++ "card_rare": {
++  "w": 64,
++  "h": 64,
++  "slice": 8,
++  "repeat": true
++ },
++ "card_epic": {
++  "w": 64,
++  "h": 64,
++  "slice": 8,
++  "repeat": true
++ },
++ "card_legendary": {
++  "w": 64,
++  "h": 64,
++  "slice": 8,
++  "repeat": true
++ },
++ "bar": {
++  "w": 9,
++  "h": 9,
++  "slice": 3
++ },
++ "banner": {
++  "w": 50,
++  "h": 22,
++  "slice": [
++   0,
++   17,
++   0,
++   17
++  ]
++ },
++ "topbar": {
++  "w": 58,
++  "h": 24,
++  "slice": 5,
++  "repeat": true
++ },
++ "rail": {
++  "w": 70,
++  "h": 70,
++  "slice": 11,
++  "repeat": true
++ },
++ "tray": {
++  "w": 70,
++  "h": 70,
++  "slice": 11,
++  "repeat": true
++ }
++}
+\ No newline at end of file
+diff --git a/public/assets/ui/skins/parchment/frames/banner.png b/public/assets/ui/skins/parchment/frames/banner.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..5c481110bcf2c53135feee38fd1a86a1b5741046
+GIT binary patch
+literal 448
+zcmeAS@N?(olHy`uVBq!ia0vp^MnEja!3HFon9fgRU|?+bba4!+V7z-!F;Ci2q~YQJ
+zwPD<DQ7>1f%m|eVJIToEXxre}zd=Ks<0PZkC1#Pcf?P!nO<EVGMTG>UnZ5B;<~5k9
+zSD>0b^+@oAHILs5YgLrCO1hptB&a*J?rxlMd$)i5ii<%nzkfGfzGmsAqt8X{_tidC
+z-TV84;Jx)L72{$T9=e-!P$q9%bk>%hckA^k&%H`KI|s_>HTd-E)CFyS&XYT$b!Hqs
+zTXq`E>6o@OQAF3<<5;%vBtc#7#cjqHH;9Azf*^i1Z~CH#4qJ2-C70`|C`XC$nfSPz
+z7MfJJ%E@R^YT}}YK3jY$N>g7<UAg^w{*0q<r#U;XXVJL0sldVF!PTh?!<RW3wZ+YJ
+z_BeJyJ6KWj;-(GPgI=benq!oBezmsqdK)#BWIr$kG}%p8bXv)ut%>eibpE)<#YSHG
+zsNXU%JbYS-%w~|-9)|VnbY5Dd9q!ABJhEEb+p6#82B5CE2~Z{Nz@Xx~xXFNd{knjM
+Z{PJ%n+h5dbSqqFA22WQ%mvv4FO#otkza0Po
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/parchment/frames/bar.png b/public/assets/ui/skins/parchment/frames/bar.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..37c91676451b154323308700bdc98e3e1bd334f8
+GIT binary patch
+literal 141
+zcmeAS@N?(olHy`uVBq!ia0vp^oFL4>1|%O$WD@{VA)YRdAr*|h2QP9qD2O;*T)mG|
+zg`-|({eH0w2JsK;W97pZC`^1}c}#!d2j?BRzYm_6DeP4G?8t2?CH{qv=PV8kl{(FG
+pnq}eQRW*XEOkLc1;+-BIXRS)-y?c1F++Cpg44$rjF6*2UngD*xF%AF#
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/parchment/frames/button.png b/public/assets/ui/skins/parchment/frames/button.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..896d5e9c18d687f460c1115b0d0bfc2470a0f184
+GIT binary patch
+literal 202
+zcmeAS@N?(olHy`uVBq!ia0vp^LLkh+1|-AI^@RheiJmTwAr*{k4;u0{IS4ph+&_8c
+zHl>9Rq~utv-Y4&AP~T{H+HuQ*Z3>19Z?H&39bpl6TKZ<s^BJNu=X+fEy13Z&+49RD
+z9lAb$?b}qbPpR7E?Sb}9K~pXNbCf>uz6m76LuYPQlMw9TaAQ$!5<J+E;Bs@tsX4Y&
+zrUtlw3lj6Sp5QbyHjh7u(@kcx(r01LU3De-$1>zg-ZwQ^10BcU>FVdQ&MBb@0J)Y<
+AlK=n!
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/parchment/frames/button_blue.png b/public/assets/ui/skins/parchment/frames/button_blue.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..b46b89cd5865d4ee191a1b8ad01e1549d8d8818b
+GIT binary patch
+literal 204
+zcmeAS@N?(olHy`uVBq!ia0vp^LLkh+1|-AI^@Rhe$(}BbAr*{k4;u0{IS4ph+&?*U
+z$)d%dd7=vx`VvzUpBi?2v=F&{YX_%nD<|)k4o<ZeubY+U4YfbzC^=s5KPOsgChIRA
+zwB@?-sYhRPZYFn3<WF7tjracwr<2n+1-4F#zp^jU*FZ@^u!qBqMY&1vV8^Dw-)**2
+wrfN-jvs9-|!gJvnx$V}Pd<_XlU}nDKb>o+xZFo8SFVJ}mp00i_>zopr06EA_cmMzZ
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/parchment/frames/button_blue_down.png b/public/assets/ui/skins/parchment/frames/button_blue_down.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..12df867d948d94a50cd222310a494149f6078518
+GIT binary patch
+literal 206
+zcmeAS@N?(olHy`uVBq!ia0vp^LLkh+1|-AI^@Rhesh%#5Ar*{k4=&_t4iIU0_+QTN
+z;-a$_Y{xck(|coBV|V}XbAih)j$uArV(A46%idP)<JayB6>8^J|8n?643O?u55E0C
+z`-RpN-;&*rv)^e=nX9z=r+eJ88cp`fnV-6qR^Jrv;c#P7ZW27$k>FymNJb>Gmp@fq
+zKe$G7_KT{6*QEo(f^UDwlCEKGNS=D+;UUhy2D|wEk16V&*<25DF@vY8pUXO@geCwP
+CKTeha
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/parchment/frames/button_blue_hover.png b/public/assets/ui/skins/parchment/frames/button_blue_hover.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..a3ff582aa258657ebc41167da070f7a660bc70b5
+GIT binary patch
+literal 204
+zcmeAS@N?(olHy`uVBq!ia0vp^LLkh+1|-AI^@Rhe$(}BbAr*{k4;u0{IS4ph+&?*U
+zT36rY0<NtOD~?@Qv3!9-QvM^}1)GzErDKGBIi_y<JWpBcQ;yQX4-#{=Kjqw->%YVz
+zZ=1%&r&W(F*{;2~-DjS<Y^BYAjn@aJZwk297;iE)-OoTtLa>L!jYYXh@L<QL3nBAN
+zr_9{Mw`OV0mt1!))m`uTmwaeQI3g%oX*MyTqURke*Fwe9Y>^T`*D)}7y85}Sb4q9e
+E0H+I2rvLx|
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/parchment/frames/button_disabled.png b/public/assets/ui/skins/parchment/frames/button_disabled.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..edb62aa2492952d429a7d3253629fdf2d194485d
+GIT binary patch
+literal 192
+zcmeAS@N?(olHy`uVBq!ia0vp^LLkh+1|-AI^@Rhec25__kP61N2Nn4a8HhAI+^_HN
+zYihb%nahuftM>tyOh)kRm#flFd$?Wlas0jS{Kl8H(=!d0U)_1H{AZo*<wqqu7rvRM
+z8kj7hZa2lLr?bB0!OtK*rw@OWj=6XmC`kzRaJaE3Hwhl>C=y6s)E2~XFxdMh?_(G4
+p)Xx?BGE^lBbE@vAN}b6p&1X%JuXT%5ivT)_!PC{xWt~$(699)ZMu-3a
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/parchment/frames/button_down.png b/public/assets/ui/skins/parchment/frames/button_down.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..6d6acad63c2dd2ac5fdcc8f099c2506d7f56b309
+GIT binary patch
+literal 209
+zcmeAS@N?(olHy`uVBq!ia0vp^LLkh+1|-AI^@Rhe8J;eVAr*{k4{qdbau8{F_+M}R
+zB7=w--Ui#O8rDt@Fp^N!-oPQsEU-XnXUnliOAfRIy!^P2U$?E*d-4Is!zR*?FR9q%
+ztKYgOe0o3gp;upb2&~R?Yw1-w|HD19w1(3<_3FoNrSms7X>3G-f@NJc%5570!(=zM
+zT>V?67IwFXqkG%;EqkAH96q$v^Fc%6th4M<@04q<O_It0x{<-t)z4*}Q$iB}x-C?X
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/parchment/frames/button_hover.png b/public/assets/ui/skins/parchment/frames/button_hover.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..706211bbc4b3d4008c81cf18c346ebeb1f263dbf
+GIT binary patch
+literal 204
+zcmeAS@N?(olHy`uVBq!ia0vp^LLkh+1|-AI^@Rhe$(}BbAr*{k4{qdbau8{F_&+Yr
+z)%AD~UxBc}(W&9q48k$lNoV;&tQdG@MGeg=)Mg22J-zqca?`SPVO&0+AH@WRXLG50
+z{itv~nfHC-(~nO&>Le<I&2ByT=`JoDf67l>cz;H7y0?LngkTSc8;f$2;K7bfm)Xt>
+zo^lfxcGr~uYY^mg^4#>spe8~0Ygev%HD<=$;qK{Gyr}eewH(lS44$rjF6*2UngB$e
+BNiqNc
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/parchment/frames/button_red.png b/public/assets/ui/skins/parchment/frames/button_red.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..ba9deca2436fcafa0754dee00fd85338740ca39f
+GIT binary patch
+literal 202
+zcmeAS@N?(olHy`uVBq!ia0vp^LLkh+1|-AI^@RheiJmTwAr*{k4{qdab`WWJ_+M`Q
+zu2X*PJG8h{ncGir<V`3IijdU|ZWCtWYFcZU;IKyMeeL|@K(RVCXLFx(Q(Nb+U+&OX
+zEFBou|GZoIR^1cln;fM_?UN?|2r2^-t}C>+u_!kQ9_&bPF;J2a?9s4ZxX!}qW{2-1
+zjnu2(lr5(meOjj8-IQ=-qXxJA<b~2|-`T$E%1@hkX5|8);}|?${an^LB{Ts5slH1|
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/parchment/frames/button_red_down.png b/public/assets/ui/skins/parchment/frames/button_red_down.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..39ee432e78e63cdbba324552682ce803191c77da
+GIT binary patch
+literal 206
+zcmeAS@N?(olHy`uVBq!ia0vp^LLkh+1|-AI^@Rhesh%#5Ar*{k4;u0{IS4ph+&|gV
+zXTwb==i`if+7^DXl4;T|<X_{#Bg=b}?S%`M564u!&vIch-B;9&*-H{j^uC__V=;GS
+zduK%NzQC~W-Rfb&Ra1KRocQ4$x~)djI`rnJ?mZ`N2=#Edu_!kQ9_&bPF<A8GiK`n=
+z>SC?vB+b>guL|pa(de$4v0}ddB25dimHugbFAlx1s|{9SD9}q?2y`HWr>mdKI;Vst
+E0PiJCe*gdg
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/parchment/frames/button_red_hover.png b/public/assets/ui/skins/parchment/frames/button_red_hover.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..c9a77e7510d13ee90c322d950645814deed37908
+GIT binary patch
+literal 211
+zcmeAS@N?(olHy`uVBq!ia0vp^LLkh+1|-AI^@RheS)MMAAr*{k4{qdbau8{F_&+Yr
+z)%CbiUqP^hme=tD4sWeT93eajJySc&rihe;9J%peW`@&>Db@F%b8Ir1*>Qn?adG4<
+zpXqm}Nz6VhsJdhBx}JXZ>?^s)XB#~}J*VEp_2~3X7eqw&e@HzyC&9%)NkXuP!;M9`
+zNig-`bjxfFW8c7y(>?`mmo=P{P`^*u)zRP)%-Cv1xjBkwkNtTf4Rj@gr>mdKI;Vst
+E0IKv+3jhEB
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/parchment/frames/card_common.png b/public/assets/ui/skins/parchment/frames/card_common.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..f98d0db15920602b67b78775777c30a7fb2a31eb
+GIT binary patch
+literal 2576
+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
+Ar~m)}
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/parchment/frames/card_epic.png b/public/assets/ui/skins/parchment/frames/card_epic.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..2e286f55c90b3bbbcdebae09e2d21f3ed61efc5f
+GIT binary patch
+literal 2628
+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%0AP83cE$N~1Fye_1ZPHrjVlSh
+z1>fqYtQm0ze2buAJWDM74Zs#iB%3E`p!qWB0BDuW;+r~-ID^bdxF^tIqZoQSz6jY2
+zTnF`jaoF^Y@CcWo%Vv6mc?^Z>d}Bdmy4T_Kr&JBLnAp9;`;qp;VEad3Z67B5oMjiG
+z4zq_V^U}w^u>G5w@0RYHpimx1jlJrLY=2%_b5Qzp+b1gJNBa{k6v~@OYbB{WA~JB&
+zw`|;cs<x-VFOy_6R(O2iw6*o?nx29=?Z>H^AAZ^{F}qn1sc$s4$tkM*r8~MqPHdq(
+z7*5ao6XoIJwos>+Jl=Odvxa|;_~y18D-VxkwjB1GH4Zj5h4D^FBtbQ2!)P3x-_+A1
+z!2))O!tGyDdrrxjw{L_;s;e56NvZ$3AZG0=UH<8iwByl6>ny?Z0>+HyefH^H;YJMd
+z$~7%-PTmPBjaYgGO-PFw*5tv7RfpdNFG+r2Gt0ZTCA-2*FI}CJE|*42_0iYV%zKrq
+ziZy-h&Ka5DLQYlk9Qx3jd-nvstI!vg>wKThO!v{@tf{>Nxl=PsUDB)A^IvryO*nXF
+UdHPlOI@H<a72tW>J?i`a0f}%4(*OVf
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/parchment/frames/card_legendary.png b/public/assets/ui/skins/parchment/frames/card_legendary.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..9c4e3ae09f509daa1e247b685d1795a17364a046
+GIT binary patch
+literal 2743
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/parchment/frames/card_rare.png b/public/assets/ui/skins/parchment/frames/card_rare.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..60e80d3be254818a7328dfe5e142000ece8240dd
+GIT binary patch
+literal 2562
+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
+KlhzuVc;dgRXxX;_
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/parchment/frames/chip.png b/public/assets/ui/skins/parchment/frames/chip.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..57751bdb96f92aa16cd67320b0cd389733df76a7
+GIT binary patch
+literal 2053
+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
+VKbZ2>!Q(w>dkT(ywl(jazX9Hf>X-lk
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/parchment/frames/hud.png b/public/assets/ui/skins/parchment/frames/hud.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..a64a49e1f4a860b2c39a632354d5d914fbb118d8
+GIT binary patch
+literal 2216
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/parchment/frames/inset.png b/public/assets/ui/skins/parchment/frames/inset.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..fe79c76a6bdeb23bfa1da9fcbfe20c625663cd88
+GIT binary patch
+literal 137
+zcmeAS@N?(olHy`uVBq!ia0vp^JRr=$1|-8uW1a)408bakkP61B2M_W#C<wS7e4fUA
+zv724!Z3EkjX1+Ivt2`CDIMWZ$k9?<X%P~i9j<j*oDT~9q<o{%D{b1<Qc0xc>$vLHi
+kXQJ_zs2LAS3{%tghS+k8>{>2x9B4L!r>mdKI;Vst0JN<wjsO4v
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/parchment/frames/panel.png b/public/assets/ui/skins/parchment/frames/panel.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..e48ac83e2ffa395918c57b8c1e9d1561e9f254de
+GIT binary patch
+literal 2990
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/parchment/frames/panel_plain.png b/public/assets/ui/skins/parchment/frames/panel_plain.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..a64a49e1f4a860b2c39a632354d5d914fbb118d8
+GIT binary patch
+literal 2216
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/parchment/frames/rail.png b/public/assets/ui/skins/parchment/frames/rail.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..cb46795180065a672bce7ed8d411943cdc6e228d
+GIT binary patch
+literal 1940
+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
+T;n_ih+g9t6JA?j^b}jQir`3^l
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/parchment/frames/tab.png b/public/assets/ui/skins/parchment/frames/tab.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..3130c82f35dffd0be8d4120499eea11a6c40a371
+GIT binary patch
+literal 223
+zcmeAS@N?(olHy`uVBq!ia0vp^f<Vm2!3HExzWu%hNG<bpaSW+oTzk-v>yUv&!^QLS
+zA3b_D#njhNa86P8ybIAHT&m^;+G)bZJ6WzrEo?lOd(S#n|M|>jDY3h2Q`i6g;S!O#
+z_=1~Yu-dX7Gp<|_!_=fx8E}EFhaaD<PrTaRxz^4n=WAlpYJTC?fJS7v;nTTCbC-TV
+xB7)|uoBsLE-Ke(Xvu)$%>+^R1{_&(k{=-p&AE)_b8-Olm@O1TaS?83{1OSRiVY>hT
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/parchment/frames/tab_active.png b/public/assets/ui/skins/parchment/frames/tab_active.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..200ceb44c949aa5566ca873d2675e9e097782241
+GIT binary patch
+literal 177
+zcmeAS@N?(olHy`uVBq!ia0vp^0wB!61|;P_|4#%`6`n4RAr*{E4=&_u3Sek`IDhkO
+z4;FJHY3cU~&l1m=)yNs241DLNAjq>_u!h4tp26_OofPZ))2F)bOXA3xcDnO+X+q_`
+z7msEZWZYc5s-MNI|K+)Gsp?tVp3OILw`=j7fr2zYIL}h9PEDP-UgDmjzG%Gp&b19d
+PH!yg*`njxgN@xNAg04c3
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/parchment/frames/tooltip.png b/public/assets/ui/skins/parchment/frames/tooltip.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..57751bdb96f92aa16cd67320b0cd389733df76a7
+GIT binary patch
+literal 2053
+zcmd5-|5sCW7^bt+NNtBNGh;w_8fOlVF28KxMp$SUM8Qj92X$Bw3)o;Mqs?SO2UeI|
+znb1x&4)<KXG!!f%;BcT+j;*>a54phx>NH83bT6bvIVC9%^nR|@-_Q^Hdhh#wp67X=
+z=e@*>_%^}P$fZF+L4xgRSQdOL(d#ijyq|jS*_fc9;0xQaEiaWlGV#@h1CnP&RX=U&
+zU!Bz2?YXCpTkXB3t$ehyImV1_*>c2|Y!!zo&mHRhvXr;XmakKgDwXu?GVj|hYZh)Y
+z!Si3Q8x3S0K6o(jZpHjf_WGUlyEi&>4X&=ra}SQ=hOHD^zA@p&^r`Yu>VBYgAz9vg
+z<AzK6Oo6^lp3plueZelTbsGn;bB*<zTBrGM4JB1FSp(P^wK%grWNl*qbcTEw>z}?*
+zuEo(WxczvadGorF)*1d=H36fOZxI-4-D?vy`n;Wn{M&QC#w>QN6czZ{#>!F4#tp;O
+z4A!plL`0R<Do5gk?HQJhp7HQ2vF<U!&_}lO-v^4$tXo`ovOQxwe4miL@`=QI?Z=7!
+zRqnBxfMNi%2r5E&!3yc1LQ0zyQZl7zMf1KfN|~>pOp{q>U!AN{W=h=}eKOS<#(JoT
+zg8T*oQSJn4+38bRPX0Nk!^~9~3q4J0afv?(;Nw*17`1nd@&Pg(uD=+rN-_8w%zH@T
+zaR!qQ(+_d>fkYomyrQUS+Eh#!p^~9VWoEnTY4?~Gr_!lyhOGv>huRxeCP8@rm4~6T
+zWmeo^H<=bLkW4iy8i^@w!6`P}p9Ec$BX;>je3X+vNSo#&qE1P~sQObP5WNA-DcZ>|
+zCa7<Gj;oGTnYE`tKe=4P8^GLs(;0vMmAlVa=<+#QfC;b1B2bXRa*F^6T-lvI)u0x$
+zkw}4Et1cB23MW5O!vn}y9bIZM911npN#Jg<Lk~}r;bOQB?(!#<@UEK~`Xp^4cdbfo
+zx}VKYun2}gkL9H;si2Bl+~}p0-y%527))mUye1Isq1Gpi0%RS&e}^G|C)JsQI;Ipw
+zx(E)~issXi&;2%lWV;o{o^DW%SW#~+_kVBvZ^a1XoEC>h&^ftCpO<d%?*}faP232(
+z&2kt&Da-+Mq_Bi@V~LYbn-X1wOv59EV9lC<7T4?WXwer{%6f*jF__eC_>7ydlMnoB
+z0$?Q2RS&v~zIb0bVuLAYc+d}~+-Hv0@OH|q2WCh)j4ff9RuvO40muQA4mC2>pjU}|
+z{V;tMW)&x#eO2FPJAWFva1Qv3%8nvF5e0r3@;~UW178{oZ_fN~jxR;0fcP#VmiMHW
+z@_~9;=_hPyovJ=Kr?GOew)=;(<%7k97Kh_VNS$(H??<ZAV+dkq5f@AFQv|XdOb}Wr
+zq>!;a-vpyGI=UoY9sa3657{Gy6Js}c>?w&Cx#-Okw)0@T0kznl1d2Tbm|w3Px$0Qr
+zPnx(ru^G6df}8=YPK!V2dHmKWHLZ{WA>-$V{s6}%$GZDZ0uY7<rf1AgfPGNB0^Q@`
+z9?BQ%Zda9JC^<fjzAcQM;b#{U6*AWn4r5|zORPVM4Q0WJua)E-W#}BPHE1($vj`}=
+z$|JZH%IXx-L=CSQ>1$PsN#X2Cl}8li`$Y2QF=ghaHyl1R%<4WfxGt21r28Ij90r4h
+z@sG+(*5zoRd=W5(Lgqu+({O)mdj<p)v;s@FXAFJkh(h~<HdzFmkz7E#8P?VS28uR9
+zwd}uD=JZuT`DJPg)d^uI0t(Oq$(h9kYBqkDR?Dm%w)3lb*OO(|#b6EZfJm9AclaDY
+z5Vk0MQ7NQ#<Kd?79cx^$eeB#;<5m^0y+oVb+#bnF#|-{(Qn(Eia1pOheu$(6e*#=s
+zi4{ZhbUC8L1#2jU>J+m3$`4nx3E3IibjHksZP6055|C^0{jhby*pDT5VjvrUcIapF
+zDag+2v%kWvgDaY6Qk$kN0>~C8H*Kn`2~aN>>}LxLJWWjTeTQA%o}tCzPfY^>ioj)%
+zE?2`{Og`iqjuV#Dy7voK?lpFZ3i9i@VR)e#+D^0&MEC=?Ovz;RKMrdkQVscCTspu6
+z9kw(u0K|E@i`dP7MTdjS(c_{2-tUYs_XUcTk-}zWCWHYzu7#`mmjgSHsW|6M<*bK8
+zUIWv@!UR7xGuWp8$>Zwfz%TV*{v~Lf-`rSs_`$NpkUbAByF%_9$!%j>@BZ@q*~p&9
+VKbZ2>!Q(w>dkT(ywl(jazX9Hf>X-lk
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/parchment/frames/topbar.png b/public/assets/ui/skins/parchment/frames/topbar.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..21d396fe275b38ebf45422b47e5c152f185e9a95
+GIT binary patch
+literal 460
+zcmV;-0W<!IP)<h;3K|Lk000e1NJLTq0024w000;W1^@s6tKaSw0004#Nkl<Zcmd_X
+zO==WD7=Yn7^ZleCkd^2{aOJ|=#v^zIFX18Fh}lRMG8j$ld{vc5F9w=ndQzQs#z;TU
+z$*c49zyj#IH!ta_tms9q%(YsbaBM0odXX!;==$exriff=<t98Anp_#vMWGkD(!xz>
+zm0UTrE(*QK6}`T>W8?hnl%eEGFS)YI_01hakt=S(P;%ulT@+eGuIzJucFIt4rI%b$
+zH({fT!W3@8K9MVtD|5LCJvU*WE(&9mEs-m`xCv9a34cT6%8;8dCURvLWs93IN90N?
+zH=%`_(8^8NMI%>QxCt%Xgky?aX`$<1w=99aef@%|PEFXS)O!x4-aqgZ`u)c(W88$H
+z$dx(VggGKtrf?HB)J<sRCLBuS%2T)rEtG#GxiXYonWBrr6v}}mS9a;5a7@ZTa%GM#
+z3fsCUY>QlZjGHi3a%GG%&_!V*a%B!TVT_w_2wfC5B3Fi#5pKf&%uN{5<Vve93eQDy
+zWeWXzwPp$Q!^cl7fxf@EU<vf{%V(BAufAQf1b+ba`i2>V(T^wq0000<MNUMnLSTYY
+C)X#bV
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/parchment/frames/tray.png b/public/assets/ui/skins/parchment/frames/tray.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..cb46795180065a672bce7ed8d411943cdc6e228d
+GIT binary patch
+literal 1940
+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
+T;n_ih+g9t6JA?j^b}jQir`3^l
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/assets/ui/skins/parchment/frames/well.png b/public/assets/ui/skins/parchment/frames/well.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..abae01b6b1e8d04ae1ea0be28fe9a0914c20106d
+GIT binary patch
+literal 179
+zcmeAS@N?(olHy`uVBq!ia0vp^d?3uh1|;P@bT0y_Do+>3kP61R2MxKJ4MZ9q-giH6
+z?$M)2mg;VunJoeAFIlS?^dE#-E%QD(NjQu9<f<>V@mIIpZEJe?x~%>~|MOi5C)PQi
+zx9OGHcy4mi1NRfpGM}7z{&$hU6c$xS&j2AXbz;ruIUCOfOKcKhF0Fm&(bc#p>sFp~
+aBD>ZX;eYm%3sr%xVDNPHb6Mw<&;$TRO-Dok
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main.tsx b/src/main.tsx
+index 58187a0..100e40c 100644
+--- a/src/main.tsx
++++ b/src/main.tsx
+@@ -4,6 +4,10 @@ import '@fontsource/jersey-10/latin-400.css';
+ import '@fontsource/jacquard-24/latin-400.css';
+ import './ui/styles/base.css';
+ import './ui/styles/game.css';
++import './ui/styles/skins/gilded.css';
++import './ui/styles/skins/parchment.css';
++import './ui/styles/skins/glass.css';
++import './ui/skin';
+ import { App } from './ui/App';
+ 
+ createRoot(document.getElementById('root')!).render(
+diff --git a/src/ui/BattleHud.tsx b/src/ui/BattleHud.tsx
+index db7544a..ea26830 100644
+--- a/src/ui/BattleHud.tsx
++++ b/src/ui/BattleHud.tsx
+@@ -119,7 +119,7 @@ function RewardsBox() {
+         </>
+       }
+     >
+-      <div className="rewards-box f-panel_plain">
++      <div className="rewards-box f-hud">
+         <Icon name="chest" scale={3} />
+         <div className="rewards-lines">
+           <div>
+@@ -148,7 +148,7 @@ function TrainingBox() {
+   const progress = target > run.powerAtDefeat ? (power - run.powerAtDefeat) / (target - run.powerAtDefeat) : 1;
+   const roundsLeft = Math.max(0, t.autoRetryRounds - run.trainingRound);
+   return (
+-    <div className="training-box f-panel_plain">
++    <div className="training-box f-hud">
+       <div className="training-head">
+         <Icon name="target" scale={2} />
+         <span>Training Grounds</span>
+diff --git a/src/ui/HeroBar.tsx b/src/ui/HeroBar.tsx
+index 658e8db..e951298 100644
+--- a/src/ui/HeroBar.tsx
++++ b/src/ui/HeroBar.tsx
+@@ -182,7 +182,7 @@ function Controls() {
+   const setSetting = useGame((s) => s.setSetting);
+   const paused = useHud((s) => s.paused);
+   return (
+-    <div className="controls f-inset">
++    <div className="controls f-well">
+       <div className="speed-row">
+         {BALANCE.speeds.map((sp) => (
+           <Tip key={sp} tip={`Game speed x${sp} (key ${sp})`}>
+@@ -210,7 +210,7 @@ export function HeroBar() {
+   const heroes = useGame((s) => s.heroes);
+   const strongest = team.reduce((best, id) => Math.max(best, championPower(CHAMPION_BY_ID[id], heroes[id])), 0);
+   return (
+-    <footer className="herobar f-panel">
++    <footer className="herobar f-tray">
+       <Tip
+         tip={
+           <>
+@@ -220,7 +220,7 @@ export function HeroBar() {
+           </>
+         }
+       >
+-        <div className="squad-block f-inset">
++        <div className="squad-block f-well">
+           <Icon name="menu_heroes" scale={2} />
+           <div className="squad-title">Squad</div>
+           <div className="squad-count">
+diff --git a/src/ui/SideMenu.tsx b/src/ui/SideMenu.tsx
+index 78579c4..28c588c 100644
+--- a/src/ui/SideMenu.tsx
++++ b/src/ui/SideMenu.tsx
+@@ -6,7 +6,7 @@ import { openModal } from './uiStore';
+ 
+ export function SideMenu() {
+   return (
+-    <nav className="sidemenu f-panel">
++    <nav className="sidemenu f-rail">
+       <div className="sidemenu-items">
+         {FEATURES.map((f) => {
+           const locked = f.milestone > 1;
+diff --git a/src/ui/TopBar.tsx b/src/ui/TopBar.tsx
+index 21ecb18..a5fe06f 100644
+--- a/src/ui/TopBar.tsx
++++ b/src/ui/TopBar.tsx
+@@ -39,7 +39,7 @@ export function TopBar() {
+   };
+ 
+   return (
+-    <header className="topbar f-panel_plain">
++    <header className="topbar f-topbar">
+       <Tip
+         tip={
+           <>
+@@ -50,7 +50,7 @@ export function TopBar() {
+         }
+       >
+         <div className="player">
+-          <div className="player-badge f-inset">
++          <div className="player-badge f-chip">
+             <Icon name="power" scale={3} />
+           </div>
+           <div className="player-info">
+@@ -77,7 +77,7 @@ export function TopBar() {
+                 </>
+               }
+             >
+-              <div className="currency f-inset">
++              <div className="currency f-chip">
+                 <Icon name={c.icon} scale={3} />
+                 <span key={currencies[id]} className="currency-value pop">
+                   {fmt(currencies[id])}
+diff --git a/src/ui/kit.tsx b/src/ui/kit.tsx
+index 2d1fc67..6c4ed6a 100644
+--- a/src/ui/kit.tsx
++++ b/src/ui/kit.tsx
+@@ -3,6 +3,7 @@ import frames from '../../public/assets/ui/frames.json';
+ import icons from '../../public/assets/ui/icons.json';
+ import { audio } from '@/audio/audio';
+ import type { Element } from '@/data/types';
++import { SKIN } from './skin';
+ 
+ /** One art pixel of the UI kit in stage pixels. */
+ export const U = 3;
+@@ -11,7 +12,14 @@ export const asset = (path: string) => BASE + path;
+ 
+ type IconRect = { x: number; y: number; w: number; h: number };
+ const ICONS = icons as Record<string, IconRect>;
+-const FRAMES = frames as Record<string, { w: number; h: number; slice: number | number[] }>;
++
++type FrameInfo = { w: number; h: number; slice: number | number[]; repeat?: boolean };
++const SKIN_FRAMES = import.meta.glob<Record<string, FrameInfo>>('../../public/assets/ui/skins/*/frames.json', { eager: true, import: 'default' });
++const skinFrames = SKIN ? SKIN_FRAMES[`../../public/assets/ui/skins/${SKIN}/frames.json`] : undefined;
++const FRAMES: Record<string, FrameInfo> = skinFrames ?? frames;
++const FRAME_DIR = skinFrames ? `ui/skins/${SKIN}/frames` : 'ui/frames';
++/** Frames only skins draw. A kit without one uses the frame named here instead. */
++const FALLBACK: Record<string, string> = { rail: 'panel', tray: 'panel', topbar: 'panel_plain', hud: 'panel_plain', chip: 'inset', well: 'inset' };
+ 
+ let atlas = { w: 256, h: 256 };
+ 
+@@ -38,16 +46,19 @@ function upscale(img: HTMLImageElement, scale: number): string {
+ /** Build the frame classes (.f-panel, .f-button, ...) from the generated kit and read the icon atlas size. */
+ export async function initKit() {
+   const rules: string[] = [];
+-  for (const [name, f] of Object.entries(FRAMES)) {
++  const frameUrl = (name: string) => `url(${asset(`${FRAME_DIR}/${name}.png`)})`;
++  const names = [...Object.keys(FRAMES), ...Object.keys(FALLBACK).filter((name) => !FRAMES[name])];
++  for (const name of names) {
++    const source = FRAMES[name] ? name : FALLBACK[name];
++    const f = FRAMES[source];
+     const s = typeof f.slice === 'number' ? [f.slice, f.slice, f.slice, f.slice] : f.slice;
+     const width = s.map((v) => `${v * U}px`).join(' ');
+-    rules.push(`.f-${name}{border-style:solid;border-color:transparent;border-width:${width};border-image:url(${asset(`ui/frames/${name}.png`)}) ${s.join(' ')} fill / ${width} / 0 stretch;image-rendering:pixelated;box-sizing:border-box;}`);
++    rules.push(`.f-${name}{border-style:solid;border-color:transparent;border-width:${width};border-image:${frameUrl(source)} ${s.join(' ')} fill / ${width} / 0 ${f.repeat ? 'repeat' : 'stretch'};image-rendering:pixelated;box-sizing:border-box;}`);
+   }
+   for (const kind of ['button', 'button_blue', 'button_red']) {
+-    const src = (state: string) => `url(${asset(`ui/frames/${kind}${state}.png`)})`;
+-    rules.push(`.f-${kind}:hover:not(:disabled){border-image-source:${src('_hover')};}`);
+-    rules.push(`.f-${kind}:active:not(:disabled),.f-${kind}.is-down{border-image-source:${src('_down')};}`);
+-    rules.push(`.f-${kind}:disabled{border-image-source:${src(kind === 'button' ? '_disabled' : '')};${kind === 'button' ? '' : 'filter:grayscale(1) brightness(.7);'}}`);
++    rules.push(`.f-${kind}:hover:not(:disabled){border-image-source:${frameUrl(`${kind}_hover`)};}`);
++    rules.push(`.f-${kind}:active:not(:disabled),.f-${kind}.is-down{border-image-source:${frameUrl(`${kind}_down`)};}`);
++    rules.push(`.f-${kind}:disabled{border-image-source:${frameUrl(kind === 'button' ? 'button_disabled' : kind)};${kind === 'button' ? '' : 'filter:grayscale(1) brightness(.7);'}}`);
+   }
+   const style = document.createElement('style');
+   style.textContent = rules.join('\n');
+@@ -94,7 +105,7 @@ export function Stars({ count, awaken = 0, max = 6, scale = 2 }: { count: number
+   return (
+     <span className="stars">
+       {Array.from({ length: max }, (_, i) => (
+-        <Icon key={i} name={i < awaken ? 'star_blue' : i < count ? 'star' : 'star_empty'} scale={scale} />
++        <Icon key={i} name={i < awaken ? 'star_blue' : i < count ? 'star' : 'star_empty'} scale={scale} className={i < Math.max(count, awaken) ? '' : 'star-empty'} />
+       ))}
+     </span>
+   );
+diff --git a/src/ui/skin.ts b/src/ui/skin.ts
+new file mode 100644
+index 0000000..8b40d66
+--- /dev/null
++++ b/src/ui/skin.ts
+@@ -0,0 +1,22 @@
++/**
++ * UI skins: alternative kits drawn by tools/art/ui/skins, each with a stylesheet
++ * in src/ui/styles/skins. `null` means the original kit.
++ *
++ * In a dev build `?skin=<id>` (or the option letter: `?skin=a`, `b`, `c`) picks one
++ * for that page load, to compare directions.
++ * To adopt one for everybody, set DEFAULT_SKIN.
++ */
++export const SKIN_IDS = ['gilded', 'glass', 'parchment'] as const;
++export type SkinId = (typeof SKIN_IDS)[number];
++
++export const DEFAULT_SKIN: SkinId | null = null;
++
++function fromUrl(): SkinId | null {
++  if (!import.meta.env.DEV) return null;
++  const asked = new URLSearchParams(window.location.search).get('skin')?.toLowerCase() ?? '';
++  return SKIN_IDS.find((id, i) => id === asked || 'abc'[i] === asked) ?? null;
++}
++
++export const SKIN: SkinId | null = fromUrl() ?? DEFAULT_SKIN;
++
++if (SKIN) document.documentElement.dataset.skin = SKIN;
+diff --git a/src/ui/styles/base.css b/src/ui/styles/base.css
+index 5ff77be..d9ea1f3 100644
+--- a/src/ui/styles/base.css
++++ b/src/ui/styles/base.css
+@@ -1,6 +1,8 @@
+ /* Pixel Raiders - base look. Sizes are stage pixels (1920x1080); one UI art pixel = 3px. */
+ :root {
+   --ink: #0b0d1a;
++  /* drop shadow under labels that sit straight on a panel; skins with light panels turn it off */
++  --shadow: var(--ink);
+   --ink2: #12152b;
+   --panel: #1b2040;
+   --panel2: #262d57;
+@@ -95,7 +97,7 @@ h3 {
+   font-weight: normal;
+   font-size: 30px;
+   color: var(--gold3);
+-  text-shadow: 3px 3px 0 var(--ink);
++  text-shadow: 3px 3px 0 var(--shadow);
+ }
+ 
+ h3:first-child {
+@@ -328,7 +330,7 @@ div.tip-host {
+   font-size: 48px;
+   line-height: 48px;
+   color: var(--gold4);
+-  text-shadow: 2px 2px 0 var(--ink);
++  text-shadow: 2px 2px 0 var(--shadow);
+ }
+ 
+ .modal-close {
+@@ -347,6 +349,35 @@ div.tip-host {
+   margin-top: 0;
+ }
+ 
++/* Tab strip inside a window. */
++.tabs {
++  display: flex;
++  gap: 6px;
++  margin: 0 0 21px;
++  border-bottom: 3px solid var(--panel3);
++}
++
++.tab {
++  height: 48px;
++  padding: 0 24px;
++  margin-bottom: -3px;
++  color: var(--muted);
++  background: var(--ink2);
++  border: 3px solid var(--panel3);
++}
++
++.tab:hover {
++  color: var(--parch);
++}
++
++.tab.is-active {
++  color: var(--gold4);
++  background: var(--panel2);
++  border-color: var(--gold2);
++  border-bottom-color: var(--panel2);
++  box-shadow: inset 0 3px 0 var(--gold3);
++}
++
+ .modal-actions {
+   display: flex;
+   justify-content: center;
+diff --git a/src/ui/styles/game.css b/src/ui/styles/game.css
+index d76fbf4..81f0cd8 100644
+--- a/src/ui/styles/game.css
++++ b/src/ui/styles/game.css
+@@ -151,7 +151,7 @@
+ 
+ .stage-num {
+   color: var(--gold3);
+-  text-shadow: 3px 3px 0 var(--ink);
++  text-shadow: 3px 3px 0 var(--shadow);
+ }
+ 
+ .stage-name {
+@@ -159,7 +159,7 @@
+   font-size: 48px;
+   line-height: 48px;
+   color: var(--parch);
+-  text-shadow: 2px 2px 0 var(--ink);
++  text-shadow: 2px 2px 0 var(--shadow);
+ }
+ 
+ .wave-track {
+@@ -172,7 +172,7 @@
+ 
+ .wave-label {
+   text-align: center;
+-  text-shadow: 3px 3px 0 var(--ink);
++  text-shadow: 3px 3px 0 var(--shadow);
+ }
+ 
+ .wave-track.is-training .wave-label {
+@@ -297,7 +297,7 @@
+   gap: 9px;
+   margin-top: -6px;
+   color: var(--gold3);
+-  text-shadow: 3px 3px 0 var(--ink);
++  text-shadow: 3px 3px 0 var(--shadow);
+ }
+ 
+ .training-box p {
+@@ -403,7 +403,7 @@
+   justify-content: space-between;
+   align-items: baseline;
+   margin-bottom: 3px;
+-  text-shadow: 3px 3px 0 var(--ink);
++  text-shadow: 3px 3px 0 var(--shadow);
+ }
+ 
+ .player-level {
+@@ -432,7 +432,7 @@
+ .currency-value {
+   flex: 1;
+   text-align: right;
+-  text-shadow: 3px 3px 0 var(--ink);
++  text-shadow: 3px 3px 0 var(--shadow);
+ }
+ 
+ .topbar-actions {
+@@ -468,7 +468,7 @@
+   padding: 0;
+   text-align: left;
+   color: var(--parch);
+-  text-shadow: 3px 3px 0 var(--ink);
++  text-shadow: 3px 3px 0 var(--shadow);
+   white-space: nowrap;
+ }
+ 
+@@ -544,7 +544,7 @@
+ 
+ .squad-title {
+   color: var(--gold3);
+-  text-shadow: 3px 3px 0 var(--ink);
++  text-shadow: 3px 3px 0 var(--shadow);
+ }
+ 
+ .squad-power {
+@@ -643,7 +643,7 @@
+   white-space: nowrap;
+   overflow: hidden;
+   text-overflow: clip;
+-  text-shadow: 3px 3px 0 var(--ink);
++  text-shadow: 3px 3px 0 var(--shadow);
+   line-height: 24px;
+ }
+ 
+@@ -880,7 +880,7 @@
+ 
+ .roster-name {
+   white-space: nowrap;
+-  text-shadow: 3px 3px 0 var(--ink);
++  text-shadow: 3px 3px 0 var(--shadow);
+   line-height: 26px;
+ }
+ 
+diff --git a/src/ui/styles/skins/gilded.css b/src/ui/styles/skins/gilded.css
+new file mode 100644
+index 0000000..850815c
+--- /dev/null
++++ b/src/ui/styles/skins/gilded.css
+@@ -0,0 +1,139 @@
++/*
++ * Skin A, "Gilded Ledger": the original look, refined.
++ * One slim gold line, flat navy, more air. Frames: tools/art/ui/skins/gilded.ts
++ */
++[data-skin='gilded'] {
++  --ink: #080a15;
++  --ink2: #0d1124;
++  --panel: #141a35;
++  --panel2: #1b2346;
++  --panel3: #2a3566;
++  --gold1: #573813;
++  --gold2: #c8963a;
++  --gold3: #f0cc6e;
++  --gold4: #fff6cf;
++  --parch: #ebe6d8;
++  --muted: #8d98c2;
++}
++
++/* buttons: flat face, 1px lip */
++[data-skin='gilded'] .btn-label {
++  margin: -12px 0;
++  text-shadow: 0 3px 0 rgba(255, 246, 207, 0.4);
++}
++
++[data-skin='gilded'] .btn.f-button_blue .btn-label,
++[data-skin='gilded'] .btn.f-button_red .btn-label {
++  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
++}
++
++[data-skin='gilded'] .icon-btn {
++  background: var(--panel);
++  box-shadow: inset 0 0 0 3px var(--panel3);
++}
++
++[data-skin='gilded'] .icon-btn:hover {
++  background: var(--panel2);
++  box-shadow: inset 0 0 0 3px var(--gold2);
++}
++
++/* side menu: full-width rows up to the gold line */
++[data-skin='gilded'] .sidemenu-items {
++  margin: -21px -21px 0 -33px;
++  gap: 0;
++}
++
++[data-skin='gilded'] .menu-item {
++  padding-left: 15px;
++}
++
++[data-skin='gilded'] .menu-item:hover {
++  filter: none;
++  background: var(--panel);
++}
++
++/* battlefield HUD */
++[data-skin='gilded'] .field-frame {
++  box-shadow: inset 0 0 160px rgba(5, 6, 15, 0.4);
++}
++
++[data-skin='gilded'] .wave-track {
++  background: rgba(13, 17, 36, 0.86);
++  box-shadow: inset 0 0 0 3px rgba(42, 53, 102, 0.9);
++}
++
++[data-skin='gilded'] .boss-hp .bar {
++  margin: 0;
++  width: 100%;
++}
++
++[data-skin='gilded'] .stage-banner {
++  gap: 6px;
++}
++
++/* one-line wave tracker: label left, bar right */
++[data-skin='gilded'] .wave-track {
++  display: flex;
++  align-items: center;
++  gap: 6px;
++  width: 520px;
++  padding: 3px 12px 6px 18px;
++}
++
++[data-skin='gilded'] .wave-label {
++  white-space: nowrap;
++}
++
++[data-skin='gilded'] .wave-bar {
++  flex: 1;
++  margin: 3px 18px 0 12px;
++}
++
++/* windows: more air */
++[data-skin='gilded'] .modal-body {
++  padding: 6px 9px 12px;
++}
++
++[data-skin='gilded'] h3 {
++  margin: 24px 0 12px;
++}
++
++[data-skin='gilded'] h3:first-child {
++  margin-top: 0;
++}
++
++/* hero bar */
++[data-skin='gilded'] .hero-card > .bar {
++  width: auto;
++}
++
++[data-skin='gilded'] .hero-slot {
++  right: -6px;
++  top: -12px;
++}
++
++[data-skin='gilded'] .hero-portrait {
++  background: linear-gradient(#27325f, #121733);
++}
++
++[data-skin='gilded'] .xp-bar {
++  border-color: var(--panel3);
++}
++
++/* window tabs: flat, a gold cap on the open one */
++[data-skin='gilded'] .tabs {
++  gap: 3px;
++  border-bottom-color: var(--gold2);
++}
++
++[data-skin='gilded'] .tab {
++  background: var(--ink2);
++  border-color: var(--panel3);
++  border-bottom-color: var(--gold2);
++}
++
++[data-skin='gilded'] .tab.is-active {
++  background: var(--panel2);
++  border-color: var(--gold2);
++  border-bottom-color: var(--panel2);
++}
+diff --git a/src/ui/styles/skins/glass.css b/src/ui/styles/skins/glass.css
+new file mode 100644
+index 0000000..3bcf580
+--- /dev/null
++++ b/src/ui/styles/skins/glass.css
+@@ -0,0 +1,298 @@
++/*
++ * Skin B, "Glass and Ember": smoked-glass slabs, thin cool lines, a HUD that floats.
++ * Ember orange marks what the player acts on. Titles drop the blackletter for spaced capitals.
++ * Frames: tools/art/ui/skins/glass.ts
++ */
++[data-skin='glass'] {
++  --ink: #05070c;
++  --ink2: #0b0e16;
++  --panel: #121621;
++  --panel2: #1a1f2d;
++  --panel3: #2a3245;
++  /* the accent ramp is glass-light here */
++  --gold1: #12384a;
++  --gold2: #3b8fae;
++  --gold3: #7fe3ff;
++  --gold4: #e2fbff;
++  --parch: #dfe7f2;
++  --muted: #7f8aa3;
++  --common: #c9d0dc;
++  --rare: #6bb8ff;
++  --epic: #c79bff;
++  --legendary: #ffc857;
++  /* ember: actions and the current selection */
++  --ember1: #4d200d;
++  --ember2: #c4581c;
++  --ember3: #ff9438;
++  --ember4: #ffe0b0;
++}
++
++[data-skin='glass'] h3 {
++  display: flex;
++  align-items: center;
++  gap: 12px;
++  font-size: 20px;
++  line-height: 24px;
++  letter-spacing: 3px;
++  text-transform: uppercase;
++  text-shadow: none;
++}
++
++[data-skin='glass'] h3::after {
++  content: '';
++  flex: 1;
++  height: 3px;
++  background: var(--panel3);
++}
++
++[data-skin='glass'] h3 small {
++  letter-spacing: 0;
++  text-transform: none;
++}
++
++/* ---------------------------------------------------------------- buttons */
++[data-skin='glass'] .btn {
++  color: var(--ember4);
++}
++
++[data-skin='glass'] .btn .btn-label {
++  margin: -12px 0 -15px;
++  text-shadow: none;
++  transform: none;
++}
++
++[data-skin='glass'] .btn.f-button_blue {
++  color: var(--gold4);
++}
++
++[data-skin='glass'] .btn.f-button_red {
++  color: #ffc9ce;
++}
++
++[data-skin='glass'] .btn:active:not(:disabled),
++[data-skin='glass'] .btn.is-down {
++  color: #1c0b02;
++}
++
++[data-skin='glass'] .btn.f-button_blue:active:not(:disabled),
++[data-skin='glass'] .btn.f-button_blue.is-down {
++  color: #04161d;
++}
++
++[data-skin='glass'] .btn:disabled {
++  color: #4a5266;
++}
++
++[data-skin='glass'] .btn.is-selected {
++  filter: none;
++}
++
++[data-skin='glass'] .icon-btn {
++  background: transparent;
++  border: 3px solid var(--panel3);
++  box-shadow: none;
++}
++
++[data-skin='glass'] .icon-btn:hover {
++  background: var(--gold1);
++  border-color: var(--gold2);
++  box-shadow: none;
++}
++
++/* ---------------------------------------------------------------- windows */
++[data-skin='glass'] .modal-shade {
++  background: rgba(3, 4, 8, 0.5);
++}
++
++[data-skin='glass'] .modal-head {
++  justify-content: flex-start;
++  margin: -15px 0 21px;
++}
++
++[data-skin='glass'] .modal-title {
++  min-width: 0;
++  height: auto;
++  padding: 0 72px 9px 0;
++  border-width: 0 0 3px;
++  border-image: none;
++  border-color: var(--gold2);
++  font-family: 'Jersey 10', monospace;
++  font-size: 40px;
++  line-height: 40px;
++  letter-spacing: 6px;
++  text-transform: uppercase;
++  text-shadow: none;
++}
++
++[data-skin='glass'] .modal-close {
++  right: -15px;
++  top: -15px;
++}
++
++[data-skin='glass'] ::-webkit-scrollbar-track {
++  border: 3px solid var(--panel3);
++}
++
++[data-skin='glass'] ::-webkit-scrollbar-thumb {
++  box-shadow: none;
++}
++
++[data-skin='glass'] input[type='range'] {
++  height: 12px;
++}
++
++[data-skin='glass'] input[type='range']::-webkit-slider-thumb {
++  width: 15px;
++  height: 33px;
++  box-shadow: none;
++}
++
++/* ------------------------------------------------------------ battlefield */
++[data-skin='glass'] .field-frame {
++  box-shadow: inset 0 0 160px rgba(3, 4, 6, 0.45);
++}
++
++[data-skin='glass'] .stage-title {
++  padding-bottom: 9px;
++}
++
++[data-skin='glass'] .stage-num {
++  letter-spacing: 3px;
++  text-transform: uppercase;
++}
++
++[data-skin='glass'] .stage-name,
++[data-skin='glass'] .boss-name,
++[data-skin='glass'] .paused-tag {
++  font-family: 'Jersey 10', monospace;
++  letter-spacing: 6px;
++  text-transform: uppercase;
++}
++
++[data-skin='glass'] .stage-name {
++  font-size: 40px;
++  line-height: 40px;
++  color: #f2f7ff;
++  text-shadow: 3px 3px 0 var(--ink);
++}
++
++[data-skin='glass'] .wave-track {
++  padding: 0 12px 9px;
++  background: none;
++  border: none;
++  box-shadow: none;
++}
++
++[data-skin='glass'] .wave-label {
++  text-shadow:
++    3px 3px 0 var(--ink),
++    -3px 0 0 var(--ink),
++    0 -3px 0 var(--ink),
++    3px 0 0 var(--ink);
++}
++
++[data-skin='glass'] .wave-bar {
++  height: 9px;
++  box-shadow: 0 0 0 3px var(--ink);
++}
++
++[data-skin='glass'] .wave-fill {
++  background: var(--ember3);
++  box-shadow: inset 0 3px 0 var(--ember4);
++}
++
++[data-skin='glass'] .wave-mark.is-done {
++  background: var(--ember1);
++}
++
++[data-skin='glass'] .wave-mark {
++  top: 0;
++  height: 9px;
++}
++
++[data-skin='glass'] .wave-skull {
++  top: -12px;
++}
++
++/* -------------------------------------------------------------- side menu */
++[data-skin='glass'] .sidemenu-items {
++  margin: -21px -30px 0 -33px;
++  gap: 0;
++}
++
++[data-skin='glass'] .menu-item {
++  padding-left: 15px;
++  color: #a3aec2;
++  text-shadow: none;
++}
++
++[data-skin='glass'] .menu-item:hover {
++  filter: none;
++  background: var(--panel);
++}
++
++[data-skin='glass'] .menu-item.is-locked {
++  color: #4f586c;
++}
++
++[data-skin='glass'] .menu-item.f-tab_active {
++  color: var(--ember4);
++}
++
++[data-skin='glass'] .sidemenu-foot {
++  color: #4f586c;
++}
++
++/* --------------------------------------------------------------- hero bar */
++[data-skin='glass'] .hero-portrait {
++  background: linear-gradient(#222838, #0c0e14);
++  border-color: var(--panel3);
++}
++
++[data-skin='glass'] .hero-card.is-empty {
++  color: #4f586c;
++}
++
++[data-skin='glass'] .hero-card > .bar {
++  width: auto;
++}
++
++[data-skin='glass'] .hero-name,
++[data-skin='glass'] .squad-title,
++[data-skin='glass'] .player-line,
++[data-skin='glass'] .currency-value {
++  text-shadow: none;
++}
++
++[data-skin='glass'] .hero-slot {
++  right: -9px;
++  top: -9px;
++}
++
++[data-skin='glass'] .xp-bar {
++  border-color: var(--panel3);
++}
++
++/* window tabs: words on a hairline, ember under the open one */
++[data-skin='glass'] .tabs {
++  gap: 30px;
++  border-bottom-color: var(--panel3);
++}
++
++[data-skin='glass'] .tab,
++[data-skin='glass'] .tab.is-active {
++  height: 42px;
++  padding: 0 3px;
++  background: none;
++  border: none;
++  border-bottom: 3px solid transparent;
++  box-shadow: none;
++  font-size: 22px;
++  letter-spacing: 3px;
++  text-transform: uppercase;
++}
++
++[data-skin='glass'] .tab.is-active {
++  color: var(--ember4);
++  border-bottom-color: var(--ember3);
++}
+diff --git a/src/ui/styles/skins/parchment.css b/src/ui/styles/skins/parchment.css
+new file mode 100644
+index 0000000..34044c9
+--- /dev/null
++++ b/src/ui/styles/skins/parchment.css
+@@ -0,0 +1,262 @@
++/*
++ * Skin C, "Parchment and Iron": a storybook.
++ * Dark walnut boards and iron carry parchment pages with ink text.
++ * Frames: tools/art/ui/skins/parchment.ts
++ */
++[data-skin='parchment'] {
++  /* on the dark boards */
++  --ink: #17100a;
++  --ink2: #1f130b;
++  --panel: #2e1f15;
++  --panel2: #3a281b;
++  --panel3: #4b3524;
++  --gold1: #7a5518;
++  --gold2: #c2963a;
++  --gold3: #ecca74;
++  --gold4: #f6ecd0;
++  --parch: #f1e6c8;
++  --muted: #b5a17c;
++  --paper: #e9dab0;
++  --paper-lo: #d6c491;
++  --paper-edge: #8f744a;
++  --crimson: #a22e28;
++}
++
++/* Everything written on parchment: ink text, no drop shadow, darker rarity colours. */
++[data-skin='parchment'] :is(.modal, .tooltip, .focus-tag, .hero-card, .currency, .rewards-box, .training-box, .wave-track, .menu-item.f-tab_active) {
++  --parch: #2b1d12;
++  --muted: #705b3c;
++  --gold3: #8e2a22;
++  --gold4: #5a1512;
++  --shadow: transparent;
++  --common: #4b5262;
++  --rare: #1d53aa;
++  --epic: #6a2db4;
++  --legendary: #8f5a00;
++  --good: #2c7a2a;
++  --bad: #a8261f;
++  color: var(--parch);
++}
++
++[data-skin='parchment'] small {
++  color: var(--muted);
++}
++
++/* ---------------------------------------------------------------- buttons */
++[data-skin='parchment'] .btn {
++  color: #f6ecd0;
++}
++
++[data-skin='parchment'] .btn .btn-label {
++  text-shadow: 0 3px 0 rgba(23, 16, 10, 0.55);
++}
++
++[data-skin='parchment'] .btn:disabled {
++  color: #6e6247;
++}
++
++[data-skin='parchment'] .btn:disabled .btn-label {
++  text-shadow: none;
++}
++
++[data-skin='parchment'] .icon-btn {
++  background: #4a301c;
++  box-shadow:
++    inset 0 0 0 3px #6b4728,
++    inset 0 -9px 0 rgba(0, 0, 0, 0.22);
++}
++
++[data-skin='parchment'] .icon-btn:hover {
++  background: #5a3b22;
++  box-shadow:
++    inset 0 0 0 3px var(--gold2),
++    inset 0 -9px 0 rgba(0, 0, 0, 0.22);
++}
++
++/* ------------------------------------------------------------------- bars */
++[data-skin='parchment'] .bar-text {
++  text-shadow:
++    2px 2px 0 #17100a,
++    -2px 0 0 #17100a,
++    0 -2px 0 #17100a,
++    2px 0 0 #17100a;
++}
++
++/* ---------------------------------------------------------------- windows */
++[data-skin='parchment'] .modal-shade {
++  background: rgba(20, 12, 6, 0.7);
++}
++
++[data-skin='parchment'] .modal-title,
++[data-skin='parchment'] .stage-title {
++  padding-bottom: 12px;
++}
++
++[data-skin='parchment'] .modal-title {
++  color: #f6ecd0;
++  text-shadow: 2px 2px 0 #4a1010;
++}
++
++[data-skin='parchment'] .modal h3 {
++  padding-bottom: 3px;
++  border-bottom: 3px solid #b9a26b;
++}
++
++[data-skin='parchment'] ::-webkit-scrollbar-track {
++  background: #d6c491;
++  border: 3px solid #8f744a;
++}
++
++[data-skin='parchment'] ::-webkit-scrollbar-thumb {
++  background: #754a27;
++  border: 3px solid #17100a;
++  box-shadow: inset 0 3px 0 #96643a;
++}
++
++[data-skin='parchment'] input[type='range'] {
++  background: #3a281b;
++  border: 3px solid #17100a;
++}
++
++[data-skin='parchment'] input[type='range']::-webkit-slider-thumb {
++  background: #c2963a;
++  border: 3px solid #17100a;
++  box-shadow:
++    inset 0 3px 0 #f2d88c,
++    inset 0 -6px 0 #7a5518;
++}
++
++[data-skin='parchment'] textarea::placeholder {
++  color: #705b3c;
++}
++
++[data-skin='parchment'] .roster-slot {
++  background: var(--crimson);
++  color: #f6ecd0;
++}
++
++[data-skin='parchment'] .roster-card.is-selected {
++  outline-color: var(--crimson);
++}
++
++/* ------------------------------------------------------------ battlefield */
++[data-skin='parchment'] .stage-num {
++  color: #f2d88c;
++  text-shadow: 3px 3px 0 #4a1010;
++}
++
++[data-skin='parchment'] .stage-name {
++  color: #f6ecd0;
++  text-shadow: 2px 2px 0 #4a1010;
++}
++
++[data-skin='parchment'] .wave-track {
++  margin-top: -9px;
++  width: 480px;
++  background: var(--paper);
++  border: 3px solid var(--ink);
++  box-shadow:
++    inset 3px 3px 0 #f6ecd0,
++    inset -3px -3px 0 #b9a26b;
++}
++
++[data-skin='parchment'] .wave-bar {
++  background: #3a281b;
++  box-shadow: 0 0 0 3px var(--ink);
++}
++
++[data-skin='parchment'] .wave-fill {
++  background: #b93a30;
++  box-shadow:
++    inset 0 3px 0 #e37a64,
++    inset 0 -3px 0 #791d1a;
++}
++
++[data-skin='parchment'] .wave-mark {
++  background: #8f744a;
++}
++
++[data-skin='parchment'] .wave-mark.is-done {
++  background: #4a1010;
++}
++
++[data-skin='parchment'] .field-frame {
++  box-shadow:
++    inset 0 0 0 3px #121419,
++    inset 0 0 160px rgba(20, 12, 6, 0.4);
++}
++
++/* ---------------------------------------------------------------- top bar */
++[data-skin='parchment'] .topbar > * {
++  margin-top: -15px;
++  margin-bottom: -9px;
++}
++
++/* -------------------------------------------------------------- side menu */
++[data-skin='parchment'] .sidemenu-items {
++  margin: -12px -18px 0;
++  gap: 3px;
++}
++
++[data-skin='parchment'] .menu-item {
++  height: 72px;
++}
++
++[data-skin='parchment'] .menu-item.is-locked {
++  color: #9a8462;
++}
++
++[data-skin='parchment'] .sidemenu-foot {
++  color: #8a7354;
++}
++
++/* --------------------------------------------------------------- hero bar */
++[data-skin='parchment'] .hero-portrait {
++  background: linear-gradient(#55606e, #262d38);
++}
++
++[data-skin='parchment'] .hero-card.is-empty {
++  color: #705b3c;
++}
++
++[data-skin='parchment'] .hero-card > .bar {
++  width: auto;
++}
++
++[data-skin='parchment'] .hero-slot {
++  right: -3px;
++  top: -9px;
++}
++
++/* empty stars are dark shapes in the atlas: fade them on paper */
++[data-skin='parchment'] :is(.hero-card, .modal, .tooltip) .star-empty {
++  opacity: 0.3;
++}
++
++[data-skin='parchment'] .btn:disabled {
++  color: #5c5038;
++}
++
++/* window tabs: index tabs cut from the same page */
++[data-skin='parchment'] .tabs {
++  gap: 6px;
++  border-bottom-color: var(--paper-edge);
++}
++
++[data-skin='parchment'] .tab {
++  color: #5c4a30;
++  background: var(--paper-lo);
++  border-color: var(--paper-edge);
++}
++
++[data-skin='parchment'] .tab:hover {
++  color: #2b1d12;
++}
++
++[data-skin='parchment'] .tab.is-active {
++  color: #2b1d12;
++  background: var(--paper);
++  border-color: var(--paper-edge);
++  border-bottom-color: var(--paper);
++  box-shadow: inset 0 6px 0 var(--crimson);
++}
+diff --git a/tools/art/ui/frames.ts b/tools/art/ui/frames.ts
+index c5d7747..912a3f6 100644
+--- a/tools/art/ui/frames.ts
++++ b/tools/art/ui/frames.ts
+@@ -10,19 +10,21 @@ export interface FrameDef {
+   canvas: Canvas;
+   /** uniform inset or [top, right, bottom, left], in source pixels */
+   slice: number | [number, number, number, number];
++  /** Tile the edges and centre instead of stretching them (textured frames). */
++  repeat?: boolean;
+ }
+ 
+-type Side = 'tl' | 'br' | 'mid';
+-type Ring = string | { tl: string; br: string; mid?: string };
++export type Side = 'tl' | 'br' | 'mid';
++export type Ring = string | { tl: string; br: string; mid?: string };
+ 
+-interface Metric {
++export interface Metric {
+   /** distance from the outer edge in pixels; negative = outside the shape */
+   d: number;
+   side: Side;
+ }
+ 
+ /** Distance to the edge of a rectangle with diagonal cut corners. */
+-function metric(x: number, y: number, w: number, h: number, chamfer: number): Metric {
++export function metric(x: number, y: number, w: number, h: number, chamfer: number): Metric {
+   const dl = x;
+   const dt = y;
+   const dr = w - 1 - x;
+@@ -39,7 +41,7 @@ function metric(x: number, y: number, w: number, h: number, chamfer: number): Me
+   return { d, side };
+ }
+ 
+-interface RingFrameOpts {
++export interface RingFrameOpts {
+   w: number;
+   h: number;
+   chamfer?: number;
+@@ -48,7 +50,7 @@ interface RingFrameOpts {
+ }
+ 
+ /** Concentric bevelled rings around a filled centre. */
+-function ringFrame(o: RingFrameOpts): Canvas {
++export function ringFrame(o: RingFrameOpts): Canvas {
+   const c = new Canvas(o.w, o.h);
+   for (let y = 0; y < o.h; y++)
+     for (let x = 0; x < o.w; x++) {
+@@ -65,7 +67,7 @@ function ringFrame(o: RingFrameOpts): Canvas {
+ }
+ 
+ /** Re-apply transparency and the outer outline after decorations were stamped. */
+-function recut(c: Canvas, chamfer: number, outline = PAL.K) {
++export function recut(c: Canvas, chamfer: number, outline = PAL.K) {
+   for (let y = 0; y < c.h; y++)
+     for (let x = 0; x < c.w; x++) {
+       const m = metric(x, y, c.w, c.h, chamfer);
+@@ -75,7 +77,7 @@ function recut(c: Canvas, chamfer: number, outline = PAL.K) {
+ }
+ 
+ /** A small bevelled metal plate with a gem, used as corner flair. */
+-function stud(c: Canvas, x: number, y: number, size: number, metal: [string, string, string], gem?: [string, string]) {
++export function stud(c: Canvas, x: number, y: number, size: number, metal: [string, string, string], gem?: [string, string]) {
+   c.rect(x - 1, y - 1, size + 2, size + 2, hex(PAL.K));
+   c.rect(x, y, size, size, hex(metal[1]));
+   c.rect(x, y, size, 1, hex(metal[2]));
+@@ -334,7 +336,7 @@ function card(rarity: string): FrameDef {
+   return { name: `card_${rarity}`, canvas: c, slice: 8 };
+ }
+ 
+-function mixHex(a: string, b: string, t: number) {
++export function mixHex(a: string, b: string, t: number) {
+   const m = mix(hex(a), hex(b), t);
+   return '#' + [m[0], m[1], m[2]].map((v) => v.toString(16).padStart(2, '0')).join('');
+ }
+@@ -387,7 +389,7 @@ export function buildFrames(): FrameDef[] {
+   ];
+ }
+ 
+-/** Stretch a 9-slice frame to a target size (edges and centre stretched, like border-image). */
++/** Fit a 9-slice frame to a target size the way border-image does: stretched, or tiled from the centre when `repeat` is set. */
+ export function nineSlice(f: FrameDef, w: number, h: number): Canvas {
+   const [t, r, b, l] = typeof f.slice === 'number' ? [f.slice, f.slice, f.slice, f.slice] : f.slice;
+   const src = f.canvas;
+@@ -396,7 +398,12 @@ export function nineSlice(f: FrameDef, w: number, h: number): Canvas {
+     if (v < a) return v;
+     if (v >= size - z) return srcSize - (size - v);
+     const inner = srcSize - a - z;
+-    return a + Math.min(inner - 1, Math.floor(((v - a) / Math.max(1, size - a - z)) * inner));
++    const span = Math.max(1, size - a - z);
++    if (f.repeat) {
++      const off = Math.floor((span - inner) / 2);
++      return a + ((((v - a - off) % inner) + inner) % inner);
++    }
++    return a + Math.min(inner - 1, Math.floor(((v - a) / span) * inner));
+   };
+   for (let y = 0; y < h; y++)
+     for (let x = 0; x < w; x++) out.set(x, y, src.get(mapAxis(x, w, src.w, l, r), mapAxis(y, h, src.h, t, b)));
+diff --git a/tools/art/ui/index.ts b/tools/art/ui/index.ts
+index 6475536..a0d218c 100644
+--- a/tools/art/ui/index.ts
++++ b/tools/art/ui/index.ts
+@@ -5,7 +5,8 @@
+  */
+ import fs from 'node:fs';
+ import path from 'node:path';
+-import { buildFrames } from './frames.ts';
++import { buildFrames, type FrameDef } from './frames.ts';
++import { SKINS } from './skins/index.ts';
+ import { frameSheet, iconSheet, iconSheetActual, spriteSheet } from './preview.ts';
+ import { pack, type AtlasEntry } from './atlas.ts';
+ import { buildItemIcons } from './icons-items.ts';
+@@ -17,41 +18,63 @@ import { buildGlyphIcons, buildSkillTiles, composedPreview } from './icons-glyph
+ 
+ const OUT = path.resolve(import.meta.dirname, '../../../public/assets/ui');
+ 
+-export default function ui() {
+-  fs.mkdirSync(path.join(OUT, 'frames'), { recursive: true });
++/** Sizes (in art pixels) each frame is shown at on the review sheet. */
++const SHEET_SIZES: Record<string, [number, number][]> = {
++  panel: [[200, 134], [90, 60]],
++  panel_plain: [[120, 80], [60, 30]],
++  hud: [[90, 30]],
++  rail: [[72, 134]],
++  tray: [[200, 76]],
++  topbar: [[200, 24]],
++  inset: [[100, 60], [40, 20]],
++  chip: [[70, 18]],
++  well: [[54, 66]],
++  button: [[80, 22], [40, 20]],
++  button_hover: [[80, 22]],
++  button_down: [[80, 22]],
++  button_disabled: [[80, 22]],
++  button_blue: [[60, 22]],
++  button_blue_hover: [[60, 22]],
++  button_blue_down: [[60, 22]],
++  button_red: [[60, 22]],
++  button_red_hover: [[60, 22]],
++  button_red_down: [[60, 22]],
++  tab: [[64, 26]],
++  tab_active: [[64, 26]],
++  card_common: [[66, 92]],
++  card_rare: [[66, 92]],
++  card_epic: [[66, 92]],
++  card_legendary: [[66, 92], [34, 34]],
++  bar: [[100, 8], [60, 6]],
++  tooltip: [[90, 40]],
++  banner: [[150, 22], [90, 22]],
++};
++
++/** Write frames/<name>.png and the frames.json index into `dir`. */
++function writeFrames(dir: string, frames: FrameDef[]) {
++  fs.mkdirSync(path.join(dir, 'frames'), { recursive: true });
++  const index: Record<string, { w: number; h: number; slice: number | number[]; repeat?: boolean }> = {};
++  for (const f of frames) {
++    f.canvas.save(path.join(dir, 'frames', `${f.name}.png`));
++    index[f.name] = { w: f.canvas.w, h: f.canvas.h, slice: f.slice, ...(f.repeat ? { repeat: true } : {}) };
++  }
++  fs.writeFileSync(path.join(dir, 'frames.json'), JSON.stringify(index, null, 1));
++}
+ 
++export default function ui() {
+   // ---- frames
+   const frames = buildFrames();
+-  const frameIndex: Record<string, { w: number; h: number; slice: number | number[] }> = {};
+-  for (const f of frames) {
+-    f.canvas.save(path.join(OUT, 'frames', `${f.name}.png`));
+-    frameIndex[f.name] = { w: f.canvas.w, h: f.canvas.h, slice: f.slice };
++  writeFrames(OUT, frames);
++  frameSheet('frames.png', frames, SHEET_SIZES);
++
++  // ---- skins: the same frames redrawn in other art directions
++  for (const skin of SKINS) {
++    const dir = path.join(OUT, 'skins', skin.id);
++    fs.rmSync(dir, { recursive: true, force: true });
++    const skinFrames = skin.frames();
++    writeFrames(dir, skinFrames);
++    frameSheet(`skin-${skin.id}.png`, skinFrames, SHEET_SIZES);
+   }
+-  fs.writeFileSync(path.join(OUT, 'frames.json'), JSON.stringify(frameIndex, null, 1));
+-  frameSheet('frames.png', frames, {
+-    panel: [[200, 134], [90, 60]],
+-    panel_plain: [[120, 80], [60, 30]],
+-    inset: [[100, 60], [40, 20]],
+-    button: [[80, 22], [40, 20]],
+-    button_hover: [[80, 22]],
+-    button_down: [[80, 22]],
+-    button_disabled: [[80, 22]],
+-    button_blue: [[60, 22]],
+-    button_blue_hover: [[60, 22]],
+-    button_blue_down: [[60, 22]],
+-    button_red: [[60, 22]],
+-    button_red_hover: [[60, 22]],
+-    button_red_down: [[60, 22]],
+-    tab: [[68, 24]],
+-    tab_active: [[68, 24]],
+-    card_common: [[66, 92]],
+-    card_rare: [[66, 92]],
+-    card_epic: [[66, 92]],
+-    card_legendary: [[66, 92], [34, 34]],
+-    bar: [[100, 8], [60, 6]],
+-    tooltip: [[90, 40]],
+-    banner: [[150, 22], [90, 22]],
+-  });
+ 
+   // ---- icons
+   const groups: Record<string, AtlasEntry[]> = {
+diff --git a/tools/art/ui/skins/gilded.ts b/tools/art/ui/skins/gilded.ts
+new file mode 100644
+index 0000000..b3d1e91
+--- /dev/null
++++ b/tools/art/ui/skins/gilded.ts
+@@ -0,0 +1,314 @@
++/**
++ * Skin A, "Gilded Ledger": the original look, refined. One slim gold line instead of
++ * a triple bevel, calm flat navy fills, small diamond ornaments instead of studs.
++ * The chrome (top bar, side rail, hero tray) only draws a line where it meets the battlefield.
++ */
++import { Canvas, hex, mix } from '../../lib/canvas.ts';
++import { ringFrame, recut, mixHex, type FrameDef } from '../frames.ts';
++import { corners, diamond, fillRect, frame, hline, vline, type SkinDef } from './shared.ts';
++
++const P = {
++  ink: '#080a15',
++  pit: '#090c1a',
++  deep: '#0d1124',
++  body: '#141a35',
++  lift: '#1b2346',
++  line: '#2a3566',
++  lineHi: '#4253a0',
++  g0: '#573813',
++  g1: '#9c6c24',
++  g2: '#d6a443',
++  g3: '#f4d47c',
++  g4: '#fff6cf',
++};
++
++const goldLine = { tl: P.g3, br: P.g2, mid: P.g3 };
++const goldShade = { tl: P.g1, br: P.g0, mid: P.g1 };
++
++/** A little cut gem of gold: light top-left, dark bottom-right, ink rim. */
++function goldDiamond(c: Canvas, cx: number, cy: number, r: number) {
++  diamond(c, cx, cy, r + 1, () => P.ink);
++  diamond(c, cx, cy, r, (dx, dy) => (dx + dy < 0 ? P.g3 : dx + dy > 0 ? P.g1 : P.g2));
++  c.set(cx, cy, hex(P.g4));
++}
++
++// ------------------------------------------------------------------ windows
++
++function panel(): FrameDef {
++  const w = 34;
++  const h = 34;
++  const c = ringFrame({
++    w,
++    h,
++    chamfer: 2,
++    rings: [P.ink, goldLine, goldShade, P.ink, P.deep, P.deep, { tl: P.line, br: P.line, mid: P.line }],
++    // a soft banded sheen under the top edge and a shade above the bottom one
++    fill: (_x, y) => hex(y === 7 ? P.lift : y === 8 ? mixHex(P.lift, P.body, 0.5) : y >= h - 9 ? mixHex(P.body, P.deep, 0.5) : P.body),
++  });
++  for (const [x, y] of [
++    [6, 6],
++    [w - 7, 6],
++    [6, h - 7],
++    [w - 7, h - 7],
++  ])
++    goldDiamond(c, x, y, 2);
++  return frame('panel', c, 11);
++}
++
++/** Plain titled box used inside windows and for small pop-ups. */
++function panelPlain(): FrameDef {
++  const c = ringFrame({ w: 16, h: 16, chamfer: 1, rings: [P.ink, goldLine, P.ink], fill: P.body });
++  return frame('panel_plain', c, 5);
++}
++
++/** HUD boxes floating on the battlefield. */
++function hud(): FrameDef {
++  const c = ringFrame({ w: 16, h: 16, chamfer: 1, rings: [P.ink, { tl: P.g2, br: P.g1, mid: P.g1 }, P.ink], fill: P.deep });
++  return frame('hud', c, 5);
++}
++
++function tooltip(): FrameDef {
++  const c = ringFrame({ w: 12, h: 12, chamfer: 1, rings: [P.ink, goldLine, P.ink], fill: P.deep });
++  return frame('tooltip', c, 4);
++}
++
++function sunk(name: string, fill: string): FrameDef {
++  const c = ringFrame({ w: 12, h: 12, chamfer: 1, rings: [{ tl: '#05060e', br: P.line, mid: '#151a36' }], fill });
++  return frame(name, c, 4);
++}
++
++function bar(): FrameDef {
++  const c = ringFrame({ w: 9, h: 9, chamfer: 1, rings: [P.ink, { tl: P.g2, br: P.g1, mid: P.g1 }, P.ink], fill: P.pit });
++  return frame('bar', c, 3);
++}
++
++// ------------------------------------------------------------------- chrome
++
++/** Top bar: flat, with a gold hairline along the bottom only. */
++function topbar(): FrameDef {
++  const c = new Canvas(16, 16).fill(hex(P.deep));
++  hline(c, 0, 15, 0, P.ink);
++  hline(c, 0, 15, 12, P.ink);
++  hline(c, 0, 15, 13, P.g3);
++  hline(c, 0, 15, 14, P.g1);
++  hline(c, 0, 15, 15, P.ink);
++  return frame('topbar', c, 5);
++}
++
++/** Side rail: flat, gold hairline on the battlefield side. */
++function rail(): FrameDef {
++  const c = new Canvas(34, 34).fill(hex(P.deep));
++  vline(c, 30, 0, 33, P.ink);
++  vline(c, 31, 0, 33, P.g3);
++  vline(c, 32, 0, 33, P.g1);
++  vline(c, 33, 0, 33, P.ink);
++  return frame('rail', c, 11);
++}
++
++/** Hero tray: flat, gold hairline on top, a faint sheen under it. */
++function tray(): FrameDef {
++  const c = new Canvas(34, 34).fill(hex(P.deep));
++  hline(c, 0, 33, 0, P.ink);
++  hline(c, 0, 33, 1, P.g3);
++  hline(c, 0, 33, 2, P.g1);
++  hline(c, 0, 33, 3, P.ink);
++  hline(c, 0, 33, 4, mixHex(P.deep, P.lift, 0.6));
++  hline(c, 0, 33, 5, mixHex(P.deep, P.lift, 0.25));
++  return frame('tray', c, 11);
++}
++
++/** Menu rows: nothing but a divider; the active row lights up from a gold marker. */
++function tab(active: boolean): FrameDef {
++  const w = 16;
++  const h = 16;
++  const c = new Canvas(w, h);
++  if (!active) {
++    hline(c, 3, w - 1, h - 1, P.lift);
++    return frame('tab', c, [3, 3, 3, 6]);
++  }
++  const from = hex('#2a3673');
++  const to = hex(P.deep);
++  for (let x = 0; x < w; x++) {
++    // 6 marker columns, 7 fading bands, 3 end columns
++    const t = x < 6 ? 0 : x >= 13 ? 1 : (x - 6 + 1) / 8;
++    for (let y = 1; y < h - 1; y++) c.set(x, y, mix(from, to, t));
++    c.set(x, 0, mix(hex(P.lineHi), to, t));
++    c.set(x, h - 1, mix(hex('#161c3c'), to, t));
++  }
++  vline(c, 0, 0, h - 1, P.g4);
++  vline(c, 1, 0, h - 1, P.g3);
++  vline(c, 2, 0, h - 1, P.g1);
++  vline(c, 3, 0, h - 1, P.ink);
++  c.set(0, 0, hex(P.g3));
++  c.set(0, h - 1, hex(P.g2));
++  c.set(1, h - 1, hex(P.g2));
++  return frame('tab_active', c, [3, 3, 3, 6]);
++}
++
++// ------------------------------------------------------------------ buttons
++
++interface Ramp {
++  lip: string;
++  shade: string;
++  face: string;
++  glow: string;
++  hi: string;
++}
++
++const BUTTONS: Record<string, Ramp> = {
++  button: { lip: P.g0, shade: '#b07e2c', face: '#deae48', glow: '#f1c965', hi: P.g4 },
++  button_blue: { lip: '#0d2150', shade: '#1c4390', face: '#2c63c6', glow: '#4380e2', hi: '#a9ccff' },
++  button_red: { lip: '#3a0b15', shade: '#751a29', face: '#b32e3d', glow: '#cf4753', hi: '#ffa79d' },
++};
++const DISABLED: Ramp = { lip: '#12162b', shade: '#1e2342', face: '#2a3052', glow: '#2a3052', hi: '#3b426c' };
++
++/** Flat face, one highlight line on top, one shade line and a 1px lip below. Cut corners. */
++function button(name: string, r: Ramp, state: 'idle' | 'hover' | 'down'): FrameDef {
++  const w = 18;
++  const h = 18;
++  const c = new Canvas(w, h);
++  const top = state === 'down' ? 1 : 0;
++  const face = state === 'hover' ? r.glow : state === 'down' ? mixHex(r.face, r.shade, 0.45) : r.face;
++  fillRect(c, 0, top, w, h - top, P.ink);
++  fillRect(c, 1, top + 1, w - 2, h - 2 - top, face);
++  if (state === 'down') {
++    hline(c, 1, w - 2, top + 1, r.lip);
++    hline(c, 1, w - 2, top + 2, r.shade);
++    hline(c, 1, w - 2, h - 2, mixHex(r.face, r.glow, 0.5));
++  } else {
++    hline(c, 1, w - 2, 1, r.hi);
++    hline(c, 1, w - 2, 2, state === 'hover' ? mixHex(r.glow, r.hi, 0.45) : r.glow);
++    hline(c, 1, w - 2, h - 4, r.shade);
++    hline(c, 1, w - 2, h - 3, r.lip);
++    hline(c, 1, w - 2, h - 2, mixHex(r.lip, P.ink, 0.45));
++  }
++  // cut corners
++  for (const [x, y] of [
++    [0, top],
++    [w - 1, top],
++    [0, h - 1],
++    [w - 1, h - 1],
++  ])
++    c.set(x, y, [0, 0, 0, 0]);
++  for (const [x, y] of [
++    [1, top + 1],
++    [w - 2, top + 1],
++    [1, h - 2],
++    [w - 2, h - 2],
++  ])
++    c.set(x, y, hex(P.ink));
++  return frame(name, c, [5, 5, 6, 5]);
++}
++
++function buttons(): FrameDef[] {
++  const out: FrameDef[] = [];
++  for (const [name, r] of Object.entries(BUTTONS)) out.push(button(name, r, 'idle'), button(`${name}_hover`, r, 'hover'), button(`${name}_down`, r, 'down'));
++  out.push(button('button_disabled', DISABLED, 'idle'));
++  return out;
++}
++
++// -------------------------------------------------------------------- cards
++
++const RARITY: Record<string, { dark: string; mid: string; light: string }> = {
++  common: { dark: '#3c4254', mid: '#8f98a8', light: '#d0d6e2' },
++  rare: { dark: '#1b448c', mid: '#4a96f8', light: '#b4dcff' },
++  epic: { dark: '#4f2792', mid: '#a95ff5', light: '#dcc0ff' },
++  legendary: { dark: '#8a5a10', mid: '#f0b838', light: '#fff0b0' },
++};
++
++/** One rarity line, a tinted footer glow, and corner diamonds on the top two rarities. */
++function card(rarity: string): FrameDef {
++  const r = RARITY[rarity];
++  const w = 26;
++  const h = 26;
++  const base = hex('#0f1329');
++  const glow = [0.5, 0.36, 0.25, 0.16, 0.09, 0.04];
++  const c = ringFrame({
++    w,
++    h,
++    chamfer: 1,
++    rings: [P.ink, { tl: r.light, br: r.mid, mid: r.mid }, { tl: r.dark, br: r.dark, mid: r.dark }, P.ink],
++    fill: (_x, y) => {
++      const k = h - 5 - y;
++      return k >= 0 && k < glow.length ? mix(base, hex(r.dark), glow[k]) : base;
++    },
++  });
++  if (rarity === 'legendary' || rarity === 'epic') {
++    corners(c, (set) => {
++      // a small diamond sitting on the corner of the line
++      const ink = P.ink;
++      for (const [x, y] of [
++        [2, 0],
++        [1, 1],
++        [3, 1],
++        [0, 2],
++        [4, 2],
++        [1, 3],
++        [3, 3],
++        [2, 4],
++      ])
++        set(x, y, ink);
++      set(2, 1, r.light);
++      set(1, 2, r.light);
++      set(2, 2, rarity === 'legendary' ? '#ffffff' : r.light);
++      set(3, 2, r.mid);
++      set(2, 3, r.mid);
++    });
++  }
++  recut(c, 1, P.ink);
++  if (rarity === 'legendary' || rarity === 'epic') {
++    // the diamonds overhang the cut corner: restore their tips
++    corners(c, (set) => {
++      set(2, 0, P.ink);
++      set(0, 2, P.ink);
++      set(1, 1, P.ink);
++    });
++  }
++  return frame(`card_${rarity}`, c, 8);
++}
++
++// ------------------------------------------------------------------- banner
++
++/** Slim pointed title plaque: gold line, navy field, a hairline and two diamonds. */
++function banner(): FrameDef {
++  const w = 50;
++  const h = 22;
++  const c = ringFrame({
++    w,
++    h,
++    chamfer: 10,
++    rings: [P.ink, goldLine, goldShade, P.ink, P.body, { tl: P.line, br: P.line, mid: P.line }],
++    fill: (_x, y) => hex(y <= 7 ? P.lift : P.body),
++  });
++  goldDiamond(c, 10, 10, 1);
++  goldDiamond(c, w - 11, 10, 1);
++  goldDiamond(c, 10, 11, 1);
++  goldDiamond(c, w - 11, 11, 1);
++  return frame('banner', c, [0, 17, 0, 17]);
++}
++
++export const gilded: SkinDef = {
++  id: 'gilded',
++  name: 'Gilded Ledger',
++  frames: () => [
++    panel(),
++    panelPlain(),
++    hud(),
++    sunk('inset', P.pit),
++    sunk('chip', P.pit),
++    sunk('well', '#0a0d1d'),
++    ...buttons(),
++    tab(false),
++    tab(true),
++    card('common'),
++    card('rare'),
++    card('epic'),
++    card('legendary'),
++    bar(),
++    tooltip(),
++    banner(),
++    topbar(),
++    rail(),
++    tray(),
++  ],
++};
+diff --git a/tools/art/ui/skins/glass.ts b/tools/art/ui/skins/glass.ts
+new file mode 100644
+index 0000000..c84a340
+--- /dev/null
++++ b/tools/art/ui/skins/glass.ts
+@@ -0,0 +1,331 @@
++/**
++ * Skin B, "Glass and Ember": smoked-glass slabs with almost no chrome.
++ * Structure comes from thin luminous lines: cool corner brackets on windows,
++ * a lit top edge on cards in the rarity colour, outlined buttons with two cut corners.
++ * Ember orange is kept for what the player acts on: the main button, the open menu row,
++ * wave progress. Windows and HUD boxes are translucent so the battlefield shows through.
++ */
++import { Canvas, hex } from '../../lib/canvas.ts';
++import type { FrameDef } from '../frames.ts';
++import { corners, fillRect, frame, hline, vline, type SkinDef } from './shared.ts';
++
++const P = {
++  void: '#05070c',
++  slab: '#0b0e16',
++  slab2: '#121621',
++  slab3: '#1a1f2d',
++  line: '#2a3245',
++  lineHi: '#465170',
++  // glass light: the structural lines
++  cy: '#7fe3ff',
++  cyHi: '#e2fbff',
++  cyDim: '#3b8fae',
++  cyDeep: '#12384a',
++  // ember: actions and the current selection
++  em: '#ff9438',
++  emHi: '#ffe0b0',
++  emDim: '#c4581c',
++  emDeep: '#4d200d',
++};
++
++/** How see-through the glass is (0-255). */
++const GLASS = { window: 226, hud: 168, tip: 236 };
++
++/** Luminous L-brackets on all four corners: bright at the corner, dimming along the arm. */
++function brackets(c: Canvas, arm: number, tone: { hi: string; mid: string; dim: string }, echo?: string) {
++  corners(c, (set) => {
++    for (let i = 0; i < arm; i++) {
++      const col = i < arm - 2 ? tone.mid : tone.dim;
++      set(i, 0, col);
++      set(0, i, col);
++    }
++    set(0, 0, tone.hi);
++    if (echo)
++      for (let i = 2; i < arm - 1; i++) {
++        set(i, 2, echo);
++        set(2, i, echo);
++      }
++  });
++}
++
++const CYAN = { hi: P.cyHi, mid: P.cy, dim: P.cyDim };
++
++/** A flat slab with a 1px outline. */
++function slab(w: number, h: number, fill: string, outline: string, alpha = 255): Canvas {
++  const c = new Canvas(w, h);
++  fillRect(c, 0, 0, w, h, fill, alpha);
++  if (outline) {
++    hline(c, 0, w - 1, 0, outline);
++    hline(c, 0, w - 1, h - 1, outline);
++    vline(c, 0, 0, h - 1, outline);
++    vline(c, w - 1, 0, h - 1, outline);
++  }
++  return c;
++}
++
++// ------------------------------------------------------------------ windows
++
++/** A faint light line under the top edge: the sheen of a glass pane. */
++function sheen(c: Canvas, inset: number) {
++  for (let x = inset; x < c.w - inset; x++) c.set(x, 1, hex(P.lineHi, 150));
++}
++
++function panel(): FrameDef {
++  const c = slab(34, 34, P.slab, P.line, GLASS.window);
++  sheen(c, 10);
++  brackets(c, 9, CYAN, P.cyDeep);
++  return frame('panel', c, 11);
++}
++
++function panelPlain(): FrameDef {
++  const c = slab(16, 16, P.slab, P.line, GLASS.window);
++  brackets(c, 4, CYAN);
++  return frame('panel_plain', c, 5);
++}
++
++/** Floating HUD box: translucent, no outline, dim brackets. */
++function hud(): FrameDef {
++  const c = slab(16, 16, P.void, '', GLASS.hud);
++  brackets(c, 4, { hi: P.cy, mid: P.cyDim, dim: P.cyDim });
++  return frame('hud', c, 5);
++}
++
++/** Tooltip: bright bracket top-left, dim one bottom-right. */
++function tooltip(): FrameDef {
++  const c = slab(12, 12, P.slab, P.lineHi, GLASS.tip);
++  for (let i = 0; i < 4; i++) {
++    c.set(i, 0, hex(P.cy));
++    c.set(0, i, hex(P.cy));
++    c.set(11 - i, 11, hex(P.cyDim));
++    c.set(11, 11 - i, hex(P.cyDim));
++  }
++  c.set(0, 0, hex(P.cyHi));
++  return frame('tooltip', c, 4);
++}
++
++function inset(): FrameDef {
++  return frame('inset', slab(12, 12, P.void, P.line, 200), 4);
++}
++
++/** Currency readout: a slab with a lit left edge and one cut corner. */
++function chip(): FrameDef {
++  const c = slab(12, 12, P.slab2, '');
++  vline(c, 0, 0, 11, P.cyDim);
++  c.set(0, 0, hex(P.cy));
++  for (let i = 0; i < 3; i++) for (let j = 0; j < 3 - i; j++) c.set(11 - j, 11 - i, [0, 0, 0, 0]);
++  return frame('chip', c, 4);
++}
++
++/** Grouping without a box: four dim corner ticks. */
++function well(): FrameDef {
++  const c = new Canvas(12, 12);
++  brackets(c, 3, { hi: P.lineHi, mid: P.lineHi, dim: P.lineHi });
++  return frame('well', c, 4);
++}
++
++function bar(): FrameDef {
++  return frame('bar', slab(9, 9, P.void, P.lineHi), 3);
++}
++
++// ------------------------------------------------------------------- chrome
++
++const CHROME = '#090a0f';
++
++function topbar(): FrameDef {
++  const c = new Canvas(16, 16).fill(hex(CHROME));
++  hline(c, 0, 15, 15, P.line);
++  return frame('topbar', c, 5);
++}
++
++function rail(): FrameDef {
++  const c = new Canvas(34, 34).fill(hex(CHROME));
++  vline(c, 33, 0, 33, P.line);
++  return frame('rail', c, 11);
++}
++
++function tray(): FrameDef {
++  const c = new Canvas(34, 34).fill(hex(CHROME));
++  hline(c, 0, 33, 0, P.line);
++  return frame('tray', c, 11);
++}
++
++/** Menu rows have no box. The open row gets an ember bar and a glow that fades to the right. */
++function tab(active: boolean): FrameDef {
++  const w = 16;
++  const h = 16;
++  const c = new Canvas(w, h);
++  if (active) {
++    const alpha = [215, 215, 215, 180, 150, 120, 92, 66, 44, 26, 12, 0, 0];
++    for (let x = 3; x < w; x++) for (let y = 0; y < h; y++) c.set(x, y, hex(P.emDeep, alpha[x - 3]));
++    vline(c, 0, 0, h - 1, P.emHi);
++    vline(c, 1, 0, h - 1, P.em);
++    vline(c, 2, 0, h - 1, P.emDim);
++  }
++  return frame(active ? 'tab_active' : 'tab', c, [3, 3, 3, 6]);
++}
++
++// ------------------------------------------------------------------ buttons
++
++interface Tone {
++  line: string;
++  lineHi: string;
++  deep: string;
++  fill: string;
++}
++
++const BUTTONS: Record<string, Tone> = {
++  button: { line: P.emDim, lineHi: P.em, deep: P.emDeep, fill: P.em },
++  button_blue: { line: P.cyDim, lineHi: P.cy, deep: P.cyDeep, fill: P.cy },
++  button_red: { line: '#b33a4a', lineHi: '#ff5d6c', deep: '#47141d', fill: '#ff5d6c' },
++};
++
++/**
++ * Outlined slab with the top-left and bottom-right corners cut.
++ * Idle: dark with a dim outline. Hover: lit outline, tinted fill. Down: solid light.
++ */
++function button(name: string, t: Tone | null, state: 'idle' | 'hover' | 'down'): FrameDef {
++  const w = 18;
++  const h = 18;
++  const cut = 3;
++  const c = new Canvas(w, h);
++  const line = !t ? P.line : state === 'idle' ? t.line : t.lineHi;
++  const fill = !t ? P.slab : state === 'idle' ? P.slab2 : state === 'hover' ? t.deep : t.fill;
++  for (let y = 0; y < h; y++)
++    for (let x = 0; x < w; x++) {
++      const dTL = x + y - cut;
++      const dBR = w - 1 - x + (h - 1 - y) - cut;
++      const d = Math.min(x, y, w - 1 - x, h - 1 - y, dTL, dBR);
++      if (d < 0) continue;
++      c.set(x, y, hex(d === 0 ? line : fill));
++    }
++  if (t && state === 'down') {
++    // a darker rim inside the light face keeps the shape readable
++    for (let y = 1; y < h - 1; y++)
++      for (let x = 1; x < w - 1; x++) {
++        const d = Math.min(x, y, w - 1 - x, h - 1 - y, x + y - cut, w - 1 - x + (h - 1 - y) - cut);
++        if (d === 1) c.set(x, y, hex(t.line));
++      }
++  }
++  if (t && state !== 'down') {
++    // light nodes where the cuts start
++    c.set(cut, 0, hex(t.lineHi));
++    c.set(0, cut, hex(t.lineHi));
++    c.set(w - 1 - cut, h - 1, hex(t.lineHi));
++    c.set(w - 1, h - 1 - cut, hex(t.lineHi));
++  }
++  return frame(name, c, [5, 5, 6, 5]);
++}
++
++function buttons(): FrameDef[] {
++  const out: FrameDef[] = [];
++  for (const [name, t] of Object.entries(BUTTONS)) out.push(button(name, t, 'idle'), button(`${name}_hover`, t, 'hover'), button(`${name}_down`, t, 'down'));
++  out.push(button('button_disabled', null, 'idle'));
++  return out;
++}
++
++// -------------------------------------------------------------------- cards
++
++const RARITY: Record<string, { deep: string; mid: string; hi: string }> = {
++  common: { deep: '#232836', mid: '#8a94a8', hi: '#c9d0dc' },
++  rare: { deep: '#0f3158', mid: '#4aa8ff', hi: '#c4e3ff' },
++  epic: { deep: '#33205f', mid: '#b377ff', hi: '#e6d4ff' },
++  legendary: { deep: '#5c400f', mid: '#ffc857', hi: '#fff1c2' },
++};
++
++/**
++ * A slab lit along the top in the rarity colour, corners cut top-left and bottom-right.
++ * Epic also lights the bottom-right cut; legendary lights the whole left edge too.
++ */
++function card(rarity: string): FrameDef {
++  const r = RARITY[rarity];
++  const w = 26;
++  const h = 26;
++  const cut = 4;
++  const c = new Canvas(w, h);
++  for (let y = 0; y < h; y++)
++    for (let x = 0; x < w; x++) {
++      const dTL = x + y - cut;
++      const dBR = w - 1 - x + (h - 1 - y) - cut;
++      const d = Math.min(x, y, w - 1 - x, h - 1 - y, dTL, dBR);
++      if (d < 0) continue;
++      const onTop = y === 0 || (dTL === 0 && y <= cut);
++      let col = d === 0 ? P.line : P.slab2;
++      if (onTop) col = r.mid;
++      else if (y === 1 || (dTL === 1 && y <= cut + 1)) col = r.mid;
++      else if (y === 2 || (dTL === 2 && y <= cut + 2)) col = r.deep;
++      c.set(x, y, hex(col));
++    }
++  c.set(w - 1, 0, hex(r.hi));
++  c.set(w - 1, 1, hex(r.hi));
++  if (rarity === 'epic' || rarity === 'legendary') {
++    for (let i = 0; i <= cut; i++) c.set(w - 1 - i, h - 1 - cut + i, hex(r.mid));
++    for (let i = 1; i <= 4; i++) {
++      c.set(w - 1 - cut - i, h - 1, hex(i > 2 ? r.deep : r.mid));
++      c.set(w - 1, h - 1 - cut - i, hex(i > 2 ? r.deep : r.mid));
++    }
++  }
++  if (rarity === 'legendary') {
++    vline(c, 0, cut, h - 1, r.mid);
++    vline(c, 1, cut + 1, h - 2, r.deep);
++    c.set(0, h - 1, hex(r.hi));
++    hline(c, 1, 4, h - 1, r.mid);
++    hline(c, 5, 7, h - 1, r.deep);
++  }
++  return frame(`card_${rarity}`, c, 8);
++}
++
++// ------------------------------------------------------------------- banner
++
++/**
++ * Title strip: no plaque. A dark backing that fades out at both ends and a
++ * cyan underline finished with a small diamond.
++ */
++function banner(): FrameDef {
++  const w = 50;
++  const h = 22;
++  const c = new Canvas(w, h);
++  const fade = (x: number) => {
++    const e = Math.min(x, w - 1 - x);
++    return e < 3 ? 0 : e < 6 ? 34 : e < 9 ? 68 : e < 12 ? 104 : e < 15 ? 136 : 164;
++  };
++  for (let x = 0; x < w; x++) for (let y = 1; y <= 17; y++) c.set(x, y, hex(P.void, fade(x)));
++  for (let x = 6; x < w - 6; x++) {
++    const e = Math.min(x, w - 1 - x);
++    c.set(x, 19, hex(e < 11 ? P.cyDim : P.cy));
++    if (e >= 11) c.set(x, 20, hex(P.cyDeep));
++  }
++  for (const cx of [3, w - 4]) {
++    c.set(cx, 18, hex(P.cy));
++    c.set(cx - 1, 19, hex(P.cy));
++    c.set(cx, 19, hex(P.cyHi));
++    c.set(cx + 1, 19, hex(P.cy));
++    c.set(cx, 20, hex(P.cy));
++  }
++  return frame('banner', c, [0, 17, 0, 17]);
++}
++
++export const glass: SkinDef = {
++  id: 'glass',
++  name: 'Glass and Ember',
++  frames: () => [
++    panel(),
++    panelPlain(),
++    hud(),
++    inset(),
++    chip(),
++    well(),
++    ...buttons(),
++    tab(false),
++    tab(true),
++    card('common'),
++    card('rare'),
++    card('epic'),
++    card('legendary'),
++    bar(),
++    tooltip(),
++    banner(),
++    topbar(),
++    rail(),
++    tray(),
++  ],
++};
+diff --git a/tools/art/ui/skins/index.ts b/tools/art/ui/skins/index.ts
+new file mode 100644
+index 0000000..68fc4d2
+--- /dev/null
++++ b/tools/art/ui/skins/index.ts
+@@ -0,0 +1,14 @@
++/**
++ * Alternative UI kits ("skins"). Each one redraws the 9-slice frames of the default
++ * kit under the same names, plus a few frames the default kit does not have:
++ *   rail, tray, topbar  the side menu, hero bar and top bar
++ *   hud                 boxes that float on the battlefield
++ *   chip, well          currency readouts; grouped blocks inside the hero bar
++ * Output: public/assets/ui/skins/<id>/. Preview in a dev build with ?skin=<id>.
++ */
++import { gilded } from './gilded.ts';
++import { parchment } from './parchment.ts';
++import { glass } from './glass.ts';
++import type { SkinDef } from './shared.ts';
++
++export const SKINS: SkinDef[] = [gilded, glass, parchment];
+diff --git a/tools/art/ui/skins/parchment.ts b/tools/art/ui/skins/parchment.ts
+new file mode 100644
+index 0000000..66d6349
+--- /dev/null
++++ b/tools/art/ui/skins/parchment.ts
+@@ -0,0 +1,407 @@
++/**
++ * Skin C, "Parchment and Iron": a storybook. Dark walnut boards bound in riveted
++ * iron carry light parchment pages, cards and tags with ink text; buttons are
++ * gold-tooled leather and titles hang on a crimson ribbon.
++ * Textured frames tile (repeat) instead of stretching, so the grain stays pixel-perfect.
++ */
++import { Canvas, hex, mix, type RGBA } from '../../lib/canvas.ts';
++import { metric, mixHex, type FrameDef, type Ring } from '../frames.ts';
++import { corners, fillRect, frame, hline, sides, tile, vline, type SkinDef, type Slice } from './shared.ts';
++
++const P = {
++  ink: '#17100a',
++  paperHi: '#f6ecd0',
++  paper: '#e9dab0',
++  paperLo: '#d6c491',
++  paperDeep: '#b9a26b',
++  burn: '#8f744a',
++  iron0: '#121419',
++  iron1: '#292d37',
++  iron2: '#474e5d',
++  iron3: '#788193',
++  iron4: '#b7bfce',
++  wood0: '#170e08',
++  wood1: '#251810',
++  wood2: '#2e1f15',
++  wood3: '#3a281b',
++  wood4: '#4b3524',
++  crim0: '#4a1010',
++  crim1: '#791d1a',
++  crim2: '#a22e28',
++  crim3: '#c94c3e',
++  crim4: '#ee8a72',
++  foil0: '#7a5518',
++  foil1: '#c2963a',
++  foil2: '#f2d88c',
++};
++
++const T = 48;
++
++/** Paper grain: sparse flecks and short fibres, no gradients, so tile seams cannot show. */
++const paperTile = tile(T, T, 7101, (c, rng) => {
++  const base = hex(P.paper);
++  c.fill(base);
++  for (let i = 0; i < 130; i++) c.set(rng.int(0, T - 1), rng.int(0, T - 1), mix(base, hex(P.paperLo), 0.55));
++  for (let i = 0; i < 90; i++) c.set(rng.int(0, T - 1), rng.int(0, T - 1), mix(base, hex(P.paperHi), 0.6));
++  for (let i = 0; i < 24; i++) {
++    const x = rng.int(0, T - 1);
++    const y = rng.int(0, T - 1);
++    const len = rng.int(2, 4);
++    for (let k = 0; k < len; k++) c.set((x + k) % T, y, mix(base, hex(P.paperLo), 0.45));
++  }
++  for (let i = 0; i < 9; i++) c.set(rng.int(0, T - 1), rng.int(0, T - 1), mix(base, hex(P.paperDeep), 0.5));
++});
++
++/** Walnut boards: low-contrast grain streaks and a seam every 12 rows. */
++const woodTile = tile(T, T, 7202, (c, rng) => {
++  c.fill(hex(P.wood2));
++  for (let i = 0; i < 110; i++) {
++    const x = rng.int(0, T - 1);
++    const y = rng.int(0, T - 1);
++    const len = rng.int(4, 18);
++    const col = hex(rng.chance(0.55) ? P.wood1 : P.wood3);
++    for (let k = 0; k < len; k++) c.set((x + k) % T, y, mix(hex(P.wood2), col, 0.7));
++  }
++  for (let y = 11; y < T; y += 12) {
++    hline(c, 0, T - 1, y, P.wood0);
++    for (let x = 0; x < T; x++) c.set(x, (y + 1) % T, mix(c.get(x, (y + 1) % T), hex(P.wood4), 0.55));
++  }
++});
++
++type Fill = string | ((x: number, y: number) => RGBA);
++
++/** Rings around a fill, like ringFrame, but the fill may be a texture laid out from the slice origin. */
++function ringed(w: number, h: number, chamfer: number, rings: Ring[], fill: Fill): Canvas {
++  const c = new Canvas(w, h);
++  for (let y = 0; y < h; y++)
++    for (let x = 0; x < w; x++) {
++      const m = metric(x, y, w, h, chamfer);
++      if (m.d < 0) continue;
++      if (m.d < rings.length) {
++        const r = rings[m.d];
++        c.set(x, y, hex(typeof r === 'string' ? r : m.side === 'mid' ? (r.mid ?? r.br) : r[m.side]));
++      } else c.set(x, y, typeof fill === 'string' ? hex(fill) : fill(x, y));
++    }
++  return c;
++}
++
++/** A tiling frame: the centre is exactly one texture tile. */
++function textured(name: string, slice: Slice, chamfer: number, rings: Ring[], tex: (x: number, y: number) => RGBA, after?: (c: Canvas) => void): FrameDef {
++  const [t, r, b, l] = sides(slice);
++  const c = ringed(T + l + r, T + t + b, chamfer, rings, (x, y) => tex(x - l, y - t));
++  after?.(c);
++  return frame(name, c, slice, true);
++}
++
++const ironBand: Ring[] = [P.iron0, { tl: P.iron4, br: P.iron2, mid: P.iron3 }, { tl: P.iron3, br: P.iron1, mid: P.iron2 }, P.iron0];
++
++/** Square iron corner plates, each lit from the top-left, with a brass rivet in the middle. */
++function plates(c: Canvas, size: number, at = 1) {
++  for (const [ox, oy] of [
++    [at, at],
++    [c.w - at - size, at],
++    [at, c.h - at - size],
++    [c.w - at - size, c.h - at - size],
++  ]) {
++    fillRect(c, ox - 1, oy - 1, size + 2, size + 2, P.iron0);
++    fillRect(c, ox, oy, size, size, P.iron2);
++    hline(c, ox, ox + size - 1, oy, P.iron4);
++    vline(c, ox, oy, oy + size - 1, P.iron4);
++    hline(c, ox, ox + size - 1, oy + size - 1, P.iron1);
++    vline(c, ox + size - 1, oy, oy + size - 1, P.iron1);
++    c.set(ox + size - 1, oy, hex(P.iron3));
++    c.set(ox, oy + size - 1, hex(P.iron3));
++    const g = Math.floor(size / 2);
++    c.set(ox + g, oy + g, hex(P.foil1));
++    c.set(ox + g, oy + g - 1, hex(P.foil2));
++    c.set(ox + g - 1, oy + g, hex(P.foil2));
++    c.set(ox + g + 1, oy + g, hex(P.foil0));
++    c.set(ox + g, oy + g + 1, hex(P.foil0));
++  }
++}
++
++// -------------------------------------------------------------------- pages
++
++/** Window: a parchment page in a riveted iron frame. */
++function panel(): FrameDef {
++  return textured(
++    'panel',
++    11,
++    0,
++    [...ironBand, { tl: P.burn, br: P.paperLo, mid: P.paperDeep }, { tl: P.paperDeep, br: P.paper, mid: P.paperLo }],
++    paperTile,
++    (c) => plates(c, 7),
++  );
++}
++
++/** A loose note: thin ink edge, lit top-left. Used for HUD boxes, currency tags and tooltips. */
++function note(name: string, slice: number): FrameDef {
++  return textured(name, slice, 1, [P.ink, { tl: P.paperHi, br: P.paperDeep, mid: P.paperLo }], paperTile);
++}
++
++/** A recess in a page (text boxes, grouped controls). */
++function inset(): FrameDef {
++  const c = ringed(12, 12, 0, [{ tl: P.burn, br: P.paperHi, mid: P.paperDeep }, { tl: P.paperDeep, br: P.paperLo, mid: P.paperLo }], '#d9c898');
++  return frame('inset', c, 4);
++}
++
++/** Riveted iron plate for the squad and control blocks. */
++function well(): FrameDef {
++  const c = ringed(14, 14, 0, [P.iron0, { tl: P.iron3, br: P.iron1, mid: P.iron2 }], '#22262f');
++  corners(c, (set) => set(2, 2, P.iron3));
++  c.set(2, 2, hex(P.iron4));
++  return frame('well', c, 4);
++}
++
++function bar(): FrameDef {
++  const c = ringed(9, 9, 0, [P.iron0, { tl: P.iron3, br: P.iron1, mid: P.iron2 }, P.iron0], '#15171c');
++  return frame('bar', c, 3);
++}
++
++// ------------------------------------------------------------------- boards
++
++/** Top bar: one long board, iron strip along the bottom. Drawn at its real height (24 rows). */
++function topbar(): FrameDef {
++  const w = T + 10;
++  const h = 24;
++  const c = new Canvas(w, h);
++  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) c.set(x, y, woodTile(x - 5, y + 14));
++  hline(c, 0, w - 1, 0, P.wood0);
++  for (let x = 0; x < w; x++) c.set(x, 1, mix(c.get(x, 1), hex(P.wood4), 0.6));
++  hline(c, 0, w - 1, h - 5, P.wood0);
++  hline(c, 0, w - 1, h - 4, P.iron4);
++  hline(c, 0, w - 1, h - 3, P.iron2);
++  hline(c, 0, w - 1, h - 2, P.iron1);
++  hline(c, 0, w - 1, h - 1, P.iron0);
++  return frame('topbar', c, 5, true);
++}
++
++/** Side rail and hero tray: boards in an iron band with corner plates. */
++function board(name: string): FrameDef {
++  return textured(name, 11, 0, [...ironBand, { tl: P.wood0, br: P.wood3, mid: P.wood1 }], woodTile, (c) => plates(c, 7));
++}
++
++/** Menu rows. Idle: a stitched leather strap. Active: a parchment slip with a crimson marker. */
++function tab(active: boolean): FrameDef {
++  if (active) {
++    const c = ringed(16, 16, 0, [P.ink, { tl: P.paperHi, br: P.paperDeep, mid: P.paperLo }], P.paper);
++    vline(c, 1, 1, 14, P.crim3);
++    vline(c, 2, 1, 14, P.crim2);
++    vline(c, 3, 1, 14, P.crim1);
++    vline(c, 4, 1, 14, P.foil1);
++    c.set(1, 1, hex(P.crim4));
++    c.set(4, 1, hex(P.foil2));
++    return frame('tab_active', c, [3, 3, 3, 6]);
++  }
++  const L = { edge: '#120b06', hi: '#6b4728', face: '#4a301c', lo: '#2c1c10', stitch: '#8c6a40' };
++  const w = 6 + 8 + 3;
++  const h = 3 + 8 + 3;
++  const c = ringed(w, h, 0, [L.edge, { tl: L.hi, br: L.lo, mid: L.face }], L.face);
++  // stitches run along the top and bottom, two on, two off
++  for (let x = 6; x < w - 3; x++)
++    if ((x - 6) % 4 < 2) {
++      c.set(x, 2, hex(L.stitch));
++      c.set(x, h - 3, hex(L.stitch));
++    }
++  for (const x of [2, 3, w - 3]) {
++    c.set(x, 2, hex(L.stitch));
++    c.set(x, h - 3, hex(L.stitch));
++  }
++  return frame('tab', c, [3, 3, 3, 6], true);
++}
++
++// ------------------------------------------------------------------ buttons
++
++interface Ramp {
++  lip: string;
++  dark: string;
++  mid: string;
++  light: string;
++  hi: string;
++  foil: string;
++}
++
++const BUTTONS: Record<string, Ramp> = {
++  button: { lip: '#24150b', dark: '#4a2d18', mid: '#754a27', light: '#96643a', hi: '#bf8c56', foil: P.foil1 },
++  button_blue: { lip: '#0e2a30', dark: '#17454d', mid: '#22666e', light: '#35888c', hi: '#6cbdb6', foil: P.foil1 },
++  button_red: { lip: '#3a0c0c', dark: '#641715', mid: '#962822', light: '#b84236', hi: '#e37a64', foil: P.foil1 },
++};
++const DISABLED: Ramp = { lip: '#4d432f', dark: '#7d7052', mid: '#9c8e6a', light: '#ad9f7a', hi: '#bfb28c', foil: '#8a7c5a' };
++
++/** Raised leather with a tooled gold hairline. Pressed: the face drops onto the lip. */
++function button(name: string, r: Ramp, state: 'idle' | 'hover' | 'down'): FrameDef {
++  const w = 18;
++  const h = 18;
++  const c = new Canvas(w, h);
++  const top = state === 'down' ? 1 : 0;
++  const lip = state === 'down' ? 1 : 2;
++  const last = h - 2 - lip; // last face row
++  const face = state === 'hover' ? mixHex(r.mid, r.light, 0.7) : state === 'down' ? mixHex(r.mid, r.dark, 0.5) : r.mid;
++  fillRect(c, 0, top, w, h - top, P.ink);
++  fillRect(c, 1, top + 1, w - 2, last - top, face);
++  if (state === 'down') {
++    hline(c, 1, w - 2, top + 1, r.lip);
++    vline(c, 1, top + 1, last, r.dark);
++    hline(c, 2, w - 2, last, mixHex(r.mid, r.light, 0.5));
++  } else {
++    hline(c, 1, w - 2, top + 1, state === 'hover' ? r.hi : r.light);
++    vline(c, 1, top + 2, last, r.light);
++    vline(c, w - 2, top + 2, last, r.dark);
++    hline(c, 2, w - 2, last, r.dark);
++  }
++  // tooled hairline, 3px in from the edge
++  const foil = state === 'hover' ? P.foil2 : r.foil;
++  hline(c, 3, w - 4, top + 3, foil);
++  hline(c, 3, w - 4, last - 2, foil);
++  vline(c, 3, top + 3, last - 2, foil);
++  vline(c, w - 4, top + 3, last - 2, foil);
++  fillRect(c, 1, last + 1, w - 2, lip, r.lip);
++  for (const [x, y] of [
++    [0, top],
++    [w - 1, top],
++    [0, h - 1],
++    [w - 1, h - 1],
++  ])
++    c.set(x, y, [0, 0, 0, 0]);
++  return frame(name, c, [5, 5, 6, 5]);
++}
++
++function buttons(): FrameDef[] {
++  const out: FrameDef[] = [];
++  for (const [name, r] of Object.entries(BUTTONS)) out.push(button(name, r, 'idle'), button(`${name}_hover`, r, 'hover'), button(`${name}_down`, r, 'down'));
++  out.push(button('button_disabled', DISABLED, 'idle'));
++  return out;
++}
++
++// -------------------------------------------------------------------- cards
++
++const RARITY: Record<string, { dark: string; mid: string; light: string }> = {
++  common: { dark: P.iron1, mid: P.iron3, light: '#cbd2de' },
++  rare: { dark: '#17376f', mid: '#2d6bcb', light: '#8fc0ff' },
++  epic: { dark: '#431f7c', mid: '#8843d2', light: '#cfa8ff' },
++  legendary: { dark: '#7d500d', mid: '#dea12b', light: '#ffe9a0' },
++};
++
++/** A parchment card in a two-tone rarity frame, with a wash of the rarity colour along the foot. */
++function card(rarity: string): FrameDef {
++  const r = RARITY[rarity];
++  const wash = [0.34, 0.24, 0.15, 0.07];
++  const size = T + 16;
++  return textured(
++    `card_${rarity}`,
++    8,
++    1,
++    [P.ink, { tl: r.light, br: r.mid, mid: r.mid }, { tl: r.mid, br: r.dark, mid: r.dark }, P.ink],
++    (x, y) => {
++      const k = T + 3 - y; // rows counted up from the frame's inner bottom edge
++      const base = y === -4 || x === -4 ? mix(paperTile(x, y), hex(P.paperDeep), 0.6) : paperTile(x, y);
++      return k >= 0 && k < wash.length ? mix(base, hex(r.mid), wash[k]) : base;
++    },
++    (c) => {
++      if (rarity === 'legendary') {
++        corners(c, (set) => {
++          for (let y = 0; y < 6; y++) for (let x = 0; x < 6; x++) set(x, y, P.ink);
++          for (let y = 1; y < 5; y++) for (let x = 1; x < 5; x++) set(x, y, r.mid);
++          set(2, 2, P.crim4);
++          set(3, 2, P.crim2);
++          set(2, 3, P.crim2);
++          set(3, 3, P.crim0);
++        });
++        for (const [ox, oy] of [
++          [1, 1],
++          [size - 5, 1],
++          [1, size - 5],
++          [size - 5, size - 5],
++        ]) {
++          hline(c, ox, ox + 3, oy, r.light);
++          vline(c, ox, oy, oy + 3, r.light);
++          hline(c, ox + 1, ox + 3, oy + 3, r.dark);
++          vline(c, ox + 3, oy + 1, oy + 3, r.dark);
++          c.set(ox + 1, oy + 1, hex(P.crim4));
++          c.set(ox + 2, oy + 1, hex(P.crim2));
++          c.set(ox + 1, oy + 2, hex(P.crim2));
++          c.set(ox + 2, oy + 2, hex(P.crim0));
++        }
++      } else if (rarity === 'epic') {
++        corners(c, (set) => {
++          set(1, 1, r.light);
++          set(2, 2, '#ffffff');
++        });
++      }
++    },
++  );
++}
++
++// ------------------------------------------------------------------- banner
++
++/**
++ * Title ribbon: a crimson band with gold trim, its swallow-tailed ends folded back.
++ * The band is rows 0-17 of 22; the tails hang 4 rows lower.
++ */
++function banner(): FrameDef {
++  const w = 50;
++  const h = 22;
++  const c = new Canvas(w, h);
++  const half = (flip: boolean) => {
++    const set = (x: number, y: number, color: string) => c.set(flip ? w - 1 - x : x, y, hex(color));
++    // tail, behind the band, with a V notch; the fold that joins it to the band is the dark triangle
++    for (let y = 4; y <= 21; y++) {
++      const notch = Math.max(0, Math.round(5 - Math.abs(y - 12.5) * 0.62));
++      const end = y <= 17 ? 12 : 12 - (y - 18);
++      for (let x = notch; x <= end; x++) {
++        const fold = y >= 18 && x >= 9;
++        const edge = y === 4 || x === notch || (y === 21 && x <= 9) || (fold && x === end);
++        set(x, y, edge ? P.ink : fold ? P.crim0 : y === 5 ? P.crim3 : y >= 19 ? P.crim0 : P.crim1);
++      }
++    }
++    // band, in front
++    for (let y = 0; y <= 17; y++)
++      for (let x = 9; x < w / 2; x++) {
++        const col =
++          y === 0 || y === 17 || x === 9
++            ? P.ink
++            : y === 1
++              ? P.crim4
++              : y === 2
++                ? P.crim3
++                : y === 3 || y === 14
++                  ? P.foil1
++                  : y === 15
++                    ? P.crim1
++                    : y === 16
++                      ? P.crim0
++                      : P.crim2;
++        set(x, y, col);
++      }
++    set(10, 3, P.foil2);
++  };
++  half(false);
++  half(true);
++  return frame('banner', c, [0, 17, 0, 17]);
++}
++
++export const parchment: SkinDef = {
++  id: 'parchment',
++  name: 'Parchment and Iron',
++  frames: () => [
++    panel(),
++    note('panel_plain', 5),
++    note('hud', 5),
++    note('chip', 4),
++    note('tooltip', 4),
++    inset(),
++    well(),
++    ...buttons(),
++    tab(false),
++    tab(true),
++    card('common'),
++    card('rare'),
++    card('epic'),
++    card('legendary'),
++    bar(),
++    banner(),
++    topbar(),
++    board('rail'),
++    board('tray'),
++  ],
++};
+diff --git a/tools/art/ui/skins/shared.ts b/tools/art/ui/skins/shared.ts
+new file mode 100644
+index 0000000..24cfb80
+--- /dev/null
++++ b/tools/art/ui/skins/shared.ts
+@@ -0,0 +1,63 @@
++/** Small drawing helpers shared by the UI skins. Everything is 1x art pixels. */
++import { Canvas, hex, Rng, type RGBA } from '../../lib/canvas.ts';
++import type { FrameDef } from '../frames.ts';
++
++export interface SkinDef {
++  id: string;
++  /** Shown on review sheets and in the docs. */
++  name: string;
++  frames: () => FrameDef[];
++}
++
++export type Slice = number | [number, number, number, number];
++
++export const frame = (name: string, canvas: Canvas, slice: Slice, repeat = false): FrameDef => (repeat ? { name, canvas, slice, repeat } : { name, canvas, slice });
++
++export const sides = (s: Slice): [number, number, number, number] => (typeof s === 'number' ? [s, s, s, s] : s);
++
++export const rgba = (color: string, alpha = 255): RGBA => hex(color, alpha);
++
++export function hline(c: Canvas, x0: number, x1: number, y: number, color: string, alpha = 255) {
++  for (let x = x0; x <= x1; x++) c.set(x, y, hex(color, alpha));
++}
++
++export function vline(c: Canvas, x: number, y0: number, y1: number, color: string, alpha = 255) {
++  for (let y = y0; y <= y1; y++) c.set(x, y, hex(color, alpha));
++}
++
++export function fillRect(c: Canvas, x: number, y: number, w: number, h: number, color: string, alpha = 255) {
++  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) c.set(x + i, y + j, hex(color, alpha));
++}
++
++/** Filled diamond of radius r (r=1 is a plus of 5 pixels). `shade(dx, dy)` picks the colour. */
++export function diamond(c: Canvas, cx: number, cy: number, r: number, shade: (dx: number, dy: number, edge: boolean) => string) {
++  for (let dy = -r; dy <= r; dy++)
++    for (let dx = -r; dx <= r; dx++) {
++      const m = Math.abs(dx) + Math.abs(dy);
++      if (m <= r) c.set(cx + dx, cy + dy, hex(shade(dx, dy, m === r)));
++    }
++}
++
++/** A canvas that repeats seamlessly, made by `paint` with a seeded RNG. */
++export function tile(w: number, h: number, seed: number, paint: (c: Canvas, rng: Rng) => void): (x: number, y: number) => RGBA {
++  const c = new Canvas(w, h);
++  paint(c, new Rng(seed));
++  return (x, y) => c.get(((x % w) + w) % w, ((y % h) + h) % h);
++}
++
++/** Flip a canvas horizontally and/or vertically (for mirrored corner ornaments). */
++export function mirrored(src: Canvas, flipX: boolean, flipY: boolean): Canvas {
++  const c = new Canvas(src.w, src.h);
++  for (let y = 0; y < src.h; y++) for (let x = 0; x < src.w; x++) c.set(x, y, src.get(flipX ? src.w - 1 - x : x, flipY ? src.h - 1 - y : y));
++  return c;
++}
++
++/** Run `draw` once per corner with coordinates mapped so (0,0) is that corner and +x/+y point inward. */
++export function corners(c: Canvas, draw: (set: (x: number, y: number, color: string, alpha?: number) => void, corner: 'tl' | 'tr' | 'bl' | 'br') => void) {
++  const w = c.w;
++  const h = c.h;
++  draw((x, y, color, a = 255) => c.set(x, y, hex(color, a)), 'tl');
++  draw((x, y, color, a = 255) => c.set(w - 1 - x, y, hex(color, a)), 'tr');
++  draw((x, y, color, a = 255) => c.set(x, h - 1 - y, hex(color, a)), 'bl');
++  draw((x, y, color, a = 255) => c.set(w - 1 - x, h - 1 - y, hex(color, a)), 'br');
++}
+diff --git a/tools/skinshots.mjs b/tools/skinshots.mjs
+new file mode 100644
+index 0000000..17d9940
+--- /dev/null
++++ b/tools/skinshots.mjs
+@@ -0,0 +1,144 @@
++/**
++ * Screenshots of the UI skins, for comparing art directions side by side.
++ *
++ *   npm run dev -- --port 5182
++ *   node tools/skinshots.mjs --url http://localhost:5182 --skins default,gilded,glass,parchment
++ *
++ * Writes <skin>-battle.png, <skin>-window.png, <skin>-tools.png and <skin>-boss.png into --out (default .shots/skins).
++ * No window has tabs yet, so the tools window is shown with a sample tab strip (--tabs off leaves it out).
++ * The battle is set up the same way for every skin: a five-champion squad part-way through stage 2.
++ * Hero cards are shown in four different rarities so every card frame can be judged
++ * (--rarities off keeps the real ones).
++ */
++/* global document -- used inside page.evaluate, which runs in the browser */
++import { createRequire } from 'node:module';
++import fs from 'node:fs';
++
++const require = createRequire(import.meta.url);
++const { chromium } = require('playwright');
++
++const arg = (name, fallback) => {
++  const i = process.argv.indexOf(`--${name}`);
++  return i >= 0 ? process.argv[i + 1] : fallback;
++};
++const url = arg('url', 'http://localhost:5173');
++const skins = arg('skins', 'default,gilded,glass,parchment').split(',');
++const out = arg('out', '.shots/skins');
++const wait = Number(arg('wait', '9000'));
++const mixRarities = arg('rarities', 'mixed') === 'mixed';
++const sampleTabs = arg('tabs', 'sample') === 'sample';
++const DEMO_RARITIES = ['legendary', 'legendary', 'epic', 'rare', 'common'];
++
++fs.mkdirSync(out, { recursive: true });
++const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
++
++for (const skin of skins) {
++  const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
++  const problems = [];
++  page.on('console', (m) => m.type() === 'error' && problems.push(`[${m.type()}] ${m.text()}`));
++  page.on('pageerror', (e) => problems.push(`[pageerror] ${e.message}`));
++
++  await page.goto(skin === 'default' ? url : `${url}/?skin=${skin}`, { waitUntil: 'networkidle' });
++  await page.waitForSelector('.title-start:not([disabled])', { timeout: 20000 });
++  await page.waitForTimeout(400);
++  await page.click('.title-start');
++  await page.waitForSelector('.battle-canvas canvas', { timeout: 20000 });
++  await page.waitForTimeout(800);
++
++  // The same scene for every skin.
++  await page.evaluate(async () => {
++    const { useGame } = await import('/src/game/store.ts');
++    const { live } = await import('/src/ui/uiStore.ts');
++    const g = useGame.getState();
++    const team = ['vaelzhor', 'mordrakk', 'solmara', 'nyxara', 'aetheryn'];
++    g.setTeam(team);
++    team.forEach((id, i) => g.devSetHero(id, { stars: 3 + (i % 3), level: 24 + i * 3 }));
++    g.patchRun({ stage: 2, wave: 37, mode: 'push', trainingRound: 0 });
++    g.addCurrency('gold', 48210);
++    g.addCurrency('gems', 135);
++    g.addCurrency('starstones', 12);
++    g.setSetting('speed', 2);
++    live.director?.restart();
++  });
++  await page.waitForTimeout(wait);
++
++  // Battle: tooltip open on the income box, hero cards in mixed rarities.
++  await page.hover('.rewards-box');
++  await page.waitForTimeout(250);
++  if (mixRarities) {
++    // React keeps resetting class names, so the demo rarities ride on a data attribute.
++    await page.evaluate((rarities) => {
++      const sources = {};
++      for (const sheet of document.styleSheets)
++        for (const rule of sheet.cssRules) {
++          const m = /^\.f-card_(\w+)$/.exec(rule.selectorText ?? '');
++          if (m) sources[m[1]] = rule.style.borderImageSource;
++        }
++      const style = document.createElement('style');
++      style.textContent = Object.entries(sources)
++        .map(([r, src]) => `.hero-card[data-demo="${r}"]{border-image-source:${src} !important}.hero-card[data-demo="${r}"] .hero-name{color:var(--${r}) !important}`)
++        .join('\n');
++      document.head.appendChild(style);
++      document.querySelectorAll('.hero-card:not(.is-empty)').forEach((card, i) => card.setAttribute('data-demo', rarities[i % rarities.length]));
++    }, DEMO_RARITIES);
++    await page.waitForTimeout(150);
++  }
++  // A signature skill dims the field and shows a cut-in: shoot between those.
++  const dimmed = () =>
++    page.evaluate(async () => {
++      const { live } = await import('/src/ui/uiStore.ts');
++      return !live.scene || live.scene.dim.alpha > 0.02;
++    });
++  const calmShot = async (file) => {
++    for (let attempt = 0; attempt < 12; attempt++) {
++      let calm = 0;
++      while (calm < 5) {
++        calm = (await dimmed()) ? 0 : calm + 1;
++        await page.waitForTimeout(80);
++      }
++      await page.screenshot({ path: file });
++      if (!(await dimmed())) break;
++    }
++  };
++  await calmShot(`${out}/${skin}-battle.png`);
++
++  // Window: settings, with one button hovered.
++  await page.mouse.move(960, 1000);
++  await page.locator('.topbar-actions button').nth(3).click();
++  await page.waitForSelector('.modal');
++  await page.locator('.settings-buttons .btn').nth(0).hover();
++  await page.waitForTimeout(250);
++  await page.screenshot({ path: `${out}/${skin}-window.png` });
++
++  // Testing tools: cards, many small buttons.
++  await page.keyboard.press('Escape');
++  await page.keyboard.press('t');
++  await page.waitForSelector('.modal');
++  if (sampleTabs) {
++    await page.evaluate(() => {
++      const strip = document.createElement('div');
++      strip.className = 'tabs';
++      strip.innerHTML = ['Squad', 'Progress', 'Currency'].map((label, i) => `<button class="tab${i === 0 ? ' is-active' : ''}">${label}</button>`).join('');
++      document.querySelector('.modal-body')?.prepend(strip);
++    });
++  }
++  await page.mouse.move(960, 1060);
++  await page.waitForTimeout(250);
++  await page.screenshot({ path: `${out}/${skin}-tools.png` });
++
++  // Boss wave: the boss bar and the warning colours.
++  await page.keyboard.press('Escape');
++  await page.evaluate(async () => {
++    const { useGame } = await import('/src/game/store.ts');
++    const { live } = await import('/src/ui/uiStore.ts');
++    useGame.getState().patchRun({ wave: 100, mode: 'push', trainingRound: 0 });
++    live.director?.restart();
++  });
++  await page.waitForSelector('.boss-hp', { timeout: 20000 }).catch(() => {});
++  await page.waitForTimeout(7000);
++  await calmShot(`${out}/${skin}-boss.png`);
++
++  console.log(`${skin}: ${problems.length ? problems.slice(0, 10).join('\n') : 'no console errors'}`);
++  await page.close();
++}
++await browser.close();
+-- 
+2.43.0
+
