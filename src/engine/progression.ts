@@ -42,6 +42,18 @@ export function killGold(stage: number, wave: number, rank: EnemyRank | 'hero'):
   return Math.round(goldPerKill(globalWave(stage, wave)) * REWARD_RANK_MULT[rank]);
 }
 
+/**
+ * How much squad power must grow before a lost wave is worth another try.
+ * `enemyHpLeft` is the share of the enemy pack's total HP still standing at the
+ * wipe. Damage dealt and damage survived both grow with stats, so beating the
+ * rest takes roughly the square root of the missing share in power.
+ */
+export function retryPowerGain(enemyHpLeft: number): number {
+  const { min, max } = BALANCE.training.retryGain;
+  const dealt = Math.max(0.01, 1 - enemyHpLeft);
+  return Math.min(max, Math.max(min, Math.sqrt(1 / dealt) - 1));
+}
+
 /** One training round, based on the wave the squad is stuck on. */
 export function trainingRewards(stage: number, wave: number): WaveRewards {
   const gw = Math.max(1, globalWave(stage, wave) - 1);

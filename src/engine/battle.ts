@@ -153,6 +153,18 @@ export class Battle {
     }
   }
 
+  /** Share of the enemy pack's total HP that is still standing (0 = all dead). */
+  enemyHpLeft(): number {
+    let hp = 0;
+    let max = 0;
+    for (const u of this.units) {
+      if (u.side !== 'enemy') continue;
+      hp += u.alive ? u.hp : 0;
+      max += u.maxHp;
+    }
+    return max > 0 ? hp / max : 0;
+  }
+
   unit(uid: string): Unit {
     const u = this.units.find((x) => x.uid === uid);
     if (!u) throw new Error(`Battle: unknown unit ${uid}`);

@@ -59,7 +59,7 @@ export function newSave(now: number): SaveData {
     pity: Object.fromEntries(SHARD_ORDER.map((id) => [id, 0])) as SaveData['pity'],
     heroes: {},
     team: [],
-    run: { stage: 1, wave: 1, mode: 'push', trainingRound: 0, powerAtDefeat: 0, autoRetry: true, bestStage: 1, bestWave: 1 },
+    run: { stage: 1, wave: 1, mode: 'push', trainingRound: 0, powerAtDefeat: 0, retryGain: BALANCE.training.retryGain.min, autoRetry: true, bestStage: 1, bestWave: 1 },
     settings: { speed: 1, music: 0.5, sfx: 0.7, ambience: 0.5, muted: false, screenShake: true, damageNumbers: true },
     stats: { kills: 0, waves: 0, wipes: 0, bosses: 0, playSeconds: 0, summons: 0 },
     flags: { started: false, tutorial: 'start', tips: [], allSpeeds: false },

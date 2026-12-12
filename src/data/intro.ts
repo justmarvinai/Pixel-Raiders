@@ -63,7 +63,7 @@ export const INTRO = {
     },
     {
       kind: 'fight',
-      mult: 5,
+      mult: 6.5,
       enemies: [{ id: 'grunt', name: 'Vault Husk' }, { id: 'stalker', name: 'Vault Husk' }, { id: 'grunt', name: 'Vault Husk' }],
       tip: 'Your raiders fight on their own. Each one acts when the yellow turn meter under their health fills up.',
     },
@@ -90,7 +90,7 @@ export const INTRO = {
     },
     {
       kind: 'fight',
-      mult: 6,
+      mult: 13,
       enemies: [{ id: 'boss', name: 'The Echo Warden' }],
       tip: 'Skills fire as soon as they are ready. Buffs and debuffs appear above each fighter: hover them to read what they do.',
       until: { turns: 16, bossHpBelow: 0.6 },

@@ -2,7 +2,7 @@ import { BALANCE } from '@/data/balance';
 import type { Drops } from '@/data/currencies';
 import { TRAINING_BACKDROP, stageAt } from '@/data/stages';
 import { Battle, type BattleEvent } from '@/engine/battle';
-import { advance, killGold, trainingRewards, waveRewards } from '@/engine/progression';
+import { advance, killGold, retryPowerGain, trainingRewards, waveRewards } from '@/engine/progression';
 import { buildTraining, buildWave, heroSpec, type WavePlan } from '@/engine/waves';
 import { hud, useHud } from './hud';
 import { saveNow, teamPower, useGame, type GrantResult } from './store';
@@ -148,7 +148,7 @@ export class BattleDirector {
       if (training) await this.trainingRoundDone(stage, wave, team);
       else await this.waveCleared(stage, wave, team, plan);
     } else {
-      await this.wiped(training);
+      await this.wiped(training, battle.enemyHpLeft());
     }
     saveNow();
   }
@@ -214,7 +214,7 @@ export class BattleDirector {
 
     const now = useGame.getState();
     const t = BALANCE.training;
-    const stronger = teamPower(now) >= now.run.powerAtDefeat * (1 + t.autoRetryPowerGain);
+    const stronger = teamPower(now) >= now.run.powerAtDefeat * (1 + now.run.retryGain);
     if (now.run.mode === 'training' && now.run.autoRetry && (stronger || round >= t.autoRetryRounds)) {
       now.patchRun({ mode: 'push', trainingRound: 0 });
       this.fresh = true;
@@ -224,7 +224,7 @@ export class BattleDirector {
     }
   }
 
-  private async wiped(training: boolean) {
+  private async wiped(training: boolean, hpLeft: number) {
     const g = useGame.getState();
     this.attempt++;
     this.fresh = true;
@@ -232,7 +232,7 @@ export class BattleDirector {
     if (!training) {
       hud.tip('training', g.seeTip('training'));
       g.bump('wipes');
-      g.patchRun({ mode: 'training', trainingRound: 0, powerAtDefeat: teamPower(g) });
+      g.patchRun({ mode: 'training', trainingRound: 0, powerAtDefeat: teamPower(g), retryGain: retryPowerGain(hpLeft) });
     } else {
       g.patchRun({ trainingRound: g.run.trainingRound + 1 });
     }

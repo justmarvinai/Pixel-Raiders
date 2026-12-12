@@ -26,6 +26,8 @@ export interface RunState {
   trainingRound: number;
   /** Squad power at the last wipe; auto-retry compares against it. */
   powerAtDefeat: number;
+  /** Power growth (fraction) the squad wants before it retries by itself. */
+  retryGain: number;
   autoRetry: boolean;
   bestStage: number;
   bestWave: number;

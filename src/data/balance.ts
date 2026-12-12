@@ -17,11 +17,15 @@ export const BALANCE = {
     counterDamage: 0.75,
     /** Percent-max-HP damage on elites/bosses is capped at source ATK x this, per stack. */
     dotCapAtkMult: 2.2,
-    /** Hard stop for a single wave. */
-    maxTurns: 400,
-    /** Bosses gain this much damage per turn (all units' turns) after `enrageAfterTurns`. */
-    enrageAfterTurns: 150,
-    enragePerTurn: 0.02,
+    /** Hard stop for a single wave (about 9 minutes at x1). */
+    maxTurns: 900,
+    /**
+     * Bosses gain this much damage per turn (all units' turns) after `enrageAfterTurns`.
+     * A turn is about 0.6 s at x1, so the pressure starts after three minutes and
+     * ends a hopeless boss fight at around five.
+     */
+    enrageAfterTurns: 300,
+    enragePerTurn: 0.015,
   },
 
   affinity: {
@@ -47,15 +51,19 @@ export const BALANCE = {
 
   training: {
     /** Fraction of the last cleared wave's rewards per training round. */
-    goldRate: 0.2,
-    xpRate: 0.2,
+    goldRate: 0.25,
+    xpRate: 0.4,
     dummies: 3,
     /** Dummy HP as a multiple of a normal enemy on the farm wave. */
     dummyHp: 1.6,
-    /** Auto-retry once team power has grown by this fraction since the wipe. */
-    autoRetryPowerGain: 0.03,
+    /**
+     * Auto-retry once squad power has grown enough since the wipe. How much is
+     * enough depends on how close the fight was (see `retryPowerGain`): a wave
+     * lost with the enemy nearly dead needs `min`, a hopeless one `max`.
+     */
+    retryGain: { min: 0.03, max: 0.3 },
     /** ...or after this many training rounds regardless, so a lucky run can happen. */
-    autoRetryRounds: 12,
+    autoRetryRounds: 40,
   },
 
   /**

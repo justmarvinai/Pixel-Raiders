@@ -3,10 +3,10 @@ import { BALANCE } from '@/data/balance';
 import { stageAt } from '@/data/stages';
 import { waveRewards } from '@/engine/progression';
 import { fmt, roman } from '@/game/format';
-import { useHud } from '@/game/hud';
+import { hud, useHud } from '@/game/hud';
 import { teamPower, useGame } from '@/game/store';
 import { FIELD } from './BattleCanvas';
-import { Bar, Button, Icon } from './kit';
+import { AffinityIcon, AffinityTip, Bar, Button, Icon } from './kit';
 import { Tip } from './tooltip';
 import { live } from './uiStore';
 
@@ -64,7 +64,7 @@ function StageBanner() {
           </>
         }
       >
-        <div className={`wave-track ${training ? 'is-training' : ''}`}>
+        <div className={`wave-track ${training ? 'is-training' : ''}`} data-tut="wave-track">
           <div className="wave-label">{training ? `Held at wave ${run.wave}` : `Wave ${run.wave} / ${per}`}</div>
           <div className="wave-bar">
             <div className="wave-fill" style={{ width: `${((run.wave - 1) / (per - 1)) * 100}%` }} />
@@ -93,7 +93,9 @@ function BossBar() {
       <div className="boss-name">
         <Icon name="skull" scale={3} />
         <span>{boss.name}</span>
-        <Icon name={`el_${boss.element}`} scale={2} />
+        <Tip tip={<AffinityTip affinity={boss.affinity} />}>
+          <AffinityIcon affinity={boss.affinity} />
+        </Tip>
       </div>
       <div className="boss-hp f-bar">
         <Bar value={boss.hp / boss.maxHp} color="linear-gradient(#ffb04a, #e2531f)" height={24}>
@@ -144,7 +146,7 @@ function TrainingBox() {
   const patchRun = useGame((s) => s.patchRun);
   if (run.mode !== 'training') return null;
   const t = BALANCE.training;
-  const target = Math.ceil(run.powerAtDefeat * (1 + t.autoRetryPowerGain));
+  const target = Math.ceil(run.powerAtDefeat * (1 + run.retryGain));
   const progress = target > run.powerAtDefeat ? (power - run.powerAtDefeat) / (target - run.powerAtDefeat) : 1;
   const roundsLeft = Math.max(0, t.autoRetryRounds - run.trainingRound);
   return (
@@ -160,7 +162,7 @@ function TrainingBox() {
           <>
             <b>Auto-retry</b>
             <p>
-              The squad heads back out once its power has grown by {Math.round(t.autoRetryPowerGain * 100)}%, or after {t.autoRetryRounds} training rounds, whichever comes first.
+              The squad heads back out once its power has grown by {Math.round(run.retryGain * 100)}%, or after {t.autoRetryRounds} training rounds, whichever comes first. The closer the lost fight was, the less it needs.
             </p>
           </>
         }
@@ -186,6 +188,20 @@ function TrainingBox() {
   );
 }
 
+function Toasts() {
+  const toasts = useHud((s) => s.toasts);
+  return (
+    <div className="toasts">
+      {toasts.map((t) => (
+        <div key={t.key} className={`toast f-tooltip is-${t.tone ?? 'loot'}`} onAnimationEnd={() => hud.dropToast(t.key)}>
+          <Icon name={t.icon} scale={2} />
+          <span>{t.text}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function BattleHud() {
   const paused = useHud((s) => s.paused);
   const marked = useHud((s) => (s.marked ? s.units[s.marked] : undefined));
@@ -194,6 +210,7 @@ export function BattleHud() {
       <StageBanner />
       <RewardsBox />
       <TrainingBox />
+      <Toasts />
       {marked && (
         <div className="focus-tag f-tooltip">
           <Icon name="target" scale={2} /> Focus: {marked.name}
