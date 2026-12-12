@@ -70,12 +70,12 @@ export const BALANCE = {
    * Rewards for time away (game closed; a hidden tab keeps fighting): a fraction
    * of what the squad was earning per second while playing, for at most the cap.
    * Both grow in tiers (upgrades arrive with the player progression systems);
-   * index 0 is the start.
+   * index 0 is the start. The share stays within 5–20% of active play.
    */
   away: {
     minSeconds: 60,
     capHours: [1, 4, 8, 12, 18, 24, 32, 48],
-    rate: [0.01, 0.02, 0.05, 0.075, 0.1, 0.2],
+    rate: [0.05, 0.075, 0.1, 0.125, 0.15, 0.2],
     /** Seconds one cleared wave is assumed to take when estimating active earnings. */
     waveSeconds: 14,
   },
@@ -86,6 +86,8 @@ export const BALANCE = {
     { speed: 2, stage: 10 },
     { speed: 3, stage: 50 },
   ],
+  /** Speed of the battle while its tab is hidden: faster speeds are for watched play. */
+  hiddenSpeed: 1,
 } as const;
 
 /** Level cap for each star count (index = stars). */

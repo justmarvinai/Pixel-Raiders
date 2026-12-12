@@ -133,8 +133,9 @@ scene clock keeps running, so the current move finishes and units keep idling.
 All scene animation runs on the scene clock (`src/render/clock.ts`), which Pixi's
 ticker advances each frame. Browsers stop frames in a hidden tab, so while the
 tab is hidden `src/ui/background.ts` advances the same clock from a worker
-timer instead and the battle carries on. Only if no worker can be started does
-hidden time fall back to away rewards.
+timer instead and the battle carries on, always at normal speed
+(`BALANCE.hiddenSpeed`). Only if no worker can be started does hidden time fall
+back to away rewards.
 
 ## Content as data
 

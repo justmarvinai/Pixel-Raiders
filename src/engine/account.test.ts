@@ -142,9 +142,17 @@ describe('rewards', () => {
     const day = awayRewards(2, 30, 86400, 0, 0);
     expect(day.capped).toBe(true);
     expect(day.rewards.gold).toBe(hour.rewards.gold);
+    const { rate, capHours } = BALANCE.away;
     const best = awayRewards(2, 30, 86400, 99, 99);
-    expect(best.rewards.gold).toBeGreaterThan(day.rewards.gold * 100);
+    expect(best.rewards.gold / day.rewards.gold).toBeCloseTo((Math.min(24, capHours[capHours.length - 1]) * rate[rate.length - 1]) / rate[0], 0);
     expect(Object.keys(hour.rewards.drops)).toEqual([]);
+  });
+
+  it('keeps the away share between 5% and 20% of active play', () => {
+    for (const r of BALANCE.away.rate) {
+      expect(r).toBeGreaterThanOrEqual(0.05);
+      expect(r).toBeLessThanOrEqual(0.2);
+    }
   });
 
   it('asks for less power before a retry the closer the lost fight was', () => {

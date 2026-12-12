@@ -248,8 +248,9 @@ If the squad wipes, the battle switches to **Training Mode**:
 ### 4.10 Away rewards
 
 Only a **closed game** counts as time away. While the browser tab is merely
-hidden (another tab, another window) the battle keeps fighting on a background
-beat, exactly as if it were watched.
+hidden (another tab, a minimised window) the battle keeps fighting on a
+background beat at normal speed (×1): ×2 and ×3 are for watched play. The
+chosen speed returns as soon as the tab is visible again.
 
 On return from a closed game the squad has earned a small share of what it was
 earning while played, for at most a capped time, shown in a "While you were
@@ -258,7 +259,7 @@ away" report. Both grow in tiers (`BALANCE.away`):
 | Tier | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 |---|---|---|---|---|---|---|---|---|
 | Time cap | 1 h | 4 h | 8 h | 12 h | 18 h | 24 h | 32 h | 48 h |
-| Share of active earnings | 1% | 2% | 5% | 7.5% | 10% | 20% | | |
+| Share of active earnings | 5% | 7.5% | 10% | 12.5% | 15% | 20% | | |
 
 A new game starts at tier 0 of both. The upgrades are bought through the player
 progression systems that arrive in Milestone 4. Away rewards are gold and XP
