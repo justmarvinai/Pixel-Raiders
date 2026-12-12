@@ -1,6 +1,9 @@
 import { create } from 'zustand';
 import { CURRENCIES, type CurrencyId, type Drops } from '@/data/currencies';
+import { GEAR_SETS, SLOT_NAMES } from '@/data/gear';
+import type { GearSetId, GearSlot, Rarity } from '@/data/types';
 import type { Battle, BattleEvent, Unit, UnitSpec } from '@/engine/battle';
+import type { GearItem } from '@/engine/gear';
 import type { WaveKind } from '@/engine/waves';
 import type { HudUnit, Phase } from './types';
 
@@ -26,7 +29,9 @@ export interface Toast {
   /** Icon name in the UI atlas. */
   icon: string;
   text: string;
-  tone?: 'loot' | 'level';
+  tone?: 'loot' | 'level' | 'gear';
+  /** A gear drop: shown with the item's art and rarity colour. */
+  gear?: { set: GearSetId; slot: GearSlot; rarity: Rarity; stars: number };
 }
 
 let toastKey = 0;
@@ -164,13 +169,20 @@ export const hud = {
   setMarked(uid: string | null) {
     useHud.setState({ marked: uid });
   },
-  toast(icon: string, text: string, tone: Toast['tone'] = 'loot') {
+  toast(icon: string, text: string, tone: Toast['tone'] = 'loot', gear?: Toast['gear']) {
     const key = ++toastKey;
-    useHud.setState((s) => ({ toasts: [...s.toasts.slice(-7), { key, icon, text, tone }] }));
+    useHud.setState((s) => ({ toasts: [...s.toasts.slice(-7), { key, icon, text, tone, ...(gear ? { gear } : {}) }] }));
   },
   /** One toast per currency picked up. */
   loot(drops: Drops) {
-    for (const [id, n] of Object.entries(drops) as [CurrencyId, number][]) if (n > 0) hud.toast(CURRENCIES[id].icon, `+${n} ${CURRENCIES[id].name}${n > 1 && !CURRENCIES[id].name.endsWith('s') && id !== 'soulfire' && id !== 'gold' ? 's' : ''}`);
+    for (const [id, n] of Object.entries(drops) as [CurrencyId, number][]) {
+      const c = CURRENCIES[id];
+      if (n > 0) hud.toast(c.icon, `+${n} ${n > 1 ? (c.plural ?? `${c.name}s`) : c.name}`);
+    }
+  },
+  /** A gear drop. */
+  gear(item: GearItem) {
+    hud.toast('menu_inventory', `${GEAR_SETS[item.set].name} ${SLOT_NAMES[item.slot]}`, 'gear', { set: item.set, slot: item.slot, rarity: item.rarity, stars: item.stars });
   },
   /** Queue a one-off tip; `first` tells whether the player has never seen it. */
   tip(id: string, first: boolean) {

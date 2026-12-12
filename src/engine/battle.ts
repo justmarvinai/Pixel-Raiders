@@ -28,7 +28,8 @@ export interface UnitSpec {
   stats: Stats;
   /** [basic, ...actives] with upgrades already applied. */
   skills: SkillDef[];
-  passive?: PassiveDef;
+  /** The unit's own passive first, then gear set effects. */
+  passives?: PassiveDef[];
   /** Resolves '$signature' statuses (enemies). */
   signature?: StatusId;
   /** Cooldowns carried over from the previous wave, per skill index. */
@@ -230,9 +231,8 @@ export class Battle {
     };
     for (const s of u.statuses) add(STATUSES[s.id].mods, s.stacks);
     for (const ally of this.units) {
-      const aura = ally.passive?.aura;
-      if (!aura || !ally.alive || ally.side !== u.side) continue;
-      if (aura.scope === 'allies' || ally === u) add(aura.mods);
+      if (!ally.alive || ally.side !== u.side) continue;
+      for (const p of ally.passives ?? []) if (p.aura && (p.aura.scope === 'allies' || ally === u)) add(p.aura.mods);
     }
     return m;
   }
@@ -339,7 +339,8 @@ export class Battle {
     }
     const skill = actor.skills[slot];
     actor.cooldowns[slot] = skill.cooldown;
-    this.runAction(actor, skill, slot, 1, false);
+    const ctx = this.runAction(actor, skill, slot, 1, false);
+    if (this.living(this.foe(actor.side)).length > 0) this.fire(actor, 'afterAction', { hit: ctx.hitTargets });
   }
 
   private canUse(actor: Unit, skill: SkillDef): boolean {
@@ -350,28 +351,31 @@ export class Battle {
     return true;
   }
 
-  private runAction(actor: Unit, skill: SkillDef, slot: number, scale: number, counter: boolean, forcedTarget?: Unit) {
+  private runAction(actor: Unit, skill: SkillDef, slot: number, scale: number, counter: boolean, forcedTarget?: Unit): ActionCtx {
     const ctx: ActionCtx = { actor, skill, hitTargets: [], killed: [], crit: false, totalDamage: 0, damaged: new Set(), scale, nested: counter, usedDamage: false };
     ctx.primary = forcedTarget ?? this.pickPrimary(actor, skill.target);
     const aim = this.resolve(skill.target, ctx, true);
     this.events.push({ t: 'actionStart', uid: actor.uid, skill, slot, targets: aim.map((u) => u.uid), ...(counter ? { counter: true } : {}) });
 
     for (const e of skill.effects) this.runEffect(e, ctx);
+    const lifesteal = this.mods(actor).lifesteal;
+    if (lifesteal > 0 && ctx.totalDamage > 0) this.heal(actor, actor, ctx.totalDamage * lifesteal);
 
     if (!ctx.nested) {
       if (ctx.crit) {
-        this.fire(actor, 'onCrit', ctx.hitTargets.find((u) => u.alive) ?? ctx.hitTargets[0]);
-        for (const ally of this.living(actor.side)) this.fire(ally, 'onAllyCrit', actor);
+        this.fire(actor, 'onCrit', { source: ctx.hitTargets.find((u) => u.alive) ?? ctx.hitTargets[0] });
+        for (const ally of this.living(actor.side)) this.fire(ally, 'onAllyCrit', { source: actor });
       }
-      if (ctx.killed.length) this.fire(actor, 'onKill', ctx.killed[0]);
+      if (ctx.killed.length) this.fire(actor, 'onKill', { source: ctx.killed[0] });
       for (const victim of ctx.damaged) {
         if (!victim.alive) continue;
-        this.fire(victim, 'onDamaged', actor);
-        const counterChance = Math.max(0, ...victim.statuses.map((s) => STATUSES[s.id].counterChance ?? 0));
-        if (actor.alive && counterChance > 0 && this.rng.chance(counterChance)) this.runAction(victim, victim.skills[0], 0, C.counterDamage, true, actor);
+        this.fire(victim, 'onDamaged', { source: actor });
+        const counterChance = Math.max(this.mods(victim).counter, ...victim.statuses.map((s) => STATUSES[s.id].counterChance ?? 0));
+        if (actor.alive && victim.alive && counterChance > 0 && this.rng.chance(counterChance)) this.runAction(victim, victim.skills[0], 0, C.counterDamage, true, actor);
       }
     }
     this.events.push({ t: 'actionEnd', uid: actor.uid, cooldowns: [...actor.cooldowns] });
+    return ctx;
   }
 
   private runEffect(e: Effect, ctx: ActionCtx) {
@@ -460,7 +464,7 @@ export class Battle {
         break;
       }
       case 'extraTurn': {
-        if (actor.alive && this.extraChain < 1) {
+        if (actor.alive && this.extraChain < 1 && this.extraTurn !== actor) {
           this.extraTurn = actor;
           this.events.push({ t: 'extraTurn', uid: actor.uid });
         }
@@ -557,6 +561,7 @@ export class Battle {
     if (crit) dmg *= 1 + this.stat(actor, 'critDmg') / 100;
     dmg *= adv > 0 ? BALANCE.affinity.advantageDmg : adv < 0 ? BALANCE.affinity.disadvantageDmg : 1;
     dmg *= Math.max(0.1, 1 + this.mods(actor).dmgDealtPct) * Math.max(0.1, 1 + this.mods(target).dmgTakenPct);
+    for (const p of target.passives ?? []) if (p.guard && actor.statuses.some((s) => s.id === p.guard!.status)) dmg *= Math.max(0, 1 + p.guard.dmgTakenPct);
     if (e.execute && target.hp / target.maxHp < e.execute.below) dmg *= e.execute.mult;
     if (actor.rank === 'boss' || actor.rank === 'midboss') dmg *= 1 + Math.max(0, this.turnCount - C.enrageAfterTurns) * C.enragePerTurn;
     dmg *= ctx.scale * this.rng.range(1 - C.variance, 1 + C.variance);
@@ -614,7 +619,7 @@ export class Battle {
     const def = STATUSES[id];
     if (!this.rng.chance(chance)) return;
     if (def.kind === 'debuff') {
-      const immune = target.passive?.immune?.includes(id) || target.statuses.some((s) => STATUSES[s.id].immunity);
+      const immune = target.passives?.some((p) => p.immune?.includes(id)) || target.statuses.some((s) => STATUSES[s.id].immunity);
       if (immune) {
         this.events.push({ t: 'status', source: source.uid, target: target.uid, status: id, result: 'immune', stacks: 0, turns: 0 });
         return;
@@ -660,41 +665,46 @@ export class Battle {
     if (this.marked === u.uid) this.marked = null;
 
     for (const ally of this.living(u.side)) {
-      this.fire(ally, 'onAllyDeath', u);
+      this.fire(ally, 'onAllyDeath', { source: u });
       if (u.alive) return; // revived
     }
     u.statuses = [];
-    for (const foe of this.living(this.foe(u.side))) this.fire(foe, 'onEnemyDeath', u, had);
+    for (const foe of this.living(this.foe(u.side))) this.fire(foe, 'onEnemyDeath', { source: u, deadHad: had });
   }
 
   private checkHpTriggers(u: Unit) {
-    for (const trig of u.passive?.triggers ?? []) {
-      if (trig.on === 'onHpBelow' && trig.hpBelow != null && u.hp / u.maxHp < trig.hpBelow) this.fire(u, 'onHpBelow');
-    }
+    const below = (u.passives ?? []).some((p) => p.triggers?.some((t) => t.on === 'onHpBelow' && t.hpBelow != null && u.hp / u.maxHp < t.hpBelow));
+    if (below) this.fire(u, 'onHpBelow');
   }
 
   private depth = 0;
 
-  private fire(owner: Unit, on: PassiveTrigger, source?: Unit, deadHad?: StatusId[]) {
-    const passive = owner.passive;
-    if (!passive?.triggers || !owner.alive || this.depth >= 2) return;
-    passive.triggers.forEach((trig, i) => {
-      if (trig.on !== on) return;
-      if (trig.deadHad && !deadHad?.includes(trig.deadHad)) return;
-      if (on === 'onHpBelow' && !(trig.hpBelow != null && owner.hp / owner.maxHp < trig.hpBelow)) return;
-      const key = `${passive.id}:${i}`;
-      const limit = trig.perWave ?? (on === 'onHpBelow' ? 1 : Infinity);
-      if ((owner.triggerCounts[key] ?? 0) >= limit) return;
-      if (trig.chance != null && !this.rng.chance(trig.chance)) return;
-      owner.triggerCounts[key] = (owner.triggerCounts[key] ?? 0) + 1;
+  /**
+   * Run the owner's passive triggers for `on`. `source` is the unit that caused it
+   * (attacker, dead unit, crit ally...), `hit` the units the owner's action hit.
+   */
+  private fire(owner: Unit, on: PassiveTrigger, opts: { source?: Unit; deadHad?: StatusId[]; hit?: Unit[] } = {}) {
+    if (!owner.alive || this.depth >= 2) return;
+    const { source, deadHad, hit } = opts;
+    for (const passive of owner.passives ?? []) {
+      (passive.triggers ?? []).forEach((trig, i) => {
+        if (trig.on !== on || !owner.alive) return;
+        if (trig.deadHad && !deadHad?.includes(trig.deadHad)) return;
+        if (on === 'onHpBelow' && !(trig.hpBelow != null && owner.hp / owner.maxHp < trig.hpBelow)) return;
+        const key = `${passive.id}:${i}`;
+        const limit = trig.perWave ?? (on === 'onHpBelow' ? 1 : Infinity);
+        if ((owner.triggerCounts[key] ?? 0) >= limit) return;
+        if (trig.chance != null && !this.rng.chance(trig.chance)) return;
+        owner.triggerCounts[key] = (owner.triggerCounts[key] ?? 0) + 1;
 
-      this.events.push({ t: 'passive', uid: owner.uid, name: passive.name, ...(trig.fx ? { fx: trig.fx } : {}) });
-      const ctx: ActionCtx = { actor: owner, hitTargets: [], killed: [], crit: false, totalDamage: 0, damaged: new Set(), source, scale: 1, nested: true, usedDamage: false };
-      ctx.primary = source && source.side !== owner.side ? source : undefined;
-      this.depth++;
-      for (const e of trig.effects) this.runEffect(e, ctx);
-      this.depth--;
-    });
+        if (!trig.quiet) this.events.push({ t: 'passive', uid: owner.uid, name: passive.name, ...(trig.fx ? { fx: trig.fx } : {}) });
+        const ctx: ActionCtx = { actor: owner, hitTargets: [...(hit ?? [])], killed: [], crit: false, totalDamage: 0, damaged: new Set(), source, scale: 1, nested: true, usedDamage: false };
+        ctx.primary = source && source.side !== owner.side ? source : undefined;
+        this.depth++;
+        for (const e of trig.effects) this.runEffect(e, ctx);
+        this.depth--;
+      });
+    }
   }
 
   // ------------------------------------------------------------------- end

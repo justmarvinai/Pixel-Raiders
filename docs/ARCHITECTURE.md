@@ -44,6 +44,7 @@ src/data/
   affinities.ts     the four affinities (names, icons, colours)
   summon.ts         shards, rates, guarantees, duplicate values
   economy.ts        ascension, awakening and skill costs; wave and level drops
+  gear.ts           gear slots, stats, sets, upgrade/enhance/awaken prices, drops
   starter.ts        starter champions and the starter gift
   intro.ts          the prologue script (narration, dialogue, fights)
   tutorial.ts       the guided tour steps and one-off tips
@@ -52,10 +53,13 @@ src/data/
 src/engine/
   battle.ts         one fight: turn meter, skills, statuses, affinities, events
   waves.ts          builds the squad and the enemy pack for a wave
-  stats.ts          champion stats and power from level, stars, awakening
+  stats.ts          champion stats and power from level, stars, awakening, gear
+  gear.ts           items: rolling drops, stat values, set bonuses and passives
   progression.ts    wave, training and away rewards, XP, the retry rule
   account.ts        what the player owns and the rules for growing it:
-                    rewards, summoning, ascension, awakening, skill upgrades
+                    rewards, summoning, ascension, awakening, skill upgrades,
+                    gear (drops, equip, auto-equip, upgrade, enhance, awaken,
+                    lock, sell, salvage)
 
 src/game/
   store.ts          the Zustand store; every action runs an account rule on a copy
@@ -70,7 +74,8 @@ src/ui/
   title/            studio ident and animated main menu (canvas scene, logo, menu)
   intro/            prologue and starter choice
   tutorial/         guided tour overlay
-  heroes/           Heroes window
+  heroes/           Heroes window (Skills and Gear tabs)
+  gear/             Inventory window, item panel, gear tiles, comparisons
   summon/           Summon screen
   panels/           modal panels (settings, testing tools, away report)
   background.ts     keeps the battle clock running in a hidden tab
@@ -88,10 +93,19 @@ tools/
 
 `src/engine/account.ts` holds every rule about what the player owns as pure
 functions over a plain `Account` object (`player`, `currencies`, `heroes`,
-`pity`). The game store calls them on a copy of its state and commits the
-result; the simulator calls the same functions on its own object. Rules that can
-be refused come in pairs: `ascendCheck` returns `{ ok, reason, cost }` for the
-UI, `ascend` performs it. Randomness (summoning) takes the seeded `Rng`.
+`pity`, `gear`, `gearSeq`). The game store calls them on a copy of its state and
+commits the result; the simulator calls the same functions on its own object.
+Rules that can be refused come in pairs: `ascendCheck` returns `{ ok, reason,
+cost }` for the UI, `ascend` performs it. Randomness (summoning, drops, upgrade
+rolls) takes the seeded `Rng`; the store derives a fresh seed for each roll from
+the save's creation time and counters.
+
+Gear items live in one list, worn or not: an item's `owner` is the champion
+wearing it. Rules copy an item before changing it, so the store's previous
+state stays untouched. `heroPower` and `heroSpec` take a champion's worn items,
+so the Heroes window, the squad bar, the battle and the simulator all count
+gear the same way. The battle reads gear when a wave is built, so a change
+applies from the next wave.
 
 ## Screens, windows, modals
 
@@ -100,8 +114,12 @@ UI, `ascend` performs it. Randomness (summoning) takes the seeded `Rng`.
 - **screen**: `title` → `intro` → `starter` → `game`. `enterGame()` leaves the
   title; a save that has not been started goes to the prologue, a started one
   straight to the battle.
-- **window**: a feature screen opened from the side menu (`heroes`, `summon`)
-  while the battle keeps running. One at a time.
+- **window**: a feature screen opened from the side menu (`heroes`, `summon`,
+  `inventory`) while the battle keeps running. One at a time. While the Summon
+  screen is open, `audio.battleQuiet` holds back the battle's sounds and the
+  stage ambience.
+- **itemFocus**: the gear item the Inventory should open on (from a champion's
+  Gear tab).
 - **modal**: a small panel on top of everything (settings, testing tools,
   credits, locked feature). Esc closes the modal first, then the window.
 
@@ -159,11 +177,14 @@ public/assets/    Optimised, shipped assets. Generated, but committed so the
 ```
 
 - Champion/enemy sprites: copied per direction; `units.json` records each
-  sprite's size and the bounds of its art, and the rarity when the folder name
-  ends in one (`13 HERONAME EPIC`). Champion ids that change when a
-  placeholder gets its own art are mapped in `src/data/champions/renamed.ts`,
-  which the save migration follows.
-- Gear icons: 1254px sources downscaled to small WebP.
+  sprite's size, the bounds of its art and, for champions, the rarity from the
+  folder name (`Epic Azhara`). Output for folders that are gone is removed.
+  Champion ids that change when a placeholder gets its own art are mapped in
+  `src/data/champions/renamed.ts` per save version, which the save migration
+  follows.
+- Gear icons: the 1254px paintings are reduced to 48px PNGs with a 40-colour
+  palette, so they read as pixel art next to the rest of the game; set emblems
+  to 32px with a dark outline.
 - VFX: PVFX Foundry `lit/grid` sheets plus one compact `vfx.json` index
   (frame size, count, timing, pivot, loop). Loaded lazily.
 - Audio: WAV sources (ambience, SFX) encoded to OGG + MP3; ambience beds can
@@ -184,10 +205,11 @@ The whole game is a fixed 1920×1080 stage scaled to fit the window. The Pixi
 canvas renders at device resolution with nearest-neighbour textures, and sprite
 scales are snapped so art pixels map to whole screen pixels where possible.
 
-Unit sprites are 32×32 by default. A sprite of another size (the Placeholder
-Champion is 64×64) is handled by **density** = sprite size / 32: the battle
-scene divides its draw scale by the density, so a 64px unit stands as tall as a
-32px one with twice the detail. In the DOM, `UnitSprite` in `src/ui/kit.tsx`
+Unit sprites are 32×32. A sprite of another size would be handled by
+**density** = sprite size / 32: the battle scene divides its draw scale by the
+density, so a 64px unit would stand as tall as a 32px one with twice the
+detail (the 64×64 Placeholder Champion used this until Milestone 3). In the
+DOM, `UnitSprite` in `src/ui/kit.tsx`
 draws at a whole-number scale, centres the art and crops any overflow in favour
 of the head. Tints are applied in Pixi with a sprite tint and in the DOM with a
 masked multiply overlay.
@@ -198,15 +220,23 @@ masked multiply overlay.
 versioned JSON. The Electron build will add a file-backed implementation
 (Steam Cloud friendly) behind the same interface.
 
-The current format is **version 2** (`src/game/save.ts`). `migrate` never
+The current format is **version 4** (`src/game/save.ts`). `migrate` never
 throws and always returns a complete save:
 
 - anything that is not an object, or has no usable version, becomes a new game;
 - a **version 1** save (the Milestone 1 test build, which handed out every
   legendary) starts over but keeps its settings;
-- a version 2 save is filled up with defaults for missing fields, loses
+- any later save is filled up with defaults for missing fields, loses
   champions that no longer exist, gets its squad repaired, and has its battle
-  speed clamped to what it has unlocked.
+  speed clamped to what it has unlocked;
+- champions renamed since the save's version (a placeholder that got its own
+  art) carry their progress, squad place and gear to the new id (version 3);
+- gear is validated item by item: unknown slots, sets or stats are dropped,
+  numbers clamped, and items whose owner is gone return to the bag
+  (version 4);
+- a started save from before version 4 receives, once, the gear its cleared
+  waves would have dropped (`backfillGear`, newest waves first until the bag
+  is full), because the enemy curve counts on gear.
 
 A new save has no champions and `flags.started = false`, which is what sends
 the player through the prologue and the starter choice.

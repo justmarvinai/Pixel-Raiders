@@ -33,11 +33,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Jacquard 24', serif;
-  font-size: 48px;
-  line-height: 48px;
-  color: var(--gold4);
-  text-shadow: 3px 3px 0 var(--ink);
+  font-size: 40px;
+  line-height: 40px;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: var(--accent4);
 }
 
 .hz-close {
@@ -64,7 +64,7 @@
   justify-content: center;
   gap: 2px;
   line-height: 26px;
-  color: var(--gold3);
+  color: var(--accent3);
   text-shadow: 3px 3px 0 var(--ink);
   white-space: nowrap;
 }
@@ -73,7 +73,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--parch);
+  color: var(--text);
 }
 
 .hz-squad-slots,
@@ -92,7 +92,7 @@
   height: 60px;
   display: block;
   overflow: hidden;
-  background: linear-gradient(#2b3566 50%, #1b2040 50%);
+  background: linear-gradient(#222838 50%, #161a24 50%);
   border: 3px solid var(--ink);
   --rar: var(--panel3);
   box-shadow: inset 0 0 0 3px var(--rar);
@@ -127,7 +127,7 @@
 }
 
 .hz-slot.is-selected {
-  outline: 3px solid var(--gold4);
+  outline: 3px solid var(--ember3);
 }
 
 .hz-slot.is-empty {
@@ -148,7 +148,7 @@
   top: 1px;
   font-size: 20px;
   line-height: 20px;
-  color: var(--gold4);
+  color: var(--accent4);
   text-shadow:
     2px 2px 0 var(--ink),
     -2px 0 0 var(--ink),
@@ -234,10 +234,8 @@
 
 .hz-chip.is-on,
 .hz-sort-btn.is-on {
-  background: var(--panel3);
-  box-shadow:
-    inset 0 0 0 3px var(--gold3),
-    inset 0 -9px 0 rgba(0, 0, 0, 0.18);
+  background: var(--ember1);
+  border-color: var(--ember3);
 }
 
 .hz-chip:not(.is-on) .icon,
@@ -309,16 +307,16 @@
   margin: 0 -6px;
   padding: 0 12px 3px;
   text-align: left;
-  color: var(--parch);
+  color: var(--text);
 }
 
 .hz-sort-item:hover {
   background: var(--panel3);
-  color: var(--gold4);
+  color: var(--accent4);
 }
 
 .hz-sort-item.is-on {
-  color: var(--gold3);
+  color: var(--ember3);
 }
 
 /* grid: a recessed tray; the scrollbar is the global pixel one */
@@ -392,7 +390,7 @@
 }
 
 .hz-card.is-selected {
-  outline: 3px solid var(--gold4);
+  outline: 3px solid var(--ember3);
   outline-offset: 0;
   filter: brightness(1.12);
 }
@@ -407,7 +405,7 @@
 }
 
 .hz-card.is-locked .hz-card-name {
-  color: #6c7498;
+  color: #4f586c;
 }
 
 .hz-card-lock {
@@ -459,9 +457,9 @@
   font-size: 30px;
   line-height: 24px;
   color: #2b1704;
-  background: var(--gold3);
+  background: var(--accent3);
   border: 3px solid var(--ink);
-  box-shadow: inset 0 -6px 0 var(--gold2);
+  box-shadow: inset 0 -6px 0 var(--accent2);
 }
 
 .hz-card-name {
@@ -610,7 +608,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  --c: var(--gold4);
+  --c: var(--accent4);
   background: #fff;
   animation: hz-flash 0.55s steps(6) forwards;
 }
@@ -792,7 +790,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--gold4);
+  color: var(--accent4);
   white-space: nowrap;
 }
 
@@ -898,7 +896,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: var(--parch);
+  color: var(--text);
   white-space: nowrap;
 }
 
@@ -981,11 +979,11 @@
 }
 
 .hz-pips i.is-on {
-  background: var(--gold3);
+  background: var(--accent3);
   border-color: var(--ink);
   box-shadow:
-    inset 3px 3px 0 var(--gold4),
-    inset -3px -3px 0 var(--gold2);
+    inset 3px 3px 0 var(--accent4),
+    inset -3px -3px 0 var(--accent2);
 }
 
 .hz-pips i.is-new {
@@ -1011,7 +1009,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: var(--gold4);
+  background: var(--accent4);
   opacity: 0;
   animation: hz-row-flash 0.5s steps(5) forwards;
 }
@@ -1034,7 +1032,7 @@
   height: 45px;
   display: flex;
   align-items: center;
-  color: var(--gold3);
+  color: var(--accent3);
   text-shadow: 3px 3px 0 var(--ink);
 }
 
@@ -1102,7 +1100,7 @@
   align-items: center;
   gap: 6px;
   height: 32px;
-  color: var(--gold3);
+  color: var(--accent3);
   text-shadow: 3px 3px 0 var(--ink);
 }
 
@@ -1116,7 +1114,7 @@
   margin-top: 3px;
   font-size: 20px;
   line-height: 21px;
-  color: var(--parch);
+  color: var(--text);
 }
 
 .hz-action-foot {

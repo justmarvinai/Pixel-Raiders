@@ -56,6 +56,8 @@ class AudioManager {
   private lastPlay = new Map<string, number>();
   private voices = new Map<string, number>();
   private volumes: Volumes = { music: 0.5, sfx: 0.7, ambience: 0.5, muted: false };
+  /** While true the battle's own sounds are held back: a window covers the fight (the Summon screen). */
+  battleQuiet = false;
   private musicId: string | null = null;
   private ambienceId: string | null = null;
   /** What should be playing, kept while the index is still loading. */

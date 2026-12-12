@@ -4,20 +4,22 @@ import { CHAMPION_BY_ID } from '@/data/champions';
 import { heroXpToNext } from '@/data/scaling';
 import { STATUSES } from '@/data/statuses';
 import type { ChampionDef, PassiveDef, SkillDef } from '@/data/types';
-import { championPower, championStats, levelCap, upgradedSkill, type ChampionProgress } from '@/engine/stats';
+import type { GearItem } from '@/engine/gear';
+import { championPower, heroStats, levelCap, upgradedSkill, type ChampionProgress } from '@/engine/stats';
 import { fmt } from '@/game/format';
 import { useHud } from '@/game/hud';
 import { maxSpeed } from '@/game/save';
 import { teamPower, useGame } from '@/game/store';
 import type { HudUnit } from '@/game/types';
 import { AffinityIcon, Bar, Button, ChampionSprite, Icon, SkillIcon, Stars, StatusTip } from './kit';
+import { useWorn, useWornBy } from './gear/parts';
 import { Tip } from './tooltip';
 import { live } from './uiStore';
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-function ChampionTip({ def, p }: { def: ChampionDef; p: ChampionProgress }) {
-  const s = championStats(def, p);
+function ChampionTip({ def, p, worn }: { def: ChampionDef; p: ChampionProgress; worn: readonly GearItem[] }) {
+  const s = heroStats(def, p, worn);
   const max = levelCap(p.stars);
   return (
     <>
@@ -87,9 +89,10 @@ function HeroCard({ id, slot }: { id: string; slot: number }) {
   const p = useGame((s) => s.heroes[id]);
   const unit: HudUnit | undefined = useHud((s) => s.units[`h:${id}`]);
   const active = useHud((s) => s.active === `h:${id}`);
+  const worn = useWorn(id);
   if (!def || !p) return null;
 
-  const stats = championStats(def, p);
+  const stats = heroStats(def, p, worn);
   const hp = unit ? unit.hp : stats.hp;
   const maxHp = unit ? unit.maxHp : stats.hp;
   const dead = unit ? !unit.alive : false;
@@ -100,7 +103,7 @@ function HeroCard({ id, slot }: { id: string; slot: number }) {
   return (
     <div className={`hero-card f-card_${def.rarity} ${dead ? 'is-dead' : ''} ${active ? 'is-active' : ''}`}>
       <div className="hero-top">
-        <Tip tip={<ChampionTip def={def} p={p} />}>
+        <Tip tip={<ChampionTip def={def} p={p} worn={worn} />}>
           <div className="hero-portrait">
             <ChampionSprite def={def} scale={3} />
             <span className="hero-el">
@@ -179,7 +182,7 @@ function Controls() {
   const fastest = useGame((s) => maxSpeed(s));
   const paused = useHud((s) => s.paused);
   return (
-    <div className="controls f-inset" data-tut="controls">
+    <div className="controls f-well" data-tut="controls">
       <div className="speed-row">
         {BALANCE.speeds.map(({ speed: sp, stage }) => {
           const locked = sp > fastest;
@@ -193,7 +196,7 @@ function Controls() {
         })}
       </div>
       <Tip tip="Pause or resume the battle (Space)" block>
-        <Button kind={paused ? 'blue' : 'gold'} className="pause-btn" onClick={() => live.director?.setPaused(!paused)}>
+        <Button kind={paused ? 'blue' : 'ember'} className="pause-btn" onClick={() => live.director?.setPaused(!paused)}>
           <Icon name={paused ? 'play' : 'pause'} scale={2} /> {paused ? 'Resume' : 'Pause'}
         </Button>
       </Tip>
@@ -208,9 +211,10 @@ export function HeroBar() {
   const team = useGame((s) => s.team);
   const power = useGame((s) => teamPower(s));
   const heroes = useGame((s) => s.heroes);
-  const strongest = team.reduce((best, id) => Math.max(best, championPower(CHAMPION_BY_ID[id], heroes[id])), 0);
+  const worn = useWornBy();
+  const strongest = team.reduce((best, id) => Math.max(best, championPower(CHAMPION_BY_ID[id], heroes[id], worn[id])), 0);
   return (
-    <footer className="herobar f-panel" data-tut="squad">
+    <footer className="herobar f-tray" data-tut="squad">
       <Tip
         tip={
           <>
@@ -220,7 +224,7 @@ export function HeroBar() {
           </>
         }
       >
-        <div className="squad-block f-inset">
+        <div className="squad-block f-well">
           <Icon name="menu_heroes" scale={2} />
           <div className="squad-title">Squad</div>
           <div className="squad-count">

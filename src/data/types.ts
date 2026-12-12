@@ -30,6 +30,10 @@ export interface Mods {
   dmgDealtPct: number;
   dmgTakenPct: number;
   healReceivedPct: number;
+  /** Fraction of the damage an action deals that heals the attacker. */
+  lifesteal: number;
+  /** Chance to counterattack when hit (the best of this and any Counter status applies). */
+  counter: number;
 }
 
 export type StatusId =
@@ -225,7 +229,9 @@ export type PassiveTrigger =
   | 'onAllyCrit'
   | 'onAllyDeath'
   | 'onEnemyDeath'
-  | 'onHpBelow';
+  | 'onHpBelow'
+  /** After the owner's own action on its turn (not counterattacks). `hitTargets` are the units it hit. */
+  | 'afterAction';
 
 export interface PassiveDef {
   id: string;
@@ -243,10 +249,14 @@ export interface PassiveDef {
     /** For 'onEnemyDeath': only if the dead unit carried this status. */
     deadHad?: StatusId;
     fx?: string;
+    /** No name banner when it fires (frequent, small effects such as a heal every turn). */
+    quiet?: boolean;
   }[];
   /** Always-on modifiers while the owner is alive. */
   aura?: { scope: 'self' | 'allies'; mods: Partial<Mods> };
   immune?: StatusId[];
+  /** Damage taken from enemies that carry `status` changes by `dmgTakenPct` (-0.15 = 15% less). */
+  guard?: { status: StatusId; dmgTakenPct: number };
 }
 
 export interface ChampionDef {
@@ -307,4 +317,62 @@ export interface StageDef {
   boss: string;
   bossName: string;
   midbossName: string;
+  /** Gear sets that drop more often on this stage (three). */
+  gearSets: GearSetId[];
+}
+
+// -------------------------------------------------------------------- gear
+
+export type GearSlot = 'weapon' | 'helmet' | 'chestplate' | 'gauntlets' | 'boots' | 'shield';
+
+/**
+ * What gear adds to a champion. Flat `hp`/`atk`/`def` add to the stat, the `*Pct`
+ * keys multiply the champion's own stat, the rest add points.
+ */
+export type GearStat = 'hp' | 'atk' | 'def' | 'hpPct' | 'atkPct' | 'defPct' | 'spdPct' | 'spd' | 'critRate' | 'critDmg' | 'acc' | 'res';
+
+export type GearSetId =
+  | 'warcry'
+  | 'ironhide'
+  | 'immortal'
+  | 'swiftfoot'
+  | 'keen_eye'
+  | 'executioner'
+  | 'truesight'
+  | 'warding'
+  | 'bulwark'
+  | 'ember_guard'
+  | 'lifedrinker'
+  | 'relentless'
+  | 'retaliation'
+  | 'stunlock';
+
+export interface GearStatDef {
+  /** Short label: ATK, ATK%, C.RATE. */
+  label: string;
+  /** Stat icon in the UI atlas. */
+  icon: string;
+  /** Fractions shown as percent (0.1 = 10%). */
+  pct: boolean;
+  /** Which star curve the stat follows (GEAR.starScale). */
+  curve: 'flat' | 'rel';
+  /** Main stat at 6 stars and +20, for stats a slot can have as its main stat. */
+  main?: number;
+  /** One substat roll at 6 stars and average quality, for stats that roll as substats. */
+  sub?: number;
+}
+
+export interface GearSetDef {
+  id: GearSetId;
+  name: string;
+  /** Pieces for the bonus. Two-piece bonuses stack: three pairs give it three times. */
+  pieces: 2 | 4;
+  /** One line for tooltips and item cards. */
+  desc: string;
+  /** Stat bonus per completed set. */
+  stats?: Partial<Record<GearStat, number>>;
+  /** In-battle effect while at least one set is complete (it does not stack). */
+  passive?: PassiveDef;
+  /** Rough worth of the passive, as a fraction of the wearer's power (squad power, auto-equip). */
+  power?: number;
 }

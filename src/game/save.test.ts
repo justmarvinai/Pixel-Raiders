@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from '@/data/balance';
-import { RENAMED_CHAMPIONS } from '@/data/champions';
 import { freshHero } from '@/engine/account';
 import { SAVE_VERSION, maxSpeed, migrate, newSave } from './save';
 
@@ -30,36 +29,49 @@ describe('save', () => {
     const base = newSave(1);
     const raw = {
       ...base,
-      heroes: { brakka: { ...freshHero('brakka'), level: 12 }, ghost: freshHero('brakka'), halvard: { level: 3 } },
-      team: ['ghost', 'brakka', 'brakka', 7],
+      heroes: { bronzebark: { ...freshHero('bronzebark'), level: 12 }, ghost: freshHero('bronzebark'), seraphine: { level: 3 } },
+      team: ['ghost', 'bronzebark', 'bronzebark', 7],
       settings: { ...base.settings, speed: 3 },
       flags: { started: true, tutorial: 'end', tips: ['a', 5] },
       upgrades: undefined,
     };
     const s = migrate(JSON.parse(JSON.stringify(raw)), 9);
-    expect(Object.keys(s.heroes).sort()).toEqual(['brakka', 'halvard']);
-    expect(s.heroes.halvard).toEqual({ ...freshHero('halvard'), level: 3 });
-    expect(s.team).toEqual(['brakka']);
+    expect(Object.keys(s.heroes).sort()).toEqual(['bronzebark', 'seraphine']);
+    expect(s.heroes.seraphine).toEqual({ ...freshHero('seraphine'), level: 3 });
+    expect(s.team).toEqual(['bronzebark']);
     expect(s.settings.speed).toBe(1);
     expect(s.flags.tips).toEqual(['a']);
     expect(s.flags.allSpeeds).toBe(false);
     expect(s.upgrades).toEqual(base.upgrades);
   });
 
-  it('keeps a renamed champion with its progress', () => {
-    RENAMED_CHAMPIONS.oldplaceholder = 'brakka';
-    try {
-      const base = newSave(1);
-      const raw = { ...base, flags: { ...base.flags, started: true }, heroes: { oldplaceholder: { ...freshHero('brakka'), level: 37, stars: 4 } }, team: ['oldplaceholder'] };
-      const s = migrate(raw, 2);
-      expect(Object.keys(s.heroes)).toEqual(['brakka']);
-      expect(s.heroes.brakka.level).toBe(37);
-      expect(s.heroes.brakka.stars).toBe(4);
-      expect(s.team).toEqual(['brakka']);
-      expect(s.flags.started).toBe(true);
-    } finally {
-      delete RENAMED_CHAMPIONS.oldplaceholder;
-    }
+  it('moves a replaced champion\'s progress to its replacement', () => {
+    const base = newSave(1);
+    // A version 2 save: Elowen was the Epic placeholder (now Isolde) and Pim the Rare one (now the Rare Elowen).
+    const raw = {
+      ...base,
+      v: 2,
+      flags: { ...base.flags, started: true },
+      heroes: {
+        brakka: { ...freshHero('bronzebark'), level: 37, stars: 4 },
+        elowen: { ...freshHero('isolde'), level: 20 },
+        pim: { ...freshHero('elowen'), level: 9 },
+      },
+      team: ['elowen', 'brakka', 'pim'],
+    };
+    const s = migrate(JSON.parse(JSON.stringify(raw)), 2);
+    expect(Object.keys(s.heroes).sort()).toEqual(['bronzebark', 'elowen', 'isolde']);
+    expect(s.heroes.bronzebark).toMatchObject({ level: 37, stars: 4 });
+    expect(s.heroes.isolde.level).toBe(20);
+    expect(s.heroes.elowen.level).toBe(9);
+    expect(s.team).toEqual(['isolde', 'bronzebark', 'elowen']);
+    expect(s.flags.started).toBe(true);
+  });
+
+  it('leaves the ids of a current save alone', () => {
+    const base = newSave(1);
+    const raw = { ...base, heroes: { elowen: { ...freshHero('elowen'), level: 5 } }, team: ['elowen'] };
+    expect(migrate(JSON.parse(JSON.stringify(raw)), 2).team).toEqual(['elowen']);
   });
 
   it('unlocks battle speeds by best stage', () => {
@@ -71,5 +83,73 @@ describe('save', () => {
     s.run.bestStage = 1;
     s.flags.allSpeeds = true;
     expect(maxSpeed(s)).toBe(Math.max(...BALANCE.speeds.map((x) => x.speed)));
+  });
+
+  it('keeps valid gear, drops junk and sends orphaned items back to the bag', () => {
+    const base = newSave(1);
+    const good = { id: 4, slot: 'helmet', set: 'warcry', rarity: 'epic', stars: 3, level: 7, awaken: 0, main: 'hp', subs: [{ stat: 'spd', rolls: [101] }, { stat: 'hp', rolls: [90] }], fails: 0, owner: 'bronzebark' };
+    const raw = {
+      ...base,
+      flags: { ...base.flags, started: true },
+      heroes: { bronzebark: freshHero('bronzebark') },
+      team: ['bronzebark'],
+      gear: [
+        good,
+        { ...good, id: 4 },
+        { ...good, id: 5 },
+        { ...good, id: 6, owner: 'ghost', level: 99, stars: 0 },
+        { ...good, id: 7, slot: 'cape' },
+        { ...good, id: 8, set: 'nope' },
+        { ...good, id: 9, main: 'atk' },
+        'junk',
+      ],
+      gearSeq: 2,
+      autoSell: 9,
+    };
+    const s = migrate(JSON.parse(JSON.stringify(raw)), 3);
+    expect(s.gear.map((g) => g.id)).toEqual([4, 5, 6]);
+    expect(s.gear[0]).toMatchObject({ owner: 'bronzebark', subs: [{ stat: 'spd', rolls: [101] }] });
+    // Only one helmet fits on Bronzebark; the ghost's item goes back to the bag with its numbers clamped.
+    expect(s.gear[1].owner).toBeUndefined();
+    expect(s.gear[2]).toMatchObject({ level: 20, stars: 1 });
+    expect(s.gear[2].owner).toBeUndefined();
+    expect(s.gearSeq).toBe(6);
+    expect(s.autoSell).toBe(3);
+  });
+
+  it('gives a save from before gear an empty bag', () => {
+    const base = newSave(1);
+    const raw: Record<string, unknown> = { ...base, v: 3, heroes: { bronzebark: freshHero('bronzebark') }, team: ['bronzebark'] };
+    delete raw.gear;
+    delete raw.gearSeq;
+    const s = migrate(JSON.parse(JSON.stringify(raw)), 3);
+    expect(s.v).toBe(SAVE_VERSION);
+    expect(s.gear).toEqual([]);
+    expect(s.gearSeq).toBe(0);
+  });
+
+  it('fills the bag of a started save from before gear with what its cleared waves dropped', () => {
+    const base = newSave(1);
+    const raw: Record<string, unknown> = {
+      ...base,
+      v: 3,
+      flags: { ...base.flags, started: true },
+      player: { ...base.player, level: 20 },
+      heroes: { bronzebark: freshHero('bronzebark') },
+      team: ['bronzebark'],
+      run: { ...base.run, stage: 3, wave: 40, bestStage: 3, bestWave: 40 },
+    };
+    delete raw.gear;
+    delete raw.gearSeq;
+    const s = migrate(JSON.parse(JSON.stringify(raw)), 3);
+    expect(s.gear.length).toBeGreaterThan(20);
+    expect(s.gear.every((g) => !g.owner && g.fresh)).toBe(true);
+    expect(s.gearSeq).toBe(Math.max(...s.gear.map((g) => g.id)));
+    // Loading the same old save again finds the same gear; a current save is never backfilled.
+    expect(migrate(JSON.parse(JSON.stringify(raw)), 9).gear).toEqual(s.gear);
+    expect(migrate(JSON.parse(JSON.stringify({ ...raw, v: 4, gear: [] })), 3).gear).toEqual([]);
+    // Below the Inventory's unlock level the drops start later, as they would in play.
+    const early = migrate(JSON.parse(JSON.stringify({ ...raw, player: { ...base.player, level: 1 } })), 3);
+    expect(early.gear).toEqual([]);
   });
 });

@@ -1,15 +1,39 @@
 /**
- * Champions whose id changed, old id -> new id.
+ * Champions that were replaced by new art under a new id, listed under the save
+ * version that made the change: old id -> new id. Loading an older save moves
+ * each champion's progress and squad slot to its replacement.
  *
- * When a placeholder champion is turned into a newly drawn one (new art, new name), its record
- * gets the new id and the old id is listed here. Saves that own the old champion keep it, with
- * all its levels, stars and skills, under the new name. Never remove an entry: an old save may
- * still hold the old id.
+ * Steps are applied one version at a time, never chained within a version, so
+ * an id can be reused by a different champion in a later version (Elowen: the
+ * Epic placeholder became Isolde in version 3, and the name went to a Rare).
  */
-export const RENAMED_CHAMPIONS: Record<string, string> = {};
+export const RENAMED_CHAMPIONS: Record<number, Record<string, string>> = {
+  // Milestone 3: the owner's first batch of champion art.
+  3: {
+    brakka: 'bronzebark',
+    halvard: 'seraphine',
+    elowen: 'isolde',
+    morwen: 'grimswick',
+    zephyra: 'azhara',
+    tobin: 'rikkit',
+    sahir: 'kaida',
+    fenn: 'fenrik',
+    orla: 'myrr',
+    pim: 'elowen',
+    alden: 'darius',
+    garrick: 'flint',
+    wren: 'runa',
+    odo: 'nemi',
+    hobb: 'borik',
+    lysa: 'aldric',
+    nib: 'tink',
+  },
+};
 
-/** The current id for a champion id from any version of the game (follows renames in a chain). */
-export function currentChampionId(id: string): string {
-  for (let i = 0; i < 16 && RENAMED_CHAMPIONS[id]; i++) id = RENAMED_CHAMPIONS[id];
+/** The id a champion saved at `savedVersion` has today. */
+export function currentChampionId(id: string, savedVersion: number): string {
+  for (const [version, renames] of Object.entries(RENAMED_CHAMPIONS)) {
+    if (Number(version) > savedVersion && renames[id]) id = renames[id];
+  }
   return id;
 }

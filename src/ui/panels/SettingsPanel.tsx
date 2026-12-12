@@ -94,7 +94,7 @@ export function SettingsPanel() {
             </Button>
           </div>
           <textarea className="save-text f-inset" value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste an exported save here, then press Import." spellCheck={false} />
-          {note && <p className="gold-text">{note}</p>}
+          {note && <p className="accent-text">{note}</p>}
           <h3>Keys</h3>
           <p className="dim">Space pause · 1 2 3 speed · R retry · M mute · F fullscreen · T testing tools · Esc close</p>
         </section>

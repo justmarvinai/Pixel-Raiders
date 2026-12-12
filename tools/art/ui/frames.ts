@@ -1,9 +1,22 @@
 /**
  * 9-slice UI frames, drawn at 1x. The UI shows them at 3x via border-image.
- * Light comes from the top-left on every frame.
+ *
+ * Style "Glass and Ember": smoked-glass slabs with almost no chrome. Structure comes
+ * from thin luminous lines: cool corner brackets on windows, a lit top edge on cards in
+ * the rarity colour, outlined buttons with two cut corners. Ember orange is kept for
+ * what the player acts on: the main button, the open menu row, the current selection.
+ * Windows and HUD boxes are translucent so the battlefield shows through.
+ *
+ * Frames by role:
+ *   panel, panel_plain    windows and boxes inside them
+ *   hud                   boxes that float on the battlefield
+ *   inset, well, chip     sunken fields; grouping corners; currency readouts
+ *   rail, tray, topbar    the side menu, hero bar and top bar
+ *   button*, tab*         buttons (ember, blue, red); menu rows
+ *   card_<rarity>         champion cards
+ *   bar, tooltip, banner  bars, tooltips, title strips
  */
-import { Canvas, hex, mix, CLEAR, type RGBA } from '../lib/canvas.ts';
-import { PAL } from './palette.ts';
+import { Canvas, hex, CLEAR } from '../lib/canvas.ts';
 
 export interface FrameDef {
   name: string;
@@ -12,368 +25,305 @@ export interface FrameDef {
   slice: number | [number, number, number, number];
 }
 
-type Side = 'tl' | 'br' | 'mid';
-type Ring = string | { tl: string; br: string; mid?: string };
+const P = {
+  void: '#05070c',
+  slab: '#0b0e16',
+  slab2: '#121621',
+  line: '#2a3245',
+  lineHi: '#465170',
+  // glass light: the structural lines
+  cy: '#7fe3ff',
+  cyHi: '#e2fbff',
+  cyDim: '#3b8fae',
+  cyDeep: '#12384a',
+  // ember: actions and the current selection
+  em: '#ff9438',
+  emHi: '#ffe0b0',
+  emDim: '#c4581c',
+  emDeep: '#4d200d',
+  chrome: '#090a0f',
+};
 
-interface Metric {
-  /** distance from the outer edge in pixels; negative = outside the shape */
-  d: number;
-  side: Side;
+/** How see-through the glass is (0-255). */
+const GLASS = { window: 226, hud: 168, tip: 236 };
+
+const frame = (name: string, canvas: Canvas, slice: FrameDef['slice']): FrameDef => ({ name, canvas, slice });
+
+const hline = (c: Canvas, x0: number, x1: number, y: number, color: string, alpha = 255) => c.rect(x0, y, x1 - x0 + 1, 1, hex(color, alpha));
+const vline = (c: Canvas, x: number, y0: number, y1: number, color: string, alpha = 255) => c.rect(x, y0, 1, y1 - y0 + 1, hex(color, alpha));
+
+/** Run `draw` once per corner with coordinates mapped so (0,0) is that corner and +x/+y point inward. */
+function corners(c: Canvas, draw: (set: (x: number, y: number, color: string) => void) => void) {
+  const { w, h } = c;
+  draw((x, y, color) => c.set(x, y, hex(color)));
+  draw((x, y, color) => c.set(w - 1 - x, y, hex(color)));
+  draw((x, y, color) => c.set(x, h - 1 - y, hex(color)));
+  draw((x, y, color) => c.set(w - 1 - x, h - 1 - y, hex(color)));
 }
 
-/** Distance to the edge of a rectangle with diagonal cut corners. */
-function metric(x: number, y: number, w: number, h: number, chamfer: number): Metric {
-  const dl = x;
-  const dt = y;
-  const dr = w - 1 - x;
-  const db = h - 1 - y;
-  const dTL = dl + dt - chamfer;
-  const dTR = dr + dt - chamfer;
-  const dBL = dl + db - chamfer;
-  const dBR = dr + db - chamfer;
-  const edge = Math.min(dl, dt, dr, db);
-  const d = Math.min(edge, dTL, dTR, dBL, dBR);
-  let side: Side;
-  if (d < edge) side = d === dTL ? 'tl' : d === dBR ? 'br' : 'mid';
-  else side = d === dt || d === dl ? 'tl' : 'br';
-  return { d, side };
-}
-
-interface RingFrameOpts {
-  w: number;
-  h: number;
-  chamfer?: number;
-  rings: Ring[];
-  fill: string | ((x: number, y: number, m: Metric) => RGBA);
-}
-
-/** Concentric bevelled rings around a filled centre. */
-function ringFrame(o: RingFrameOpts): Canvas {
-  const c = new Canvas(o.w, o.h);
-  for (let y = 0; y < o.h; y++)
-    for (let x = 0; x < o.w; x++) {
-      const m = metric(x, y, o.w, o.h, o.chamfer ?? 0);
-      if (m.d < 0) continue;
-      if (m.d < o.rings.length) {
-        const r = o.rings[m.d];
-        c.set(x, y, hex(typeof r === 'string' ? r : m.side === 'mid' ? (r.mid ?? r.br) : r[m.side]));
-      } else {
-        c.set(x, y, typeof o.fill === 'string' ? hex(o.fill) : o.fill(x, y, m));
-      }
+/** Luminous L-brackets on all four corners: bright at the corner, dimming along the arm. */
+function brackets(c: Canvas, arm: number, tone: { hi: string; mid: string; dim: string }, echo?: string) {
+  corners(c, (set) => {
+    for (let i = 0; i < arm; i++) {
+      const col = i < arm - 2 ? tone.mid : tone.dim;
+      set(i, 0, col);
+      set(0, i, col);
     }
+    set(0, 0, tone.hi);
+    if (echo)
+      for (let i = 2; i < arm - 1; i++) {
+        set(i, 2, echo);
+        set(2, i, echo);
+      }
+  });
+}
+
+const CYAN = { hi: P.cyHi, mid: P.cy, dim: P.cyDim };
+
+/** A flat slab with an optional 1px outline. */
+function slab(w: number, h: number, fill: string, outline: string, alpha = 255): Canvas {
+  const c = new Canvas(w, h);
+  c.rect(0, 0, w, h, hex(fill, alpha));
+  if (outline) c.frame(0, 0, w, h, hex(outline));
   return c;
 }
 
-/** Re-apply transparency and the outer outline after decorations were stamped. */
-function recut(c: Canvas, chamfer: number, outline = PAL.K) {
-  for (let y = 0; y < c.h; y++)
-    for (let x = 0; x < c.w; x++) {
-      const m = metric(x, y, c.w, c.h, chamfer);
-      if (m.d < 0) c.set(x, y, CLEAR);
-      else if (m.d === 0) c.set(x, y, hex(outline));
-    }
+/** A shape with the top-left and bottom-right corners cut: distance to its edge, negative outside. */
+function cutDistance(x: number, y: number, w: number, h: number, cut: number) {
+  return Math.min(x, y, w - 1 - x, h - 1 - y, x + y - cut, w - 1 - x + (h - 1 - y) - cut);
 }
 
-/** A small bevelled metal plate with a gem, used as corner flair. */
-function stud(c: Canvas, x: number, y: number, size: number, metal: [string, string, string], gem?: [string, string]) {
-  c.rect(x - 1, y - 1, size + 2, size + 2, hex(PAL.K));
-  c.rect(x, y, size, size, hex(metal[1]));
-  c.rect(x, y, size, 1, hex(metal[2]));
-  c.rect(x, y, 1, size, hex(metal[2]));
-  c.rect(x, y + size - 1, size, 1, hex(metal[0]));
-  c.rect(x + size - 1, y, 1, size, hex(metal[0]));
-  c.set(x + size - 1, y, hex(metal[1]));
-  c.set(x, y + size - 1, hex(metal[1]));
-  if (gem) {
-    const g = Math.floor(size / 2);
-    c.rect(x + g - 1, y + g - 1, 3, 3, hex(PAL.K));
-    c.set(x + g, y + g, hex(gem[0]));
-    if (size >= 7) {
-      c.rect(x + g - 1, y + g - 1, 3, 3, hex(gem[1]));
-      c.set(x + g - 1, y + g - 1, hex(gem[0]));
-      c.frame(x + g - 2, y + g - 2, 5, 5, hex(PAL.K));
-    }
-  }
-}
-
-const GOLD: [string, string, string] = [PAL.a, PAL.b, PAL.c];
-
-// ------------------------------------------------------------------ panels
+// ------------------------------------------------------------------ windows
 
 function panel(): FrameDef {
-  const w = 34;
-  const h = 34;
-  const chamfer = 3;
-  const c = ringFrame({
-    w,
-    h,
-    chamfer,
-    rings: [
-      PAL.K,
-      { tl: PAL.e, br: PAL.a, mid: PAL.c },
-      { tl: PAL.c, br: PAL.b, mid: PAL.b },
-      { tl: PAL.a, br: PAL.A, mid: PAL.a },
-      PAL.K,
-      { tl: '#0d1022', br: PAL.m, mid: PAL.n },
-    ],
-    fill: PAL.n,
-  });
-  // corner plates with a gem, overlapping the gold band
-  const s = 7;
-  for (const [x, y] of [
-    [2, 2],
-    [w - 2 - s, 2],
-    [2, h - 2 - s],
-    [w - 2 - s, h - 2 - s],
-  ])
-    stud(c, x, y, s, GOLD, ['#c9f8ff', PAL.z]);
-  // a notch of ink where the band leaves each plate, so the plate reads as riveted on
-  recut(c, chamfer);
-  return { name: 'panel', canvas: c, slice: 11 };
+  const c = slab(34, 34, P.slab, P.line, GLASS.window);
+  // a faint light line under the top edge: the sheen of a glass pane
+  hline(c, 10, 23, 1, P.lineHi, 150);
+  brackets(c, 9, CYAN, P.cyDeep);
+  return frame('panel', c, 11);
 }
 
 function panelPlain(): FrameDef {
-  const c = ringFrame({
-    w: 16,
-    h: 16,
-    chamfer: 1,
-    rings: [PAL.K, { tl: PAL.b, br: PAL.a, mid: PAL.a }, PAL.K, { tl: '#0f1226', br: PAL.m, mid: PAL.n }],
-    fill: PAL.n,
-  });
-  return { name: 'panel_plain', canvas: c, slice: 5 };
+  const c = slab(16, 16, P.slab, P.line, GLASS.window);
+  brackets(c, 4, CYAN);
+  return frame('panel_plain', c, 5);
+}
+
+/** Floating HUD box: translucent, no outline, dim brackets. */
+function hud(): FrameDef {
+  const c = slab(16, 16, P.void, '', GLASS.hud);
+  brackets(c, 4, { hi: P.cy, mid: P.cyDim, dim: P.cyDim });
+  return frame('hud', c, 5);
+}
+
+/** Tooltip: bright bracket top-left, dim one bottom-right. */
+function tooltip(): FrameDef {
+  const c = slab(12, 12, P.slab, P.lineHi, GLASS.tip);
+  for (let i = 0; i < 4; i++) {
+    c.set(i, 0, hex(P.cy));
+    c.set(0, i, hex(P.cy));
+    c.set(11 - i, 11, hex(P.cyDim));
+    c.set(11, 11 - i, hex(P.cyDim));
+  }
+  c.set(0, 0, hex(P.cyHi));
+  return frame('tooltip', c, 4);
 }
 
 function inset(): FrameDef {
-  const c = ringFrame({
-    w: 12,
-    h: 12,
-    chamfer: 1,
-    rings: [{ tl: '#070812', br: PAL.M, mid: PAL.m }, { tl: '#080a16', br: '#0c0f20', mid: '#0a0c1a' }],
-    fill: '#0f1228',
-  });
-  return { name: 'inset', canvas: c, slice: 4 };
+  return frame('inset', slab(12, 12, P.void, P.line, 200), 4);
 }
 
-function tooltip(): FrameDef {
-  const c = ringFrame({
-    w: 12,
-    h: 12,
-    chamfer: 1,
-    rings: [PAL.K, { tl: PAL.c, br: PAL.a, mid: PAL.b }, PAL.K],
-    fill: '#10132a',
-  });
-  return { name: 'tooltip', canvas: c, slice: 4 };
+/** Currency readout: a slab with a lit left edge and one cut corner. */
+function chip(): FrameDef {
+  const c = slab(12, 12, P.slab2, '');
+  vline(c, 0, 0, 11, P.cyDim);
+  c.set(0, 0, hex(P.cy));
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3 - i; j++) c.set(11 - j, 11 - i, CLEAR);
+  return frame('chip', c, 4);
+}
+
+/** Grouping without a box: four dim corner ticks. */
+function well(): FrameDef {
+  const c = new Canvas(12, 12);
+  brackets(c, 3, { hi: P.lineHi, mid: P.lineHi, dim: P.lineHi });
+  return frame('well', c, 4);
 }
 
 function bar(): FrameDef {
-  const c = ringFrame({
-    w: 9,
-    h: 9,
-    chamfer: 1,
-    rings: [PAL.K, { tl: '#05060d', br: PAL.M, mid: PAL.m }],
-    fill: '#0d1022',
-  });
-  return { name: 'bar', canvas: c, slice: 3 };
+  return frame('bar', slab(9, 9, P.void, P.lineHi), 3);
 }
 
-// ----------------------------------------------------------------- buttons
+// ------------------------------------------------------------------- chrome
 
-interface ButtonRamp {
-  lip: string;
-  dark: string;
-  mid: string;
-  light: string;
-  hi: string;
+function topbar(): FrameDef {
+  const c = new Canvas(16, 16).fill(hex(P.chrome));
+  hline(c, 0, 15, 15, P.line);
+  return frame('topbar', c, 5);
 }
 
-const BUTTONS: Record<string, ButtonRamp> = {
-  button: { lip: PAL.A, dark: PAL.a, mid: PAL.b, light: PAL.c, hi: PAL.e },
-  button_blue: { lip: '#102a5c', dark: '#1f4f9e', mid: '#2f7fd6', light: '#4fb3ff', hi: '#b8e4ff' },
-  button_red: { lip: '#4a0f1a', dark: '#7a1c2a', mid: '#c0343c', light: '#e5484d', hi: '#ff9a8f' },
+function rail(): FrameDef {
+  const c = new Canvas(34, 34).fill(hex(P.chrome));
+  vline(c, 33, 0, 33, P.line);
+  return frame('rail', c, 11);
+}
+
+function tray(): FrameDef {
+  const c = new Canvas(34, 34).fill(hex(P.chrome));
+  hline(c, 0, 33, 0, P.line);
+  return frame('tray', c, 11);
+}
+
+/** Menu rows have no box. The open row gets an ember bar and a glow that fades to the right. */
+function tab(active: boolean): FrameDef {
+  const w = 16;
+  const h = 16;
+  const c = new Canvas(w, h);
+  if (active) {
+    const alpha = [215, 215, 215, 180, 150, 120, 92, 66, 44, 26, 12, 0, 0];
+    for (let x = 3; x < w; x++) vline(c, x, 0, h - 1, P.emDeep, alpha[x - 3]);
+    vline(c, 0, 0, h - 1, P.emHi);
+    vline(c, 1, 0, h - 1, P.em);
+    vline(c, 2, 0, h - 1, P.emDim);
+  }
+  return frame(active ? 'tab_active' : 'tab', c, [3, 3, 3, 6]);
+}
+
+// ------------------------------------------------------------------ buttons
+
+interface Tone {
+  line: string;
+  lineHi: string;
+  deep: string;
+  fill: string;
+}
+
+const BUTTONS: Record<string, Tone> = {
+  button: { line: P.emDim, lineHi: P.em, deep: P.emDeep, fill: P.em },
+  button_blue: { line: P.cyDim, lineHi: P.cy, deep: P.cyDeep, fill: P.cy },
+  button_red: { line: '#b33a4a', lineHi: '#ff5d6c', deep: '#47141d', fill: '#ff5d6c' },
 };
 
-const DISABLED: ButtonRamp = { lip: '#1a1d2e', dark: '#2a2e45', mid: '#3d425e', light: '#4d5372', hi: '#5f6688' };
-
 /**
- * Raised button with a 2px lip. Pressed: the face drops 1px onto the lip.
- * Slice is [5, 5, 6, 5] for every state so states can be swapped freely.
+ * Outlined slab with the top-left and bottom-right corners cut.
+ * Idle: dark with a dim outline. Hover: lit outline, tinted fill. Down: solid light.
  */
-function button(name: string, r: ButtonRamp, state: 'idle' | 'hover' | 'down'): FrameDef {
+function button(name: string, t: Tone | null, state: 'idle' | 'hover' | 'down'): FrameDef {
   const w = 18;
   const h = 18;
+  const cut = 3;
   const c = new Canvas(w, h);
-  const K = hex(PAL.K);
-  const top = state === 'down' ? 1 : 0;
-  const lip = state === 'down' ? 1 : 2;
-  const faceBottom = h - 2 - lip; // last face row
-  const fill = hex(state === 'hover' ? mixHex(r.mid, r.light, 0.55) : state === 'down' ? mixHex(r.mid, r.dark, 0.25) : r.mid);
-
-  // silhouette
-  c.rect(1, top, w - 2, 1, K);
-  c.rect(1, h - 1, w - 2, 1, K);
-  c.rect(0, top + 1, 1, h - 2 - top, K);
-  c.rect(w - 1, top + 1, 1, h - 2 - top, K);
-  // face
-  c.rect(1, top + 1, w - 2, faceBottom - top, fill);
-  if (state === 'down') {
-    c.rect(1, top + 1, w - 2, 1, hex(r.dark)); // inner shadow from the top
-    c.rect(1, top + 2, 1, faceBottom - top - 1, hex(r.dark));
-    c.rect(2, top + 2, w - 3, 1, mix(hex(r.dark), hex(r.mid), 0.5));
-    c.rect(w - 2, top + 2, 1, faceBottom - top - 1, hex(r.light));
-    c.rect(2, faceBottom, w - 4, 1, hex(r.light));
-  } else {
-    c.rect(1, top + 1, w - 2, 1, hex(r.hi));
-    c.rect(1, top + 2, 1, faceBottom - top - 1, hex(state === 'hover' ? r.hi : r.light));
-    c.rect(2, top + 2, w - 4, 1, hex(state === 'hover' ? r.hi : r.light));
-    c.rect(w - 2, top + 2, 1, faceBottom - top - 1, hex(r.dark));
-    c.rect(2, faceBottom, w - 3, 1, hex(r.dark));
-    c.set(w - 2, top + 1, hex(r.light));
-    c.set(1, faceBottom, hex(r.mid));
+  const line = !t ? P.line : state === 'idle' ? t.line : t.lineHi;
+  const fill = !t ? P.slab : state === 'idle' ? P.slab2 : state === 'hover' ? t.deep : t.fill;
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const d = cutDistance(x, y, w, h, cut);
+      if (d < 0) continue;
+      // when pressed, a darker rim inside the light face keeps the shape readable
+      c.set(x, y, hex(d === 0 ? line : t && state === 'down' && d === 1 ? t.line : fill));
+    }
+  if (t && state !== 'down') {
+    // light nodes where the cuts start
+    c.set(cut, 0, hex(t.lineHi));
+    c.set(0, cut, hex(t.lineHi));
+    c.set(w - 1 - cut, h - 1, hex(t.lineHi));
+    c.set(w - 1, h - 1 - cut, hex(t.lineHi));
   }
-  // lip
-  c.rect(1, faceBottom + 1, w - 2, lip, hex(r.lip));
-  if (lip === 2) c.rect(1, faceBottom + 1, w - 2, 1, mix(hex(r.lip), hex(r.dark), 0.55));
-  return { name, canvas: c, slice: [5, 5, 6, 5] };
+  return frame(name, c, [5, 5, 6, 5]);
 }
 
 function buttons(): FrameDef[] {
   const out: FrameDef[] = [];
-  for (const [name, r] of Object.entries(BUTTONS)) {
-    out.push(button(name, r, 'idle'), button(`${name}_hover`, r, 'hover'), button(`${name}_down`, r, 'down'));
-  }
-  out.push(button('button_disabled', DISABLED, 'idle'));
+  for (const [name, t] of Object.entries(BUTTONS)) out.push(button(name, t, 'idle'), button(`${name}_hover`, t, 'hover'), button(`${name}_down`, t, 'down'));
+  out.push(button('button_disabled', null, 'idle'));
   return out;
 }
 
-// -------------------------------------------------------------------- tabs
+// -------------------------------------------------------------------- cards
 
-function tab(active: boolean): FrameDef {
-  const w = 16;
-  const h = 16;
-  const c = ringFrame({
-    w,
-    h,
-    chamfer: 1,
-    rings: active
-      ? [PAL.K, { tl: '#5a6cc0', br: '#1f2750', mid: '#34407a' }]
-      : [PAL.K, { tl: '#2a3160', br: '#0d1022', mid: '#161a36' }],
-    fill: active ? '#2f3a72' : '#171b38',
-  });
-  if (active) {
-    c.rect(1, 1, 1, h - 2, hex(PAL.e));
-    c.rect(2, 1, 1, h - 2, hex(PAL.c));
-    c.rect(3, 1, 1, h - 2, hex(PAL.b));
-    c.rect(4, 1, 1, h - 2, hex(PAL.K));
-    c.set(1, 1, hex(PAL.c));
-    c.set(1, h - 2, hex(PAL.b));
-    c.set(2, h - 2, hex(PAL.b));
-    c.set(3, h - 2, hex(PAL.a));
-  } else {
-    c.rect(1, 1, 1, h - 2, hex('#3a4272'));
-    c.rect(2, 1, 1, h - 2, hex('#0d1022'));
-  }
-  recut(c, 1);
-  return { name: active ? 'tab_active' : 'tab', canvas: c, slice: [3, 3, 3, 6] };
-}
-
-// ------------------------------------------------------------------- cards
-
-const RARITY: Record<string, { dark: string; mid: string; light: string; glow: string }> = {
-  common: { dark: '#4a5060', mid: '#9aa3b2', light: '#d5dbe6', glow: '#3a4058' },
-  rare: { dark: '#1f4f9e', mid: '#4f9dff', light: '#b8e4ff', glow: '#1f4f9e' },
-  epic: { dark: '#5a2ea0', mid: '#b266ff', light: '#e0c2ff', glow: '#5a2ea0' },
-  legendary: { dark: '#a06a10', mid: '#ffc640', light: '#fff0b0', glow: '#a06a10' },
+const RARITY: Record<string, { deep: string; mid: string; hi: string }> = {
+  common: { deep: '#232836', mid: '#8a94a8', hi: '#c9d0dc' },
+  rare: { deep: '#0f3158', mid: '#4aa8ff', hi: '#c4e3ff' },
+  epic: { deep: '#33205f', mid: '#b377ff', hi: '#e6d4ff' },
+  legendary: { deep: '#5c400f', mid: '#ffc857', hi: '#fff1c2' },
 };
 
+/**
+ * A slab lit along the top in the rarity colour, corners cut top-left and bottom-right.
+ * Epic also lights the bottom-right cut; legendary lights the whole left edge too.
+ */
 function card(rarity: string): FrameDef {
   const r = RARITY[rarity];
   const w = 26;
   const h = 26;
-  const chamfer = 2;
-  const deep = hex('#10132a');
-  const c = ringFrame({
-    w,
-    h,
-    chamfer,
-    rings: [
-      PAL.K,
-      { tl: r.light, br: r.mid, mid: r.mid },
-      { tl: r.mid, br: r.dark, mid: r.dark },
-      PAL.K,
-      { tl: '#070812', br: mixHex(r.glow, '#10132a', 0.35), mid: '#0c0f20' },
-    ],
-    // a faint rarity glow rising from the bottom inner edge
-    fill: (_x, y) => {
-      const fromBottom = h - 1 - y;
-      if (fromBottom === 5) return mix(deep, hex(r.glow), 0.4);
-      if (fromBottom === 6) return mix(deep, hex(r.glow), 0.18);
-      return deep;
-    },
-  });
-  if (rarity === 'legendary') {
-    const s = 5;
-    for (const [x, y] of [
-      [1, 1],
-      [w - 1 - s, 1],
-      [1, h - 1 - s],
-      [w - 1 - s, h - 1 - s],
-    ])
-      stud(c, x, y, s, ['#a06a10', '#ffc640', '#fff0b0'], ['#ff6b3d', '#ff6b3d']);
-    recut(c, chamfer);
-  } else if (rarity === 'epic') {
-    // a single bright pip at each corner
-    for (const [x, y] of [
-      [3, 3],
-      [w - 4, 3],
-      [3, h - 4],
-      [w - 4, h - 4],
-    ]) {
-      c.set(x, y, hex(r.light));
+  const cut = 4;
+  const c = new Canvas(w, h);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const d = cutDistance(x, y, w, h, cut);
+      if (d < 0) continue;
+      const dTL = x + y - cut;
+      let col = d === 0 ? P.line : P.slab2;
+      if (y <= 1 || (dTL <= 1 && y <= cut + 1)) col = r.mid;
+      else if (y === 2 || (dTL === 2 && y <= cut + 2)) col = r.deep;
+      c.set(x, y, hex(col));
+    }
+  c.set(w - 1, 0, hex(r.hi));
+  c.set(w - 1, 1, hex(r.hi));
+  if (rarity === 'epic' || rarity === 'legendary') {
+    for (let i = 0; i <= cut; i++) c.set(w - 1 - i, h - 1 - cut + i, hex(r.mid));
+    for (let i = 1; i <= 4; i++) {
+      c.set(w - 1 - cut - i, h - 1, hex(i > 2 ? r.deep : r.mid));
+      c.set(w - 1, h - 1 - cut - i, hex(i > 2 ? r.deep : r.mid));
     }
   }
-  return { name: `card_${rarity}`, canvas: c, slice: 8 };
+  if (rarity === 'legendary') {
+    vline(c, 0, cut, h - 1, r.mid);
+    vline(c, 1, cut + 1, h - 2, r.deep);
+    c.set(0, h - 1, hex(r.hi));
+    hline(c, 1, 4, h - 1, r.mid);
+    hline(c, 5, 7, h - 1, r.deep);
+  }
+  return frame(`card_${rarity}`, c, 8);
 }
 
-function mixHex(a: string, b: string, t: number) {
-  const m = mix(hex(a), hex(b), t);
-  return '#' + [m[0], m[1], m[2]].map((v) => v.toString(16).padStart(2, '0')).join('');
-}
-
-// ------------------------------------------------------------------ banner
+// ------------------------------------------------------------------- banner
 
 /**
- * Stage-title plaque with pointed ends. Fixed height (22px source); only the
- * middle stretches horizontally: slice [0, 17, 0, 17].
+ * Title strip: no plaque. A dark backing that fades out at both ends and a
+ * cyan underline finished with a small diamond.
  */
 function banner(): FrameDef {
   const w = 50;
   const h = 22;
-  const chamfer = 10;
-  const c = ringFrame({
-    w,
-    h,
-    chamfer,
-    rings: [
-      PAL.K,
-      { tl: PAL.e, br: PAL.a, mid: PAL.c },
-      { tl: PAL.c, br: PAL.b, mid: PAL.b },
-      { tl: PAL.a, br: PAL.A, mid: PAL.a },
-      PAL.K,
-      { tl: '#0d1022', br: PAL.m, mid: PAL.n },
-    ],
-    fill: PAL.n,
-  });
-  const gem = ['..KK..', '.KizK.', 'KiWzzK', 'KzzzZK', '.KzZK.', '..KK..'];
-  c.stamp(gem, PAL, 9, 8);
-  c.stamp(gem, PAL, w - 15, 8);
-  return { name: 'banner', canvas: c, slice: [0, 17, 0, 17] };
+  const c = new Canvas(w, h);
+  const fade = (x: number) => {
+    const e = Math.min(x, w - 1 - x);
+    return e < 3 ? 0 : e < 6 ? 34 : e < 9 ? 68 : e < 12 ? 104 : e < 15 ? 136 : 164;
+  };
+  for (let x = 0; x < w; x++) vline(c, x, 1, 17, P.void, fade(x));
+  for (let x = 6; x < w - 6; x++) {
+    const e = Math.min(x, w - 1 - x);
+    c.set(x, 19, hex(e < 11 ? P.cyDim : P.cy));
+    if (e >= 11) c.set(x, 20, hex(P.cyDeep));
+  }
+  for (const cx of [3, w - 4]) {
+    c.set(cx, 18, hex(P.cy));
+    c.set(cx - 1, 19, hex(P.cy));
+    c.set(cx, 19, hex(P.cyHi));
+    c.set(cx + 1, 19, hex(P.cy));
+    c.set(cx, 20, hex(P.cy));
+  }
+  return frame('banner', c, [0, 17, 0, 17]);
 }
 
 export function buildFrames(): FrameDef[] {
   return [
     panel(),
     panelPlain(),
+    hud(),
     inset(),
+    chip(),
+    well(),
     ...buttons(),
     tab(false),
     tab(true),
@@ -384,10 +334,13 @@ export function buildFrames(): FrameDef[] {
     bar(),
     tooltip(),
     banner(),
+    topbar(),
+    rail(),
+    tray(),
   ];
 }
 
-/** Stretch a 9-slice frame to a target size (edges and centre stretched, like border-image). */
+/** Stretch a frame to w x h the way CSS border-image does (for review sheets). */
 export function nineSlice(f: FrameDef, w: number, h: number): Canvas {
   const [t, r, b, l] = typeof f.slice === 'number' ? [f.slice, f.slice, f.slice, f.slice] : f.slice;
   const src = f.canvas;
@@ -396,7 +349,8 @@ export function nineSlice(f: FrameDef, w: number, h: number): Canvas {
     if (v < a) return v;
     if (v >= size - z) return srcSize - (size - v);
     const inner = srcSize - a - z;
-    return a + Math.min(inner - 1, Math.floor(((v - a) / Math.max(1, size - a - z)) * inner));
+    const span = Math.max(1, size - a - z);
+    return a + Math.min(inner - 1, Math.floor(((v - a) / span) * inner));
   };
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) out.set(x, y, src.get(mapAxis(x, w, src.w, l, r), mapAxis(y, h, src.h, t, b)));

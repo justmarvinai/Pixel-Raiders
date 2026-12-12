@@ -17,6 +17,7 @@ import { TitleScreen } from './TitleScreen';
 import { TooltipLayer, hideTip } from './tooltip';
 import { TopBar } from './TopBar';
 import { closeModal, closeWindow, live, openModal, useUi } from './uiStore';
+import { InventoryWindow } from './gear/InventoryWindow';
 import { HeroesWindow } from './heroes/HeroesWindow';
 import { IntroScreen } from './intro/IntroScreen';
 import { startIntro } from './intro/introStore';
@@ -49,9 +50,14 @@ function useSoundscape() {
     } else {
       const training = mode === 'training';
       audio.music(summoning ? MUSIC.summon : training ? MUSIC.camp : bossWave ? MUSIC.boss : MUSIC.battle);
-      audio.ambience(training ? TRAINING_AMBIENCE : stageAt(stage).def.ambience);
+      audio.ambience(summoning ? null : training ? TRAINING_AMBIENCE : stageAt(stage).def.ambience);
     }
   }, [screen, stage, mode, bossWave, summoning]);
+
+  // The battle keeps running behind the Summon screen, but out of earshot.
+  useEffect(() => {
+    audio.battleQuiet = summoning;
+  }, [summoning]);
 }
 
 function useHotkeys() {
@@ -149,6 +155,7 @@ function GameScreen() {
       <HeroBar />
       {win === 'heroes' && <HeroesWindow />}
       {win === 'summon' && <SummonScreen />}
+      {win === 'inventory' && <InventoryWindow />}
       {modal?.kind === 'settings' && <SettingsPanel />}
       {modal?.kind === 'tools' && <ToolsPanel />}
       {modal?.kind === 'locked' && <LockedPanel feature={modal.feature} />}

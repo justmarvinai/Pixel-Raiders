@@ -1,15 +1,15 @@
 import { Application, Container, Graphics, Rectangle, Sprite } from 'pixi.js';
-import { audio } from '@/audio/audio';
-import { FX, SFX } from '@/data/fx';
+import { audio, type UiSound } from '@/audio/audio';
+import { FX, GEAR_SFX, SFX } from '@/data/fx';
 import { STATUSES } from '@/data/statuses';
-import type { SkillDef, SkillFx, StatusId } from '@/data/types';
+import type { Rarity, SkillDef, SkillFx, StatusId } from '@/data/types';
 import type { BattleEvent, UnitSpec } from '@/engine/battle';
 import { fmt } from '@/game/format';
 import type { LevelUp, SceneApi, WaveIntro } from '@/game/types';
 import { backdropMeta, loadCore, loadUnit, miscTexture, stripFrames } from './assets';
 import { Backdrop } from './backdrop';
 import { Clock, ease, lerp } from './clock';
-import { ART, BOSS_SLOTS, COLORS, ENEMY_SLOTS, FLOAT, GOLD_TARGET, HERO_SLOTS, TIME, VIEW } from './config';
+import { ART, BOSS_SLOTS, COLORS, ENEMY_SLOTS, FLOAT, GEAR_BEAM, GOLD_TARGET, HERO_SLOTS, RARITY_COLORS, TIME, VIEW } from './config';
 import { FxPlayer, type FxHandle } from './fx';
 import { loadFonts, textSprite, type TextStyle } from './pixelText';
 import { UnitView, facingOf } from './unitView';
@@ -154,7 +154,7 @@ export class BattleScene implements SceneApi {
     const v = uid ? this.views.get(uid) : undefined;
     if (v?.alive) {
       this.markFx = this.fx.spawn(FX.mark, this.fxLayer, v.chest.x, v.chest.y, { loop: true });
-      audio.ui('mark');
+      this.ui('mark');
     }
   }
 
@@ -267,8 +267,9 @@ export class BattleScene implements SceneApi {
     await this.clock.wait(TIME.turnGap);
   }
 
-  async victory(info: { heroXp: number; levelUps: LevelUp[]; boss: boolean }): Promise<void> {
+  async victory(info: { heroXp: number; levelUps: LevelUp[]; boss: boolean; gear?: Rarity[] }): Promise<void> {
     const heroes = [...this.views.values()].filter((v) => v.spec.side === 'hero' && v.alive);
+    if (info.gear?.length) this.gearBeams(info.gear);
     heroes.forEach((v, i) => {
       void this.clock.wait(i * 45).then(() => v.hop(20, 240));
     });
@@ -278,7 +279,7 @@ export class BattleScene implements SceneApi {
       this.floatText(`+${fmt(info.heroXp)} XP`, cx, top - 40, { fill: COLORS.xp }, 3, 1000);
     }
     if (info.boss) {
-      audio.ui('victory');
+      this.ui('victory');
       this.flash(0.5, 500);
       void this.banner('Victory', { fill: 0xffd24a }, 1300, VIEW.h * 0.36, 4);
       await this.clock.wait(1100);
@@ -292,14 +293,14 @@ export class BattleScene implements SceneApi {
       this.floatText(`Lv ${up.level}`, v.x, v.head.y + 6, { fill: 0xffffff }, 3, 1100);
     }
     if (info.levelUps.length) {
-      audio.ui('levelUp');
+      this.ui('levelUp');
       await this.clock.wait(520);
     }
     await this.clock.wait(TIME.victory);
   }
 
   async defeat(): Promise<void> {
-    audio.ui('defeat');
+    this.ui('defeat');
     void this.clock.tween(300, (t) => {
       this.dim.alpha = 0.6 * t;
     });
@@ -386,7 +387,7 @@ export class BattleScene implements SceneApi {
         for (const id of [sk.fx.cast, sk.fx.projectile, sk.fx.impact, sk.fx.area, sk.fx.ally]) if (id) ids.add(id);
         for (const id of [sk.fx.sfxCast, sk.fx.sfxHit]) if (id) sounds.add(id);
       }
-      for (const t of u.passive?.triggers ?? []) if (t.fx) ids.add(t.fx);
+      for (const p of u.passives ?? []) for (const t of p.triggers ?? []) if (t.fx) ids.add(t.fx);
     }
     const particles = backdropMeta(intro.backdrop)?.particles;
     if (particles) ids.add(particles);
@@ -408,7 +409,7 @@ export class BattleScene implements SceneApi {
 
   private async bossIntro(boss: UnitView | undefined, intro: WaveIntro) {
     if (!boss) return;
-    audio.ui('boss');
+    this.ui('boss');
     this.sfx(SFX.bossIntro, { volume: 0.8 });
     void this.clock.tween(250, (t) => {
       this.dim.alpha = 0.45 * t;
@@ -431,7 +432,11 @@ export class BattleScene implements SceneApi {
   }
 
   private sfx(family: string | undefined, opts?: { volume?: number; rate?: number; throttleMs?: number }) {
-    if (family && !this.clock.skipping) audio.sfx(family, opts);
+    if (family && !this.clock.skipping && !audio.battleQuiet) audio.sfx(family, opts);
+  }
+
+  private ui(name: UiSound, volume?: number) {
+    if (!audio.battleQuiet) audio.ui(name, volume);
   }
 
   /** Events that are not part of an action: turn start, status ticks, skips. */
@@ -810,7 +815,7 @@ export class BattleScene implements SceneApi {
     });
     actor.flashColor(0xffffff, 0.8, 300);
     void this.punch(0.025, TIME.cutIn + 200);
-    audio.ui('open', 0.6);
+    this.ui('open', 0.6);
     void this.banner(skill.name, { fill: 0xfff0b0 }, TIME.cutIn + 420, 236, 3, actor.spec.name, actor.dir);
     await this.clock.wait(TIME.cutIn * 0.6);
   }
@@ -886,9 +891,46 @@ export class BattleScene implements SceneApi {
         await this.clock.tween(rand(320, 420), (t) => coin.position.set(lerp(sx, GOLD_TARGET[0], t), lerp(sy, GOLD_TARGET[1], t)), ease.inCubic);
         off();
         coin.destroy();
-        if (i === 0) audio.ui('coin', 0.7);
+        if (i === 0) this.ui('coin', 0.7);
       })();
     }
+  }
+
+  /** Pillars of light in the rarity colours where the enemies fell: gear dropped. */
+  private gearBeams(rarities: Rarity[]) {
+    if (this.clock.skipping) return;
+    const order: Rarity[] = ['common', 'rare', 'epic', 'legendary'];
+    const best = rarities.reduce((a, b) => (order.indexOf(b) > order.indexOf(a) ? b : a));
+    this.sfx(GEAR_SFX.drop[best], { volume: 0.8 });
+    if (best === 'legendary') this.ui('victory', 0.6);
+    const spots = ENEMY_SLOTS[Math.min(4, rarities.length)] ?? ENEMY_SLOTS[1];
+    const p = this.snap(ART.ui);
+    rarities.forEach((rarity, i) => {
+      const [x, y] = spots[i % spots.length];
+      const color = RARITY_COLORS[rarity];
+      const g = new Graphics();
+      this.fxLayer.addChild(g);
+      void (async () => {
+        await this.clock.wait(i * GEAR_BEAM.stagger);
+        await this.clock.tween(GEAR_BEAM.ms, (t) => {
+          const grow = Math.min(1, t / 0.2);
+          const fade = t < 0.55 ? 1 : 1 - (t - 0.55) / 0.45;
+          const h = Math.round((GEAR_BEAM.height * grow) / p) * p;
+          const w = GEAR_BEAM.width * p;
+          g.clear();
+          g.rect(x - w / 2, y - h, w, h).fill({ color, alpha: 0.3 * fade });
+          g.rect(x - w / 4, y - h, w / 2, h).fill({ color, alpha: 0.6 * fade });
+          g.rect(x - p, y - h, p * 2, h).fill({ color: 0xffffff, alpha: 0.8 * fade });
+          g.ellipse(x, y, w, w / 4).fill({ color, alpha: 0.5 * fade });
+          for (let k = 0; k < 6; k++) {
+            const rise = ((t * 1.6 + k / 6) % 1) * GEAR_BEAM.height * grow;
+            const sx = x + ((k * 7) % 5 - 2) * p * 2;
+            g.rect(Math.round(sx / p) * p, Math.round((y - rise) / p) * p, p * 2, p * 2).fill({ color: k % 2 ? 0xffffff : color, alpha: fade });
+          }
+        });
+        g.destroy();
+      })();
+    });
   }
 
   /** A band across the field with a title, used for signature skills, bosses and results. */

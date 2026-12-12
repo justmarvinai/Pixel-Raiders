@@ -31,7 +31,10 @@ export default function ui() {
   frameSheet('frames.png', frames, {
     panel: [[200, 134], [90, 60]],
     panel_plain: [[120, 80], [60, 30]],
+    hud: [[120, 40]],
     inset: [[100, 60], [40, 20]],
+    chip: [[80, 20]],
+    well: [[60, 40]],
     button: [[80, 22], [40, 20]],
     button_hover: [[80, 22]],
     button_down: [[80, 22]],
@@ -51,6 +54,9 @@ export default function ui() {
     bar: [[100, 8], [60, 6]],
     tooltip: [[90, 40]],
     banner: [[150, 22], [90, 22]],
+    topbar: [[200, 22]],
+    rail: [[60, 120]],
+    tray: [[200, 60]],
   });
 
   // ---- icons

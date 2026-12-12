@@ -10,7 +10,8 @@ import { fmt } from '@/game/format';
 import { useGame } from '@/game/store';
 import { AffinityIcon, AffinityTip, ChampionSprite, Icon } from '../kit';
 import { Tip } from '../tooltip';
-import { StarRow } from './parts';
+import { useWornBy } from '../gear/parts';
+import { Chip, SortSelect, StarRow, toggle } from './parts';
 import { RARITY_INFO, RARITY_ORDER, ROLE_INFO, ROLE_ORDER, SORTS, type SortKey } from './text';
 
 /** A champion nobody owns yet is judged as a fresh copy. */
@@ -22,73 +23,7 @@ export function shardsFor(rarity: Rarity): string {
   return list.length ? list.join(', ') : 'no shard yet';
 }
 
-function toggle<T>(set: Set<T>, v: T): Set<T> {
-  const next = new Set(set);
-  if (next.has(v)) next.delete(v);
-  else next.add(v);
-  return next;
-}
-
-function Chip({ on, onClick, tip, children }: { on: boolean; onClick: () => void; tip: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <Tip tip={tip}>
-      <button
-        type="button"
-        className={`icon-btn hz-chip ${on ? 'is-on' : ''}`}
-        onMouseEnter={() => audio.ui('hover')}
-        onClick={() => {
-          audio.ui('tick');
-          onClick();
-        }}
-      >
-        {children}
-      </button>
-    </Tip>
-  );
-}
-
-function SortSelect({ value, onChange }: { value: SortKey; onChange: (v: SortKey) => void }) {
-  const [open, setOpen] = useState(false);
-  const current = SORTS.find((s) => s.id === value) ?? SORTS[0];
-  return (
-    <div className="hz-sort" onMouseLeave={() => setOpen(false)}>
-      <button
-        type="button"
-        className={`icon-btn hz-sort-btn ${open ? 'is-on' : ''}`}
-        onMouseEnter={() => audio.ui('hover')}
-        onClick={() => {
-          audio.ui('click');
-          setOpen(!open);
-        }}
-      >
-        <span className="dim">Sort</span>
-        <span>{current.name}</span>
-        <Icon name={open ? 'arrow_up' : 'arrow_down'} scale={2} />
-      </button>
-      {open && (
-        <div className="hz-sort-list f-tooltip">
-          {SORTS.map((s) => (
-            <button
-              type="button"
-              key={s.id}
-              className={`hz-sort-item ${s.id === value ? 'is-on' : ''}`}
-              onMouseEnter={() => audio.ui('hover')}
-              onClick={() => {
-                audio.ui('click');
-                onChange(s.id);
-                setOpen(false);
-              }}
-            >
-              {s.name}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function Card({ def, p, slot, selected, onSelect }: { def: ChampionDef; p: ChampionProgress | undefined; slot: number; selected: boolean; onSelect: () => void }) {
+function Card({ def, p, slot, selected, onSelect, power }: { def: ChampionDef; p: ChampionProgress | undefined; slot: number; selected: boolean; onSelect: () => void; power: number }) {
   const owned = !!p;
   return (
     <Tip
@@ -100,7 +35,7 @@ function Card({ def, p, slot, selected, onSelect }: { def: ChampionDef; p: Champ
               {def.title} · {RARITY_INFO[def.rarity].name} {ROLE_INFO[def.role].name}
             </p>
             <p>
-              <Icon name="power" scale={2} /> {fmt(championPower(def, p))} power{slot >= 0 ? ` · squad slot ${slot + 1}` : ''}
+              <Icon name="power" scale={2} /> {fmt(power)} power{slot >= 0 ? ` · squad slot ${slot + 1}` : ''}
             </p>
           </>
         ) : (
@@ -147,6 +82,7 @@ function Card({ def, p, slot, selected, onSelect }: { def: ChampionDef; p: Champ
 export function Collection({ selected, onSelect }: { selected: string; onSelect: (id: string) => void }) {
   const heroes = useGame((s) => s.heroes);
   const team = useGame((s) => s.team);
+  const worn = useWornBy();
   const [rarities, setRarities] = useState<Set<Rarity>>(new Set());
   const [affinities, setAffinities] = useState<Set<Affinity>>(new Set());
   const [roles, setRoles] = useState<Set<Role>>(new Set());
@@ -156,7 +92,7 @@ export function Collection({ selected, onSelect }: { selected: string; onSelect:
 
   const list = useMemo(() => {
     const rank = (r: Rarity) => RARITY_ORDER.indexOf(r);
-    const power = (c: ChampionDef) => championPower(c, heroes[c.id] ?? freshProgress(c));
+    const power = (c: ChampionDef) => championPower(c, heroes[c.id] ?? freshProgress(c), worn[c.id]);
     const by: Record<SortKey, (a: ChampionDef, b: ChampionDef) => number> = {
       power: (a, b) => power(b) - power(a),
       level: (a, b) => (heroes[b.id]?.level ?? 0) - (heroes[a.id]?.level ?? 0) || power(b) - power(a),
@@ -166,7 +102,7 @@ export function Collection({ selected, onSelect }: { selected: string; onSelect:
     return CHAMPIONS.filter((c) => (rarities.size === 0 || rarities.has(c.rarity)) && (affinities.size === 0 || affinities.has(c.affinity)) && (roles.size === 0 || roles.has(c.role))).sort(
       (a, b) => Number(!!heroes[b.id]) - Number(!!heroes[a.id]) || (heroes[a.id] ? by[sort](a, b) : rank(a.rarity) - rank(b.rarity) || a.name.localeCompare(b.name)),
     );
-  }, [heroes, rarities, affinities, roles, sort]);
+  }, [heroes, worn, rarities, affinities, roles, sort]);
 
   return (
     <div className="hz-collection">
@@ -239,12 +175,12 @@ export function Collection({ selected, onSelect }: { selected: string; onSelect:
             </Chip>
           ))}
         </div>
-        <SortSelect value={sort} onChange={setSort} />
+        <SortSelect value={sort} options={SORTS} onChange={setSort} />
       </div>
       <div className="hz-grid-wrap">
         <div className="hz-grid" data-tut="heroes-grid">
           {list.map((c) => (
-            <Card key={c.id} def={c} p={heroes[c.id]} slot={team.indexOf(c.id)} selected={selected === c.id} onSelect={() => onSelect(c.id)} />
+            <Card key={c.id} def={c} p={heroes[c.id]} slot={team.indexOf(c.id)} selected={selected === c.id} onSelect={() => onSelect(c.id)} power={heroes[c.id] ? championPower(c, heroes[c.id], worn[c.id]) : 0} />
           ))}
           {list.length === 0 && <div className="hz-empty">No champion matches these filters.</div>}
         </div>

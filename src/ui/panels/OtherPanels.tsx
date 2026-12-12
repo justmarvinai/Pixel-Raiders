@@ -1,23 +1,27 @@
 import { CHAMPION_BY_ID } from '@/data/champions';
-import { FEATURES } from '@/data/features';
+import { FEATURES, featureLock } from '@/data/features';
 import { fmt, fmtDuration, pct } from '@/game/format';
 import { useGame } from '@/game/store';
 import { Button, Icon } from '../kit';
+import { lockText } from '../SideMenu';
 import { closeModal } from '../uiStore';
 import { Modal } from './Modal';
 
 export function LockedPanel({ feature }: { feature: string }) {
+  const level = useGame((s) => s.player.level);
   const f = FEATURES.find((x) => x.id === feature);
   if (!f) return null;
+  const lock = featureLock(f.id, level);
   return (
     <Modal title={f.name} width={760}>
       <div className="locked">
         <Icon name={f.icon} scale={5} />
         <div>
           <p>{f.desc}</p>
-          <p className="gold-text">
-            <Icon name="lock" scale={2} /> Arrives with Milestone {f.milestone}.
+          <p className="accent-text">
+            <Icon name="lock" scale={2} /> {lock ? lockText(lock) : 'Open now: pick it in the side menu.'}
           </p>
+          {lock && 'level' in lock && <p className="dim">The Commander levels up from the experience every cleared wave brings. You are level {level}.</p>}
         </div>
       </div>
       <div className="modal-actions">
@@ -35,7 +39,7 @@ export function AwayPanel() {
   return (
     <Modal title="While you were away" width={820} onClose={dismiss}>
       <p>
-        You were gone for <b className="gold-text">{fmtDuration(away.seconds)}</b>. The camp kept a little of the march going: <b>{pct(away.rate)}</b> of what the squad earns in battle
+        You were gone for <b className="accent-text">{fmtDuration(away.seconds)}</b>. The camp kept a little of the march going: <b>{pct(away.rate)}</b> of what the squad earns in battle
         {away.capped ? `, for the first ${fmtDuration(away.capSeconds)}` : ''}.
       </p>
       <div className="away-rewards">

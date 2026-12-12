@@ -6,6 +6,7 @@ import './ui/styles/base.css';
 import './ui/styles/game.css';
 import './ui/styles/title.css';
 import './ui/styles/heroes.css';
+import './ui/styles/gear.css';
 import './ui/styles/summon.css';
 import './ui/styles/intro.css';
 import './ui/styles/tutorial.css';

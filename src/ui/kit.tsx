@@ -186,10 +186,10 @@ export function Cost({ cost, have, scale = 2, sign = '' }: { cost: Drops; have?:
   );
 }
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { kind?: 'gold' | 'blue' | 'red'; small?: boolean; silent?: boolean };
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { kind?: 'ember' | 'blue' | 'red'; small?: boolean; silent?: boolean };
 
-export function Button({ kind = 'gold', small, silent, className = '', onClick, onMouseEnter, children, ...rest }: ButtonProps) {
-  const frame = kind === 'gold' ? 'button' : `button_${kind}`;
+export function Button({ kind = 'ember', small, silent, className = '', onClick, onMouseEnter, children, ...rest }: ButtonProps) {
+  const frame = kind === 'ember' ? 'button' : `button_${kind}`;
   return (
     <button
       type="button"
@@ -218,7 +218,7 @@ export function Panel({ kind = 'panel', className = '', style, children }: { kin
 }
 
 /** A flat pixel progress bar. `value` is 0..1. */
-export function Bar({ value, color, back = '#0b0d1a', height = 18, children, className = '', trail }: { value: number; color: string; back?: string; height?: number; children?: ReactNode; className?: string; trail?: number }) {
+export function Bar({ value, color, back = 'var(--ink)', height = 18, children, className = '', trail }: { value: number; color: string; back?: string; height?: number; children?: ReactNode; className?: string; trail?: number }) {
   const pct = `${Math.max(0, Math.min(1, value)) * 100}%`;
   return (
     <div className={`bar ${className}`} style={{ height, background: back }}>

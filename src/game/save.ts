@@ -1,14 +1,23 @@
 import { BALANCE } from '@/data/balance';
 import { CHAMPION_BY_ID, currentChampionId } from '@/data/champions';
 import { CURRENCIES, type CurrencyId } from '@/data/currencies';
+import { featureOpen } from '@/data/features';
+import { GEAR, GEAR_SETS, GEAR_STATS, MAIN_STATS, SUB_STATS } from '@/data/gear';
 import { DEFAULT_COMMANDER_NAME } from '@/data/starter';
 import { SHARD_ORDER } from '@/data/summon';
-import { freshHero } from '@/engine/account';
+import type { GearSlot, GearStat, Rarity } from '@/data/types';
+import { backfillGear, freshHero } from '@/engine/account';
+import type { GearItem, GearSub } from '@/engine/gear';
+import { Rng, hashSeed } from '@/engine/rng';
 import type { ChampionProgress } from '@/engine/stats';
 import type { SaveData } from './types';
 
-/** Version 2: champions are collected (Milestone 2). Version 1 was the Milestone 1 test build with every legendary unlocked. */
-export const SAVE_VERSION = 2;
+/**
+ * Version 4: gear (Milestone 3).
+ * Version 3: the first champion art replaced placeholders (Milestone 3; see RENAMED_CHAMPIONS).
+ * Version 2: champions are collected (Milestone 2). Version 1 was the Milestone 1 test build with every legendary unlocked.
+ */
+export const SAVE_VERSION = 4;
 const KEY = 'pixel-raiders/save';
 
 /** Where the save lives. The Electron build swaps this for a file on disk. */
@@ -58,6 +67,9 @@ export function newSave(now: number): SaveData {
     currencies: Object.fromEntries(Object.keys(CURRENCIES).map((id) => [id, 0])) as Record<CurrencyId, number>,
     pity: Object.fromEntries(SHARD_ORDER.map((id) => [id, 0])) as SaveData['pity'],
     heroes: {},
+    gear: [],
+    gearSeq: 0,
+    autoSell: 0,
     team: [],
     run: { stage: 1, wave: 1, mode: 'push', trainingRound: 0, powerAtDefeat: 0, retryGain: BALANCE.training.retryGain.min, autoRetry: true, bestStage: 1, bestWave: 1 },
     settings: { speed: 1, music: 0.5, sfx: 0.7, ambience: 0.5, muted: false, screenShake: true, damageNumbers: true },
@@ -93,25 +105,79 @@ export function migrate(raw: unknown, now: number): SaveData {
   // The Milestone 1 test build handed out every legendary; those saves start over but keep their settings.
   if (typeof raw.v !== 'number' || raw.v < 2) return { ...base, settings: withDefaults(base.settings, raw.settings) };
 
+  const savedVersion = raw.v;
   const save = withDefaults(base, raw);
   save.v = SAVE_VERSION;
 
   // Renamed champions (a placeholder that got its own art) carry over; removed ones disappear.
+  const renamed = (id: string) => currentChampionId(id, savedVersion);
   const heroes: Record<string, ChampionProgress> = {};
   for (const [old, p] of Object.entries(save.heroes)) {
-    const id = currentChampionId(old);
+    const id = renamed(old);
     if (CHAMPION_BY_ID[id] && !heroes[id]) heroes[id] = withDefaults(freshHero(id), p);
   }
   save.heroes = heroes;
 
-  const team = (Array.isArray(save.team) ? save.team : []).filter((id): id is string => typeof id === 'string').map(currentChampionId);
+  const team = (Array.isArray(save.team) ? save.team : []).filter((id): id is string => typeof id === 'string').map(renamed);
   save.team = [...new Set(team.filter((id) => heroes[id]))].slice(0, BALANCE.team.max);
   if (save.team.length === 0) save.team = Object.keys(heroes).slice(0, 1);
   // A started game needs at least one champion; anything else goes back to the intro.
   if (save.team.length === 0) save.flags.started = false;
   save.flags.tips = save.flags.tips.filter((t) => typeof t === 'string');
   save.settings.speed = Math.max(1, Math.min(save.settings.speed, maxSpeed(save)));
+
+  save.gear = cleanGear(save.gear, renamed, heroes);
+  save.gearSeq = Math.max(Math.floor(Number(save.gearSeq)) || 0, ...save.gear.map((g) => g.id));
+  save.autoSell = Math.max(0, Math.min(3, Math.floor(Number(save.autoSell)) || 0));
+  // The enemy curve counts on gear: a save from before gear gets what its cleared waves would have dropped.
+  if (savedVersion < 4 && save.flags.started && featureOpen('inventory', save.player.level))
+    backfillGear(save, save.run.bestStage, save.run.bestWave, new Rng(hashSeed('gear', save.createdAt, 'backfill')));
   return save;
+}
+
+const RARITIES: Rarity[] = ['common', 'rare', 'epic', 'legendary'];
+const int = (x: unknown, min: number, max: number, fallback = min) => (typeof x === 'number' && Number.isFinite(x) ? Math.max(min, Math.min(max, Math.round(x))) : fallback);
+
+/** Keep the items that make sense; worn items follow renamed champions and go back to the bag if their owner is gone. */
+function cleanGear(raw: unknown, renamed: (id: string) => string, heroes: Record<string, ChampionProgress>): GearItem[] {
+  if (!Array.isArray(raw)) return [];
+  const out: GearItem[] = [];
+  const ids = new Set<number>();
+  const worn = new Set<string>();
+  for (const x of raw) {
+    if (!isObj(x)) continue;
+    const id = int(x.id, 1, Number.MAX_SAFE_INTEGER, 0);
+    const slot = x.slot as GearSlot;
+    const main = x.main as GearStat;
+    if (!id || ids.has(id) || !(slot in MAIN_STATS) || !(String(x.set) in GEAR_SETS) || !RARITIES.includes(x.rarity as Rarity) || !MAIN_STATS[slot].includes(main)) continue;
+    const subs: GearSub[] = (Array.isArray(x.subs) ? x.subs : [])
+      .filter((sub): sub is Json => isObj(sub) && SUB_STATS.includes(sub.stat as GearStat) && sub.stat !== main && Array.isArray(sub.rolls))
+      .map((sub) => ({ stat: sub.stat as GearStat, rolls: (sub.rolls as unknown[]).map((r) => int(r, GEAR.rollQuality[0], GEAR.rollQuality[1], 100)).slice(0, 1 + GEAR.subLevels.length) }))
+      .filter((sub, i, all) => sub.rolls.length > 0 && all.findIndex((o) => o.stat === sub.stat) === i && GEAR_STATS[sub.stat].sub != null)
+      .slice(0, GEAR.maxSubs);
+    const item: GearItem = {
+      id,
+      slot,
+      set: x.set as GearItem['set'],
+      rarity: x.rarity as Rarity,
+      stars: int(x.stars, 1, GEAR.maxStars),
+      level: int(x.level, 0, GEAR.maxLevel),
+      awaken: int(x.awaken, 0, GEAR.maxAwaken),
+      main,
+      subs,
+      fails: int(x.fails, 0, 99),
+    };
+    const owner = typeof x.owner === 'string' ? renamed(x.owner) : undefined;
+    if (owner && heroes[owner] && !worn.has(`${owner}:${slot}`)) {
+      item.owner = owner;
+      worn.add(`${owner}:${slot}`);
+    }
+    if (x.locked === true) item.locked = true;
+    if (x.fresh === true) item.fresh = true;
+    ids.add(id);
+    out.push(item);
+  }
+  return out;
 }
 
 export function loadSave(now: number): SaveData | null {

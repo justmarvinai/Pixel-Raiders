@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CHAMPION_BY_ID, CHAMPIONS } from '@/data/champions';
 import { BASE_STARS } from '@/data/balance';
 import { STATUSES } from '@/data/statuses';
-import type { Affinity, SkillDef, Stats } from '@/data/types';
+import type { Affinity, PassiveDef, SkillDef, Stats } from '@/data/types';
 import { Battle, type BattleEvent, type UnitSpec } from './battle';
 import { buildTraining, buildWave, heroSpec } from './waves';
 import { addHeroXp, advance } from './progression';
@@ -214,5 +214,77 @@ describe('progression', () => {
     const dmg = (s: SkillDef) => s.effects.flatMap((e) => (e.type === 'damage' ? [e.mult] : []))[0];
     expect(dmg(up)).toBeCloseTo(dmg(base) * 1.2);
     expect(up.cooldown).toBe(base.cooldown - 1);
+  });
+});
+
+describe('passive primitives', () => {
+  const passive = (o: Partial<PassiveDef>): PassiveDef => ({ id: 'p', name: 'P', desc: '', icon: 'gl_star', ...o });
+  const target = () => unit('e', 'enemy', { stats: stats({ hp: 1e7, spd: 1, atk: 1 }) });
+
+  it('a unit can carry several passives, and all of them work', () => {
+    const atk = passive({ id: 'a', aura: { scope: 'self', mods: { atkPct: 0.5 } } });
+    const crit = passive({ id: 'c', aura: { scope: 'self', mods: { critRate: 30 } } });
+    const b = new Battle({ heroes: [unit('h', 'hero', { passives: [atk, crit] })], enemies: [target()], seed: 1 });
+    expect(b.stat(b.unit('h'), 'atk')).toBe(150);
+    expect(b.stat(b.unit('h'), 'critRate')).toBe(30);
+  });
+
+  it('afterAction fires after the own turn with the units it hit', () => {
+    const stun = passive({ triggers: [{ on: 'afterAction', effects: [{ type: 'status', status: 'stun', turns: 1, target: 'hitTargets' }] }] });
+    const b = new Battle({ heroes: [unit('h', 'hero', { passives: [stun], stats: stats({ spd: 300, acc: 9999 }) })], enemies: [target()], seed: 4 });
+    b.start();
+    const events = b.nextTurn();
+    expect(events.some((e) => e.t === 'passive' && e.name === 'P')).toBe(true);
+    expect(b.unit('e').statuses.map((s) => s.id)).toContain('stun');
+  });
+
+  it('an afterAction extra turn gives exactly one more turn', () => {
+    const relentless = passive({ triggers: [{ on: 'afterAction', effects: [{ type: 'extraTurn' }] }] });
+    const b = new Battle({ heroes: [unit('h', 'hero', { passives: [relentless], stats: stats({ spd: 100 }) })], enemies: [unit('e', 'enemy', { stats: stats({ hp: 1e7, spd: 100 }) })], seed: 2 });
+    b.start();
+    const turns: string[] = [];
+    for (let i = 0; i < 12; i++) for (const e of b.nextTurn()) if (e.t === 'turn') turns.push(e.uid);
+    // Every hero turn earns one extra turn, never two in a row.
+    expect(turns.join(',')).not.toContain('h,h,h');
+    expect(turns.filter((t) => t === 'h').length).toBeGreaterThan(turns.filter((t) => t === 'e').length);
+  });
+
+  it('quiet triggers work without a name banner', () => {
+    const regen = passive({ triggers: [{ on: 'turnStart', quiet: true, effects: [{ type: 'heal', pctMaxHp: 0.1, target: 'self' }] }] });
+    const b = new Battle({ heroes: [unit('h', 'hero', { passives: [regen], stats: stats({ spd: 300 }) })], enemies: [unit('e', 'enemy', { stats: stats({ hp: 1e7, spd: 100, atk: 300 }) })], seed: 3 });
+    const events = play(b, 20);
+    expect(events.some((e) => e.t === 'passive')).toBe(false);
+    expect(events.some((e) => e.t === 'heal' && e.target === 'h')).toBe(true);
+  });
+
+  it('lifesteal heals the attacker for a share of the damage', () => {
+    const drink = passive({ aura: { scope: 'self', mods: { lifesteal: 0.5 } } });
+    const b = new Battle({ heroes: [unit('h', 'hero', { passives: [drink], stats: stats({ spd: 300, atk: 400 }) })], enemies: [target()], seed: 6 });
+    b.unit('h').hp = 100;
+    b.start();
+    const events = b.nextTurn();
+    const dealt = events.reduce((sum, e) => sum + (e.t === 'hit' && e.source === 'h' ? e.amount : 0), 0);
+    const healed = events.reduce((sum, e) => sum + (e.t === 'heal' && e.target === 'h' ? e.amount : 0), 0);
+    expect(dealt).toBeGreaterThan(0);
+    expect(healed).toBe(Math.round(dealt * 0.5));
+  });
+
+  it('a counter chance from passives makes the unit hit back', () => {
+    const retaliate = passive({ aura: { scope: 'self', mods: { counter: 1 } } });
+    const b = new Battle({ heroes: [unit('h', 'hero', { passives: [retaliate], stats: stats({ spd: 1, hp: 1e7 }) })], enemies: [unit('e', 'enemy', { stats: stats({ spd: 300, hp: 1e7 }) })], seed: 7 });
+    b.start();
+    const events = b.nextTurn();
+    expect(events.some((e) => e.t === 'actionStart' && e.uid === 'h' && e.counter)).toBe(true);
+  });
+
+  it('a guard cuts damage from enemies carrying the status', () => {
+    const guard = passive({ guard: { status: 'burn', dmgTakenPct: -0.5 } });
+    const dealt = (burning: boolean) => {
+      const b = new Battle({ heroes: [unit('h', 'hero', { passives: [guard], stats: stats({ spd: 1, hp: 1e7 }) })], enemies: [unit('e', 'enemy', { stats: stats({ spd: 300, atk: 500 }) })], seed: 9 });
+      if (burning) b.unit('e').statuses.push({ id: 'burn', turns: 9, stacks: 1, sourceUid: 'h', sourceAtk: 0 });
+      b.start();
+      return b.nextTurn().reduce((sum, e) => sum + (e.t === 'hit' && e.target === 'h' ? e.amount : 0), 0);
+    };
+    expect(dealt(true) / dealt(false)).toBeCloseTo(0.5, 1);
   });
 });

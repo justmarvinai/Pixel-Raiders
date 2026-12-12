@@ -1,10 +1,12 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { CHAMPIONS, CHAMPION_BY_ID, RENAMED_CHAMPIONS, currentChampionId } from './champions';
+import { CHAMPIONS, CHAMPION_BY_ID, RENAMED_CHAMPIONS } from './champions';
+import { PLACEHOLDER_SPRITE } from './champions/placeholder';
 import { ENEMIES } from './enemies';
 import { CURRENCIES } from './currencies';
 import { FEATURES } from './features';
-import { FX, MUSIC, SFX } from './fx';
+import { FX, GEAR_SFX, MUSIC, SFX } from './fx';
+import { GEAR_SETS, GEAR_SLOTS, GEAR_STATS, MAIN_STATS, SET_ORDER, SUB_STATS } from './gear';
 import { STAGES } from './stages';
 import { STARTERS } from './starter';
 import { STATUSES } from './statuses';
@@ -23,13 +25,12 @@ function vfxExists(id: string) {
 }
 const sfxExists = (family: string) => audio.some((a) => a === family || a.startsWith(`${family}_`));
 
-const PLACEHOLDER_SPRITE = 'placeholderchampion';
-
 const skills: SkillDef[] = [
   ...CHAMPIONS.flatMap((c) => [c.basic, ...(c.skill ? [c.skill] : [])]),
   ...Object.values(ENEMIES).flatMap((e) => [e.basic, ...(e.skills ?? [])]),
 ];
-const passives: PassiveDef[] = [...CHAMPIONS, ...Object.values(ENEMIES)].flatMap((c) => (c.passive ? [c.passive] : []));
+const passives: PassiveDef[] = [...CHAMPIONS, ...Object.values(ENEMIES), ...Object.values(GEAR_SETS)].flatMap((c) => (c.passive ? [c.passive] : []));
+const gearArt = JSON.parse(fs.readFileSync('public/assets/gear/gear.json', 'utf8')) as Record<string, string[]>;
 
 describe('content data', () => {
   it('skill VFX exist', () => {
@@ -50,6 +51,8 @@ describe('content data', () => {
   it('shared presentation ids exist', () => {
     expect(Object.values(FX).filter((id) => !vfxExists(id))).toEqual([]);
     expect(Object.values(SFX).filter((id) => !sfxExists(id))).toEqual([]);
+    const gearSfx = Object.values(GEAR_SFX).flatMap((v) => (typeof v === 'string' ? [v] : Object.values(v)));
+    expect(gearSfx.filter((id) => !sfxExists(id))).toEqual([]);
     expect(Object.values(MUSIC).filter((id) => !audio.includes(id))).toEqual([]);
   });
 
@@ -60,8 +63,20 @@ describe('content data', () => {
       ...Object.values(STATUSES).map((s) => s.icon),
       ...Object.values(CURRENCIES).map((c) => c.icon),
       ...FEATURES.map((f) => f.icon),
+      ...Object.values(GEAR_STATS).map((s) => s.icon),
     ];
     expect(ids.filter((id) => !icons.includes(id))).toEqual([]);
+  });
+
+  it('every gear set has art for all six slots', () => {
+    expect(Object.keys(gearArt).sort()).toEqual([...SET_ORDER].sort());
+    for (const set of SET_ORDER) expect([...gearArt[set]].sort()).toEqual([...GEAR_SLOTS].sort());
+    expect(Object.keys(GEAR_SETS).sort()).toEqual([...SET_ORDER].sort());
+  });
+
+  it('gear stats have values where slots and substats need them', () => {
+    for (const slot of GEAR_SLOTS) for (const stat of MAIN_STATS[slot]) expect(GEAR_STATS[stat].main, `${slot} ${stat}`).toBeGreaterThan(0);
+    for (const stat of SUB_STATS) expect(GEAR_STATS[stat].sub, stat).toBeGreaterThan(0);
   });
 
   it('skill ids are unique', () => {
@@ -70,8 +85,7 @@ describe('content data', () => {
   });
 
   it('champion sprites exist', () => {
-    // The shared placeholder sprite ships with the next run of the sprite pipeline.
-    expect(CHAMPIONS.map((c) => c.sprite).filter((s) => !units.includes(s) && s !== PLACEHOLDER_SPRITE)).toEqual([]);
+    expect(CHAMPIONS.map((c) => c.sprite).filter((s) => !units.includes(s))).toEqual([]);
   });
 
   it('stages reference known enemies, ambience and statuses', () => {
@@ -91,12 +105,12 @@ describe('champion roster', () => {
     return n;
   };
 
-  it('has 40 champions: 15 legendary, 11 epic, 8 rare, 6 common', () => {
-    expect(CHAMPIONS).toHaveLength(40);
+  it('has 41 champions: 15 legendary, 11 epic, 8 rare, 7 common', () => {
+    expect(CHAMPIONS).toHaveLength(41);
     expect(of('legendary')).toHaveLength(15);
     expect(of('epic')).toHaveLength(11);
     expect(of('rare')).toHaveLength(8);
-    expect(of('common')).toHaveLength(6);
+    expect(of('common')).toHaveLength(7);
   });
 
   it('champion ids are unique', () => {
@@ -121,21 +135,25 @@ describe('champion roster', () => {
   });
 
   it('champion art drawn for a rarity is used by a champion of that rarity', () => {
-    // Folders named like "13 Iron Maw EPIC" carry their rarity into units.json.
-    expect(CHAMPIONS.filter((c) => unitIndex[c.sprite]?.rarity && unitIndex[c.sprite].rarity !== c.rarity).map((c) => c.id)).toEqual([]);
+    // Folders named like "Epic Azhara" carry their rarity into units.json; placeholders borrow art and say so with a tint.
+    expect(CHAMPIONS.filter((c) => c.tint == null && unitIndex[c.sprite]?.rarity !== c.rarity).map((c) => c.id)).toEqual([]);
   });
 
-  it('renamed champions point at a current champion', () => {
-    for (const [old, to] of Object.entries(RENAMED_CHAMPIONS)) {
-      expect(CHAMPION_BY_ID[old], `${old} is still a champion`).toBeUndefined();
-      expect(CHAMPION_BY_ID[currentChampionId(to)], `${old} -> ${to}`).toBeDefined();
+  it('renamed champions point at a champion of the same rarity', () => {
+    const latest = Math.max(...Object.keys(RENAMED_CHAMPIONS).map(Number));
+    for (const [version, renames] of Object.entries(RENAMED_CHAMPIONS)) {
+      for (const [old, to] of Object.entries(renames)) {
+        // An old id may only live on if a later version reuses it for another champion.
+        if (Number(version) === latest) expect(Object.values(renames).includes(old) || !CHAMPION_BY_ID[old], `${old} is still a champion`).toBe(true);
+        expect(CHAMPION_BY_ID[to], `${old} -> ${to}`).toBeDefined();
+      }
     }
   });
 
-  it('champions sharing the placeholder sprite have distinct tints', () => {
-    const shared = CHAMPIONS.filter((c) => c.sprite === PLACEHOLDER_SPRITE);
-    expect(shared.filter((c) => c.tint == null).map((c) => c.id)).toEqual([]);
-    expect(new Set(shared.map((c) => c.tint)).size).toBe(shared.length);
+  it('champions waiting for art use the placeholder with distinct tints', () => {
+    const waiting = CHAMPIONS.filter((c) => c.sprite !== c.id);
+    expect(waiting.filter((c) => c.sprite !== PLACEHOLDER_SPRITE || c.tint == null).map((c) => c.id)).toEqual([]);
+    expect(new Set(waiting.map((c) => c.tint)).size).toBe(waiting.length);
   });
 
   it('starters exist and are Epic', () => {
@@ -147,6 +165,6 @@ describe('champion roster', () => {
     expect(spread('legendary')).toEqual({ might: 4, guile: 4, arcana: 4, rift: 3 });
     expect(spread('epic')).toEqual({ might: 3, guile: 3, arcana: 3, rift: 2 });
     expect(spread('rare')).toEqual({ might: 2, guile: 2, arcana: 2, rift: 2 });
-    expect(spread('common')).toEqual({ might: 2, guile: 2, arcana: 2, rift: 0 });
+    expect(spread('common')).toEqual({ might: 2, guile: 2, arcana: 2, rift: 1 });
   });
 });

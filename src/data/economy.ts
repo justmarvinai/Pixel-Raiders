@@ -41,8 +41,13 @@ export interface DropRule {
 }
 
 export const WAVE_DROPS: Record<'elite' | 'midboss' | 'boss', DropRule[]> = {
-  elite: [{ id: 'shard_stone', base: 2 }],
+  elite: [
+    { id: 'shard_stone', base: 2 },
+    { id: 'star_ore', base: 2, perStage: 1 },
+  ],
   midboss: [
+    { id: 'star_ore', base: 8, perStage: 4 },
+    { id: 'aether', base: 1 },
     { id: 'starstones', base: 15, perStage: 5 },
     { id: 'shard_stone', base: 3 },
     { id: 'shard_arcane', base: 1 },
@@ -50,6 +55,8 @@ export const WAVE_DROPS: Record<'elite' | 'midboss' | 'boss', DropRule[]> = {
     { id: 'soulfire', base: 6, perStage: 2 },
   ],
   boss: [
+    { id: 'star_ore', base: 20, perStage: 8 },
+    { id: 'aether', base: 2, perStage: 1 },
     { id: 'starstones', base: 35, perStage: 10 },
     { id: 'shard_arcane', base: 2 },
     { id: 'shard_astral', base: 1 },

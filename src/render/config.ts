@@ -106,3 +106,9 @@ export const COLORS = {
   tm: 0xf2c14e,
   tmBack: 0x1b2040,
 };
+
+/** Rarity colours, as in the UI (base.css). */
+export const RARITY_COLORS = { common: 0xc9d0dc, rare: 0x6bb8ff, epic: 0xc79bff, legendary: 0xffc857 } as const;
+
+/** The pillar of light that marks a gear drop. */
+export const GEAR_BEAM = { height: 300, width: 10, ms: 1100, stagger: 160 };
