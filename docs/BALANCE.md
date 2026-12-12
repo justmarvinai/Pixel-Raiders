@@ -123,10 +123,15 @@ npm run tune -- --from 2 --stages 6 --seeds 3
 
 `tools/tune.ts` searches, stage by stage, the enemy multiplier at which
 simulated accounts (every starter, several seeds) need the target play time
-for that stage. The targets are `TARGET_MINUTES` at the top of the file. The
-fit uses the slower runs (three quarters of the accounts are faster), so an
-unlucky roster is not stuck for hours. It prints the table to paste into
-`scaling.ts`; it changes no file. `--from N` keeps the values before stage N.
+for that stage. The targets are `TARGET_MINUTES` at the top of the file: the
+pace approved after Milestone 2, 30–40 minutes per stage for the slower
+accounts. The fit uses the slower runs (three quarters of the accounts are
+faster), so an unlucky roster is not stuck for hours. Squads grow in steps (a
+new gear star tier every other stage, ascensions), so each candidate must also
+leave the next stage within its target with that stage held flat; otherwise a
+boss could use up its own stage's time and make the next stage a wall. It
+prints the table to paste into `scaling.ts`; it changes no file. `--from N`
+keeps the values before stage N.
 
 ### Pacing
 
