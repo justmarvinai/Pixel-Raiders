@@ -83,6 +83,8 @@ export function waveDrops(stage: number, wave: number): Drops {
 export const PLAYER_LEVEL_GIFTS: { every: number; id: CurrencyId; amount: number }[] = [
   { every: 1, id: 'shard_stone', amount: 1 },
   { every: 5, id: 'shard_arcane', amount: 1 },
+  { every: 5, id: 'gems', amount: 20 },
+  { every: 25, id: 'gems', amount: 50 },
   { every: 10, id: 'tome_rare', amount: 1 },
   { every: 25, id: 'shard_astral', amount: 1 },
   { every: 100, id: 'shard_mythic', amount: 1 },

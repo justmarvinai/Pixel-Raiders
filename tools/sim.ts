@@ -19,7 +19,6 @@
 import { pathToFileURL } from 'node:url';
 import { BALANCE } from '../src/data/balance';
 import { CHAMPION_BY_ID } from '../src/data/champions';
-import { CURRENCIES, type CurrencyId } from '../src/data/currencies';
 import { featureOpen } from '../src/data/features';
 import { GEAR } from '../src/data/gear';
 import { stageAt } from '../src/data/stages';
@@ -34,6 +33,7 @@ import {
   awakenGear,
   dropGear,
   enhanceGear,
+  freshAccount,
   freshHero,
   gearOf,
   grantRewards,
@@ -108,14 +108,9 @@ export interface SimReport {
 }
 
 function newAccount(starter: string): Account {
-  const acc: Account = {
-    player: { level: 1, xp: 0 },
-    currencies: Object.fromEntries(Object.keys(CURRENCIES).map((id) => [id, 0])) as Record<CurrencyId, number>,
-    heroes: { [starter]: freshHero(starter) },
-    pity: { stone: 0, arcane: 0, astral: 0, mythic: 0 },
-    gear: [],
-    gearSeq: 0,
-  };
+  const acc = freshAccount();
+  acc.heroes[starter] = freshHero(starter);
+  acc.team = [starter];
   addCurrencies(acc, STARTER_GIFT);
   return acc;
 }

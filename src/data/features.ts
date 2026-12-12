@@ -5,7 +5,7 @@ export const STUDIO = { name: 'PALLY GAMES', year: 2026 } as const;
  * The side menu: each feature opens a full-screen menu over the battle. `milestone`
  * marks when a feature unlocks during development (see ROADMAP.md).
  */
-export const CURRENT_MILESTONE = 3;
+export const CURRENT_MILESTONE = 4;
 
 export interface FeatureDef {
   id: string;
@@ -23,9 +23,10 @@ export const FEATURES: FeatureDef[] = [
   { id: 'heroes', name: 'Raiders', icon: 'menu_heroes', milestone: 2, desc: 'Your champions: level them, ascend their stars, awaken them and upgrade their skills.' },
   { id: 'summon', name: 'Summon', icon: 'menu_summon', milestone: 2, desc: 'Spend shards at the Summoning Gate to call new champions to your banner.' },
   { id: 'inventory', name: 'Inventory', icon: 'menu_inventory', milestone: 3, level: 3, desc: 'Gear with stats and set bonuses. Upgrade it, enhance it, awaken it.' },
-  { id: 'quests', name: 'Quests', icon: 'menu_quests', milestone: 4, level: 5, desc: 'Daily, weekly and milestone goals that pay out shards, gems and materials.' },
-  { id: 'challenges', name: 'Challenges', icon: 'menu_challenges', milestone: 4, desc: 'Special fights with rules of their own and one-time rewards.' },
-  { id: 'events', name: 'Events', icon: 'menu_events', milestone: 4, level: 12, desc: 'Timed events on a fixed calendar, with their own reward tracks.' },
+  { id: 'quests', name: 'Quests', icon: 'menu_quests', milestone: 4, level: 5, desc: 'The Path of the Raider, and daily and weekly goals that pay out gems, shards and materials.' },
+  { id: 'challenges', name: 'Challenges', icon: 'menu_challenges', milestone: 4, desc: 'Long-term goals in six chapters: each tier pays out and points at what to do next.' },
+  { id: 'merchant', name: 'Merchant', icon: 'menu_merchant', milestone: 4, level: 10, desc: 'Two rotating shelves, hourly and daily, and the camp upgrades. Paid with Gems and Gold.' },
+  { id: 'events', name: 'Events', icon: 'menu_events', milestone: 4, level: 12, desc: 'Timed events on a fixed four-week calendar, with their own rules and reward tracks.' },
   { id: 'skilltree', name: 'Skill Tree', icon: 'menu_skilltree', milestone: 5, level: 8, desc: 'A huge tree of account-wide bonuses. One point per player level.' },
 ];
 

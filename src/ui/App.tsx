@@ -6,6 +6,7 @@ import { TRAINING_AMBIENCE, stageAt } from '@/data/stages';
 import { useHud } from '@/game/hud';
 import { maxSpeed } from '@/game/save';
 import { startAutosave, useGame } from '@/game/store';
+import { startTicker } from '@/game/ticker';
 import { startBackgroundBeat } from './background';
 import { BattleCanvas } from './BattleCanvas';
 import { BattleHud } from './BattleHud';
@@ -141,7 +142,9 @@ function usePresence(active: boolean) {
       }
     };
     document.addEventListener('visibilitychange', onVisibility);
+    const stopTicker = startTicker();
     return () => {
+      stopTicker();
       clearInterval(tick);
       stopBeat?.();
       document.removeEventListener('visibilitychange', onVisibility);

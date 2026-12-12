@@ -1,23 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE, BASE_STARS, LEVEL_CAP } from '@/data/balance';
 import { CHAMPION_BY_ID } from '@/data/champions';
-import { CURRENCIES, type CurrencyId } from '@/data/currencies';
 import { ASCEND, AWAKEN, SKILL_UP, awakenCost, playerLevelGifts, waveDrops } from '@/data/economy';
 import { playerXpToNext } from '@/data/scaling';
 import { SHARD_ORDER, SHARDS, SUMMON } from '@/data/summon';
-import { arrangeSquad, ascend, ascendCheck, awaken, awakenCheck, freshHero, grantRewards, rollRarity, skillUpCheck, summonOnce, upgradeSkill, type Account } from './account';
+import { arrangeSquad, ascend, ascendCheck, awaken, awakenCheck, freshAccount, freshHero, grantRewards, rollRarity, skillUpCheck, summonOnce, upgradeSkill, type Account } from './account';
 import { awayRewards, retryPowerGain, waveRewards } from './progression';
 import { Rng } from './rng';
 
 function account(heroes: string[] = []): Account {
-  return {
-    player: { level: 1, xp: 0 },
-    currencies: Object.fromEntries(Object.keys(CURRENCIES).map((id) => [id, 0])) as Record<CurrencyId, number>,
-    heroes: Object.fromEntries(heroes.map((id) => [id, freshHero(id)])),
-    pity: { stone: 0, arcane: 0, astral: 0, mythic: 0 },
-    gear: [],
-    gearSeq: 0,
-  };
+  return { ...freshAccount(), heroes: Object.fromEntries(heroes.map((id) => [id, freshHero(id)])) };
 }
 
 describe('squad arrangement', () => {

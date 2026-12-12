@@ -7,10 +7,12 @@
  */
 import { BALANCE, BASE_STARS, LEVEL_CAP, MAX_STARS } from '@/data/balance';
 import { CHAMPIONS, CHAMPION_BY_ID } from '@/data/champions';
-import type { CurrencyId, Drops } from '@/data/currencies';
+import { CURRENCIES, type CurrencyId, type Drops } from '@/data/currencies';
 import { ASCEND, AWAKEN, SKILL_UP, addDrops, awakenCost, playerLevelGifts } from '@/data/economy';
+import { NO_MODS, type EventMods } from '@/data/events';
 import { GEAR, GEAR_SLOTS } from '@/data/gear';
-import { SHARDS, SUMMON, type ShardId } from '@/data/summon';
+import { TALLY_IDS, type Tally, type TallyId } from '@/data/quests';
+import { SHARDS, SHARD_ORDER, SUMMON, type ShardId } from '@/data/summon';
 import type { ChampionDef, GearSlot, Rarity } from '@/data/types';
 import { levelUp, rollDrops, salvageOre, sellValue, upgradeChance, upgradeGold, type GearItem } from './gear';
 import { addHeroXp, addPlayerXp, type WaveRewards } from './progression';
@@ -27,6 +29,71 @@ export interface Account {
   gear: GearItem[];
   /** Last item id handed out. */
   gearSeq: number;
+  /** Lifetime counters; the rules below count what they do. */
+  stats: Tally;
+  /** The squad in formation order (the rules read it; the store arranges it). */
+  team: string[];
+  /** Waves cleared on the march, in all: Stage 2 cleared = 200. */
+  cleared: number;
+  quests: QuestState;
+  shop: ShopState;
+  /** Camp upgrades: tier indices into BALANCE.away. */
+  upgrades: { awayCap: number; awayRate: number };
+}
+
+/** A day or week of quests: its number, the counters at its start, what was claimed. */
+export interface PeriodState {
+  key: number;
+  base: Partial<Tally>;
+  done: string[];
+  chest: boolean;
+}
+
+export interface QuestState {
+  day: PeriodState;
+  week: PeriodState;
+  /** Challenge tiers claimed. */
+  challenges: string[];
+  /** Index of the next Path of the Raider step (PATH_STEPS). */
+  path: number;
+  /** The event run the points belong to ('' before Events open), the counters at its start, reward tiers claimed. */
+  event: { key: string; base: Partial<Tally>; claimed: number };
+}
+
+/** What was bought from the Merchant's shelves: the hour and German day they belong to, and the offers sold. */
+export interface ShopState {
+  hour: number;
+  hourly: string[];
+  day: number;
+  daily: string[];
+}
+
+export const zeroTally = (): Tally => Object.fromEntries(TALLY_IDS.map((id) => [id, 0])) as Tally;
+export const freshPeriod = (key = 0): PeriodState => ({ key, base: {}, done: [], chest: false });
+export const freshQuests = (): QuestState => ({ day: freshPeriod(), week: freshPeriod(), challenges: [], path: 0, event: { key: '', base: {}, claimed: 0 } });
+export const freshShop = (): ShopState => ({ hour: 0, hourly: [], day: 0, daily: [] });
+
+/** A new account: nothing owned yet (the intro hands out the starter). */
+export function freshAccount(): Account {
+  return {
+    player: { level: 1, xp: 0 },
+    currencies: Object.fromEntries(Object.keys(CURRENCIES).map((id) => [id, 0])) as Record<CurrencyId, number>,
+    heroes: {},
+    pity: Object.fromEntries(SHARD_ORDER.map((id) => [id, 0])) as Record<ShardId, number>,
+    gear: [],
+    gearSeq: 0,
+    stats: zeroTally(),
+    team: [],
+    cleared: 0,
+    quests: freshQuests(),
+    shop: freshShop(),
+    upgrades: { awayCap: 0, awayRate: 0 },
+  };
+}
+
+/** Count something the player did. */
+export function tally(acc: Pick<Account, 'stats'>, id: TallyId, n = 1) {
+  acc.stats[id] = (acc.stats[id] ?? 0) + n;
 }
 
 export function freshHero(id: string): ChampionProgress {
@@ -85,7 +152,10 @@ export function grantRewards(acc: Account, rewards: WaveRewards, team: string[])
     const p = acc.heroes[id];
     if (!p) continue;
     const gained = addHeroXp(p, rewards.heroXp);
-    if (gained > 0) heroLevels[id] = gained;
+    if (gained > 0) {
+      heroLevels[id] = gained;
+      tally(acc, 'levels', gained);
+    }
   }
   const before = acc.player.level;
   const playerLevels = addPlayerXp(acc.player, rewards.playerXp);
@@ -110,15 +180,27 @@ export interface SummonResult {
   pity: boolean;
 }
 
+/** Who can come through the Gate: everyone but the champions a questline hands out. */
 const BY_RARITY: Record<Rarity, ChampionDef[]> = { common: [], rare: [], epic: [], legendary: [] };
-for (const c of CHAMPIONS) BY_RARITY[c.rarity].push(c);
+for (const c of CHAMPIONS) if (!c.questOnly) BY_RARITY[c.rarity].push(c);
+
+/** A shard's chances per rarity, with an event's boost to its top rarity taken out of its most common one. */
+export function summonRates(shard: ShardId, mods: EventMods = NO_MODS): [Rarity, number][] {
+  const entries = (Object.entries(SHARDS[shard].rates) as [Rarity, number][]).map(([r, pct]) => [r, pct] as [Rarity, number]);
+  if (mods.summon?.shard !== shard || mods.summon.mult === 1) return entries;
+  const top = entries[entries.length - 1];
+  const extra = top[1] * (mods.summon.mult - 1);
+  top[1] += extra;
+  entries[0][1] = Math.max(0, entries[0][1] - extra);
+  return entries;
+}
 
 /** Roll the rarity for one summon. `count` = summons with this shard since the last top-rarity pull. */
-export function rollRarity(shard: ShardId, count: number, rng: Rng): { rarity: Rarity; pity: boolean } {
+export function rollRarity(shard: ShardId, count: number, rng: Rng, mods: EventMods = NO_MODS): { rarity: Rarity; pity: boolean } {
   const def = SHARDS[shard];
   if (def.pity && count + 1 >= def.pity.after) return { rarity: def.pity.rarity, pity: true };
   let roll = rng.next() * 100;
-  const entries = Object.entries(def.rates) as [Rarity, number][];
+  const entries = summonRates(shard, mods);
   for (const [rarity, pct] of entries) {
     roll -= pct;
     if (roll < 0) return { rarity, pity: false };
@@ -126,24 +208,32 @@ export function rollRarity(shard: ShardId, count: number, rng: Rng): { rarity: R
   return { rarity: entries[entries.length - 1][0], pity: false };
 }
 
+const SHARD_TALLY: Record<ShardId, TallyId> = { stone: 'summonStone', arcane: 'summonArcane', astral: 'summonAstral', mythic: 'summonMythic' };
+
+/** A champion joins the banner; one already owned leaves Soulfire instead, as a duplicate summon does. */
+export function joinChampion(acc: Account, id: string): { isNew: boolean; soulfire: number } {
+  if (!acc.heroes[id]) {
+    acc.heroes[id] = freshHero(id);
+    return { isNew: true, soulfire: 0 };
+  }
+  const soulfire = SUMMON.duplicateSoulfire[CHAMPION_BY_ID[id].rarity];
+  acc.currencies.soulfire += soulfire;
+  return { isNew: false, soulfire };
+}
+
 /** Spend one shard. Returns null when the player has none. */
-export function summonOnce(acc: Account, shard: ShardId, rng: Rng): SummonResult | null {
+export function summonOnce(acc: Account, shard: ShardId, rng: Rng, mods: EventMods = NO_MODS): SummonResult | null {
   const def = SHARDS[shard];
   if ((acc.currencies[def.currency] ?? 0) < 1) return null;
   acc.currencies[def.currency] -= 1;
 
-  const { rarity, pity } = rollRarity(shard, acc.pity[shard] ?? 0, rng);
+  const { rarity, pity } = rollRarity(shard, acc.pity[shard] ?? 0, rng, mods);
   acc.pity[shard] = def.pity && rarity !== def.pity.rarity ? (acc.pity[shard] ?? 0) + 1 : 0;
 
-  const pool = BY_RARITY[rarity];
-  const champ = rng.pick(pool);
-  const isNew = !acc.heroes[champ.id];
-  let soulfire = 0;
-  if (isNew) acc.heroes[champ.id] = freshHero(champ.id);
-  else {
-    soulfire = SUMMON.duplicateSoulfire[rarity];
-    acc.currencies.soulfire += soulfire;
-  }
+  const champ = rng.pick(BY_RARITY[rarity]);
+  const { isNew, soulfire } = joinChampion(acc, champ.id);
+  tally(acc, 'summons');
+  tally(acc, SHARD_TALLY[shard]);
   return { id: champ.id, rarity, isNew, soulfire, pity };
 }
 
@@ -177,6 +267,7 @@ export function ascend(acc: Account, id: string): boolean {
   if (!c.ok) return false;
   pay(acc, c.cost);
   acc.heroes[id].stars += 1;
+  tally(acc, 'ascends');
   return true;
 }
 
@@ -195,6 +286,7 @@ export function awaken(acc: Account, id: string): boolean {
   if (!c.ok) return false;
   pay(acc, c.cost);
   acc.heroes[id].awaken += 1;
+  tally(acc, 'awakens');
   return true;
 }
 
@@ -219,6 +311,7 @@ export function upgradeSkill(acc: Account, id: string, index: number): boolean {
   const p = acc.heroes[id];
   p.skillLv = [p.skillLv[0] ?? 0, p.skillLv[1] ?? 0];
   p.skillLv[index] += 1;
+  tally(acc, 'skillUps');
   return true;
 }
 
@@ -256,8 +349,11 @@ export interface GearDropResult {
  * drops of the lowest rarities right away (0 = off, 1 = Common, 2 = up to Rare,
  * 3 = up to Epic); a drop that does not fit in the bag is sold as well.
  */
-export function dropGear(acc: Account, stage: number, kind: Exclude<WaveKind, 'training'>, autoSell: number, rng: Rng): GearDropResult {
-  const items = rollDrops(rng, stage, kind, () => ++acc.gearSeq);
+/** What the gear drop rules touch, so a save can be backfilled before it is a full account. */
+type GearPurse = Pick<Account, 'gear' | 'gearSeq' | 'currencies'>;
+
+export function dropGear(acc: GearPurse, stage: number, kind: Exclude<WaveKind, 'training'>, autoSell: number, rng: Rng, mods: EventMods = NO_MODS): GearDropResult {
+  const items = Array.from({ length: mods.gearRolls }, () => rollDrops(rng, stage, kind, () => ++acc.gearSeq)).flat();
   const res: GearDropResult = { kept: [], sold: [], gold: 0 };
   let room = GEAR.bagSize - bagCount(acc);
   for (const item of items) {
@@ -280,7 +376,7 @@ export function dropGear(acc: Account, stage: number, kind: Exclude<WaveKind, 't
  * full (the latest drops are the ones worth having). Runs once, when a save
  * from before gear is loaded. Returns the number of items kept.
  */
-export function backfillGear(acc: Account, stage: number, wave: number, rng: Rng): number {
+export function backfillGear(acc: GearPurse, stage: number, wave: number, rng: Rng): number {
   let kept = 0;
   for (let s = stage; s >= 1; s--) {
     for (let w = s === stage ? wave - 1 : BALANCE.wave.perStage; w >= 1; w--) {
@@ -407,21 +503,22 @@ export interface UpgradeCheck extends Check {
   chance: number;
 }
 
-export function upgradeGearCheck(acc: Account, itemId: number): UpgradeCheck {
+export function upgradeGearCheck(acc: Account, itemId: number, mods: EventMods = NO_MODS): UpgradeCheck {
   const item = acc.gear.find((g) => g.id === itemId);
   if (!item) return { ok: false, reason: 'No such item', cost: {}, chance: 0 };
   if (item.level >= GEAR.maxLevel) return { ok: false, reason: `Already at +${GEAR.maxLevel}`, cost: {}, chance: 0 };
-  const cost: Drops = { gold: upgradeGold(item) };
+  const cost: Drops = { gold: Math.round(upgradeGold(item) * mods.upgradeGold) };
   const chance = upgradeChance(item);
   if (!affordable(acc, cost)) return { ok: false, reason: 'Not enough gold', cost, chance };
   return { ok: true, cost, chance };
 }
 
 /** One upgrade attempt. A failure costs the gold and raises the next chance; the item is never harmed. */
-export function upgradeGear(acc: Account, itemId: number, rng: Rng): 'success' | 'fail' | null {
-  const c = upgradeGearCheck(acc, itemId);
+export function upgradeGear(acc: Account, itemId: number, rng: Rng, mods: EventMods = NO_MODS): 'success' | 'fail' | null {
+  const c = upgradeGearCheck(acc, itemId, mods);
   if (!c.ok) return null;
   pay(acc, c.cost);
+  tally(acc, 'upgrades');
   const item = editItem(acc, itemId)!;
   if (!rng.chance(c.chance)) {
     item.fails += 1;
@@ -445,6 +542,7 @@ export function enhanceGear(acc: Account, itemId: number): boolean {
   if (!c.ok) return false;
   pay(acc, c.cost);
   editItem(acc, itemId)!.stars += 1;
+  tally(acc, 'enhances');
   return true;
 }
 
@@ -462,6 +560,7 @@ export function awakenGear(acc: Account, itemId: number): boolean {
   if (!c.ok) return false;
   pay(acc, c.cost);
   editItem(acc, itemId)!.awaken += 1;
+  tally(acc, 'gearAwakens');
   return true;
 }
 
@@ -473,6 +572,7 @@ export function sellGear(acc: Account, ids: number[]): number {
   const gold = items.reduce((sum, g) => sum + sellValue(g), 0);
   acc.gear = acc.gear.filter((g) => !items.includes(g));
   addCurrencies(acc, { gold });
+  tally(acc, 'scrapped', items.length);
   return gold;
 }
 
@@ -485,5 +585,6 @@ export function salvageGear(acc: Account, ids: number[], rng: Rng): Drops {
   }
   acc.gear = acc.gear.filter((g) => !items.includes(g));
   addCurrencies(acc, out);
+  tally(acc, 'scrapped', items.length);
   return out;
 }

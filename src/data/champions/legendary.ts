@@ -458,6 +458,8 @@ export const LEGENDARY: ChampionDef[] = [
     sprite: 'raijaku',
     lore: 'He beats the drums. The sky does the rest because it is afraid not to.',
     statBias: { spd: 1.06 },
+    // The reward of the first chapter of the Path of the Raider, so no shard calls him.
+    questOnly: true,
     basic: {
       id: 'raijaku_basic',
       name: 'Thunder Drum',

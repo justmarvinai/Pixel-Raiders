@@ -4,20 +4,22 @@ import { CURRENCIES, type CurrencyId } from '@/data/currencies';
 import { featureOpen } from '@/data/features';
 import { GEAR, GEAR_SETS, GEAR_STATS, MAIN_STATS, SUB_STATS } from '@/data/gear';
 import { DEFAULT_COMMANDER_NAME } from '@/data/starter';
+import { PATH_STEPS } from '@/data/quests';
 import { SHARD_ORDER } from '@/data/summon';
 import type { GearSlot, GearStat, Rarity } from '@/data/types';
-import { backfillGear, freshHero } from '@/engine/account';
+import { backfillGear, freshHero, freshQuests, freshShop, zeroTally } from '@/engine/account';
 import type { GearItem, GearSub } from '@/engine/gear';
 import { Rng, hashSeed } from '@/engine/rng';
 import type { ChampionProgress } from '@/engine/stats';
 import type { SaveData } from './types';
 
 /**
+ * Version 5: quests, challenges, the Path of the Raider, events and the Merchant (Milestone 4).
  * Version 4: gear (Milestone 3).
  * Version 3: the first champion art replaced placeholders (Milestone 3; see RENAMED_CHAMPIONS).
  * Version 2: champions are collected (Milestone 2). Version 1 was the Milestone 1 test build with every legendary unlocked.
  */
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 const KEY = 'pixel-raiders/save';
 
 /** Where the save lives. The Electron build swaps this for a file on disk. */
@@ -73,9 +75,11 @@ export function newSave(now: number): SaveData {
     team: [],
     run: { stage: 1, wave: 1, mode: 'push', trainingRound: 0, powerAtDefeat: 0, retryGain: BALANCE.training.retryGain.min, autoRetry: true, bestStage: 1, bestWave: 1 },
     settings: { speed: 1, music: 0.5, sfx: 0.7, ambience: 0.5, muted: false, screenShake: true, damageNumbers: true },
-    stats: { kills: 0, waves: 0, wipes: 0, bosses: 0, playSeconds: 0, summons: 0 },
+    stats: zeroTally(),
     flags: { started: false, tutorial: 'start', tips: [], allSpeeds: false },
     upgrades: { awayCap: 0, awayRate: 0 },
+    quests: freshQuests(),
+    shop: freshShop(),
   };
 }
 
@@ -125,6 +129,21 @@ export function migrate(raw: unknown, now: number): SaveData {
   if (save.team.length === 0) save.flags.started = false;
   save.flags.tips = save.flags.tips.filter((t) => typeof t === 'string');
   save.settings.speed = Math.max(1, Math.min(save.settings.speed, maxSpeed(save)));
+
+  // Milestone 4: quest progress, purchases and camp upgrades, kept within what the data allows.
+  const strings = (x: unknown) => (Array.isArray(x) ? x.filter((t): t is string => typeof t === 'string') : []);
+  for (const period of [save.quests.day, save.quests.week]) {
+    period.key = int(period.key, 0, Number.MAX_SAFE_INTEGER);
+    period.done = strings(period.done);
+    period.chest = period.chest === true;
+  }
+  save.quests.challenges = [...new Set(strings(save.quests.challenges))];
+  save.quests.path = int(save.quests.path, 0, PATH_STEPS.length);
+  save.quests.event.claimed = int(save.quests.event.claimed, 0, 99);
+  save.shop.hourly = strings(save.shop.hourly);
+  save.shop.daily = strings(save.shop.daily);
+  save.upgrades.awayCap = int(save.upgrades.awayCap, 0, BALANCE.away.capHours.length - 1);
+  save.upgrades.awayRate = int(save.upgrades.awayRate, 0, BALANCE.away.rate.length - 1);
 
   save.gear = cleanGear(save.gear, renamed, heroes);
   save.gearSeq = Math.max(Math.floor(Number(save.gearSeq)) || 0, ...save.gear.map((g) => g.id));

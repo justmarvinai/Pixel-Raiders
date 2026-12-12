@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { CURRENCIES, type CurrencyId } from '@/data/currencies';
 import { GEAR, GEAR_DROPS, GEAR_SETS, GEAR_SLOTS, GEAR_STATS, MAIN_STATS, SET_ORDER } from '@/data/gear';
 import { STAGES } from '@/data/stages';
 import type { GearSetId, GearSlot } from '@/data/types';
@@ -13,6 +12,7 @@ import {
   enhanceGear,
   enhanceGearCheck,
   equip,
+  freshAccount,
   freshHero,
   gearOf,
   heroPower,
@@ -31,14 +31,7 @@ import { heroSpec } from './waves';
 import { CHAMPION_BY_ID } from '@/data/champions';
 
 function account(heroes: string[] = ['bronzebark', 'seraphine']): Account {
-  return {
-    player: { level: 10, xp: 0 },
-    currencies: Object.fromEntries(Object.keys(CURRENCIES).map((id) => [id, 0])) as Record<CurrencyId, number>,
-    heroes: Object.fromEntries(heroes.map((id) => [id, freshHero(id)])),
-    pity: { stone: 0, arcane: 0, astral: 0, mythic: 0 },
-    gear: [],
-    gearSeq: 0,
-  };
+  return { ...freshAccount(), player: { level: 10, xp: 0 }, heroes: Object.fromEntries(heroes.map((id) => [id, freshHero(id)])) };
 }
 
 let nextId = 1000;

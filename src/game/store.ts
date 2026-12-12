@@ -2,6 +2,9 @@ import { create } from 'zustand';
 import { BALANCE, MAX_STARS } from '@/data/balance';
 import { CHAMPIONS, CHAMPION_BY_ID } from '@/data/champions';
 import type { CurrencyId, Drops } from '@/data/currencies';
+import type { EventMods } from '@/data/events';
+import { featureOpen } from '@/data/features';
+import type { CampUpgrade, OfferDef } from '@/data/merchant';
 import { COMMANDER_NAME_MAX, DEFAULT_COMMANDER_NAME, STARTERS, STARTER_GIFT } from '@/data/starter';
 import type { ShardId } from '@/data/summon';
 import {
@@ -31,14 +34,18 @@ import {
   type GrantResult,
   type SummonResult,
 } from '@/engine/account';
+import type { Clock } from '@/engine/calendar';
+import { buyCamp, buyOffer, rollShop, type ShelfId } from '@/engine/merchant';
 import { awayRewards, type WaveRewards } from '@/engine/progression';
+import { claimChallenge, claimChest, claimEvent, claimPath, claimQuest, eventMods, rollPeriods, type PathClaim, type Period, type Rollover } from '@/engine/quests';
 import { Rng, hashSeed } from '@/engine/rng';
 import { championPower, levelCap, type ChampionProgress } from '@/engine/stats';
 import type { WaveKind } from '@/engine/waves';
+import { clockNow } from './clock';
 import { clearSave, loadSave, maxSpeed, newSave, writeSave } from './save';
 import type { Flags, RunState, SaveData, Settings } from './types';
 
-export type { GearDropResult, GrantResult, SummonResult };
+export type { GearDropResult, GrantResult, PathClaim, Rollover, SummonResult };
 
 export interface AwayReport {
   seconds: number;
@@ -69,6 +76,20 @@ interface Actions {
   /** Drag and drop: put a champion on a squad slot, or off the squad (null). */
   placeInSquad(id: string, slot: number | null): boolean;
   bump(stat: keyof SaveData['stats'], by?: number): void;
+
+  /** Start a new day, week, event or Merchant shelf when the clock has moved on. Returns what rolled over. */
+  tick(clock?: Clock): Rollover;
+  /** What the running event changes about the rules. */
+  mods(): EventMods;
+  claimQuest(period: Period, id: string): Drops | null;
+  claimChest(period: Period): Drops | null;
+  claimChallenge(id: string): Drops | null;
+  /** Claim the current Path of the Raider step. */
+  claimPath(): PathClaim | null;
+  /** Claim every event reward tier reached. */
+  claimEvent(): Drops;
+  buyOffer(shelf: ShelfId, offerId: string): OfferDef | null;
+  buyCamp(which: CampUpgrade): boolean;
 
   /** Finish the intro: name the commander, take the starter champion and the first shards. */
   begin(starter: string, name: string): void;
@@ -117,14 +138,47 @@ export type GameState = SaveData & { away: AwayReport | null; session: SessionTo
 
 const initial = (): SaveData => loadSave(Date.now()) ?? newSave(Date.now());
 
+/** Waves cleared on the march: the wave the squad has reached, minus one. */
+export const clearedOf = (run: Pick<SaveData['run'], 'bestStage' | 'bestWave'>) => (run.bestStage - 1) * BALANCE.wave.perStage + run.bestWave - 1;
+
+/** The parts of the save that make up the account. */
+export type AccountSave = Pick<SaveData, 'player' | 'currencies' | 'heroes' | 'pity' | 'gear' | 'gearSeq' | 'stats' | 'team' | 'run' | 'quests' | 'shop' | 'upgrades'>;
+
+/** The account the rules read, straight from the save (no copies: read only). */
+export const accountOf = (s: AccountSave): Account => ({
+  player: s.player,
+  currencies: s.currencies,
+  heroes: s.heroes,
+  pity: s.pity,
+  gear: s.gear,
+  gearSeq: s.gearSeq,
+  stats: s.stats,
+  team: s.team,
+  cleared: clearedOf(s.run),
+  quests: s.quests,
+  shop: s.shop,
+  upgrades: s.upgrades,
+});
+
 /** A private copy of the parts of the state the account rules may change (gear items are copied on write, see editItem). */
 const draft = (s: SaveData): Account => ({
+  ...accountOf(s),
   player: { ...s.player },
   currencies: { ...s.currencies },
   heroes: Object.fromEntries(Object.entries(s.heroes).map(([id, p]) => [id, { ...p, skillLv: [...p.skillLv] }])),
   pity: { ...s.pity },
   gear: [...s.gear],
-  gearSeq: s.gearSeq,
+  stats: { ...s.stats },
+  team: [...s.team],
+  quests: {
+    day: { ...s.quests.day, done: [...s.quests.day.done] },
+    week: { ...s.quests.week, done: [...s.quests.week.done] },
+    challenges: [...s.quests.challenges],
+    path: s.quests.path,
+    event: { ...s.quests.event },
+  },
+  shop: { ...s.shop },
+  upgrades: { ...s.upgrades },
 });
 const sameList = <T>(a: T[], b: T[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 /** Write a changed account back, keeping fields the rules do not know about (the player's name). */
@@ -135,7 +189,12 @@ const commit = (s: SaveData, acc: Account) => ({
   pity: acc.pity,
   gear: sameList(acc.gear, s.gear) ? s.gear : acc.gear,
   gearSeq: acc.gearSeq,
+  stats: acc.stats,
+  quests: acc.quests,
+  shop: acc.shop,
+  upgrades: acc.upgrades,
 });
+const shopSeed = (s: SaveData) => hashSeed('shop', s.createdAt);
 /** Seed for one gear roll: the same attempt on the same item always ends the same way, so reloading does not help. */
 const gearRng = (s: SaveData, ...parts: (string | number)[]) => new Rng(hashSeed('gear', s.createdAt, ...parts));
 
@@ -193,7 +252,54 @@ export const useGame = create<GameState>()((set, get) => ({
     set({ team: next });
     return true;
   },
-  bump: (stat, by = 1) => set((s) => ({ stats: { ...s.stats, [stat]: s.stats[stat] + by } })),
+  bump: (stat, by = 1) => set((s) => ({ stats: { ...s.stats, [stat]: (s.stats[stat] ?? 0) + by } })),
+
+  tick: (clock = clockNow()) => {
+    const s = get();
+    const acc = draft(s);
+    const res = rollPeriods(acc, clock, s.flags.started && featureOpen('events', s.player.level));
+    const shop = acc.shop;
+    rollShop(acc, clock);
+    if (res.day || res.week || res.event || acc.shop !== shop) {
+      set(commit(s, acc));
+      saveNow();
+    }
+    return res;
+  },
+  mods: () => eventMods(accountOf(get())),
+  claimQuest: (period, id) => {
+    let out: Drops | null = null;
+    change(set, get, (acc) => (out = claimQuest(acc, period, id)) !== null);
+    return out;
+  },
+  claimChest: (period) => {
+    let out: Drops | null = null;
+    change(set, get, (acc) => (out = claimChest(acc, period)) !== null);
+    return out;
+  },
+  claimChallenge: (id) => {
+    let out: Drops | null = null;
+    change(set, get, (acc) => (out = claimChallenge(acc, id)) !== null);
+    return out;
+  },
+  claimPath: () => {
+    let out: PathClaim | null = null;
+    change(set, get, (acc) => (out = claimPath(acc)) !== null);
+    return out;
+  },
+  claimEvent: () => {
+    let out: Drops = {};
+    change(set, get, (acc) => Object.keys((out = claimEvent(acc))).length > 0);
+    return out;
+  },
+  buyOffer: (shelf, offerId) => {
+    get().tick();
+    let out: OfferDef | null = null;
+    const seed = shopSeed(get());
+    change(set, get, (acc) => (out = buyOffer(acc, shelf, offerId, clockNow(), seed)) !== null);
+    return out;
+  },
+  buyCamp: (which) => change(set, get, (acc) => buyCamp(acc, which)),
 
   begin: (starter, name) => {
     const s = get();
@@ -210,14 +316,15 @@ export const useGame = create<GameState>()((set, get) => ({
     const s = get();
     const acc = draft(s);
     const rng = new Rng(hashSeed('summon', s.createdAt, s.stats.summons));
+    const mods = eventMods(acc);
     const results: SummonResult[] = [];
     for (let i = 0; i < count; i++) {
-      const r = summonOnce(acc, shard, rng);
+      const r = summonOnce(acc, shard, rng, mods);
       if (!r) break;
       results.push(r);
     }
     if (results.length === 0) return results;
-    set({ ...commit(s, acc), stats: { ...s.stats, summons: s.stats.summons + results.length } });
+    set(commit(s, acc));
     saveNow();
     return results;
   },
@@ -229,7 +336,7 @@ export const useGame = create<GameState>()((set, get) => ({
   dropGear: (stage, kind) => {
     const s = get();
     const acc = draft(s);
-    const res = dropGear(acc, stage, kind, s.autoSell, gearRng(s, 'drop', s.gearSeq, s.stats.waves));
+    const res = dropGear(acc, stage, kind, s.autoSell, gearRng(s, 'drop', s.gearSeq, s.stats.waves), eventMods(acc));
     if (res.kept.length || res.sold.length) set(commit(s, acc));
     return res;
   },
@@ -253,7 +360,7 @@ export const useGame = create<GameState>()((set, get) => ({
     const item = s.gear.find((g) => g.id === itemId);
     if (!item) return null;
     const acc = draft(s);
-    const res = upgradeGear(acc, itemId, gearRng(s, 'upgrade', itemId, item.level, item.fails));
+    const res = upgradeGear(acc, itemId, gearRng(s, 'upgrade', itemId, item.level, item.fails), eventMods(acc));
     if (!res) return null;
     set(commit(s, acc));
     saveNow();
@@ -330,8 +437,8 @@ function change(set: Set, get: () => GameState, rule: (acc: Account) => boolean)
 
 /** The persistent part of the state. */
 export function saveOf(s: GameState): SaveData {
-  const { v, createdAt, lastSeen, player, currencies, pity, heroes, gear, gearSeq, autoSell, team, run, settings, stats, flags, upgrades } = s;
-  return { v, createdAt, lastSeen, player, currencies, pity, heroes, gear, gearSeq, autoSell, team, run, settings, stats, flags, upgrades };
+  const { v, createdAt, lastSeen, player, currencies, pity, heroes, gear, gearSeq, autoSell, team, run, settings, stats, flags, upgrades, quests, shop } = s;
+  return { v, createdAt, lastSeen, player, currencies, pity, heroes, gear, gearSeq, autoSell, team, run, settings, stats, flags, upgrades, quests, shop };
 }
 
 export function teamPower(s: Pick<SaveData, 'team' | 'heroes' | 'gear'>): number {
