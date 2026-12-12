@@ -4,9 +4,11 @@
 
 ## Additional notes for Claude
 
-- The owner tests after each milestone. Finish the milestone, summarise what to
-  test, then wait for feedback. Fold answers from `USER_QUESTIONS.md` into the
-  docs and data when they arrive.
+- The owner tests after each milestone. Finish the milestone, open its pull
+  request, summarise what to test, then **stop**. Never start the next
+  milestone, or any other coding, until the owner says so, even if nothing was
+  said about a break. Fold answers from `USER_QUESTIONS.md` into the docs and
+  data when they arrive.
 - The raw `assets/` folder is ~550 MB. Do not read it wholesale; use the
   pipeline scripts and the generated index files.
 - To see the game: start `npm run dev`, then use the screenshot script in
