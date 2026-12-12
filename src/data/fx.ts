@@ -45,12 +45,12 @@ export const SFX = {
   chest: 'chest_open',
 } as const;
 
-/** Music tracks. */
+/** Music tracks: original scores rendered by `npm run music` (tools/audio). */
 export const MUSIC = {
   title: 'music_title',
   battle: 'music_battle',
   boss: 'music_boss',
-  calm: 'music_camp',
+  camp: 'music_camp',
   intro: 'music_intro',
   summon: 'music_summon',
 } as const;
