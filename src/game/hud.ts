@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { CURRENCIES, type CurrencyId, type Drops } from '@/data/currencies';
 import type { Battle, BattleEvent, Unit, UnitSpec } from '@/engine/battle';
 import type { WaveKind } from '@/engine/waves';
 import type { HudUnit, Phase } from './types';
@@ -14,7 +15,21 @@ export interface HudState {
   active: string | null;
   marked: string | null;
   paused: boolean;
+  /** Short-lived pickup and level-up notes beside the battlefield. */
+  toasts: Toast[];
+  /** One-off tips (ids in TIPS) waiting to be read, oldest first. */
+  tips: string[];
 }
+
+export interface Toast {
+  key: number;
+  /** Icon name in the UI atlas. */
+  icon: string;
+  text: string;
+  tone?: 'loot' | 'level';
+}
+
+let toastKey = 0;
 
 export const useHud = create<HudState>()(() => ({
   phase: 'boot',
@@ -26,6 +41,8 @@ export const useHud = create<HudState>()(() => ({
   active: null,
   marked: null,
   paused: false,
+  toasts: [],
+  tips: [],
 }));
 
 const fromSpec = (u: UnitSpec): HudUnit => ({
@@ -34,7 +51,7 @@ const fromSpec = (u: UnitSpec): HudUnit => ({
   name: u.name,
   side: u.side,
   rank: u.rank,
-  element: u.element,
+  affinity: u.affinity,
   hp: u.stats.hp,
   maxHp: u.stats.hp,
   shield: 0,
@@ -50,7 +67,7 @@ const fromUnit = (b: Battle, u: Unit): HudUnit => ({
   name: u.name,
   side: u.side,
   rank: u.rank,
-  element: u.element,
+  affinity: u.affinity,
   hp: u.hp,
   maxHp: u.maxHp,
   shield: b.shieldOf(u),
@@ -146,6 +163,24 @@ export const hud = {
 
   setMarked(uid: string | null) {
     useHud.setState({ marked: uid });
+  },
+  toast(icon: string, text: string, tone: Toast['tone'] = 'loot') {
+    const key = ++toastKey;
+    useHud.setState((s) => ({ toasts: [...s.toasts.slice(-7), { key, icon, text, tone }] }));
+  },
+  /** One toast per currency picked up. */
+  loot(drops: Drops) {
+    for (const [id, n] of Object.entries(drops) as [CurrencyId, number][]) if (n > 0) hud.toast(CURRENCIES[id].icon, `+${n} ${CURRENCIES[id].name}${n > 1 && !CURRENCIES[id].name.endsWith('s') && id !== 'soulfire' && id !== 'gold' ? 's' : ''}`);
+  },
+  /** Queue a one-off tip; `first` tells whether the player has never seen it. */
+  tip(id: string, first: boolean) {
+    if (first) useHud.setState((s) => ({ tips: [...s.tips, id] }));
+  },
+  dismissTip() {
+    useHud.setState((s) => ({ tips: s.tips.slice(1) }));
+  },
+  dropToast(key: number) {
+    useHud.setState((s) => ({ toasts: s.toasts.filter((t) => t.key !== key) }));
   },
   setPaused(paused: boolean) {
     useHud.setState({ paused });

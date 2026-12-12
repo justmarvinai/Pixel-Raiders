@@ -17,6 +17,9 @@ export function fmt(n: number): string {
   return String(Math.round(n));
 }
 
+/** 0.075 -> "7.5%" */
+export const pct = (x: number) => `${+(x * 100).toFixed(1)}%`;
+
 export function fmtDuration(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds));
   const h = Math.floor(s / 3600);

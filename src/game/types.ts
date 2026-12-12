@@ -1,5 +1,6 @@
 import type { CurrencyId } from '@/data/currencies';
-import type { Element, EnemyRank, StatusId } from '@/data/types';
+import type { ShardId } from '@/data/summon';
+import type { Affinity, EnemyRank, StatusId } from '@/data/types';
 import type { BattleEvent, Side, UnitSpec } from '@/engine/battle';
 import type { ChampionProgress } from '@/engine/stats';
 import type { WaveKind } from '@/engine/waves';
@@ -34,14 +35,30 @@ export interface SaveData {
   v: number;
   createdAt: number;
   lastSeen: number;
-  player: { level: number; xp: number };
+  player: { level: number; xp: number; name: string };
   currencies: Record<CurrencyId, number>;
+  /** Summons per shard type since the last top-rarity pull. */
+  pity: Record<ShardId, number>;
   heroes: Record<string, ChampionProgress>;
   /** Champion ids in formation order, 1..5. */
   team: string[];
   run: RunState;
   settings: Settings;
-  stats: { kills: number; waves: number; wipes: number; bosses: number; playSeconds: number };
+  stats: { kills: number; waves: number; wipes: number; bosses: number; playSeconds: number; summons: number };
+  flags: Flags;
+  /** Tier indices into BALANCE.away. */
+  upgrades: { awayCap: number; awayRate: number };
+}
+
+export interface Flags {
+  /** The intro has been played and a starter champion chosen. */
+  started: boolean;
+  /** Current step id of the guided tutorial, or 'done'. */
+  tutorial: string;
+  /** One-off contextual tips already shown. */
+  tips: string[];
+  /** Testing override: every battle speed is available. */
+  allSpeeds: boolean;
 }
 
 // ------------------------------------------------------------------ HUD
@@ -59,7 +76,7 @@ export interface HudUnit {
   name: string;
   side: Side;
   rank: EnemyRank | 'hero';
-  element: Element;
+  affinity: Affinity;
   hp: number;
   maxHp: number;
   shield: number;
@@ -109,7 +126,8 @@ export interface SceneApi {
   /** Called with an enemy uid when the player clicks one. */
   onPick: ((uid: string) => void) | null;
   setSpeed(speed: number): void;
-  setPaused(paused: boolean): void;
   /** Fast-forward whatever is playing (used when the wave is being replaced). */
   skip(on: boolean): void;
+  /** Prologue finale: the boss tears the room open and the squad is pulled into the rift. Ends on black. */
+  cataclysm(bossUid: string, title: string, sub: string): Promise<void>;
 }
