@@ -24,6 +24,10 @@ These rules apply to everything drawn in code and every animation.
   (`docs/CONTENT.md`, "New champion art").
 - **Supplied art is the star.** Champion sprites, gear icons and the VFX
   library carry the colour. UI chrome stays restrained so they pop.
+- **Gear icons are pixelated to fit.** The supplied gear paintings are reduced
+  in the pipeline to 48×48 with a 40-colour palette and no dithering, shown at
+  1×, 2× and 3×, so they read as pixel art but stay recognisably the originals.
+  Set emblems become 32×32 with 16 colours and a dark outline.
 
 ### Core palette
 
@@ -149,7 +153,7 @@ Sprites are stills, so character is conveyed through timing.
 | Idle life | Breathing scale, slight bob, per-unit phase offsets |
 | Camera | Shake scaled to damage; punch-in and backdrop dim for signature skills |
 | Feedback | Damage numbers arc and pop; crits are larger, gold, with a burst |
-| Reward | Coins burst from kills and fly to the counter; gear drops raise a rarity beam |
+| Reward | Coins burst from kills and fly to the counter; gear drops raise a pillar of light in the rarity colour (Common grey, Rare blue, Epic violet, Legendary gold) over the fallen enemies, staggered when several drop |
 
 Rules:
 

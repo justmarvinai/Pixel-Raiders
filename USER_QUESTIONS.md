@@ -7,7 +7,8 @@ it blank to accept the **Default**. Development continues on the defaults in
 the meantime, and I fold your answers in at the start of the next milestone.
 
 **Status:** sections A–J were answered after Milestone 1, section L after
-Milestone 2; all answers are recorded below. No questions are open right now.
+Milestone 2; all answers are recorded below. Section M has the questions after
+Milestone 3.
 
 ---
 
@@ -411,7 +412,8 @@ Answer (after Milestone 1), all built in Milestone 2 unless noted:
 
 - A **Placeholder Champion** (64×64) stands in for every champion without art.
   It carries all 25 non-legendary champions, each with its own tint; real art
-  is swapped in per champion when you upload it.
+  is swapped in per champion when you upload it. (Retired in Milestone 3:
+  champions without art now borrow Flint's 32×32 sprite with a tint.)
 - A **guided tour** in and after the prologue.
 - A short scripted **prologue dungeon** with four Epic raiders, then the choice
   of one of them as starter.
@@ -431,6 +433,14 @@ Answer (after Milestone 2), built before Milestone 3 unless noted:
   (see `docs/CONTENT.md`, "New champion art").
 - **First Legendary sooner**, through a progression questline, and not an
   overpowered one (Milestone 4, see L5).
+
+Answer (at the start of Milestone 3), all built in Milestone 3:
+
+- Champion folders are now named **`<Rarity> <Name>`** (for example
+  `Epic Azhara`); the 18 new champions replaced placeholders of their rarity.
+- Champions and enemies are **32×32**.
+- **No battle sounds on the Summon screen.**
+- The Path of the Raider Legendary is chosen from the new art (see L5).
 
 ---
 
@@ -494,3 +504,51 @@ hear them. Tell me which ones you like or dislike and in what way (too busy,
 too quiet, wrong mood) and I will rework them.
 Default: keep.
 Answer: Sounds fine so far, but the main menu had no music and should be more epic, with sound effects that fit the scene. → The menu music never started because browsers block sound until the first click; the game now opens on the PALLY GAMES ident, which waits for that click. The title theme was rewritten as an epic piece and the menu has night-camp ambience, thunder with the rift lightning and the rush of falling Gate shards.
+
+---
+
+## M. Open questions after Milestone 3
+
+**M1 ⭐ How much gear matters.** Gear now carries a large share of a squad's
+strength, as in other hero collectors. The enemy curve is fitted to a player who
+equips gear and upgrades it, so the pace stays where you approved it after
+Milestone 2 (a stage in about 25–35 minutes, ×2 after about 4–5 hours). After
+3 hours from a new account, the simulator's typical player reaches {FULL}
+working their gear, {AUTO} if they only press Auto-equip, and {NONE} if they
+never touch gear, with walls arriving early. The Training Grounds point at
+Auto-equip when the squad is beaten with empty slots. Is that the weight you
+want for gear, or should it matter less?
+Default: keep gear this central.
+Answer:
+
+**M2. Drop amounts.** One normal wave in eight drops an item, every elite wave
+one, the wave-50 boss two and the stage boss three, a star higher; bosses roll
+better rarities. That is about 24 items per stage, close to one a minute at
+×1. Upgrading costs Gold only; enhancing costs Star Ore (salvage, elites and
+bosses) and Gold; awakening costs Aether Crystals (bosses, and salvaged Epic
+and Legendary items). The numbers are in `src/data/gear.ts` and
+`src/data/economy.ts`. Too many drops, too few, or right?
+Default: keep until quests, events and the Merchant add their rewards.
+Answer:
+
+**M3. Champions still without art.** Eleven champions still borrow Flint's
+sprite with a tint: the Legendaries Orvane, Ysolde and Pyrrhax; the Epics
+Cindra, Mirelle, Thornwick, Voltrik, Auriel and Malrek; the Rares Rilka and
+Vex. Keep them summonable until their art arrives, or hold them back?
+Default: keep them; each takes its art when you send it.
+Answer:
+
+**M4. Windows over the battle.** The Heroes and Inventory windows sit on the
+battlefield while the fight goes on; with the glass style you can see the
+stage title through their headers (the Summon screen covers the battle). Fine, or should a window hide the
+battle completely?
+Default: as it is.
+Answer:
+
+**M5. Enemy and boss art.** None has arrived yet, so enemies still use the
+tinted placeholder. When you send it: one folder per enemy or boss,
+`assets/Enemies/<Name>`, with a `Still` folder of eight directions like the
+champions (enemies face `south-west`), but without a rarity in the name. Which
+ones become bosses is decided in the data. Is that convenient?
+Default: yes.
+Answer:

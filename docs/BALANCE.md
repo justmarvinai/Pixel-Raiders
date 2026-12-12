@@ -18,10 +18,11 @@ Everything tunable is in `src/data/`. Nothing in `src/engine`, `src/game`,
 | `statuses.ts` | Per status: stat modifiers, tick values, stacking rules |
 | `summon.ts` | Shard rates, guarantees, Soulfire for duplicates |
 | `economy.ts` | Ascension, awakening and skill-upgrade costs; drops of special waves; player-level gifts |
+| `gear.ts` | Gear stat values by stars and level, main and substat pools, upgrade chances and prices, enhance, awaken, sell and salvage values, bag size, drop tables, the fourteen sets |
 | `starter.ts` | Starter champions and the starter gift |
 | `intro.ts` | Prologue fights (enemy packs and multipliers) |
 
-Arriving with later milestones: `gear.ts` (M3), `skilltree.ts` (M5).
+Arriving with a later milestone: `skilltree.ts` (M5).
 
 Rule of thumb: a balance change is a data-only diff.
 
@@ -48,10 +49,17 @@ Rule of thumb: a balance change is a data-only diff.
    itself: `min` after a close loss, `max` after a hopeless one) and
    `autoRetryRounds` (retry regardless after this many rounds).
 6. **Value of each upgrade system:** star multipliers, awakening percentage,
-   skill upgrade steps; later gear and the skill tree.
-7. **Champion power:** role template × rarity multiplier. Only deviate per
+   skill upgrade steps, gear (below); later the skill tree.
+7. **Gear:** how much an item gives is `GEAR_STATS` (values at 6★ +20) times
+   `GEAR.starScale` (share by stars) and the level ramp (`levelBase`: a +0
+   item gives a quarter of its +20 main stat). Flat HP/ATK/DEF follow a curve
+   that grows about as fast as champions do; percentages grow gently. How
+   much gear arrives is `GEAR_DROPS` (chance and count per wave kind, rarity
+   weights, stars per stage); how fast it improves is the gold, Star Ore and
+   Aether prices in `GEAR`. Set bonuses are in `GEAR_SETS`.
+8. **Champion power:** role template × rarity multiplier. Only deviate per
    champion (`statBias`) with a comment explaining why.
-8. **Skill power:** multipliers, cooldowns, chances. Prefer changing these
+9. **Skill power:** multipliers, cooldowns, chances. Prefer changing these
    over adding special cases.
 
 Things to know before pulling a lever:
@@ -62,10 +70,12 @@ Things to know before pulling a lever:
 - Bosses are the walls. A stage's normal waves are comfortable for a squad
   that can beat its boss.
 - Starstones come only from the bosses of waves 50 and 100. If a boss cannot
-  be beaten by a squad at its level caps, nothing but better champions,
-  awakening and skill upgrades can break the wall. The curve after stage 3 is
-  therefore kept close to what star caps allow, and will be steepened when
-  gear (M3) and the skill tree (M5) add growth.
+  be beaten by a squad at its level caps, only better champions, awakening,
+  skill upgrades and gear can break the wall.
+- The curve is fitted to a player who uses gear: one who ignores it falls
+  behind within a few stages (numbers under Pacing). Gear is where gold goes,
+  so a change to gear prices moves the whole pace. Refit after changing
+  `GEAR_STATS`, `starScale`, `GEAR_DROPS` or the upgrade prices.
 - The prologue uses the same enemy base and boss multipliers with its own
   pack multipliers (`src/data/intro.ts`). After changing `ENEMY_BASE` or the
   boss stats, check that its fights still play as scripted.
@@ -76,9 +86,11 @@ Things to know before pulling a lever:
 
 ```
 npm run sim                                   # all four starters, 3 hours each
-npm run sim -- --starter halvard --hours 8 --seed 7
+npm run sim -- --starter seraphine --hours 8 --seed 7
 npm run sim -- --quiet                        # summary lines only
 npm run sim -- --solo 6                       # waves fought alone before the first summons
+npm run sim -- --gear auto                    # gear: none, auto (Auto-equip only) or full
+npm run sim -- --table --hours 14             # the pacing table below (--seeds 4)
 ```
 
 `tools/sim.ts` plays a brand-new account with the real rules and no
@@ -86,10 +98,14 @@ rendering: starter champion alone for the first waves (as in the guided tour),
 then summoning every shard as it arrives, fielding the five champions with the
 highest potential, buying every ascension, awakening and skill upgrade as soon
 as it is affordable, training after a wipe and retrying by the game's own
-rule. It reports when each boss fell and with which squad, how long each boss
-fight took, the play time per stage (as if played at ×1), the share of time
-spent training, wipes, the average length of a normal wave, and the roster at
-the end.
+rule. Its gear habits: whenever something drops (and every ten waves) it takes
+gear off the bench, auto-equips the squad, salvages the weakest items down to
+40 in the bag, then spends Aether on awakening, Star Ore on enhancing and the
+gold above its next ascension on upgrading the lowest worn items. It reports
+when each boss fell and with which squad, how long each boss fight took, the
+play time per stage (as if played at ×1), the share of time spent training,
+wipes, the average length of a normal wave, and the roster and gear at the
+end.
 
 Play time is estimated from the number of actions (`SECONDS_PER_ACTION`,
 `SECONDS_BETWEEN_WAVES` at the top of the file). If the battle presentation
@@ -164,6 +180,9 @@ are faster than.
   (`BALANCE.away`), and never include boss materials.
 - Multiplicative bonuses from different systems are grouped (gear, tree,
   buffs) and summed within a group so stacking stays predictable.
+- A failed gear upgrade costs its gold and nothing else, and adds the base
+  chance to the next attempt; tested.
+- A set's stat bonus counts once per full set worn; its battle effect once.
 - Every new status or mechanic gets a unit test.
 
 ## 5. Process

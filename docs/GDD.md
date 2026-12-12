@@ -284,8 +284,8 @@ only; boss materials are never earned while away.
 
 ### 4.12 Presentation rules (see `docs/ART_DIRECTION.md`)
 
-Champion sprites are single stills (32×32, or 64×64 where supplied), so all
-motion is code-driven:
+Champion and enemy sprites are single 32×32 stills, so all motion is
+code-driven:
 anticipation, lunge with afterimages, hit-stop, white flash, knockback, squash
 and stretch, camera shake and punch-in, sprite-sheet VFX from the VFX library,
 arcing damage numbers, a trailing HP bar, loot that flies to the counters.
@@ -299,16 +299,18 @@ All of it honours the battle speed.
 
 | Rarity | Base ★ | Kit | Launch count |
 |---|---|---|---|
-| Common | 1★ | Basic | 6 |
+| Common | 1★ | Basic | 7 |
 | Rare | 2★ | Basic | 8 |
 | Epic | 3★ | Basic + Skill | 11 |
 | Legendary | 4★ | Basic + Skill + Passive | 15 |
 
-40 champions at 0.0.1. Twelve legendaries have their own supplied sprites. The
-other 28 (3 Legendary, 11 Epic, 8 Rare, 6 Common) share the supplied
-**Placeholder Champion** sprite, told apart by a per-champion tint, until their
-art arrives; swapping art in is a one-line change per champion. Roster details are in
-`docs/CONTENT.md`.
+41 champions at 0.0.1 (the first art batch brought a seventh Common). 30 have
+their own supplied sprites: twelve Legendaries, five Epics, six Rares and all
+seven Commons. The other 11 (3 Legendary, 6 Epic, 2 Rare) borrow Flint's
+sprite with a tint of their own until their art arrives. New art arrives as
+`assets/Champions/<Rarity> <Name>` and replaces a placeholder of that rarity;
+saves keep the replaced champion's progress. Roster details and the rename
+map are in `docs/CONTENT.md`.
 
 Each champion also has an **affinity** (§4.5), a cosmetic **element** and a
 **role** (Attacker, Defender, Support, Controller) used for filters and
@@ -403,9 +405,11 @@ result.
 ### 7.1 Slots and sets
 
 Six slots: **Weapon, Helmet, Chestplate, Gauntlets, Boots, Shield** (matching
-the supplied art). Fourteen sets at launch, using the supplied icons:
+the supplied art). Fourteen sets at launch, using the supplied icons. A set's
+stats count once per full set worn (three Warcry pairs give +45% ATK); its
+battle effect counts once:
 
-| Set | Pieces | Bonus (starting design) |
+| Set | Pieces | Bonus |
 |---|---|---|
 | Warcry | 2 | +15% ATK |
 | Ironhide | 2 | +15% DEF |
@@ -445,9 +449,30 @@ chance of the next attempt until it succeeds.
 Unwanted gear is sold for gold or salvaged for Star Ore (and a chance of Aether
 Crystals from Epic+).
 
-The supplied gear icons are painted rather than pixel art. They are downscaled
-and may be lightly pixelated to sit with the rest of the game, as long as each
-still reads as the original.
+### 7.4 Drops and the Inventory
+
+- Gear drops once the **Inventory** opens at Commander level 3 (a few
+  minutes into the first stage): one normal wave in eight drops an item,
+  every elite wave one, the wave-50 boss two and the stage boss three, a star
+  above the stage's usual tier. Better waves roll better rarities.
+- Stars follow the stage: mostly 1★ in stage 1, half a star more per stage,
+  centred on 6★ from stage 11 on. Each stage features a few sets that drop
+  three times as often (`StageDef.gearSets`), so every stage leans towards its
+  own sets.
+- The bag holds 300 unworn items; a drop that does not fit is sold on the
+  spot. Auto-sell can sell Common, up to Rare or up to Epic drops as they
+  fall. Locked items cannot be sold or salvaged.
+- **Auto-equip** dresses a champion (or the whole squad, earlier squad places
+  choosing first) in the strongest gear in the bag, completing four-piece sets
+  where the bag allows. When the squad is beaten with empty slots the bag could
+  fill, the Training Grounds offer it.
+- Gear changes apply from the next wave.
+- A save from before gear receives, once, the gear its cleared waves would
+  have dropped, newest waves first, as much as the bag holds.
+
+The supplied gear icons are painted rather than pixel art. The pipeline
+reduces them to 48×48 with a small palette, so they sit with the rest of the
+game while each still reads as the original (`docs/ART_DIRECTION.md`).
 
 ---
 
@@ -530,8 +555,8 @@ node costs gold; a full reset costs gems.
 | Starstones | Bosses (waves 50/100) only | Champion ascension |
 | Soulfire | Duplicate summons, bosses, events | Champion awakening |
 | Tomes ×3 | Bosses, player levels, challenges, events | Skill upgrades |
-| Star Ore | Salvage, bosses | Gear enhancement |
-| Aether Crystals | Stage bosses, events, salvage | Gear awakening |
+| Star Ore | Salvage, elites, bosses | Gear enhancement |
+| Aether Crystals | Bosses, events, salvaging Epic and Legendary gear | Gear awakening |
 | Skill Points | Player levels, challenges | Skill tree |
 
 There is no energy system.

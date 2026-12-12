@@ -36,8 +36,8 @@ export const CURRENCIES: Record<CurrencyId, CurrencyDef> = {
   tome_rare: { id: 'tome_rare', name: 'Rare Tome', icon: 'tome_rare', desc: 'Upgrades a skill of a Common or Rare champion.' },
   tome_epic: { id: 'tome_epic', name: 'Epic Tome', icon: 'tome_epic', desc: 'Upgrades a skill of an Epic champion.' },
   tome_legendary: { id: 'tome_legendary', name: 'Legendary Tome', icon: 'tome_legendary', desc: 'Upgrades a skill of a Legendary champion.' },
-  star_ore: { id: 'star_ore', name: 'Star Ore', plural: 'Star Ore', icon: 'star_ore', desc: 'Salvaged from gear and dropped by bosses. Enhances gear to more stars.' },
-  aether: { id: 'aether', name: 'Aether Crystal', icon: 'aether', desc: 'Stage bosses carry a few, and salvaged Epic and Legendary gear sometimes leaves one. Awakens gear.' },
+  star_ore: { id: 'star_ore', name: 'Star Ore', plural: 'Star Ore', icon: 'star_ore', desc: 'Salvaged from gear, and dropped by elites and bosses. Enhances gear to more stars.' },
+  aether: { id: 'aether', name: 'Aether Crystal', icon: 'aether', desc: 'Bosses carry a few, and salvaged Epic and Legendary gear sometimes leaves one. Awakens gear.' },
 };
 
 /** Shown in the top bar. */

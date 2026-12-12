@@ -66,9 +66,9 @@ in the side menu. The away-reward upgrades and the Merchant come with M4.
 Pacing is provisional until gear and the skill tree exist; enemies still use
 the placeholder sprite.
 
-## Between M2 and M3 🧪
+## Between M2 and M3 ✅
 
-Feedback from the Milestone 2 test, ready for testing:
+Feedback from the Milestone 2 test:
 
 - Studio ident (PALLY GAMES) at start-up, which also lets the browser play the
   main menu music
@@ -76,12 +76,15 @@ Feedback from the Milestone 2 test, ready for testing:
 - Hidden tab fights at ×1; away share 5% → 20%
 - Champion art folders carry their rarity; replacing a placeholder keeps saves
 
-## M3 — Gear and Inventory ⬜
+## M3 — Gear and Inventory 🧪
 
 - Apply the chosen UI style, **B — Glass & Ember** (dark glass panels, thin
   lines, rarity-lit cards; `docs/design/ui-options/`), to all screens (battle,
   Heroes, Summon, prologue, main menu, panels)
-- New champion art swapped in for placeholder champions as it arrives
+- New champion art swapped in for placeholder champions as it arrives: the
+  first batch of 18 (5 Epic, 6 Rare, 7 Common) is in; 11 champions still
+  borrow Flint's sprite
+- Battle sounds held back while the Summon screen is open
 - Gear drops, six slots, fourteen sets with bonuses
 - Upgrade (+20), enhance (stars), awaken (blue stars). Upgrades may fail at
   higher levels, but a failure never destroys or downgrades the item and each
@@ -89,9 +92,12 @@ Feedback from the Milestone 2 test, ready for testing:
 - Gear icons from the supplied art, lightly pixelated to match the game
 - Equip flow, comparison, auto-equip, sell and salvage
 - Inventory with materials and filters
-- New enemy and boss art wired in as it arrives (roughly 10–20 enemies and
-  10–20 bosses expected for 0.0.1), replacing the tinted placeholder
-- Curve refit with gear in the simulator
+- Curve refit with gear in the simulator; older saves receive the gear their
+  cleared waves would have dropped
+- Not done: **enemy and boss art**, because none has arrived yet. When it
+  does, each enemy only needs its `sprite` set in `src/data/enemies.ts`
+  (roughly 10–20 enemies and 10–20 bosses expected for 0.0.1); until then
+  enemies keep the tinted placeholder
 
 ## M4 — Player, Quests, Challenges, Events ⬜
 

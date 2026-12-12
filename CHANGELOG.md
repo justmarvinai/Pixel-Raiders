@@ -4,12 +4,56 @@ All notable changes to Pixel Raiders are recorded here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Sections used:
 **Added**, **Changed**, **Fixed**, **Balance**, **Removed**.
 
-## [Unreleased]
+## [0.0.1-m3] — Milestone 3: Gear and Inventory
 
-Changes from the Milestone 2 feedback, made before Milestone 3.
+Champions now wear gear: six slots, fourteen sets, drops from the waves and a
+workshop to upgrade, enhance and awaken it. The first batch of drawn champions
+replaces eighteen placeholders, and every screen wears the chosen style,
+Glass & Ember. Saves carry over: replaced champions keep their progress under
+their new names, and a save from before gear finds the gear its cleared waves
+would have dropped.
 
 ### Added
 
+- **Gear.** Weapon, helmet, chestplate, gauntlets, boots and shield, in four
+  rarities and 1–6 stars. An item has a main stat and up to four substats
+  (rarer items start with more). Gear drops once the Inventory opens at
+  Commander level 3: one normal wave in eight, every elite wave, two items
+  from the wave-50 boss and three from the stage boss (a star higher). Each
+  stage features a few sets that drop more often.
+- **Fourteen sets.** Two-piece: Warcry, Ironhide, Immortal, Swiftfoot, Keen
+  Eye, Executioner, Truesight, Warding. Four-piece: Bulwark, Ember Guard,
+  Lifedrinker, Relentless, Retaliation, Stunlock. Besides stats they bring
+  battle effects: healing over time, shields, burns, lifesteal, extra turns,
+  counterattacks and stuns.
+- **Upgrade, enhance, awaken.** Upgrade to +20 with Gold; from +8 an attempt
+  can fail, but a failure never destroys or downgrades the item and raises
+  the chance of the next attempt. A substat is added, or boosted, at +5, +10,
+  +15 and +20. Enhancing raises the star tier with Star Ore and Gold;
+  awakening adds blue stars with Aether Crystals.
+- **Inventory window.** A bag of 300 items with filters (slot, rarity, set),
+  sorting, materials, auto-sell for low rarities, locking, selling and
+  salvaging one item or many at once (precious items ask for a second click),
+  and Auto-equip for the squad.
+- **Item panel.** Stats with the quality of every roll, set progress, who
+  wears it, and the three workshop actions with their prices. "To +N"
+  upgrades to the next substat level in one go.
+- **Gear tab in the Heroes window.** Six slots, active sets and what the gear
+  adds, with Auto-equip and Unequip all. Clicking a slot opens a picker
+  ranked by power gain, with a full before/after comparison and the sets an
+  item completes or breaks.
+- **Drops in battle.** A pillar of light in the rarity colour, a sound by
+  rarity and a toast with the item's art. The side menu counts new items.
+- **Star Ore and Aether Crystals**, from salvaging gear, elites and bosses.
+- **Gear hint at a wall.** When the squad is beaten with empty gear slots the
+  bag could fill, the Training Grounds offer Auto-equip.
+- **18 drawn champions** replace placeholders of the same rarity: Azhara,
+  Bronzebark, Grimswick, Isolde and Seraphine (Epic); Darius, Elowen,
+  Fenrik, Kaida, Myrr and Rikkit (Rare); Aldric, Borik, Flint, Murruk, Nemi,
+  Runa and Tink (Common). Their kits keep the numbers of the champions they
+  replace, with names, effects and lore that fit the art.
+- **Starters:** Bronzebark, Seraphine, Isolde and Grimswick, and they speak in
+  the prologue.
 - **Studio ident.** The game opens on a short PALLY GAMES ident with its own
   sound. In a browser it waits for the first click or key press, because
   browsers do not let a page play sound before that; then the main menu
@@ -17,31 +61,49 @@ Changes from the Milestone 2 feedback, made before Milestone 3.
 - **Main menu sound.** A night at the Raider camp (night sounds and the
   crackling fire), thunder that follows the rift's lightning, the rush of
   falling Gate shards, and a drawn sword when you leave for the march.
-- **Champion art by rarity.** New champion folders can carry their rarity in
-  the name (`13 HERONAME EPIC`). A newly drawn champion replaces a placeholder
-  of that rarity, and saves keep the replaced champion with all its progress.
 - PALLY GAMES in the credits and on the title screen.
 
 ### Changed
 
+- **UI style B, Glass & Ember, on every screen:** smoked-glass panels with
+  thin cool lines; ember marks actions, the current selection and progress;
+  titles in spaced capitals. Battle, Heroes, Summon, prologue, starter pick,
+  tour, main menu and panels.
+- **Champion stats and power include gear** everywhere: the detail view, the
+  collection, the squad bar and the battle. Stat tooltips say how much comes
+  from gear.
+- **Champion art** comes in folders named `<Rarity> <Name>` (for example
+  `Epic Azhara`), 32×32 only. Champions still without art use Flint's sprite
+  with a colour of their own; the 64×64 placeholder is retired.
+- **Path of the Raider** (Milestone 4) will end with Raijaku, Storm Oni.
 - **Main menu music** rewritten as an epic theme: brass, horns, choir, war
   drums and driving strings. It swells in with the opening and its first hit
   lands with the sword in the logo.
 - **Hidden tab:** while the game's tab is not visible, the battle fights at
   normal speed (×1). The chosen speed returns when you come back.
+- Locked menu entries say which Commander level or milestone opens them.
+- Save version 4.
 
 ### Fixed
 
+- Battle sounds no longer play while the Summon screen is open; the stage
+  ambience gives way to the Sanctum's music.
 - The main menu was silent: its music was blocked by the browser until the
   first click, which usually left the menu straight away.
 - Text in the Summon screen's chances panel no longer touches the frame.
 
 ### Balance
 
+All gear numbers are in `src/data/gear.ts`; how they work is in
+`docs/BALANCE.md`.
+
+<!-- CURVE -->
 - **Away rewards** stay within 5–20% of active earnings: the share starts at
   5% and grows 5% → 7.5% → 10% → 12.5% → 15% → 20% with the upgrades that
   arrive in Milestone 4 (was 1% → 20%). The time cap is unchanged (1 h at the
   start, up to 48 h).
+- The new champions keep the numbers of the placeholders they replace, so the
+  roster swap does not change the pace.
 
 ## [0.0.1-m2] — Milestone 2: Champions and Summoning
 

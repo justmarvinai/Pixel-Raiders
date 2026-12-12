@@ -2,8 +2,8 @@
 
 Names, kits and numbers are starting designs. The source of truth once
 implemented is `src/data/`. Champions marked **art** have their own sprites in
-`assets/Champions`; the rest share the supplied Placeholder Champion sprite
-with a per-champion tint until their art arrives.
+`assets/Champions`; the rest borrow Flint's sprite with a per-champion tint
+until their art arrives.
 
 ## 1. Champion roster (41)
 
@@ -165,6 +165,22 @@ a sprite key so new art drops in without code changes.
 
 Fourteen sets, six slots each, listed with bonuses in `docs/GDD.md` §7. All
 icons are supplied in `assets/gear_sets`.
+
+Every set can drop on every stage; each stage features three that drop three
+times as often (`gearSets` in `src/data/stages.ts`), so every stage leans
+towards its own sets. The five themes built so far (stages 6–10 repeat them
+until their own themes arrive):
+
+| Stage | Featured sets |
+|---|---|
+| Greenreach Plains | Warcry, Swiftfoot, Bulwark |
+| Whisperwood | Keen Eye, Truesight, Lifedrinker |
+| Scorched Dunes | Ember Guard, Executioner, Relentless |
+| Hollowdeep Caverns | Ironhide, Warding, Stunlock |
+| Mirefen | Immortal, Retaliation, Warcry |
+
+Every set is featured at least once; the themes still to come pick their own
+three.
 
 ## 5. Status effects
 
