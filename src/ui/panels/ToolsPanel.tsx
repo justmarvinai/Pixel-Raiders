@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { BALANCE, MAX_STARS } from '@/data/balance';
 import { CHAMPIONS } from '@/data/champions';
 import { stageAt } from '@/data/stages';
+import { DAY, HOUR } from '@/engine/calendar';
 import { levelCap } from '@/engine/stats';
-import { fmt } from '@/game/format';
+import { fmt, fmtUntil } from '@/game/format';
 import { teamPower, useGame } from '@/game/store';
+import { tickOnce } from '@/game/ticker';
 import { CURRENCIES } from '@/data/currencies';
 import { SHARD_ORDER, SHARDS } from '@/data/summon';
 import { AffinityIcon, Button, ChampionSprite, Icon, Stars } from '../kit';
@@ -21,6 +23,7 @@ export function ToolsPanel() {
   const run = useGame((s) => s.run);
   const power = useGame((s) => teamPower(s));
   const flags = useGame((s) => s.flags);
+  const commander = useGame((s) => s.player.level);
   const [selected, setSelected] = useState(team[0] ?? CHAMPIONS[0].id);
   const g = useGame.getState;
   const refresh = () => live.director?.restart();
@@ -53,10 +56,16 @@ export function ToolsPanel() {
     refresh();
   };
 
+  /** Move the calendar and let the daily systems catch up at once (new day, week, event, shelves). */
+  const shiftClock = (ms: number | null) => {
+    g().devShiftClock(ms);
+    tickOnce();
+  };
+
   const sel = heroes[selected];
   return (
     <Modal title="Testing Tools" width={1320}>
-      <p className="dim">Shortcuts for testing: set levels and stars by hand, jump through the stages, hand out shards and materials. Squad changes restart the current wave.</p>
+      <p className="dim">Shortcuts for testing: set levels and stars by hand, jump through the stages, hand out shards and materials, move the calendar. Squad changes restart the current wave.</p>
       <div className="tools-grid">
         <section>
           <h3>
@@ -146,6 +155,28 @@ export function ToolsPanel() {
               </span>
             </div>
           </div>
+          <h3>
+            Commander and calendar <small>{flags.clockShift > 0 ? `calendar ${fmtUntil(flags.clockShift)} ahead` : 'calendar on real time'}</small>
+          </h3>
+          <div className="tools-box f-inset">
+            <div className="tools-line">
+              <span>Commander level {commander}</span>
+              <span className="tools-btns">
+                <Button small onClick={() => g().devSetCommander(commander - 1)}>-1</Button>
+                <Button small onClick={() => g().devSetCommander(commander + 1)}>+1</Button>
+                <Button small onClick={() => g().devSetCommander(commander + 5)}>+5</Button>
+              </span>
+            </div>
+            <div className="tools-line">
+              <span>Calendar</span>
+              <span className="tools-btns">
+                <Button small onClick={() => shiftClock(HOUR)}>+1 hour</Button>
+                <Button small onClick={() => shiftClock(DAY)}>+1 day</Button>
+                <Button small onClick={() => shiftClock(7 * DAY)}>+1 week</Button>
+                <Button small onClick={() => shiftClock(null)}>Real time</Button>
+              </span>
+            </div>
+          </div>
           <div className="tools-btns" style={{ marginTop: 18 }}>
             <Button small onClick={() => g().addCurrency('gold', 10000)}>
               <Icon name="gold" scale={2} /> +10K
@@ -155,6 +186,9 @@ export function ToolsPanel() {
             </Button>
             <Button small onClick={() => g().addCurrency('soulfire', 100)}>
               <Icon name="soulfire" scale={2} /> +100
+            </Button>
+            <Button small onClick={() => g().addCurrency('gems', 500)}>
+              <Icon name={CURRENCIES.gems.icon} scale={2} /> +500
             </Button>
             {SHARD_ORDER.map((id) => (
               <Button small key={id} onClick={() => g().addCurrency(SHARDS[id].currency, 10)}>

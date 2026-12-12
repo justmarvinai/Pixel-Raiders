@@ -75,6 +75,8 @@ export interface Flags {
   tips: string[];
   /** Testing override: every battle speed is available. */
   allSpeeds: boolean;
+  /** Testing tools: how far the calendar (quests, events, the Merchant) runs ahead of the real clock, in ms. */
+  clockShift: number;
 }
 
 // ------------------------------------------------------------------ HUD

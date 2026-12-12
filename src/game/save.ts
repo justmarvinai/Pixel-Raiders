@@ -76,7 +76,7 @@ export function newSave(now: number): SaveData {
     run: { stage: 1, wave: 1, mode: 'push', trainingRound: 0, powerAtDefeat: 0, retryGain: BALANCE.training.retryGain.min, autoRetry: true, bestStage: 1, bestWave: 1 },
     settings: { speed: 1, music: 0.5, sfx: 0.7, ambience: 0.5, muted: false, screenShake: true, damageNumbers: true },
     stats: zeroTally(),
-    flags: { started: false, tutorial: 'start', tips: [], allSpeeds: false },
+    flags: { started: false, tutorial: 'start', tips: [], allSpeeds: false, clockShift: 0 },
     upgrades: { awayCap: 0, awayRate: 0 },
     quests: freshQuests(),
     shop: freshShop(),
@@ -128,6 +128,7 @@ export function migrate(raw: unknown, now: number): SaveData {
   // A started game needs at least one champion; anything else goes back to the intro.
   if (save.team.length === 0) save.flags.started = false;
   save.flags.tips = save.flags.tips.filter((t) => typeof t === 'string');
+  if (!Number.isFinite(save.flags.clockShift) || save.flags.clockShift < 0) save.flags.clockShift = 0;
   save.settings.speed = Math.max(1, Math.min(save.settings.speed, maxSpeed(save)));
 
   // Milestone 4: quest progress, purchases and camp upgrades, kept within what the data allows.

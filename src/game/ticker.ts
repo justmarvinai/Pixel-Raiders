@@ -10,20 +10,22 @@ import { accountOf, useGame } from './store';
  * theirs ended are paid out and shown. Returns a stop function.
  */
 export function startTicker(intervalMs = 5000): () => void {
-  const run = () => {
-    const g = useGame.getState();
-    if (!g.flags.started) return;
-    const res = g.tick();
-    if (Object.keys(res.drops).length > 0) {
-      hud.toast('chest', 'Unclaimed rewards collected', 'level');
-      hud.loot(res.drops);
-    }
-    const acc = accountOf(useGame.getState());
-    const event = accountEvent(acc);
-    if (res.event && event) hud.toast(event.icon, `${event.name} has begun`, 'level');
-    if (featureOpen('challenges', g.player.level) && g.flags.tutorial === TUTORIAL_DONE && challengesReady(acc) > 0) hud.tip('challenges', g.seeTip('challenges'));
-  };
-  run();
-  const timer = setInterval(run, intervalMs);
+  tickOnce();
+  const timer = setInterval(tickOnce, intervalMs);
   return () => clearInterval(timer);
+}
+
+/** One beat of the ticker (also right after the testing tools move the calendar). */
+export function tickOnce() {
+  const g = useGame.getState();
+  if (!g.flags.started) return;
+  const res = g.tick();
+  if (Object.keys(res.drops).length > 0) {
+    hud.toast('chest', 'Unclaimed rewards collected', 'level');
+    hud.loot(res.drops);
+  }
+  const acc = accountOf(useGame.getState());
+  const event = accountEvent(acc);
+  if (res.event && event) hud.toast(event.icon, `${event.name} has begun`, 'level');
+  if (featureOpen('challenges', g.player.level) && g.flags.tutorial === TUTORIAL_DONE && challengesReady(acc) > 0) hud.tip('challenges', g.seeTip('challenges'));
 }

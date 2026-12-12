@@ -41,7 +41,7 @@ import { claimChallenge, claimChest, claimEvent, claimPath, claimQuest, eventMod
 import { Rng, hashSeed } from '@/engine/rng';
 import { championPower, levelCap, type ChampionProgress } from '@/engine/stats';
 import type { WaveKind } from '@/engine/waves';
-import { clockNow } from './clock';
+import { clockNow, setClockShift } from './clock';
 import { clearSave, loadSave, maxSpeed, newSave, writeSave } from './save';
 import type { Flags, RunState, SaveData, Settings } from './types';
 
@@ -126,6 +126,9 @@ interface Actions {
   /** Testing helpers (Testing Tools panel). */
   devSetHero(id: string, patch: Partial<Pick<ChampionProgress, 'level' | 'stars' | 'awaken'>>): void;
   devUnlockAll(): void;
+  devSetCommander(level: number): void;
+  /** Move the calendar forward by `ms`, or back to real time with null. */
+  devShiftClock(ms: number | null): void;
 }
 
 /** Totals earned since the page loaded (not saved); the HUD derives per-minute rates from them. */
@@ -424,7 +427,19 @@ export const useGame = create<GameState>()((set, get) => ({
       for (const c of CHAMPIONS) heroes[c.id] ??= freshHero(c.id);
       return { heroes };
     }),
+  devSetCommander: (level) => {
+    set((s) => ({ player: { ...s.player, level: Math.max(1, Math.round(level)), xp: 0 } }));
+    saveNow();
+  },
+  devShiftClock: (ms) => {
+    set((s) => ({ flags: { ...s.flags, clockShift: ms === null ? 0 : Math.max(0, s.flags.clockShift + ms) } }));
+    saveNow();
+  },
 }));
+
+// The calendar follows the save's testing shift, whichever way the save changes (load, import, reset).
+setClockShift(useGame.getState().flags.clockShift);
+useGame.subscribe((s) => setClockShift(s.flags.clockShift));
 
 type Set = (partial: Partial<GameState>) => void;
 function change(set: Set, get: () => GameState, rule: (acc: Account) => boolean): boolean {
