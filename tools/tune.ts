@@ -13,7 +13,7 @@
  */
 import { STAGE_START_MULT } from '../src/data/scaling';
 import { STARTERS } from '../src/data/starter';
-import { simulate } from './sim';
+import { quantile, simulate } from './sim';
 
 const arg = (name: string, fallback: string) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -27,12 +27,6 @@ const seeds = Number(arg('seeds', '2'));
 const from = Number(arg('from', '1'));
 const table = STAGE_START_MULT as number[];
 
-/** The value three quarters of the runs stay under. */
-function slowQuartile(values: number[]): number {
-  const v = [...values].sort((a, b) => a - b);
-  return v[Math.min(v.length - 1, Math.floor(v.length * 0.75))];
-}
-
 /** Minutes the slower accounts need for `stage` with the current table; unfinished runs count as very slow. */
 function minutesFor(stage: number): number {
   const budget = (TARGET_MINUTES.slice(0, stage).reduce((a, b) => a + b, 0) * 2) / 60;
@@ -43,12 +37,12 @@ function minutesFor(stage: number): number {
       const s = r.stages.find((x) => x.stage === stage);
       times.push(s ? s.seconds / 60 : Infinity);
     }
-  return slowQuartile(times);
+  return quantile(times, 0.75);
 }
 
 for (let stage = from; stage <= stages; stage++) {
   let lo = table[stage - 1];
-  let hi = table[stage - 1] * 4;
+  let hi = Math.max(table[stage - 1] * 4, table[stage] * 2);
   // Entries after this one must not drag the boss down: keep the tail above the candidate.
   const setEnd = (m: number) => {
     for (let i = stage; i < table.length; i++) table[i] = Math.max(m, i === stage ? m : table[i]);
