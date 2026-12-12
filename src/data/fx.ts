@@ -45,6 +45,22 @@ export const SFX = {
   chest: 'chest_open',
 } as const;
 
+/** Sound families for gear: the forge, the bag, the drop. */
+export const GEAR_SFX = {
+  equip: 'sword_unsheath',
+  unequip: 'sword_sheath',
+  /** Each upgrade attempt is a hammer blow; a failure rings off the anvil. */
+  upgrade: 'mine',
+  upgradeFail: 'sword_blocked',
+  enhance: 'firebuff',
+  awaken: 'ice_freeze',
+  lock: 'lock_unlock',
+  sell: 'chest_close',
+  salvage: 'rock_wall',
+  /** A drop, by its best rarity. */
+  drop: { common: 'bow_put_away', rare: 'bow_take_out', epic: 'spell_impact', legendary: 'chest_open' },
+} as const;
+
 /** The sounds of the title screen. Stings are rendered by `npm run music` (tools/audio/stings.ts). */
 export const TITLE_SOUND = {
   /** The studio ident at start-up. */

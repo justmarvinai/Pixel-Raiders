@@ -1,6 +1,6 @@
 import type { CurrencyId } from '@/data/currencies';
 import type { ShardId } from '@/data/summon';
-import type { Affinity, EnemyRank, StatusId } from '@/data/types';
+import type { Affinity, EnemyRank, Rarity, StatusId } from '@/data/types';
 import type { BattleEvent, Side, UnitSpec } from '@/engine/battle';
 import type { GearItem } from '@/engine/gear';
 import type { ChampionProgress } from '@/engine/stats';
@@ -127,8 +127,8 @@ export interface SceneApi {
    * for an enemy death it may return the gold that dropped, which the scene shows.
    */
   play(events: BattleEvent[], onShow: (ev: BattleEvent) => { gold: number } | undefined): Promise<void>;
-  /** Wave cleared: celebration, XP and level-up feedback. */
-  victory(info: { heroXp: number; levelUps: LevelUp[]; boss: boolean }): Promise<void>;
+  /** Wave cleared: celebration, XP and level-up feedback, and a pillar of light for each gear drop (by rarity). */
+  victory(info: { heroXp: number; levelUps: LevelUp[]; boss: boolean; gear?: Rarity[] }): Promise<void>;
   /** Squad wiped. */
   defeat(): Promise<void>;
   setMarked(uid: string | null): void;

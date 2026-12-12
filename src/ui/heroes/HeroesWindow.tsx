@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
 import { audio } from '@/audio/audio';
 import { CHAMPIONS, CHAMPION_BY_ID } from '@/data/champions';
+import type { GearSlot } from '@/data/types';
 import { useGame } from '@/game/store';
 import { FIELD } from '../BattleCanvas';
 import { Icon } from '../kit';
 import { Tip } from '../tooltip';
 import { closeWindow, useUi } from '../uiStore';
+import { GearPicker } from '../gear/HeroGear';
 import { Collection } from './Collection';
-import { Detail, type Fx } from './Detail';
+import { Detail, type DetailTab, type Fx } from './Detail';
 import { SquadStrip } from './SquadStrip';
 
 /**
@@ -23,6 +25,8 @@ export function HeroesWindow() {
     return (focus && CHAMPION_BY_ID[focus] ? focus : g.team[0]) ?? CHAMPIONS[0]?.id ?? '';
   });
   const [fx, setFx] = useState<Fx | null>(null);
+  const [tab, setTab] = useState<DetailTab>('skills');
+  const [picking, setPicking] = useState<GearSlot | null>(null);
 
   useEffect(() => {
     audio.ui('open');
@@ -34,6 +38,7 @@ export function HeroesWindow() {
   const select = (id: string) => {
     setSelected(id);
     setFx(null);
+    setPicking(null);
   };
 
   return (
@@ -57,8 +62,19 @@ export function HeroesWindow() {
         </Tip>
       </header>
       <div className="hz-body">
-        <Collection selected={selected} onSelect={select} />
-        <Detail id={selected} fx={fx} onFx={(kind, index) => setFx((prev) => ({ kind, id: selected, index, n: (prev?.n ?? 0) + 1 }))} />
+        {picking ? <GearPicker heroId={selected} slot={picking} onClose={() => setPicking(null)} /> : <Collection selected={selected} onSelect={select} />}
+        <Detail
+          id={selected}
+          fx={fx}
+          onFx={(kind, index) => setFx((prev) => ({ kind, id: selected, index, n: (prev?.n ?? 0) + 1 }))}
+          tab={tab}
+          onTab={(t) => {
+            setTab(t);
+            setPicking(null);
+          }}
+          picking={picking}
+          onPick={setPicking}
+        />
       </div>
     </section>
   );

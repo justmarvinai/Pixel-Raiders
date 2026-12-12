@@ -7,16 +7,19 @@ import { TOME_ORDER, type CurrencyId } from '@/data/currencies';
 import { AWAKEN } from '@/data/economy';
 import { SFX } from '@/data/fx';
 import { heroXpToNext } from '@/data/scaling';
-import type { ChampionDef, PassiveDef, SkillDef } from '@/data/types';
+import type { ChampionDef, GearSlot, PassiveDef, SkillDef } from '@/data/types';
 import { ascendCheck, awakenCheck, skillUpCheck, type Check } from '@/engine/account';
-import { championPower, championStats, levelCap, upgradedSkill, type ChampionProgress } from '@/engine/stats';
+import type { GearItem } from '@/engine/gear';
+import { championPower, championStats, heroStats, levelCap, upgradedSkill, type ChampionProgress } from '@/engine/stats';
 import { fmt, pct } from '@/game/format';
 import { useGame } from '@/game/store';
 import { AffinityIcon, AffinityTip, Bar, Button, ChampionSprite, Icon, SkillIcon } from '../kit';
 import { Tip } from '../tooltip';
 import { live, openWindow } from '../uiStore';
+import { HeroGear } from '../gear/HeroGear';
+import { useWorn } from '../gear/parts';
 import { freshProgress, shardsFor } from './Collection';
-import { Price, Purse, StarRow, plateUrl, useAccount } from './parts';
+import { Price, Purse, StarRow, plateUrl, refuse, useAccount } from './parts';
 import { RARITY_INFO, ROLE_INFO, STAT_INFO, STAT_ORDER, plural } from './text';
 
 /** A short celebration to play on the detail panel. `n` makes every one unique so it replays. */
@@ -28,14 +31,9 @@ export interface Fx {
   n: number;
 }
 
-/** A refused click: error sound and a quick shake of the button. */
-function refuse(el: HTMLElement) {
-  audio.ui('error');
-  el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(0)' }], { duration: 240, easing: 'steps(4)' });
-}
-
-function Identity({ def, p, owned, fx }: { def: ChampionDef; p: ChampionProgress; owned: boolean; fx: Fx | null }) {
-  const stats = championStats(def, p);
+function Identity({ def, p, owned, fx, worn }: { def: ChampionDef; p: ChampionProgress; owned: boolean; fx: Fx | null; worn: readonly GearItem[] }) {
+  const base = championStats(def, p);
+  const stats = heroStats(def, p, worn);
   const max = levelCap(p.stars);
   const capped = p.level >= max;
   const burst = fx && fx.id === def.id && fx.kind !== 'skill' ? fx : null;
@@ -82,13 +80,13 @@ function Identity({ def, p, owned, fx }: { def: ChampionDef; p: ChampionProgress
             tip={
               <>
                 <b>Power</b>
-                <p>One rating built from all of this champion's stats and skill upgrades.</p>
+                <p>One rating built from all of this champion's stats, skill upgrades and gear (set effects included).</p>
               </>
             }
           >
             <span className="hz-power">
               <Icon name="power" scale={2} />
-              {fmt(championPower(def, p))}
+              {fmt(championPower(def, p, worn))}
             </span>
           </Tip>
         </div>
@@ -165,6 +163,7 @@ function Identity({ def, p, owned, fx }: { def: ChampionDef; p: ChampionProgress
         <div className="hz-stats">
           {STAT_ORDER.map((k) => {
             const info = STAT_INFO[k];
+            const extra = stats[k] - base[k];
             return (
               <Tip
                 key={k}
@@ -172,10 +171,16 @@ function Identity({ def, p, owned, fx }: { def: ChampionDef; p: ChampionProgress
                   <>
                     <b>{info.name}</b>
                     <p>{info.desc}</p>
+                    {extra !== 0 && (
+                      <p className="dim">
+                        {fmt(base[k])} from the champion, {extra > 0 ? '+' : ''}
+                        {fmt(extra)} from gear.
+                      </p>
+                    )}
                   </>
                 }
               >
-                <span className="hz-stat">
+                <span className={`hz-stat ${extra > 0 ? 'is-geared' : ''}`}>
                   <Icon name={info.icon} scale={2} />
                   {info.sign ?? ''}
                   {k === 'hp' || k === 'atk' || k === 'def' ? fmt(stats[k]) : stats[k]}
@@ -290,11 +295,30 @@ function ActionCard({ icon, title, purse, children }: { icon: string; title: str
   );
 }
 
-export function Detail({ id, fx, onFx }: { id: string; fx: Fx | null; onFx: (kind: Fx['kind'], index?: number) => void }) {
+export type DetailTab = 'skills' | 'gear';
+
+export function Detail({
+  id,
+  fx,
+  onFx,
+  tab,
+  onTab,
+  picking,
+  onPick,
+}: {
+  id: string;
+  fx: Fx | null;
+  onFx: (kind: Fx['kind'], index?: number) => void;
+  tab: DetailTab;
+  onTab: (tab: DetailTab) => void;
+  picking: GearSlot | null;
+  onPick: (slot: GearSlot | null) => void;
+}) {
   const def: ChampionDef | undefined = CHAMPION_BY_ID[id];
   const ownedP = useGame((s) => s.heroes[id]);
   const team = useGame((s) => s.team);
   const acc = useAccount();
+  const worn = useWorn(id);
   if (!def) return <div className="hz-detail f-inset hz-none">Pick a champion on the left.</div>;
 
   const owned = !!ownedP;
@@ -336,148 +360,183 @@ export function Detail({ id, fx, onFx }: { id: string; fx: Fx | null; onFx: (kin
 
   return (
     <div className="hz-detail">
-      <Identity def={def} p={p} owned={owned} fx={fx} />
+      <Identity def={def} p={p} owned={owned} fx={fx} worn={worn} />
       <p className="hz-lore">“{def.lore}”</p>
 
-      <div className="hz-skills f-inset">
-        <div className="hz-skills-head">
-          <span className="accent-text">Skills</span>
-          <span className="hz-tomes">
-            {TOME_ORDER.map((t) => (
-              <Purse key={t} id={t} />
-            ))}
-          </span>
-        </div>
-        <div className="hz-skills-list">
-          <SkillRow def={def} skill={def.basic} index={0} label="Basic attack" p={p} check={owned ? skillUpCheck(acc, id, 0) : null} fx={fx} onUpgrade={doUpgrade} />
-          {def.skill && <SkillRow def={def} skill={def.skill} index={1} label="Skill" p={p} check={owned ? skillUpCheck(acc, id, 1) : null} fx={fx} onUpgrade={doUpgrade} />}
-          {def.passive && <PassiveRow def={def} passive={def.passive} />}
-        </div>
-      </div>
-
-      {owned && asc && awk ? (
-        <div className="hz-actions">
-          <ActionCard icon="star" title="Ascend" purse="starstones">
-            {p.stars >= MAX_STARS ? (
-              <p className="hz-action-info">Fully ascended. This champion can reach level {LEVEL_CAP[MAX_STARS]}.</p>
-            ) : (
-              <>
-                <p className="hz-action-info">
-                  Level cap <b>{LEVEL_CAP[to]}</b> (now {LEVEL_CAP[p.stars]})
-                  <br />
-                  HP, ATK, DEF <b>+{pct(starGain)}</b>
-                </p>
-                <div className="hz-action-foot">
-                  <Price cost={asc.cost} />
-                  <Tip
-                    tip={
-                      <>
-                        <b>
-                          Ascend to {to} stars
-                        </b>
-                        <p>Raises the level cap and multiplies HP, ATK and DEF. Starstones drop only from the bosses of wave {BALANCE.wave.midbossAt} and {BALANCE.wave.bossAt}.</p>
-                        {!asc.ok && <p className="hz-reason">{asc.reason}</p>}
-                      </>
-                    }
-                  >
-                    <Button small silent className={asc.ok ? 'hz-go' : 'is-off'} data-tut="hero-ascend" onClick={(e) => doAscend(e.currentTarget)}>
-                      Ascend
-                    </Button>
-                  </Tip>
-                </div>
-              </>
-            )}
-          </ActionCard>
-
-          <ActionCard icon="star_blue" title="Awaken" purse="soulfire">
-            {p.awaken >= AWAKEN.max ? (
-              <p className="hz-action-info">Fully awakened: +{pct(AWAKEN_STAT * AWAKEN.max)} HP, ATK and DEF.</p>
-            ) : (
-              <>
-                <p className="hz-action-info">
-                  Blue star <b>{p.awaken + 1}</b> of {AWAKEN.max}
-                  <br />
-                  HP, ATK, DEF <b>+{pct(AWAKEN_STAT)}</b>
-                </p>
-                <div className="hz-action-foot">
-                  <Price cost={awk.cost} />
-                  <Tip
-                    tip={
-                      <>
-                        <b>Awaken</b>
-                        <p>
-                          Each blue star adds {pct(AWAKEN_STAT)} HP, ATK and DEF. It costs Soulfire: summoning a champion you already own turns the duplicate into Soulfire, and stage bosses carry some too.
-                        </p>
-                        {!awk.ok && <p className="hz-reason">{awk.reason}</p>}
-                      </>
-                    }
-                  >
-                    <Button small silent kind="blue" className={awk.ok ? 'hz-go' : 'is-off'} onClick={(e) => doAwaken(e.currentTarget)}>
-                      Awaken
-                    </Button>
-                  </Tip>
-                </div>
-              </>
-            )}
-          </ActionCard>
-
-          <ActionCard icon="menu_heroes" title="Squad">
-            <p className="hz-action-info">
-              {slot >= 0 ? (
-                <>
-                  Fighting in slot <b>{slot + 1}</b>
-                  <br />
-                  {slot === 0 ? 'Front line' : 'Behind the front line'}
-                </>
-              ) : (
-                <>
-                  On the bench
-                  <br />
-                  Only the squad earns XP
-                </>
-              )}
-            </p>
-            <div className="hz-action-foot is-end">
-              <Tip
-                tip={
-                  <>
-                    <b>{slot >= 0 ? 'Remove from squad' : 'Add to squad'}</b>
-                    <p>{squadReason ?? 'Changing the squad restarts the current wave.'}</p>
-                  </>
-                }
-              >
-                <Button small silent kind={slot >= 0 ? 'red' : 'blue'} className={squadReason ? 'is-off' : ''} data-tut="hero-squad-btn" onClick={(e) => doSquad(e.currentTarget)}>
-                  {slot >= 0 ? 'Remove' : 'Add to squad'}
-                </Button>
-              </Tip>
-            </div>
-          </ActionCard>
-        </div>
+      {tab === 'gear' ? (
+        <HeroGear heroId={id} owned={owned} picking={picking} onPick={onPick} tabs={<Tabs tab={tab} onTab={onTab} />} />
       ) : (
-        <div className="hz-actions">
-          <div className="hz-action hz-unowned f-inset">
-            <div className="hz-action-head">
-              <Icon name="lock" scale={2} />
-              <span>Not yet summoned</span>
+        <>
+          <div className="hz-skills f-inset">
+            <div className="hz-skills-head">
+              <Tabs tab={tab} onTab={onTab} />
+              <span className="hz-tomes">
+                {TOME_ORDER.map((t) => (
+                  <Purse key={t} id={t} />
+                ))}
+              </span>
             </div>
-            <p className="hz-action-info">
-              {def.name} has not answered your call. Stats above are for a fresh copy at level 1. Answers to: <b>{shardsFor(def.rarity)}</b>.
-            </p>
-            <div className="hz-action-foot is-end">
-              <Button
-                small
-                kind="blue"
-                onClick={() => {
-                  audio.ui('open');
-                  openWindow('summon');
-                }}
-              >
-                To the Summon Gate <Icon name="arrow_right" scale={2} />
-              </Button>
+            <div className="hz-skills-list">
+              <SkillRow def={def} skill={def.basic} index={0} label="Basic attack" p={p} check={owned ? skillUpCheck(acc, id, 0) : null} fx={fx} onUpgrade={doUpgrade} />
+              {def.skill && <SkillRow def={def} skill={def.skill} index={1} label="Skill" p={p} check={owned ? skillUpCheck(acc, id, 1) : null} fx={fx} onUpgrade={doUpgrade} />}
+              {def.passive && <PassiveRow def={def} passive={def.passive} />}
             </div>
           </div>
-        </div>
+
+          {owned && asc && awk ? (
+            <div className="hz-actions">
+              <ActionCard icon="star" title="Ascend" purse="starstones">
+                {p.stars >= MAX_STARS ? (
+                  <p className="hz-action-info">Fully ascended. This champion can reach level {LEVEL_CAP[MAX_STARS]}.</p>
+                ) : (
+                  <>
+                    <p className="hz-action-info">
+                      Level cap <b>{LEVEL_CAP[to]}</b> (now {LEVEL_CAP[p.stars]})
+                      <br />
+                      HP, ATK, DEF <b>+{pct(starGain)}</b>
+                    </p>
+                    <div className="hz-action-foot">
+                      <Price cost={asc.cost} />
+                      <Tip
+                        tip={
+                          <>
+                            <b>
+                              Ascend to {to} stars
+                            </b>
+                            <p>Raises the level cap and multiplies HP, ATK and DEF. Starstones drop only from the bosses of wave {BALANCE.wave.midbossAt} and {BALANCE.wave.bossAt}.</p>
+                            {!asc.ok && <p className="hz-reason">{asc.reason}</p>}
+                          </>
+                        }
+                      >
+                        <Button small silent className={asc.ok ? 'hz-go' : 'is-off'} data-tut="hero-ascend" onClick={(e) => doAscend(e.currentTarget)}>
+                          Ascend
+                        </Button>
+                      </Tip>
+                    </div>
+                  </>
+                )}
+              </ActionCard>
+
+              <ActionCard icon="star_blue" title="Awaken" purse="soulfire">
+                {p.awaken >= AWAKEN.max ? (
+                  <p className="hz-action-info">Fully awakened: +{pct(AWAKEN_STAT * AWAKEN.max)} HP, ATK and DEF.</p>
+                ) : (
+                  <>
+                    <p className="hz-action-info">
+                      Blue star <b>{p.awaken + 1}</b> of {AWAKEN.max}
+                      <br />
+                      HP, ATK, DEF <b>+{pct(AWAKEN_STAT)}</b>
+                    </p>
+                    <div className="hz-action-foot">
+                      <Price cost={awk.cost} />
+                      <Tip
+                        tip={
+                          <>
+                            <b>Awaken</b>
+                            <p>
+                              Each blue star adds {pct(AWAKEN_STAT)} HP, ATK and DEF. It costs Soulfire: summoning a champion you already own turns the duplicate into Soulfire, and stage bosses carry some too.
+                            </p>
+                            {!awk.ok && <p className="hz-reason">{awk.reason}</p>}
+                          </>
+                        }
+                      >
+                        <Button small silent kind="blue" className={awk.ok ? 'hz-go' : 'is-off'} onClick={(e) => doAwaken(e.currentTarget)}>
+                          Awaken
+                        </Button>
+                      </Tip>
+                    </div>
+                  </>
+                )}
+              </ActionCard>
+
+              <ActionCard icon="menu_heroes" title="Squad">
+                <p className="hz-action-info">
+                  {slot >= 0 ? (
+                    <>
+                      Fighting in slot <b>{slot + 1}</b>
+                      <br />
+                      {slot === 0 ? 'Front line' : 'Behind the front line'}
+                    </>
+                  ) : (
+                    <>
+                      On the bench
+                      <br />
+                      Only the squad earns XP
+                    </>
+                  )}
+                </p>
+                <div className="hz-action-foot is-end">
+                  <Tip
+                    tip={
+                      <>
+                        <b>{slot >= 0 ? 'Remove from squad' : 'Add to squad'}</b>
+                        <p>{squadReason ?? 'Changing the squad restarts the current wave.'}</p>
+                      </>
+                    }
+                  >
+                    <Button small silent kind={slot >= 0 ? 'red' : 'blue'} className={squadReason ? 'is-off' : ''} data-tut="hero-squad-btn" onClick={(e) => doSquad(e.currentTarget)}>
+                      {slot >= 0 ? 'Remove' : 'Add to squad'}
+                    </Button>
+                  </Tip>
+                </div>
+              </ActionCard>
+            </div>
+          ) : (
+            <div className="hz-actions">
+              <div className="hz-action hz-unowned f-inset">
+                <div className="hz-action-head">
+                  <Icon name="lock" scale={2} />
+                  <span>Not yet summoned</span>
+                </div>
+                <p className="hz-action-info">
+                  {def.name} has not answered your call. Stats above are for a fresh copy at level 1. Answers to: <b>{shardsFor(def.rarity)}</b>.
+                </p>
+                <div className="hz-action-foot is-end">
+                  <Button
+                    small
+                    kind="blue"
+                    onClick={() => {
+                      audio.ui('open');
+                      openWindow('summon');
+                    }}
+                  >
+                    To the Summon Gate <Icon name="arrow_right" scale={2} />
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
+        </>
       )}
     </div>
+  );
+}
+
+/** Skills (with ascension and awakening) or Gear. */
+function Tabs({ tab, onTab }: { tab: DetailTab; onTab: (tab: DetailTab) => void }) {
+  const items: { id: DetailTab; name: string; tip: string }[] = [
+    { id: 'skills', name: 'Skills', tip: 'Skills, ascension, awakening and the squad.' },
+    { id: 'gear', name: 'Gear', tip: 'Six gear slots, set bonuses and what the gear adds.' },
+  ];
+  return (
+    <span className="hz-tabs">
+      {items.map((t) => (
+        <Tip key={t.id} tip={t.tip}>
+          <button
+            type="button"
+            className={`hz-tab ${tab === t.id ? 'is-on' : ''}`}
+            data-tut={`hero-tab-${t.id}`}
+            onMouseEnter={() => audio.ui('hover')}
+            onClick={() => {
+              if (tab === t.id) return;
+              audio.ui('tick');
+              onTab(t.id);
+            }}
+          >
+            {t.name}
+          </button>
+        </Tip>
+      ))}
+    </span>
   );
 }

@@ -5,7 +5,7 @@ import { PLACEHOLDER_SPRITE } from './champions/placeholder';
 import { ENEMIES } from './enemies';
 import { CURRENCIES } from './currencies';
 import { FEATURES } from './features';
-import { FX, MUSIC, SFX } from './fx';
+import { FX, GEAR_SFX, MUSIC, SFX } from './fx';
 import { GEAR_SETS, GEAR_SLOTS, GEAR_STATS, MAIN_STATS, SET_ORDER, SUB_STATS } from './gear';
 import { STAGES } from './stages';
 import { STARTERS } from './starter';
@@ -51,6 +51,8 @@ describe('content data', () => {
   it('shared presentation ids exist', () => {
     expect(Object.values(FX).filter((id) => !vfxExists(id))).toEqual([]);
     expect(Object.values(SFX).filter((id) => !sfxExists(id))).toEqual([]);
+    const gearSfx = Object.values(GEAR_SFX).flatMap((v) => (typeof v === 'string' ? [v] : Object.values(v)));
+    expect(gearSfx.filter((id) => !sfxExists(id))).toEqual([]);
     expect(Object.values(MUSIC).filter((id) => !audio.includes(id))).toEqual([]);
   });
 

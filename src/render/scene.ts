@@ -1,15 +1,15 @@
 import { Application, Container, Graphics, Rectangle, Sprite } from 'pixi.js';
 import { audio, type UiSound } from '@/audio/audio';
-import { FX, SFX } from '@/data/fx';
+import { FX, GEAR_SFX, SFX } from '@/data/fx';
 import { STATUSES } from '@/data/statuses';
-import type { SkillDef, SkillFx, StatusId } from '@/data/types';
+import type { Rarity, SkillDef, SkillFx, StatusId } from '@/data/types';
 import type { BattleEvent, UnitSpec } from '@/engine/battle';
 import { fmt } from '@/game/format';
 import type { LevelUp, SceneApi, WaveIntro } from '@/game/types';
 import { backdropMeta, loadCore, loadUnit, miscTexture, stripFrames } from './assets';
 import { Backdrop } from './backdrop';
 import { Clock, ease, lerp } from './clock';
-import { ART, BOSS_SLOTS, COLORS, ENEMY_SLOTS, FLOAT, GOLD_TARGET, HERO_SLOTS, TIME, VIEW } from './config';
+import { ART, BOSS_SLOTS, COLORS, ENEMY_SLOTS, FLOAT, GEAR_BEAM, GOLD_TARGET, HERO_SLOTS, RARITY_COLORS, TIME, VIEW } from './config';
 import { FxPlayer, type FxHandle } from './fx';
 import { loadFonts, textSprite, type TextStyle } from './pixelText';
 import { UnitView, facingOf } from './unitView';
@@ -267,8 +267,9 @@ export class BattleScene implements SceneApi {
     await this.clock.wait(TIME.turnGap);
   }
 
-  async victory(info: { heroXp: number; levelUps: LevelUp[]; boss: boolean }): Promise<void> {
+  async victory(info: { heroXp: number; levelUps: LevelUp[]; boss: boolean; gear?: Rarity[] }): Promise<void> {
     const heroes = [...this.views.values()].filter((v) => v.spec.side === 'hero' && v.alive);
+    if (info.gear?.length) this.gearBeams(info.gear);
     heroes.forEach((v, i) => {
       void this.clock.wait(i * 45).then(() => v.hop(20, 240));
     });
@@ -893,6 +894,43 @@ export class BattleScene implements SceneApi {
         if (i === 0) this.ui('coin', 0.7);
       })();
     }
+  }
+
+  /** Pillars of light in the rarity colours where the enemies fell: gear dropped. */
+  private gearBeams(rarities: Rarity[]) {
+    if (this.clock.skipping) return;
+    const order: Rarity[] = ['common', 'rare', 'epic', 'legendary'];
+    const best = rarities.reduce((a, b) => (order.indexOf(b) > order.indexOf(a) ? b : a));
+    this.sfx(GEAR_SFX.drop[best], { volume: 0.8 });
+    if (best === 'legendary') this.ui('victory', 0.6);
+    const spots = ENEMY_SLOTS[Math.min(4, rarities.length)] ?? ENEMY_SLOTS[1];
+    const p = this.snap(ART.ui);
+    rarities.forEach((rarity, i) => {
+      const [x, y] = spots[i % spots.length];
+      const color = RARITY_COLORS[rarity];
+      const g = new Graphics();
+      this.fxLayer.addChild(g);
+      void (async () => {
+        await this.clock.wait(i * GEAR_BEAM.stagger);
+        await this.clock.tween(GEAR_BEAM.ms, (t) => {
+          const grow = Math.min(1, t / 0.2);
+          const fade = t < 0.55 ? 1 : 1 - (t - 0.55) / 0.45;
+          const h = Math.round((GEAR_BEAM.height * grow) / p) * p;
+          const w = GEAR_BEAM.width * p;
+          g.clear();
+          g.rect(x - w / 2, y - h, w, h).fill({ color, alpha: 0.3 * fade });
+          g.rect(x - w / 4, y - h, w / 2, h).fill({ color, alpha: 0.6 * fade });
+          g.rect(x - p, y - h, p * 2, h).fill({ color: 0xffffff, alpha: 0.8 * fade });
+          g.ellipse(x, y, w, w / 4).fill({ color, alpha: 0.5 * fade });
+          for (let k = 0; k < 6; k++) {
+            const rise = ((t * 1.6 + k / 6) % 1) * GEAR_BEAM.height * grow;
+            const sx = x + ((k * 7) % 5 - 2) * p * 2;
+            g.rect(Math.round(sx / p) * p, Math.round((y - rise) / p) * p, p * 2, p * 2).fill({ color: k % 2 ? 0xffffff : color, alpha: fade });
+          }
+        });
+        g.destroy();
+      })();
+    });
   }
 
   /** A band across the field with a title, used for signature skills, bosses and results. */

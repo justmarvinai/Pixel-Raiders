@@ -2,9 +2,12 @@ import { BALANCE } from '@/data/balance';
 import type { Drops } from '@/data/currencies';
 import { featureOpen } from '@/data/features';
 import { TRAINING_BACKDROP, stageAt } from '@/data/stages';
+import type { Rarity } from '@/data/types';
 import { Battle, type BattleEvent } from '@/engine/battle';
+import { gearOf } from '@/engine/account';
 import { advance, killGold, retryPowerGain, trainingRewards, waveRewards } from '@/engine/progression';
 import { buildTraining, buildWave, heroSpec, type WavePlan } from '@/engine/waves';
+import { fmt } from './format';
 import { hud, useHud } from './hud';
 import { saveNow, teamPower, useGame, type GrantResult } from './store';
 import type { LevelUp, SceneApi } from './types';
@@ -112,7 +115,7 @@ export class BattleDirector {
     const training = mode === 'training';
     const plan: WavePlan = training ? buildTraining(stage, wave, trainingRound) : buildWave(stage, wave);
     const team = g.team;
-    const heroes = team.map((id, i) => heroSpec(id, g.heroes[id], i, BALANCE.wave.carryCooldowns ? this.cooldowns[id] : undefined));
+    const heroes = team.map((id, i) => heroSpec(id, g.heroes[id], i, BALANCE.wave.carryCooldowns ? this.cooldowns[id] : undefined, gearOf(g, id)));
     const battle = new Battle({ heroes, enemies: plan.enemies, seed: plan.seed + this.attempt });
 
     this.battle = battle;
@@ -187,7 +190,7 @@ export class BattleDirector {
     const rewards = waveRewards(stage, wave);
     const res = g.grant(rewards, team);
     this.announce(rewards.drops, res);
-    this.dropGear(stage, plan);
+    const gear = this.dropGear(stage, plan);
     g.bump('waves');
     const boss = plan.kind === 'boss' || plan.kind === 'midboss';
     if (boss) {
@@ -196,7 +199,7 @@ export class BattleDirector {
     }
 
     hud.phase('victory');
-    await this.scene.victory({ heroXp: rewards.heroXp, levelUps: this.levelUps(res.heroLevels), boss });
+    await this.scene.victory({ heroXp: rewards.heroXp, levelUps: this.levelUps(res.heroLevels), boss, gear });
 
     const next = advance(stage, wave);
     const run = useGame.getState().run;
@@ -204,14 +207,15 @@ export class BattleDirector {
     useGame.getState().patchRun({ ...next, ...(better ? { bestStage: next.stage, bestWave: next.wave } : {}) });
   }
 
-  /** Gear from a cleared wave, once the Inventory is open. */
-  private dropGear(stage: number, plan: WavePlan) {
+  /** Gear from a cleared wave, once the Inventory is open. Returns the rarities kept, for the scene. */
+  private dropGear(stage: number, plan: WavePlan): Rarity[] {
     const g = useGame.getState();
-    if (plan.kind === 'training' || !featureOpen('inventory', g.player.level)) return;
+    if (plan.kind === 'training' || !featureOpen('inventory', g.player.level)) return [];
     const drop = g.dropGear(stage, plan.kind);
     for (const item of drop.kept) hud.gear(item);
-    if (drop.sold.length > 0) hud.toast('gold', `Sold ${drop.sold.length} item${drop.sold.length > 1 ? 's' : ''}: +${drop.gold} Gold`);
+    if (drop.sold.length > 0) hud.toast('gold', `Sold ${drop.sold.length} item${drop.sold.length > 1 ? 's' : ''}: +${fmt(drop.gold)} Gold`);
     if (drop.kept.length > 0) hud.tip('gear', g.seeTip('gear'));
+    return drop.kept.map((item) => item.rarity);
   }
 
   private async trainingRoundDone(stage: number, wave: number, team: string[]) {

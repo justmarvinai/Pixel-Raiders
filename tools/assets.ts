@@ -101,9 +101,18 @@ const SLOT_WORDS: [RegExp, string][] = [
   [/shield/, 'shield'],
 ];
 
+/**
+ * Gear icons are painted; they ship lightly pixelated so they sit with the rest
+ * of the game: 48x48 with a reduced palette (shown at 2x and 3x), and the set
+ * emblems as 32x32 glyphs with a dark outline so they read on top of item art.
+ */
+const GEAR_ICON = { size: 48, colours: 40 };
+const GEAR_EMBLEM = { size: 32, colours: 16, alphaCut: 110, outline: [5, 7, 12] };
+
 async function gear() {
   const src = path.join(RAW, 'gear_sets');
   const index: Record<string, string[]> = {};
+  await fs.rm(path.join(OUT, 'gear'), { recursive: true, force: true });
   for (const set of await listDirs(src)) {
     if (set.startsWith('!')) continue;
     const outDir = path.join(OUT, 'gear', set);
@@ -114,14 +123,15 @@ async function gear() {
       const slot = SLOT_WORDS.find(([re]) => re.test(file.slice(set.length)))?.[1];
       if (!slot) throw new Error(`gear: cannot tell slot of ${set}/${file}`);
       await sharp(path.join(src, set, file))
-        .resize(192, 192, { kernel: 'lanczos3' })
-        .webp({ quality: 84 })
-        .toFile(path.join(outDir, `${slot}.webp`));
+        .resize(GEAR_ICON.size, GEAR_ICON.size, { kernel: 'lanczos3' })
+        .png({ palette: true, colours: GEAR_ICON.colours, dither: 0 })
+        .toFile(path.join(outDir, `${slot}.png`));
       index[set].push(slot);
     }
     if (index[set].length !== 6) throw new Error(`gear: ${set} has ${index[set].length} slots`);
+    index[set].sort();
 
-    // Set emblem: coloured glyph on black -> transparent background.
+    // Set emblem: coloured glyph on black -> transparent background, small, hard edges, outlined.
     const emblem = path.join(src, '!gear_set_identifier_icons', `${set}_identifier.png`);
     const { data, info } = await sharp(emblem).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
     for (let i = 0; i < data.length; i += 4) {
@@ -133,10 +143,25 @@ async function gear() {
       }
       data[i + 3] = a;
     }
-    await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
-      .resize(96, 96, { kernel: 'lanczos3' })
-      .webp({ quality: 90 })
-      .toFile(path.join(outDir, 'emblem.webp'));
+    const n = GEAR_EMBLEM.size;
+    const small = await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
+      .resize(n, n, { kernel: 'lanczos3' })
+      .png({ palette: true, colours: GEAR_EMBLEM.colours, dither: 0 })
+      .toBuffer();
+    const px = (await sharp(small).ensureAlpha().raw().toBuffer({ resolveWithObject: true })).data;
+    const solid = (x: number, y: number) => x >= 0 && y >= 0 && x < n && y < n && px[(y * n + x) * 4 + 3] > GEAR_EMBLEM.alphaCut;
+    const outPx = Buffer.alloc(n * n * 4);
+    for (let y = 0; y < n; y++) {
+      for (let x = 0; x < n; x++) {
+        const i = (y * n + x) * 4;
+        if (solid(x, y)) {
+          outPx.set([px[i], px[i + 1], px[i + 2], 255], i);
+        } else if (solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1) || solid(x, y + 1)) {
+          outPx.set([...GEAR_EMBLEM.outline, 255], i);
+        }
+      }
+    }
+    await sharp(outPx, { raw: { width: n, height: n, channels: 4 } }).png().toFile(path.join(outDir, 'emblem.png'));
   }
   await fs.writeFile(path.join(OUT, 'gear', 'gear.json'), JSON.stringify(index, null, 2));
   console.log(`gear: ${Object.keys(index).length} sets`);

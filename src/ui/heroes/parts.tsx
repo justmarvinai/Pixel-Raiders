@@ -1,4 +1,5 @@
-import { useMemo } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
+import { audio } from '@/audio/audio';
 import { CURRENCIES, type CurrencyId, type Drops } from '@/data/currencies';
 import type { Rarity } from '@/data/types';
 import type { Account } from '@/engine/account';
@@ -16,6 +17,80 @@ export function useAccount(): Account {
   const gear = useGame((s) => s.gear);
   const gearSeq = useGame((s) => s.gearSeq);
   return useMemo(() => ({ player, currencies, heroes, pity, gear, gearSeq }), [player, currencies, heroes, pity, gear, gearSeq]);
+}
+
+/** A refused click: error sound and a quick shake of the button. */
+export function refuse(el: HTMLElement) {
+  audio.ui('error');
+  el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(0)' }], { duration: 240, easing: 'steps(4)' });
+}
+
+export function toggle<T>(set: Set<T>, v: T): Set<T> {
+  const next = new Set(set);
+  if (next.has(v)) next.delete(v);
+  else next.add(v);
+  return next;
+}
+
+/** A square filter toggle. */
+export function Chip({ on, onClick, tip, children, className = '' }: { on: boolean; onClick: () => void; tip: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <Tip tip={tip}>
+      <button
+        type="button"
+        className={`icon-btn hz-chip ${on ? 'is-on' : ''} ${className}`}
+        onMouseEnter={() => audio.ui('hover')}
+        onClick={() => {
+          audio.ui('tick');
+          onClick();
+        }}
+      >
+        {children}
+      </button>
+    </Tip>
+  );
+}
+
+/** A small drop-down list. */
+export function SortSelect<T extends string>({ value, options, onChange, label = 'Sort' }: { value: T; options: readonly { id: T; name: string }[]; onChange: (v: T) => void; label?: string }) {
+  const [open, setOpen] = useState(false);
+  const current = options.find((s) => s.id === value) ?? options[0];
+  return (
+    <div className="hz-sort" onMouseLeave={() => setOpen(false)}>
+      <button
+        type="button"
+        className={`icon-btn hz-sort-btn ${open ? 'is-on' : ''}`}
+        onMouseEnter={() => audio.ui('hover')}
+        onClick={() => {
+          audio.ui('click');
+          setOpen(!open);
+        }}
+      >
+        <span className="dim">{label}</span>
+        <span>{current.name}</span>
+        <Icon name={open ? 'arrow_up' : 'arrow_down'} scale={2} />
+      </button>
+      {open && (
+        <div className="hz-sort-list f-tooltip">
+          {options.map((s) => (
+            <button
+              type="button"
+              key={s.id}
+              className={`hz-sort-item ${s.id === value ? 'is-on' : ''}`}
+              onMouseEnter={() => audio.ui('hover')}
+              onClick={() => {
+                audio.ui('click');
+                onChange(s.id);
+                setOpen(false);
+              }}
+            >
+              {s.name}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
 /** A currency counter with an explaining tooltip. */

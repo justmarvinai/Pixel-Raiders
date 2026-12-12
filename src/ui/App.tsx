@@ -17,6 +17,7 @@ import { TitleScreen } from './TitleScreen';
 import { TooltipLayer, hideTip } from './tooltip';
 import { TopBar } from './TopBar';
 import { closeModal, closeWindow, live, openModal, useUi } from './uiStore';
+import { InventoryWindow } from './gear/InventoryWindow';
 import { HeroesWindow } from './heroes/HeroesWindow';
 import { IntroScreen } from './intro/IntroScreen';
 import { startIntro } from './intro/introStore';
@@ -154,6 +155,7 @@ function GameScreen() {
       <HeroBar />
       {win === 'heroes' && <HeroesWindow />}
       {win === 'summon' && <SummonScreen />}
+      {win === 'inventory' && <InventoryWindow />}
       {modal?.kind === 'settings' && <SettingsPanel />}
       {modal?.kind === 'tools' && <ToolsPanel />}
       {modal?.kind === 'locked' && <LockedPanel feature={modal.feature} />}

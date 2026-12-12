@@ -7,6 +7,7 @@ import { hud, useHud } from '@/game/hud';
 import { teamPower, useGame } from '@/game/store';
 import { FIELD } from './BattleCanvas';
 import { AffinityIcon, AffinityTip, Bar, Button, Icon } from './kit';
+import { GEAR_PX, GearStars, gearArt } from './gear/parts';
 import { Tip } from './tooltip';
 import { live } from './uiStore';
 
@@ -194,8 +195,9 @@ function Toasts() {
     <div className="toasts">
       {toasts.map((t) => (
         <div key={t.key} className={`toast f-tooltip is-${t.tone ?? 'loot'}`} onAnimationEnd={() => hud.dropToast(t.key)}>
-          <Icon name={t.icon} scale={2} />
-          <span>{t.text}</span>
+          {t.gear ? <img className="px" src={gearArt(t.gear.set, t.gear.slot)} width={GEAR_PX} height={GEAR_PX} alt="" /> : <Icon name={t.icon} scale={2} />}
+          <span className={t.gear ? `rar-${t.gear.rarity}` : undefined}>{t.text}</span>
+          {t.gear && <GearStars stars={t.gear.stars} awaken={0} />}
         </div>
       ))}
     </div>

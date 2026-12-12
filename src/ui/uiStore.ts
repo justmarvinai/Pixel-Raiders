@@ -7,7 +7,7 @@ export type Modal = { kind: 'settings' } | { kind: 'tools' } | { kind: 'credits'
 /** title -> (first time: intro -> starter) -> game */
 export type Screen = 'title' | 'intro' | 'starter' | 'game';
 /** Feature screens opened from the side menu while the battle keeps running. */
-export type WindowId = 'heroes' | 'summon';
+export type WindowId = 'heroes' | 'summon' | 'inventory';
 
 interface UiState {
   screen: Screen;
@@ -15,13 +15,16 @@ interface UiState {
   window: WindowId | null;
   /** Champion the Heroes window should show when it opens. */
   heroFocus: string | null;
+  /** Item the Inventory should show when it opens. */
+  itemFocus: number | null;
 }
 
-export const useUi = create<UiState>()(() => ({ screen: 'title', modal: null, window: null, heroFocus: null }));
+export const useUi = create<UiState>()(() => ({ screen: 'title', modal: null, window: null, heroFocus: null, itemFocus: null }));
 export const openModal = (modal: Modal) => useUi.setState({ modal });
 export const closeModal = () => useUi.setState({ modal: null });
-export const openWindow = (window: WindowId, heroFocus: string | null = null) => useUi.setState({ window, heroFocus, modal: null });
-export const closeWindow = () => useUi.setState({ window: null, heroFocus: null });
+export const openWindow = (window: WindowId, heroFocus: string | null = null) => useUi.setState({ window, heroFocus, itemFocus: null, modal: null });
+export const openInventory = (itemFocus: number | null = null) => useUi.setState({ window: 'inventory', itemFocus, heroFocus: null, modal: null });
+export const closeWindow = () => useUi.setState({ window: null, heroFocus: null, itemFocus: null });
 
 /** Leave the title screen: a new game starts with the intro, a started one goes straight to the battle. */
 export const enterGame = () => useUi.setState({ screen: useGame.getState().flags.started ? 'game' : 'intro', modal: null, window: null });
