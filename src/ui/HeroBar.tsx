@@ -1,3 +1,4 @@
+import { audio } from '@/audio/audio';
 import { AFFINITIES } from '@/data/affinities';
 import { BALANCE } from '@/data/balance';
 import { CHAMPION_BY_ID } from '@/data/champions';
@@ -14,9 +15,14 @@ import type { HudUnit } from '@/game/types';
 import { AffinityIcon, Bar, Button, ChampionSprite, Icon, SkillIcon, Stars, StatusTip } from './kit';
 import { useWorn, useWornBy } from './gear/parts';
 import { Tip } from './tooltip';
-import { live } from './uiStore';
+import { live, openWindow } from './uiStore';
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+function openHeroes() {
+  audio.ui('click');
+  openWindow('heroes');
+}
 
 function ChampionTip({ def, p, worn }: { def: ChampionDef; p: ChampionProgress; worn: readonly GearItem[] }) {
   const s = heroStats(def, p, worn);
@@ -26,6 +32,9 @@ function ChampionTip({ def, p, worn }: { def: ChampionDef; p: ChampionProgress; 
       <b className={`rar-${def.rarity}`}>{def.name}</b>
       <p className="dim">
         {def.title} · {cap(def.rarity)} {cap(def.role)}
+      </p>
+      <p>
+        <Stars count={p.stars} awaken={p.awaken} scale={2} />
       </p>
       <p>
         <AffinityIcon affinity={def.affinity} /> <span style={{ color: AFFINITIES[def.affinity].color }}>{AFFINITIES[def.affinity].name}</span> <span className="dim">· {AFFINITIES[def.affinity].desc}</span>
@@ -84,7 +93,7 @@ function PassiveTip({ passive }: { passive: PassiveDef }) {
   );
 }
 
-function HeroCard({ id, slot }: { id: string; slot: number }) {
+function HeroCard({ id }: { id: string }) {
   const def = CHAMPION_BY_ID[id];
   const p = useGame((s) => s.heroes[id]);
   const unit: HudUnit | undefined = useHud((s) => s.units[`h:${id}`]);
@@ -118,11 +127,7 @@ function HeroCard({ id, slot }: { id: string; slot: number }) {
         </Tip>
         <div className="hero-info">
           <div className={`hero-name rar-${def.rarity}`}>{def.name}</div>
-          <div className="hero-level">
-            <span>Lv {p.level}</span>
-            <Icon name={`role_${def.role}`} scale={2} />
-          </div>
-          <Stars count={p.stars} awaken={p.awaken} scale={2} />
+          <div className="hero-level">Lv {p.level}</div>
           <Bar value={p.level >= max ? 1 : p.xp / heroXpToNext(p.level)} color="#4fb8ff" height={6} className="hero-xp" />
         </div>
       </div>
@@ -171,7 +176,6 @@ function HeroCard({ id, slot }: { id: string; slot: number }) {
           })}
         </div>
       </div>
-      <span className="hero-slot">{slot + 1}</span>
     </div>
   );
 }
@@ -195,14 +199,20 @@ function Controls() {
           );
         })}
       </div>
-      <Tip tip="Pause or resume the battle (Space)" block>
+      <Tip
+        block
+        tip={
+          <>
+            <b>{paused ? 'Resume' : 'Pause'} (Space)</b>
+            <p>Pause lets the current move finish, then holds the battle.</p>
+            <p className="dim">To pick a target, click an enemy on the field: the squad attacks it first.</p>
+          </>
+        }
+      >
         <Button kind={paused ? 'blue' : 'ember'} className="pause-btn" onClick={() => live.director?.setPaused(!paused)}>
           <Icon name={paused ? 'play' : 'pause'} scale={2} /> {paused ? 'Resume' : 'Pause'}
         </Button>
       </Tip>
-      <div className="auto-note">
-        <Icon name="target" scale={2} /> Click an enemy to focus it
-      </div>
     </div>
   );
 }
@@ -221,29 +231,34 @@ export function HeroBar() {
             <b>Squad power</b>
             <p>A single rating built from every champion's stats. Compare it with what a wave demands to judge a wall.</p>
             <p className="dim">Strongest champion: {fmt(strongest)}</p>
+            <p className="accent-text">Click to open Heroes.</p>
           </>
         }
       >
-        <div className="squad-block f-well">
+        <button type="button" className="squad-block f-well" onMouseEnter={() => audio.ui('hover')} onClick={openHeroes}>
           <Icon name="menu_heroes" scale={2} />
           <div className="squad-title">Squad</div>
-          <div className="squad-count">
-            {team.length} / {BALANCE.team.max}
-          </div>
+          {team.length < BALANCE.team.max && (
+            <div className="squad-count">
+              {team.length} / {BALANCE.team.max}
+            </div>
+          )}
           <div className="squad-power">
             <Icon name="power" scale={2} />
             <span>{fmt(power)}</span>
           </div>
-        </div>
+        </button>
       </Tip>
       <div className="hero-cards">
-        {team.map((id, i) => (
-          <HeroCard key={id} id={id} slot={i} />
+        {team.map((id) => (
+          <HeroCard key={id} id={id} />
         ))}
         {Array.from({ length: BALANCE.team.max - team.length }, (_, i) => (
-          <div key={`empty-${i}`} className="hero-card is-empty f-card_common">
-            <span>Empty slot</span>
-          </div>
+          <Tip key={`empty-${i}`} block className="hero-card-host" tip="A free place in the squad. Click to pick a champion in Heroes.">
+            <button type="button" className="hero-card is-empty f-card_common" onMouseEnter={() => audio.ui('hover')} onClick={openHeroes}>
+              <span>Empty slot</span>
+            </button>
+          </Tip>
         ))}
       </div>
       <Controls />

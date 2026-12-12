@@ -77,7 +77,7 @@ export function TopBar() {
                 </>
               }
             >
-              <div className="currency f-chip">
+              <div className={`currency f-chip ${currencies[id] > 0 ? '' : 'is-empty'}`}>
                 <Icon name={c.icon} scale={3} />
                 <span key={currencies[id]} className="currency-value pop">
                   {fmt(currencies[id])}
