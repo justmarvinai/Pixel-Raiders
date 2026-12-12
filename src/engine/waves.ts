@@ -29,13 +29,13 @@ export function heroSpec(id: string, progress: ChampionProgress, slot: number, c
     name: def.name,
     side: 'hero',
     slot,
-    element: def.element,
+    affinity: def.affinity,
     rank: 'hero',
     stats: championStats(def, progress),
     skills,
     passive: def.passive,
     cooldowns,
-    view: { sprite: def.sprite, scale: 1 },
+    view: { sprite: def.sprite, scale: 1, tint: def.tint },
   };
 }
 
@@ -47,7 +47,7 @@ function enemySpec(def: EnemyDef, stage: StageDef, stageNumber: number, mult: nu
     name: name ?? def.name,
     side: 'enemy',
     slot,
-    element: stage.element,
+    affinity: def.affinity ?? stage.affinity,
     rank: def.rank,
     stats: {
       hp: Math.round(ENEMY_BASE.hp * def.stat.hp * mult),
@@ -105,6 +105,14 @@ export function buildWave(stageNumber: number, wave: number): WavePlan {
 
   const enemies = ids.map((e, i) => enemySpec(ENEMIES[e.id], stage, stageNumber, mult, i, i, e.name));
   const boss = enemies.find((e) => e.rank === 'boss' || e.rank === 'midboss');
+  return { kind, enemies, seed, bossName: boss?.name };
+}
+
+/** A hand-made pack (the prologue, later challenges): explicit enemies at a fixed multiplier. */
+export function buildScripted(stage: StageDef, ids: { id: string; name?: string }[], mult: number, seed: number): WavePlan {
+  const enemies = ids.map((e, i) => enemySpec(ENEMIES[e.id], stage, 1, mult, i, i, e.name));
+  const boss = enemies.find((e) => e.rank === 'boss' || e.rank === 'midboss');
+  const kind: WaveKind = boss ? (boss.rank === 'boss' ? 'boss' : 'midboss') : enemies.some((e) => e.rank === 'elite') ? 'elite' : 'normal';
   return { kind, enemies, seed, bossName: boss?.name };
 }
 

@@ -10,9 +10,11 @@ import {
   heroXpToNext,
   playerXpPerWave,
   playerXpToNext,
-  starstonesFor,
   waveRewardMult,
+  waveSize,
 } from '@/data/scaling';
+import type { Drops } from '@/data/currencies';
+import { waveDrops } from '@/data/economy';
 import type { EnemyRank } from '@/data/types';
 import { levelCap, type ChampionProgress } from './stats';
 
@@ -20,7 +22,8 @@ export interface WaveRewards {
   gold: number;
   heroXp: number;
   playerXp: number;
-  starstones: number;
+  /** Materials from special waves (starstones, shards, tomes, soulfire). */
+  drops: Drops;
 }
 
 export function waveRewards(stage: number, wave: number): WaveRewards {
@@ -30,7 +33,7 @@ export function waveRewards(stage: number, wave: number): WaveRewards {
     gold: Math.round(goldPerWave(gw) * m),
     heroXp: Math.round(heroXpPerWave(gw) * m),
     playerXp: Math.round(playerXpPerWave(gw) * m),
-    starstones: starstonesFor(stage, wave),
+    drops: waveDrops(stage, wave),
   };
 }
 
@@ -47,7 +50,27 @@ export function trainingRewards(stage: number, wave: number): WaveRewards {
     gold: Math.max(1, Math.round((goldPerWave(gw) + goldPerKill(gw) * 3) * t.goldRate)),
     heroXp: Math.max(1, Math.round(heroXpPerWave(gw) * t.xpRate)),
     playerXp: Math.max(1, Math.round(playerXpPerWave(gw) * t.xpRate)),
-    starstones: 0,
+    drops: {},
+  };
+}
+
+/**
+ * Rewards for time away from the game: a fraction of what clearing waves around
+ * the current position pays, for at most the cap of the current tier.
+ */
+export function awayRewards(stage: number, wave: number, seconds: number, capTier: number, rateTier: number): { rewards: WaveRewards; capped: boolean; capSeconds: number; rate: number } {
+  const a = BALANCE.away;
+  const capSeconds = a.capHours[Math.min(capTier, a.capHours.length - 1)] * 3600;
+  const rate = a.rate[Math.min(rateTier, a.rate.length - 1)];
+  const gw = Math.max(1, globalWave(stage, wave) - 1);
+  const size = waveSize(wave);
+  const waves = (Math.min(seconds, capSeconds) / a.waveSeconds) * rate;
+  const gold = goldPerWave(gw) + goldPerKill(gw) * ((size.min + size.max) / 2);
+  return {
+    rewards: { gold: Math.round(gold * waves), heroXp: Math.round(heroXpPerWave(gw) * waves), playerXp: Math.round(playerXpPerWave(gw) * waves), drops: {} },
+    capped: seconds > capSeconds,
+    capSeconds,
+    rate,
   };
 }
 

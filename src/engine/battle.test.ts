@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CHAMPION_BY_ID, CHAMPIONS } from '@/data/champions';
 import { BASE_STARS } from '@/data/balance';
 import { STATUSES } from '@/data/statuses';
-import type { SkillDef, Stats } from '@/data/types';
+import type { Affinity, SkillDef, Stats } from '@/data/types';
 import { Battle, type BattleEvent, type UnitSpec } from './battle';
 import { buildTraining, buildWave, heroSpec } from './waves';
 import { addHeroXp, advance } from './progression';
@@ -28,7 +28,7 @@ const unit = (uid: string, side: 'hero' | 'enemy', o: Partial<UnitSpec> = {}): U
   name: uid,
   side,
   slot: 0,
-  element: 'fire',
+  affinity: 'rift',
   rank: side === 'hero' ? 'hero' : 'normal',
   stats: stats(),
   skills: [hitSkill()],
@@ -130,14 +130,16 @@ describe('Battle', () => {
     expect(b.unit('h').hp).toBe(1000);
   });
 
-  it('element advantage raises damage and disadvantage lowers it', () => {
-    const dmg = (a: 'fire' | 'nature' | 'frost', d: 'fire' | 'nature' | 'frost') => {
-      const b = new Battle({ heroes: [unit('h', 'hero', { element: a, stats: stats({ spd: 200 }) })], enemies: [unit('e', 'enemy', { element: d, stats: stats({ hp: 1e6 }) })], seed: 11 });
+  it('affinity advantage raises damage, disadvantage lowers it, Rift is neutral', () => {
+    const dmg = (a: Affinity, d: Affinity) => {
+      const b = new Battle({ heroes: [unit('h', 'hero', { affinity: a, stats: stats({ spd: 200, critRate: 0 }) })], enemies: [unit('e', 'enemy', { affinity: d, stats: stats({ hp: 1e6 }) })], seed: 11 });
       const hit = play(b, 1).find((e) => e.t === 'hit');
       return hit && hit.t === 'hit' ? hit.amount : 0;
     };
-    expect(dmg('fire', 'nature')).toBeGreaterThan(dmg('fire', 'fire'));
-    expect(dmg('fire', 'frost')).toBeLessThan(dmg('fire', 'fire'));
+    expect(dmg('might', 'guile')).toBeGreaterThan(dmg('might', 'might'));
+    expect(dmg('might', 'arcana')).toBeLessThan(dmg('might', 'might'));
+    expect(dmg('rift', 'might')).toBe(dmg('might', 'might'));
+    expect(dmg('might', 'rift')).toBe(dmg('might', 'might'));
   });
 
   it('marked enemies are focused by single-target attacks', () => {
