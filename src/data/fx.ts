@@ -87,7 +87,7 @@ export const MUSIC = {
 } as const;
 
 /**
- * The sound of the Heroes and Inventory menus: back at camp at night, away from
+ * The sound of the Raiders and Inventory menus: back at camp at night, away from
  * the fighting (the battle runs on, out of earshot). Summon has its own music.
  */
 export const MENU_SOUND = { music: MUSIC.camp, ambience: TITLE_SOUND.ambience } as const;

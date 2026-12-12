@@ -13,7 +13,7 @@ interface UiState {
   screen: Screen;
   modal: Modal;
   window: WindowId | null;
-  /** Champion the Heroes window should show when it opens. */
+  /** Champion the Raiders menu should show when it opens. */
   heroFocus: string | null;
   /** Item the Inventory should show when it opens. */
   itemFocus: number | null;

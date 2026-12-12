@@ -86,7 +86,7 @@ in-game purchases, Electron/Steam packaging (kept in mind, done after 0.0.1).
    Commander and receives a few shards.
 4. **Guided tour.** The chosen champion starts the march alone at level 1. A
    step-by-step tour points at the wave tracker, the squad bar and the
-   controls, then leads through the first summons, the Heroes menu and
+   controls, then leads through the first summons, the Raiders menu and
    adding champions to the squad. It can be skipped at any step and its
    position is saved. Later, one-off tips explain training, Starstones and
    affinities the first time each comes up.
@@ -113,7 +113,7 @@ not a web page. Layout follows `assets/visual_inspiration/Game_Main_Layout_Wiref
 | Region | Content |
 |---|---|
 | **Top bar** | Commander name, level + XP bar, gold, gems, Starstones, Soulfire, sound, fullscreen, help, settings |
-| **Side menu** (left) | Heroes · Summon · Inventory in big rows; Quests · Challenges · Events · Skill Tree small and grey under "Locked" until they open |
+| **Side menu** (left) | Raiders · Summon · Inventory in big rows; Quests · Challenges · Events · Skill Tree small and grey under "Locked" until they open |
 | **Battlefield** (main) | Always-running battle. HUD: stage name, wave track (boss markers at 50/100), reward rate, boss HP bar with the boss's affinity, loot toasts |
 | **Hero bar** (bottom) | The 5 active champions: portrait, affinity, name, level, HP, turn meter, skill cooldowns and statuses (stars, role and stats in the portrait's tooltip); squad power; speed ×1/×2/×3 and pause |
 
@@ -364,9 +364,10 @@ rarity tier (Rare Tome for Common/Rare, Epic Tome, Legendary Tome) plus a gold
 fee that rises per step (`SKILL_UP`). The player chooses which skill to
 upgrade; nothing is random. Passives are not upgraded.
 
-### 5.6 Heroes menu
+### 5.6 Raiders menu
 
-The menu opens on the roster: the squad on top, where up to five champions
+The menu of your champions is called **Raiders** (the owner's choice; the
+company you lead is a band of raiders). It opens on the roster: the squad on top, where up to five champions
 are placed and reordered (slot 1 stands in front), and below it the owned
 champions as cards, with drop-downs to filter by rarity, role and affinity and
 to sort. Champions not yet summoned appear on request ("Show unsummoned") as

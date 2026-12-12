@@ -79,7 +79,7 @@ export const TUTORIAL: TutorialStep[] = [
     target: 'menu-heroes',
     place: 'right',
     title: 'Meet the company',
-    text: 'New champions wait at camp until you give them a place. Champions you already own come back as Soulfire instead. Open Heroes.',
+    text: 'New champions wait at camp until you give them a place. Champions you already own come back as Soulfire instead. Open Raiders.',
     wait: 'heroesOpen',
   },
   {
@@ -119,7 +119,7 @@ export interface TipDef {
 
 export const TIPS: Record<string, TipDef> = {
   training: { id: 'training', title: 'Back at camp', text: 'The squad was beaten, so it trains here for a trickle of gold and XP. It heads out again by itself once it is stronger, or press Retry. Summon, level, ascend and gear up to break through.' },
-  starstones: { id: 'starstones', title: 'Starstones', text: 'Bosses of wave 50 and 100 drop Starstones. A champion at its level cap can ascend in the Heroes screen: one more star, a higher cap, better stats.' },
-  gear: { id: 'gear', title: 'Gear', text: 'Your first piece of gear dropped. Each champion wears six pieces; matching pieces of a set add a bonus. Open the Inventory to look after it, or open a champion in Heroes and their Gear tab to dress them (Auto-equip picks the strongest).' },
+  starstones: { id: 'starstones', title: 'Starstones', text: 'Bosses of wave 50 and 100 drop Starstones. A champion at its level cap can ascend in the Raiders menu: one more star, a higher cap, better stats.' },
+  gear: { id: 'gear', title: 'Gear', text: 'Your first piece of gear dropped. Each champion wears six pieces; matching pieces of a set add a bonus. Open the Inventory to look after it, or open a champion in Raiders and their Gear tab to dress them (Auto-equip picks the strongest).' },
   affinity: { id: 'affinity', title: 'Affinities', text: 'The enemies of this stage have an affinity. Might beats Guile, Guile beats Arcana, Arcana beats Might; Rift is neutral. The stronger side deals 25% more damage and crits more often.' },
 };

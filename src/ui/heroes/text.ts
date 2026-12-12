@@ -1,6 +1,6 @@
 import type { Rarity, Role, StatKey } from '@/data/types';
 
-/** Labels and one-line explanations used by the Heroes window. Wording only; every number comes from src/data. */
+/** Labels and one-line explanations used by the Raiders menu. Wording only; every number comes from src/data. */
 
 export const RARITY_ORDER: Rarity[] = ['legendary', 'epic', 'rare', 'common'];
 export const ROLE_ORDER: Role[] = ['attacker', 'defender', 'support', 'controller'];

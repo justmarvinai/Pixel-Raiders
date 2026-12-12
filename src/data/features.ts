@@ -20,7 +20,7 @@ export interface FeatureDef {
 }
 
 export const FEATURES: FeatureDef[] = [
-  { id: 'heroes', name: 'Heroes', icon: 'menu_heroes', milestone: 2, desc: 'Your champions: level them, ascend their stars, awaken them and upgrade their skills.' },
+  { id: 'heroes', name: 'Raiders', icon: 'menu_heroes', milestone: 2, desc: 'Your champions: level them, ascend their stars, awaken them and upgrade their skills.' },
   { id: 'summon', name: 'Summon', icon: 'menu_summon', milestone: 2, desc: 'Spend shards at the Summoning Gate to call new champions to your banner.' },
   { id: 'inventory', name: 'Inventory', icon: 'menu_inventory', milestone: 3, level: 3, desc: 'Gear with stats and set bonuses. Upgrade it, enhance it, awaken it.' },
   { id: 'quests', name: 'Quests', icon: 'menu_quests', milestone: 4, level: 5, desc: 'Daily, weekly and milestone goals that pay out shards, gems and materials.' },

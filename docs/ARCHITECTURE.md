@@ -76,8 +76,8 @@ src/ui/
   tutorial/         guided tour overlay
   menu/             the full-screen menu shell (MenuScreen, BattleStrip, Esc and
                     Back), drop-downs and toggles, generated menu backdrops
-  heroes/           Heroes menu: roster with the squad, champion page (Overview,
-                    Skills and Gear tabs)
+  heroes/           Raiders menu (window id `heroes`): the roster with the
+                    squad, the champion page (Overview, Skills and Gear tabs)
   gear/             Inventory menu, item panel, a champion's gear and picker,
                     gear tiles, comparisons
   summon/           Summon menu (the Sanctum scene and the ritual)
@@ -107,7 +107,7 @@ the save's creation time and counters.
 Gear items live in one list, worn or not: an item's `owner` is the champion
 wearing it. Rules copy an item before changing it, so the store's previous
 state stays untouched. `heroPower` and `heroSpec` take a champion's worn items,
-so the Heroes menu, the squad bar, the battle and the simulator all count
+so the Raiders menu, the squad bar, the battle and the simulator all count
 gear the same way. The battle reads gear when a wave is built, so a change
 applies from the next wave.
 

@@ -187,7 +187,7 @@ function Card({ def, slot, pick, onOpen }: { def: ChampionDef; slot: number; pic
   );
 }
 
-/** The roster page of the Heroes menu: the squad on top, then everyone you own. */
+/** The roster page of the Raiders menu: the squad on top, then everyone you own. */
 export function Roster({ view, onView, list, onOpen }: { view: RosterView; onView: (view: RosterView) => void; list: ChampionDef[]; onOpen: (id: string) => void }) {
   const heroes = useGame((s) => s.heroes);
   const team = useGame((s) => s.team);

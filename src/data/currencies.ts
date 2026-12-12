@@ -42,7 +42,7 @@ export const CURRENCIES: Record<CurrencyId, CurrencyDef> = {
 
 /** Shown in the top bar. */
 export const CURRENCY_ORDER: CurrencyId[] = ['gold', 'gems', 'starstones', 'soulfire'];
-/** Shown in the Heroes screen. */
+/** Shown in the Raiders menu. */
 export const TOME_ORDER: CurrencyId[] = ['tome_rare', 'tome_epic', 'tome_legendary'];
 /** Shown in the Inventory. */
 export const GEAR_MATERIALS: CurrencyId[] = ['gold', 'star_ore', 'aether'];

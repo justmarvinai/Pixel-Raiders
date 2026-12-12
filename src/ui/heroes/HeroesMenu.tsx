@@ -8,7 +8,7 @@ import { ChampionPage, type ChampionTab } from './Champion';
 import { ROSTER_VIEW, Roster, useRosterList, type RosterView } from './Roster';
 
 /**
- * The Heroes menu, in two levels: the roster (the squad and everyone you own) and
+ * The Raiders menu (the `heroes` window), in two levels: the roster (the squad and everyone you own) and
  * one champion at a time. The back link and Esc go up a level; Esc on the roster
  * closes the menu. The roster stays mounted underneath, so it keeps its place.
  */
@@ -51,7 +51,7 @@ export function HeroesMenu() {
   });
 
   return (
-    <MenuScreen id="heroes" title="Heroes" tone="camp">
+    <MenuScreen id="heroes" title="Raiders" tone="camp">
       <div className={open ? 'is-hidden' : undefined}>
         <Roster view={view} onView={setView} list={list} onOpen={show} />
       </div>
