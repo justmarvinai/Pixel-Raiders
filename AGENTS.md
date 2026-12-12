@@ -66,7 +66,10 @@ Never the other way.
   **Balance** in `CHANGELOG.md`. How the levers and tools work:
   `docs/BALANCE.md`.
 - Rules about what the player owns (rewards, summoning, growth costs) go in
-  `src/engine/account.ts`, so the game and the simulator share them.
+  `src/engine/account.ts`, so the game and the simulator share them; quests,
+  challenges, the Path and events in `src/engine/quests.ts`, the Merchant in
+  `src/engine/merchant.ts`. The engine never reads the clock: calendar rules
+  take a `Clock` (`src/engine/calendar.ts`).
 
 ### Engine stays pure
 

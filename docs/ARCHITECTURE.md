@@ -48,6 +48,10 @@ src/data/
   starter.ts        starter champions and the starter gift
   intro.ts          the prologue script (narration, dialogue, fights)
   tutorial.ts       the guided tour steps and one-off tips
+  quests.ts         lifetime counters, daily and weekly quests, challenge
+                    chapters, the Path of the Raider
+  events.ts         the five events and their four-week rotation
+  merchant.ts       the Merchant's shelves and the camp upgrades
   enemies.ts stages.ts statuses.ts currencies.ts features.ts fx.ts
 
 src/engine/
@@ -59,10 +63,18 @@ src/engine/
   account.ts        what the player owns and the rules for growing it:
                     rewards, summoning, ascension, awakening, skill upgrades,
                     gear (drops, equip, auto-equip, upgrade, enhance, awaken,
-                    lock, sell, salvage)
+                    lock, sell, salvage), squad order, lifetime counters
+  calendar.ts       local days and weeks, the German day, the hour, which
+                    event runs on a day (all from a clock passed in)
+  quests.ts         goals read from the account, quests and chests, period
+                    rollover, challenges, the Path, event points and mods
+  merchant.ts       shelves per hour and German day, prices, buying, camp
 
 src/game/
   store.ts          the Zustand store; every action runs an account rule on a copy
+  clock.ts          the wall clock and time zone for the calendar rules
+  ticker.ts         every few seconds: a new day, week, event or shelf on time
+  format.ts         number, duration and countdown formatting
   save.ts           save format, migration, storage adapter
   director.ts       the endless battle: paces engine turns, grants rewards
   intro.ts          the prologue director (same engine and scene, no save)
@@ -82,6 +94,12 @@ src/ui/
   gear/             Inventory menu, item panel, a champion's gear and picker,
                     gear tiles, comparisons
   summon/           Summon menu (the Sanctum scene and the ritual)
+  quests/           Quests (Path, Daily, Weekly), Challenges and Events menus,
+                    the Path tracker on the battle screen, the reveal when a
+                    champion joins from the Path
+  merchant/         Merchant menu: the two shelves and the camp upgrades
+  rewards.tsx       reward rows, the claim pop that rises from a button, a
+                    ticking clock for countdowns
   panels/           modal panels (settings, testing tools, away report)
   background.ts     keeps the battle clock running in a hidden tab
 
@@ -98,12 +116,28 @@ tools/
 
 `src/engine/account.ts` holds every rule about what the player owns as pure
 functions over a plain `Account` object (`player`, `currencies`, `heroes`,
-`pity`, `gear`, `gearSeq`). The game store calls them on a copy of its state and
+`pity`, `gear`, `gearSeq`, `team`, `cleared`, the lifetime counters `stats`,
+`quests`, `shop` and the camp `upgrades`). The game store calls them on a copy of its state and
 commits the result; the simulator calls the same functions on its own object.
 Rules that can be refused come in pairs: `ascendCheck` returns `{ ok, reason,
 cost }` for the UI, `ascend` performs it. Randomness (summoning, drops, upgrade
 rolls) takes the seeded `Rng`; the store derives a fresh seed for each roll from
 the save's creation time and counters.
+
+The goals of Milestone 4 live next to it: `engine/quests.ts` (quests,
+challenges, the Path, events) and `engine/merchant.ts`. A goal reads a
+lifetime counter (`tally` bumps it inside the rules: summons, upgrades,
+purchases...; the battle director bumps kills, waves, elites, bosses and
+wipes) or a measure of the account (waves cleared, owned, squad power). A
+quest counts the part of a counter earned since its day or week began, so
+the save keeps the counters at the start of each period. Nothing in the
+engine reads the time: the calendar rules take a `Clock` (`game/clock.ts`
+makes one from the wall clock and the time zone), and `rollPeriods` /
+`rollShop` start a new day, week, event or shelf when the clock has moved,
+paying out what was finished but left unclaimed. `game/ticker.ts` runs that
+every five seconds while the game is open. The running event's rule changes
+(`eventMods`) are passed into the rules they touch (gold, summoning, gear
+drops and upgrades).
 
 Gear items live in one list, worn or not: an item's `owner` is the champion
 wearing it. Rules copy an item before changing it, so the store's previous
@@ -120,16 +154,18 @@ applies from the next wave.
   title; a save that has not been started goes to the prologue, a started one
   straight to the battle.
 - **window**: the full-screen menu opened from the side menu (`heroes`,
-  `summon`, `inventory`), one at a time, while the battle keeps running.
-  `heroFocus` and `itemFocus` say which champion or item it should open on.
+  `summon`, `inventory`, `quests`, `challenges`, `merchant`, `events`), one at
+  a time, while the battle keeps running. `heroFocus`, `itemFocus` and
+  `questFocus` say which champion, item or tab it should open on.
 - **modal**: a small panel on top of everything (settings, testing tools,
-  credits, locked feature). Esc closes the modal first, then the menu.
+  credits, locked feature, a champion joining from the Path). Esc closes the
+  modal first, then the menu.
 
 Every menu is a `MenuScreen` (`src/ui/menu/Menu.tsx`): a backdrop (a generated
 one from `menu/backdrop.ts`, or a scene such as the Sanctum), then a header
 with the title, the `BattleStrip` (stage, wave, squad health, status) and the
-close button. A new side-menu feature (Quests, Challenges, Events, Skill Tree)
-is a `MenuScreen` too. The battle screen stays mounted underneath, so its
+close button. Every side-menu feature (Quests, Challenges, Merchant, Events,
+and the Skill Tree to come) is a `MenuScreen` too. The battle screen stays mounted underneath, so its
 toasts and rate sampling carry on; `audio.battleQuiet` holds back the battle's
 sounds and stage ambience while any menu is open, and menus play
 `MENU_SOUND` (the Sanctum its own music).
@@ -238,7 +274,7 @@ masked multiply overlay.
 versioned JSON. The Electron build will add a file-backed implementation
 (Steam Cloud friendly) behind the same interface.
 
-The current format is **version 4** (`src/game/save.ts`). `migrate` never
+The current format is **version 5** (`src/game/save.ts`). `migrate` never
 throws and always returns a complete save:
 
 - anything that is not an object, or has no usable version, becomes a new game;
@@ -254,7 +290,14 @@ throws and always returns a complete save:
   (version 4);
 - a started save from before version 4 receives, once, the gear its cleared
   waves would have dropped (`backfillGear`, newest waves first until the bag
-  is full), because the enemy curve counts on gear.
+  is full), because the enemy curve counts on gear;
+- version 5 adds the lifetime counters, quest, challenge, Path and event
+  progress, the Merchant's sold offers and the camp upgrades. Each is checked
+  against the data (counters are whole numbers, the Path index and the camp
+  tiers stay in range, claimed ids are kept as a set). A save from before
+  version 5 starts with zero counters and its first day, week and event begin
+  when it is loaded, so quests count from then; goals that read the account
+  (waves cleared, owned, squad power) are met at once and can be claimed.
 
 A new save has no champions and `flags.started = false`, which is what sends
 the player through the prologue and the starter choice.

@@ -68,7 +68,7 @@ Rare 2/2/2/2 · Common 2/2/2/1.
 | 7 | **Vesperion**, the Plague Alchemist *(art)* | Guile | Nature | Controller | Poison stacker; poisons spread when a victim dies; Curse |
 | 8 | **Khar'Zul**, Crystal Tyrant *(art)* | Rift | Shadow | Attacker | AoE nuker with Armor Break; grows ATK every turn |
 | 9 | **Sylvaris**, Elder Grovekeeper *(art)* | Arcana | Nature | Support | Regen and shields, Slow on basic, passive top-up heals |
-| 10 | **Raijaku**, Storm Oni *(art)* | Might | Storm | Attacker | Chain lightning, Stun chances, gains turn meter from ally crits |
+| 10 | **Raijaku**, Storm Oni *(art)* | Might | Storm | Attacker | Chain lightning, Stun chances, gains turn meter from ally crits. Joins only through the Path of the Raider (end of Chapter I), never from a shard |
 | 11 | **Ossyrian**, Jackal of the Dunes *(art)* | Guile | Shadow | Controller | Mark and Curse on all enemies; kills feed the squad turn meter and HP |
 | 12 | **Zero-IX**, Siege Automaton *(art)* | Rift | Storm | Attacker | Missile barrages on random targets, self shield, immune to Poison/Bleed |
 | 13 | **Orvane**, the Dawn Bastion | Might | Light | Defender | DEF-scaling AoE that Provokes everyone, Reflect and Defense Up on himself; team Fortify the first time he drops below half HP each wave |
@@ -186,3 +186,22 @@ three.
 
 Listed in `docs/GDD.md` §4.6. Each has a pixel icon, a colour and, where the
 VFX library has one, a looping aura on the affected unit.
+
+## 6. Goals, events and the Merchant
+
+The source of truth is `src/data/quests.ts`, `src/data/events.ts` and
+`src/data/merchant.ts`; the rules are in `src/engine/quests.ts` and
+`src/engine/merchant.ts`.
+
+| What | Content |
+|---|---|
+| Daily quests | 5 (clear 30 waves, defeat 120 enemies, summon 3, upgrade gear 3 times, sell or salvage 5) and a chest |
+| Weekly quests | 5 (clear 400 waves, beat 4 bosses, summon 25, upgrade gear 30 times, open the daily chest on 4 days) and a chest |
+| Challenges | 6 chapters, 68 tiers: Campaign (11), Collection (12), Power (9), Forge (12), Summoning (11), Mastery (13) |
+| Path of the Raider | 3 chapters, 30 steps: The Broken Banner (14, ends with Stage 3 and Raijaku), Storm over the Wilds (9, ends with Stage 7 and a Mythic Shard), The Echo of the Gate (7, ends with Stage 10 and two Mythic Shards) |
+| Events | Gold Rush (4 days), Summoner's Tide (3), Champion Trials (7), Forge Festival (7), Boss Hunt (7): a four-week rotation, eight reward tiers each |
+| Merchant | Hourly shelf: 4 of 7 offers. Daily shelf: 4 of 8 offers. Two camp upgrades with 7 and 5 tiers |
+
+A new goal, step or event is a data record; a goal can read any lifetime
+counter (`TALLY_IDS`) or account measure (`StateMeasure`). A new kind of goal
+needs a counter or a measure in the engine first.

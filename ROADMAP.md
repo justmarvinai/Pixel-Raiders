@@ -99,7 +99,7 @@ Feedback from the Milestone 2 test:
   (roughly 10–20 enemies and 10–20 bosses expected for 0.0.1); until then
   enemies keep the tinted placeholder
 
-## Between M3 and M4 🧪
+## Between M3 and M4 ✅
 
 Feedback from the Milestone 3 test: Heroes and Inventory felt overwhelming.
 
@@ -112,21 +112,32 @@ Feedback from the Milestone 3 test: Heroes and Inventory felt overwhelming.
 - Battle screen thinned out: no Battle entry, locked features small at the
   foot of the side menu, lighter hero cards
 - The rules for later menus: `docs/ART_DIRECTION.md`, "Calm menus"
+- After the UI test: Heroes renamed **Raiders**, affinity and role on every
+  roster card, the squad arranged by drag and drop
 
-## M4 — Player, Quests, Challenges, Events ⬜
+## M4 — Player, Quests, Challenges, Events 🧪
 
-- Player level rewards and feature unlock pacing
-- Daily and weekly quests, challenge chapters
-- **Path of the Raider** questline: its first chapter guides the first hours
-  and ends with a guaranteed first Legendary, about 1.5–2 hours in:
+- Player level rewards (Gems every fifth level) and feature unlock pacing:
+  Challenges from the start, Quests at Commander level 5, the Merchant at 10,
+  Events at 12; the Commander tooltip shows the next level's gifts
+- Daily and weekly quests with chests, six challenge chapters (68 tiers)
+- **Path of the Raider** questline in three chapters, tracked on the battle
+  screen. The first chapter guides the first hours and ends with Stage 3 and
+  a guaranteed first Legendary, about 1.2–1.4 hours of play in:
   **Raijaku, Storm Oni** (chosen after the Milestone 3 art; a showy lightning
   kit whose damage is spread over random targets, with chance-based stuns and
   no healing: a real prize that does not carry the squad alone)
-- Scheduled local events with reward tracks
-- Away-reward upgrades: time cap 1 h → 4 → 8 → 12 → 18 → 24 → 32 → 48 h and
-  share of active earnings 5% → 7.5% → 10% → 12.5% → 15% → 20%
+- Five events on a fixed four-week local calendar, with rule changes and
+  reward tracks
+- Away-reward upgrades at the Merchant's camp: time cap 1 h → 4 → 8 → 12 →
+  18 → 24 → 32 → 48 h and share of active earnings 5% → 7.5% → 10% → 12.5% →
+  15% → 20%
 - Merchant with an hourly and a daily rotating shop (daily turnover at 0:00
-  German time), paid with earned currencies only
+  German time), paid with Gems and Gold only
+- Simulator plays the new systems and pays kill gold; rewards calibrated so
+  an engaged player is about 8% faster through the first ten stages (Stage 10
+  after about 3.7 hours instead of 4); warlord and stage boss HP +35% so boss
+  fights stay at 2–3 minutes
 
 ## M5 — Skill Tree ⬜
 
