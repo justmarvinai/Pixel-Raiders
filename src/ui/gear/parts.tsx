@@ -65,8 +65,8 @@ export function StatLine({ stat, value, main = false, rolls = 0 }: { stat: GearS
   );
 }
 
-/** Main stat, substats, and the empty substat slots with the level that fills them. */
-export function ItemStats({ item }: { item: GearItem }) {
+/** Main stat, substats, and (with `upcoming`) the empty substat slots with the level that fills them. */
+export function ItemStats({ item, upcoming = true }: { item: GearItem; upcoming?: boolean }) {
   const next = GEAR.subLevels.filter((l) => l > item.level);
   return (
     <div className="gs-stats">
@@ -74,7 +74,7 @@ export function ItemStats({ item }: { item: GearItem }) {
       {item.subs.map((s) => (
         <StatLine key={s.stat} stat={s.stat} value={subValue(item, s)} rolls={s.rolls.length} />
       ))}
-      {Array.from({ length: Math.max(0, GEAR.maxSubs - item.subs.length) }, (_, i) => (
+      {Array.from({ length: upcoming ? Math.max(0, GEAR.maxSubs - item.subs.length) : 0 }, (_, i) => (
         <div key={`empty-${i}`} className="gs-line is-empty">
           <span className="gs-slot" />
           <span className="gs-label">{next[i] != null ? `New substat at +${next[i]}` : 'No more substats'}</span>

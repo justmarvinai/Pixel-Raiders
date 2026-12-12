@@ -86,7 +86,7 @@ in-game purchases, Electron/Steam packaging (kept in mind, done after 0.0.1).
    Commander and receives a few shards.
 4. **Guided tour.** The chosen champion starts the march alone at level 1. A
    step-by-step tour points at the wave tracker, the squad bar and the
-   controls, then leads through the first summons, the Heroes window and
+   controls, then leads through the first summons, the Heroes menu and
    adding champions to the squad. It can be skipped at any step and its
    position is saved. Later, one-off tips explain training, Starstones and
    affinities the first time each comes up.
@@ -113,14 +113,21 @@ not a web page. Layout follows `assets/visual_inspiration/Game_Main_Layout_Wiref
 | Region | Content |
 |---|---|
 | **Top bar** | Commander name, level + XP bar, gold, gems, Starstones, Soulfire, sound, fullscreen, help, settings |
-| **Side menu** (left) | Battle · Heroes · Summon · Inventory · Quests · Challenges · Events · Skill Tree |
+| **Side menu** (left) | Heroes · Summon · Inventory in big rows; Quests · Challenges · Events · Skill Tree small and grey under "Locked" until they open |
 | **Battlefield** (main) | Always-running battle. HUD: stage name, wave track (boss markers at 50/100), reward rate, boss HP bar with the boss's affinity, loot toasts |
-| **Hero bar** (bottom) | The 5 active champions: portrait, affinity, level, stars, HP, turn meter, skill cooldowns; speed ×1/×2/×3 and pause |
+| **Hero bar** (bottom) | The 5 active champions: portrait, affinity, name, level, HP, turn meter, skill cooldowns and statuses (stars, role and stats in the portrait's tooltip); squad power; speed ×1/×2/×3 and pause |
 
-Feature screens open as framed windows over the battlefield area; the side menu,
-top bar and hero bar stay. The battle keeps running underneath. Summoning is a
-full takeover scene with a header strip that shows the running battle (stage,
-wave, squad health), so nothing is missed while summoning.
+Every side-menu feature opens a **full-screen menu**, as Summoning does: its
+own backdrop, and a header with the menu's title, a strip that shows the
+running battle (stage, wave, squad health, what the squad is doing) and the
+way back. The battle keeps running underneath, out of earshot. Inside a menu,
+Esc and "Back" go up one level (a champion back to the roster), and from the
+top back to the battle.
+
+Menus are built for overview: they open on a list (the roster, the bag), and
+details live one level down (a champion's page with tabs, an item's panel) or
+in tooltips. Filters are drop-downs; rare jobs such as selling many items are a
+mode you enter.
 
 Everything explains itself on hover: stats, currencies, skills, costs, locked
 buttons, and the buff and debuff icons above every fighter on the field.
@@ -357,13 +364,19 @@ rarity tier (Rare Tome for Common/Rare, Epic Tome, Legendary Tome) plus a gold
 fee that rises per step (`SKILL_UP`). The player chooses which skill to
 upgrade; nothing is random. Passives are not upgraded.
 
-### 5.6 Heroes window
+### 5.6 Heroes menu
 
-Collection grid with filters (rarity, affinity, role) and sorting, champions
-not yet summoned shown as locked silhouettes with the shards that can call
-them; a detail panel with stats, skills, lore and the Ascend, Awaken and skill
-upgrade actions; and the squad strip, where up to five champions are placed
-and reordered (slot 1 stands in front).
+The menu opens on the roster: the squad on top, where up to five champions
+are placed and reordered (slot 1 stands in front), and below it the owned
+champions as cards, with drop-downs to filter by rarity, role and affinity and
+to sort. Champions not yet summoned appear on request ("Show unsummoned") as
+locked silhouettes with the shards that can call them.
+
+Opening a champion shows one page: on the left the portrait, name, stars,
+level, power and the squad button; on the right three tabs. **Overview** has
+the stats, the Ascend and Awaken actions and the lore; **Skills** the skill
+upgrades; **Gear** the six slots, active sets and what the gear adds, with a
+picker for each slot. Arrow keys browse to the next champion.
 
 ---
 
@@ -467,6 +480,10 @@ Crystals from Epic+).
   where the bag allows. When the squad is beaten with empty slots the bag could
   fill, the Training Grounds offer it.
 - Gear changes apply from the next wave.
+- The **Inventory menu** shows the bag with drop-down filters (slot, rarity,
+  set) and sorting; the selected item opens in a panel beside it, with the
+  workshop actions (Upgrade, Enhance, Awaken) in tabs. Selling or salvaging
+  many items at once is a mode of its own.
 - A save from before gear receives, once, the gear its cleared waves would
   have dropped, newest waves first, as much as the bag holds.
 

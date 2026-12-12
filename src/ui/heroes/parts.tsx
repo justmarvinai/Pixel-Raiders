@@ -1,12 +1,24 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo } from 'react';
 import { audio } from '@/audio/audio';
+import { BASE_STARS } from '@/data/balance';
 import { CURRENCIES, type CurrencyId, type Drops } from '@/data/currencies';
-import type { Rarity } from '@/data/types';
+import { SHARD_ORDER, SHARDS } from '@/data/summon';
+import type { ChampionDef, Rarity } from '@/data/types';
 import type { Account } from '@/engine/account';
+import type { ChampionProgress } from '@/engine/stats';
 import { fmt } from '@/game/format';
 import { useGame } from '@/game/store';
 import { Icon } from '../kit';
 import { Tip } from '../tooltip';
+
+/** A champion nobody owns yet is judged as a fresh copy. */
+export const freshProgress = (def: ChampionDef): ChampionProgress => ({ level: 1, xp: 0, stars: BASE_STARS[def.rarity], awaken: 0, skillLv: [0, 0] });
+
+/** "Stone Shard (5%), Arcane Shard (20%)": the shards that can call a rarity. */
+export function shardsFor(rarity: Rarity): string {
+  const list = SHARD_ORDER.filter((id) => (SHARDS[id].rates[rarity] ?? 0) > 0).map((id) => `${SHARDS[id].name} (${SHARDS[id].rates[rarity]}%)`);
+  return list.length ? list.join(', ') : 'no shard yet';
+}
 
 /** The slice of the save the account rules (ascendCheck, awakenCheck, ...) read. */
 export function useAccount(): Account {
@@ -30,67 +42,6 @@ export function toggle<T>(set: Set<T>, v: T): Set<T> {
   if (next.has(v)) next.delete(v);
   else next.add(v);
   return next;
-}
-
-/** A square filter toggle. */
-export function Chip({ on, onClick, tip, children, className = '' }: { on: boolean; onClick: () => void; tip: ReactNode; children: ReactNode; className?: string }) {
-  return (
-    <Tip tip={tip}>
-      <button
-        type="button"
-        className={`icon-btn hz-chip ${on ? 'is-on' : ''} ${className}`}
-        onMouseEnter={() => audio.ui('hover')}
-        onClick={() => {
-          audio.ui('tick');
-          onClick();
-        }}
-      >
-        {children}
-      </button>
-    </Tip>
-  );
-}
-
-/** A small drop-down list. */
-export function SortSelect<T extends string>({ value, options, onChange, label = 'Sort' }: { value: T; options: readonly { id: T; name: string }[]; onChange: (v: T) => void; label?: string }) {
-  const [open, setOpen] = useState(false);
-  const current = options.find((s) => s.id === value) ?? options[0];
-  return (
-    <div className="hz-sort" onMouseLeave={() => setOpen(false)}>
-      <button
-        type="button"
-        className={`icon-btn hz-sort-btn ${open ? 'is-on' : ''}`}
-        onMouseEnter={() => audio.ui('hover')}
-        onClick={() => {
-          audio.ui('click');
-          setOpen(!open);
-        }}
-      >
-        <span className="dim">{label}</span>
-        <span>{current.name}</span>
-        <Icon name={open ? 'arrow_up' : 'arrow_down'} scale={2} />
-      </button>
-      {open && (
-        <div className="hz-sort-list f-tooltip">
-          {options.map((s) => (
-            <button
-              type="button"
-              key={s.id}
-              className={`hz-sort-item ${s.id === value ? 'is-on' : ''}`}
-              onMouseEnter={() => audio.ui('hover')}
-              onClick={() => {
-                audio.ui('click');
-                onChange(s.id);
-                setOpen(false);
-              }}
-            >
-              {s.name}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
 }
 
 /** A currency counter with an explaining tooltip. */

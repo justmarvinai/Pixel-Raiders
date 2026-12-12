@@ -1,0 +1,244 @@
+import { useMemo } from 'react';
+import { audio } from '@/audio/audio';
+import { AFFINITIES, AFFINITY_ORDER } from '@/data/affinities';
+import { BALANCE } from '@/data/balance';
+import { CHAMPIONS, CHAMPION_BY_ID } from '@/data/champions';
+import type { Affinity, ChampionDef, Rarity, Role } from '@/data/types';
+import { championPower } from '@/engine/stats';
+import { fmt } from '@/game/format';
+import { teamPower, useGame } from '@/game/store';
+import { AffinityIcon, ChampionSprite, Icon } from '../kit';
+import { Tip } from '../tooltip';
+import { live } from '../uiStore';
+import { useWornBy } from '../gear/parts';
+import { Select, Toggle, type Option } from '../menu/Select';
+import { StarRow, freshProgress, shardsFor } from './parts';
+import { RARITY_INFO, RARITY_ORDER, ROLE_INFO, ROLE_ORDER, SORTS, type SortKey } from './text';
+
+/** How the roster is filtered and sorted. Kept by the menu, so it survives a visit to a champion. */
+export interface RosterView {
+  rarity: Rarity | 'all';
+  role: Role | 'all';
+  affinity: Affinity | 'all';
+  sort: SortKey;
+  /** Also list champions nobody has summoned yet. */
+  unsummoned: boolean;
+}
+
+export const ROSTER_VIEW: RosterView = { rarity: 'all', role: 'all', affinity: 'all', sort: 'power', unsummoned: false };
+
+const RARITY_OPTIONS: Option<RosterView['rarity']>[] = [{ id: 'all', name: 'All' }, ...RARITY_ORDER.map((r) => ({ id: r, name: RARITY_INFO[r].name, icon: <span className={`hz-gem is-${r}`} /> }))];
+const ROLE_OPTIONS: Option<RosterView['role']>[] = [{ id: 'all', name: 'All' }, ...ROLE_ORDER.map((r) => ({ id: r, name: ROLE_INFO[r].name, icon: <Icon name={`role_${r}`} scale={2} /> }))];
+const AFFINITY_OPTIONS: Option<RosterView['affinity']>[] = [{ id: 'all', name: 'All' }, ...AFFINITY_ORDER.map((a) => ({ id: a, name: AFFINITIES[a].name, icon: <AffinityIcon affinity={a} /> }))];
+
+/** The champions the roster shows, in its order: owned first, then the rest by rarity. */
+export function useRosterList(view: RosterView): ChampionDef[] {
+  const heroes = useGame((s) => s.heroes);
+  const worn = useWornBy();
+  return useMemo(() => {
+    const rank = (r: Rarity) => RARITY_ORDER.indexOf(r);
+    const power = (c: ChampionDef) => championPower(c, heroes[c.id] ?? freshProgress(c), worn[c.id]);
+    const by: Record<SortKey, (a: ChampionDef, b: ChampionDef) => number> = {
+      power: (a, b) => power(b) - power(a),
+      level: (a, b) => (heroes[b.id]?.level ?? 0) - (heroes[a.id]?.level ?? 0) || power(b) - power(a),
+      rarity: (a, b) => rank(a.rarity) - rank(b.rarity) || power(b) - power(a),
+      name: (a, b) => a.name.localeCompare(b.name),
+    };
+    return CHAMPIONS.filter(
+      (c) =>
+        (view.unsummoned || heroes[c.id]) &&
+        (view.rarity === 'all' || c.rarity === view.rarity) &&
+        (view.role === 'all' || c.role === view.role) &&
+        (view.affinity === 'all' || c.affinity === view.affinity),
+    ).sort((a, b) => Number(!!heroes[b.id]) - Number(!!heroes[a.id]) || (heroes[a.id] ? by[view.sort](a, b) : rank(a.rarity) - rank(b.rarity) || a.name.localeCompare(b.name)));
+  }, [heroes, worn, view]);
+}
+
+/** The squad in formation order, large: click a champion to open it, the arrows swap neighbours. */
+function SquadBand({ onOpen }: { onOpen: (id: string) => void }) {
+  const team = useGame((s) => s.team);
+  const heroes = useGame((s) => s.heroes);
+  const power = useGame((s) => teamPower(s));
+  const max = BALANCE.team.max;
+
+  const swap = (i: number) => {
+    if (!team[i] || !team[i + 1]) {
+      audio.ui('error');
+      return;
+    }
+    const next = [...team];
+    [next[i], next[i + 1]] = [next[i + 1], next[i]];
+    audio.ui('tick');
+    useGame.getState().setTeam(next);
+    live.director?.restart();
+  };
+
+  return (
+    <div className="hs mn-pane">
+      <Tip
+        tip={
+          <>
+            <b>Squad</b>
+            <p>Up to {max} champions fight. Slot 1 stands in the front line; later slots stand further back. Only the squad earns XP.</p>
+            <p className="dim">Squad power adds up the power of everyone in it.</p>
+          </>
+        }
+      >
+        <div className="hs-info">
+          <span className="mn-label">
+            Squad <b>{team.length}</b> / {max}
+          </span>
+          <span className="hs-power">
+            <Icon name="power" scale={2} />
+            {fmt(power)}
+          </span>
+        </div>
+      </Tip>
+      <div className="hs-slots">
+        {Array.from({ length: max }, (_, i) => {
+          const id = team[i];
+          const def = id ? CHAMPION_BY_ID[id] : undefined;
+          const p = id ? heroes[id] : undefined;
+          return (
+            <div className="hs-cell" key={i}>
+              {i > 0 && (
+                <Tip tip={team[i] ? `Swap slots ${i} and ${i + 1}` : 'Nothing to swap yet'}>
+                  <button type="button" className={`hs-swap ${team[i] ? '' : 'is-off'}`} onMouseEnter={() => audio.ui('hover')} onClick={() => swap(i - 1)}>
+                    <Icon name="arrow_left" scale={2} />
+                    <Icon name="arrow_right" scale={2} />
+                  </button>
+                </Tip>
+              )}
+              {def && p ? (
+                <button
+                  type="button"
+                  className={`hs-slot is-${def.rarity}`}
+                  onMouseEnter={() => audio.ui('hover')}
+                  onClick={() => {
+                    audio.ui('click');
+                    onOpen(def.id);
+                  }}
+                >
+                  <span className="hs-art">
+                    <ChampionSprite def={def} scale={4} />
+                    <span className="hs-num">{i + 1}</span>
+                  </span>
+                  <span className={`hs-name rar-${def.rarity}`}>{def.name}</span>
+                  <span className="hs-level">Lv {p.level}</span>
+                </button>
+              ) : (
+                <Tip tip={`Slot ${i + 1} is free. Open a champion below and press Add to squad.`}>
+                  <span className="hs-slot is-empty">
+                    <span className="hs-art">
+                      <Icon name="plus" scale={2} />
+                      <span className="hs-num">{i + 1}</span>
+                    </span>
+                    <span className="hs-name">Free</span>
+                  </span>
+                </Tip>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <p className="hs-hint">
+        Slot 1 is the front line.
+        <br />
+        Changing the squad restarts the wave.
+      </p>
+    </div>
+  );
+}
+
+function Card({ def, slot, pick, onOpen }: { def: ChampionDef; slot: number; pick: boolean; onOpen: () => void }) {
+  const p = useGame((s) => s.heroes[def.id]);
+  const owned = !!p;
+  return (
+    <Tip
+      tip={
+        <>
+          <b className={`rar-${def.rarity}`}>{def.name}</b>
+          <p className="dim">
+            {RARITY_INFO[def.rarity].name} {ROLE_INFO[def.role].name} · {AFFINITIES[def.affinity].name}
+          </p>
+          {owned ? <p>{slot >= 0 ? `In the squad, slot ${slot + 1}.` : 'On the bench.'} Click to open.</p> : <p>Not summoned yet. Answers to: {shardsFor(def.rarity)}.</p>}
+        </>
+      }
+    >
+      <button
+        type="button"
+        className={`hr-card is-${def.rarity} ${owned ? '' : 'is-locked'}`}
+        data-tut={pick ? 'heroes-pick' : undefined}
+        onMouseEnter={() => audio.ui('hover')}
+        onClick={() => {
+          audio.ui('click');
+          onOpen();
+        }}
+      >
+        <span className="hr-card-art">
+          <ChampionSprite def={def} scale={4} />
+        </span>
+        {slot >= 0 && <span className="hr-card-slot">{slot + 1}</span>}
+        {owned && <span className="hr-card-level">Lv {p.level}</span>}
+        <span className={`hr-card-name ${owned ? `rar-${def.rarity}` : ''}`}>{def.name}</span>
+        {owned ? <StarRow stars={p.stars} awaken={p.awaken} /> : <span className="hr-card-note">Not summoned</span>}
+      </button>
+    </Tip>
+  );
+}
+
+/** The roster page of the Heroes menu: the squad on top, then everyone you own. */
+export function Roster({ view, onView, list, onOpen }: { view: RosterView; onView: (view: RosterView) => void; list: ChampionDef[]; onOpen: (id: string) => void }) {
+  const heroes = useGame((s) => s.heroes);
+  const team = useGame((s) => s.team);
+  const owned = CHAMPIONS.filter((c) => heroes[c.id]).length;
+  const set = (patch: Partial<RosterView>) => onView({ ...view, ...patch });
+  const filtered = view.rarity !== 'all' || view.role !== 'all' || view.affinity !== 'all';
+  // The tour points at the first owned champion who is not in the squad yet.
+  const bench = list.find((c) => heroes[c.id] && !team.includes(c.id))?.id;
+
+  return (
+    <div className="mn-page hr">
+      <SquadBand onOpen={onOpen} />
+      <div className="mn-toolbar hr-tools">
+        <Tip
+          tip={
+            <>
+              <b>Collection</b>
+              <p>Champions that have answered your call, out of everyone who can.</p>
+            </>
+          }
+        >
+          <span className="mn-label">
+            Champions <b>{owned}</b> / {CHAMPIONS.length}
+          </span>
+        </Tip>
+        <Select label="Rarity" all="all" value={view.rarity} options={RARITY_OPTIONS} onChange={(rarity) => set({ rarity })} />
+        <Select label="Role" all="all" value={view.role} options={ROLE_OPTIONS} onChange={(role) => set({ role })} />
+        <Select label="Affinity" all="all" value={view.affinity} options={AFFINITY_OPTIONS} onChange={(affinity) => set({ affinity })} />
+        <span className="mn-gap" />
+        <Toggle on={view.unsummoned} onChange={(unsummoned) => set({ unsummoned })} tip="Also list the champions you have not summoned yet, to see who is out there.">
+          Show unsummoned
+        </Toggle>
+        <Select label="Sort" value={view.sort} options={SORTS} onChange={(sort) => set({ sort })} right />
+      </div>
+      <div className="hr-scroll">
+        <div className="hr-grid">
+          {list.map((c) => (
+            <Card key={c.id} def={c} slot={team.indexOf(c.id)} pick={c.id === bench} onOpen={() => onOpen(c.id)} />
+          ))}
+        </div>
+        {list.length === 0 && (
+          <div className="mn-empty">
+            <p>No champion matches these filters.</p>
+            {filtered && (
+              <button type="button" className="mn-backlink" onClick={() => set({ rarity: 'all', role: 'all', affinity: 'all' })}>
+                Clear the filters
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

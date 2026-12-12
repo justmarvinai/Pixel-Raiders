@@ -4,6 +4,54 @@ All notable changes to Pixel Raiders are recorded here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Sections used:
 **Added**, **Changed**, **Fixed**, **Balance**, **Removed**.
 
+## [Unreleased] — Between Milestone 3 and 4: calmer menus
+
+After the Milestone 3 test, Heroes and Inventory felt overwhelming: too much
+at once, everywhere. Every feature in the side menu now opens a full-screen
+menu, as the Summoning Gate did, and each menu opens on an overview with the
+details one level down.
+
+### Changed
+
+- **Full-screen menus.** Heroes and Inventory no longer open as windows over
+  the battle. Like the Summoning Gate, each menu has its own backdrop and a
+  header with its title, a strip that shows the running battle (stage, wave,
+  the squad's health and what it is doing) and a close button. The battle
+  keeps running behind a menu, out of earshot, and the menus play the camp
+  music. Esc goes up one level (a picker, a champion, an open list) and then
+  back to the battle.
+- **Heroes.** The menu opens on the roster: the squad on top with bigger
+  slots and swap arrows, then the champions as large cards. Filters are
+  drop-downs (rarity, role, affinity, sort), and unsummoned champions only
+  show when you tick "Show unsummoned". A click opens one page per champion:
+  portrait, level, power and the squad button on the left, and three tabs on
+  the right: **Overview** (stats, Ascend and Awaken, lore), **Skills** and
+  **Gear**. The arrows at the top, or the arrow keys, go to the next champion.
+- **A champion's gear.** The Gear tab shows the six slots, the active sets and
+  what the gear adds. Clicking a slot turns the tab into the picker for that
+  slot, ranked by power gain; "All gear" goes back.
+- **Inventory.** The bag fills the left, with drop-down filters (slot, rarity,
+  set), "Hide worn" and sorting. The right side shows the chosen item, or a
+  short guide to the armoury and its materials. The item panel puts the
+  workshop in tabs (Upgrade, Enhance, Awaken), so one action shows at a time,
+  and "Equip on…" lists the champions with the power each would gain.
+  Selling or salvaging many items at once is a mode you enter ("Sell or
+  salvage many").
+- **Battle screen.** The side menu shows what you can open in big rows; the
+  features still locked sit small and grey at its foot, with the level that
+  opens them. The Battle entry is gone: the battle is what you see when no
+  menu is open. Hero cards drop the stars, role icon and slot number (stars,
+  role and stats are in the portrait's tooltip). The permanent "Click an enemy
+  to focus it" note moved into the Pause tooltip; the tour still teaches it.
+  A currency you have none of is dimmed. The squad panel and empty squad slots
+  open Heroes.
+- **Tour.** "Fill the squad" first points at a champion to open, then at
+  "Add to squad"; "Growing stronger" points at Ascend on the champion's page.
+
+### Removed
+
+- The Heroes and Inventory windows, the Battle entry of the side menu.
+
 ## [0.0.1-m3] — Milestone 3: Gear and Inventory
 
 Champions now wear gear: six slots, fourteen sets, drops from the waves and a

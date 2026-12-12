@@ -543,7 +543,7 @@ battlefield while the fight goes on; with the glass style you can see the
 stage title through their headers (the Summon screen covers the battle). Fine,
 or should a window hide the battle completely?
 Default: as it is.
-Answer:
+Answer: Every feature in the side menu should open its own menu, as Summon does, and the screens should feel much less overwhelming. → **Done before Milestone 4:** Heroes and Inventory are full-screen menus like the Summoning Gate (the battle shows only as a strip in their header), both were reorganised for overview, and the battle screen was thinned out. The rules are in `docs/ART_DIRECTION.md` under "Calm menus".
 
 **M5. Enemy and boss art.** None has arrived yet, so enemies still use the
 tinted placeholder. When you send it: one folder per enemy or boss,

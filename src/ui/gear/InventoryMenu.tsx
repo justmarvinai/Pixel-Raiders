@@ -9,17 +9,18 @@ import { bagCount } from '@/engine/account';
 import { salvageOre, sellValue, type GearItem } from '@/engine/gear';
 import { fmt, pct } from '@/game/format';
 import { useGame } from '@/game/store';
-import { FIELD } from '../BattleCanvas';
 import { Button, Icon } from '../kit';
 import { Tip } from '../tooltip';
-import { closeWindow, useUi } from '../uiStore';
-import { Chip, Purse, SortSelect, refuse, toggle } from '../heroes/parts';
+import { useUi } from '../uiStore';
+import { Purse, refuse, toggle } from '../heroes/parts';
 import { RARITY_INFO, RARITY_ORDER } from '../heroes/text';
+import { MenuScreen, useEscapeBack } from '../menu/Menu';
+import { Select, Toggle, type Option } from '../menu/Select';
 import { ItemPanel, precious, type Notice } from './ItemPanel';
-import { GearTile } from './parts';
+import { GearTile, emblemArt } from './parts';
 
 type SortKey = 'newest' | 'rarity' | 'stars' | 'level' | 'set' | 'slot';
-const SORTS: { id: SortKey; name: string }[] = [
+const SORTS: Option<SortKey>[] = [
   { id: 'newest', name: 'Newest' },
   { id: 'rarity', name: 'Rarity' },
   { id: 'stars', name: 'Stars' },
@@ -28,10 +29,13 @@ const SORTS: { id: SortKey; name: string }[] = [
   { id: 'slot', name: 'Slot' },
 ];
 
-type SetFilter = GearSetId | 'all';
-const SET_OPTIONS: { id: SetFilter; name: string }[] = [{ id: 'all', name: 'All sets' }, ...SET_ORDER.map((id) => ({ id, name: GEAR_SETS[id].name }))];
-
-const AUTO_SELL: { id: string; name: string }[] = [
+const SLOT_OPTIONS: Option<GearSlot | 'all'>[] = [{ id: 'all', name: 'All' }, ...GEAR_SLOTS.map((s) => ({ id: s, name: SLOT_NAMES[s], icon: <Icon name={`slot_${s}`} scale={2} /> }))];
+const RARITY_OPTIONS: Option<Rarity | 'all'>[] = [{ id: 'all', name: 'All' }, ...RARITY_ORDER.map((r) => ({ id: r, name: RARITY_INFO[r].name, icon: <span className={`hz-gem is-${r}`} /> }))];
+const SET_OPTIONS: Option<GearSetId | 'all'>[] = [
+  { id: 'all', name: 'All' },
+  ...SET_ORDER.map((id) => ({ id, name: GEAR_SETS[id].name, icon: <img className="px" src={emblemArt(id)} width={32} height={32} alt="" draggable={false} /> })),
+];
+const AUTO_SELL: Option<string>[] = [
   { id: '0', name: 'Off' },
   { id: '1', name: 'Common' },
   { id: '2', name: 'Up to Rare' },
@@ -40,19 +44,20 @@ const AUTO_SELL: { id: string; name: string }[] = [
 
 const rank = (r: Rarity) => RARITY_ORDER.length - RARITY_ORDER.indexOf(r);
 
-/** Nothing selected: what the bag is and what the materials do. */
+/** Nothing selected: where gear comes from and what the materials do. */
 function Guide() {
   return (
-    <div className="ip ip-guide">
-      <p className="accent-text ip-guide-title">The armoury</p>
+    <div className="ip ip-guide mn-pane">
+      <h3>The armoury</h3>
       <p>
-        Waves drop gear: {pct(GEAR_DROPS.waves.normal.chance)} of normal waves, every elite, {GEAR_DROPS.waves.midboss.count} pieces from the wave {BALANCE.wave.midbossAt} boss and {GEAR_DROPS.waves.boss.count} from the stage boss. Pick an
-        item to look after it.
+        Waves drop gear: {pct(GEAR_DROPS.waves.normal.chance)} of normal waves, every elite, {GEAR_DROPS.waves.midboss.count} pieces from the wave {BALANCE.wave.midbossAt} boss and {GEAR_DROPS.waves.boss.count} from the stage boss.
       </p>
+      <p className="accent-text">Pick an item on the left to look after it.</p>
+      <h3>Materials</h3>
       <div className="ip-guide-list">
         {GEAR_MATERIALS.map((id) => (
-          <div key={id} className="ip-guide-row f-inset">
-            <Icon name={CURRENCIES[id].icon} scale={3} />
+          <div key={id} className="ip-guide-row">
+            <Icon name={CURRENCIES[id].icon} scale={2} />
             <div>
               <b>{CURRENCIES[id].name}</b>
               <p>{CURRENCIES[id].desc}</p>
@@ -67,17 +72,19 @@ function Guide() {
 }
 
 /**
- * The Inventory: every item the account owns, worn or in the bag, with filters,
- * one item in detail on the right, and bulk selling and salvaging.
+ * The Inventory menu: every item the account owns, worn or in the bag, on the
+ * left; one item and its workshop on the right; selling and salvaging many at
+ * once from the footer.
  */
-export function InventoryWindow() {
+export function InventoryMenu() {
   const gear = useGame((s) => s.gear);
   const autoSell = useGame((s) => s.autoSell);
   const focus = useUi((s) => s.itemFocus);
-  const [selected, setSelected] = useState<number | null>(() => focus ?? null);
-  const [slots, setSlots] = useState<Set<GearSlot>>(new Set());
-  const [rarities, setRarities] = useState<Set<Rarity>>(new Set());
-  const [setFilter, setSetFilter] = useState<SetFilter>('all');
+  const [selected, setSelected] = useState<number | null>(focus);
+  const [seen, setSeen] = useState(focus);
+  const [slot, setSlot] = useState<GearSlot | 'all'>('all');
+  const [rarity, setRarity] = useState<Rarity | 'all'>('all');
+  const [setFilter, setSetFilter] = useState<GearSetId | 'all'>('all');
   const [sort, setSort] = useState<SortKey>('newest');
   const [hideWorn, setHideWorn] = useState(false);
   const [picking, setPicking] = useState(false);
@@ -85,22 +92,32 @@ export function InventoryWindow() {
   const [armed, setArmed] = useState<'sell' | 'salvage' | null>(null);
   const [notice, setNotice] = useState<(Notice & { n: number }) | null>(null);
 
-  useEffect(() => {
-    audio.ui('open');
-    // Everything shown counts as seen once the window closes.
-    return () => {
+  // Asked for another item while open (a champion's gear).
+  if (focus !== seen) {
+    setSeen(focus);
+    if (focus != null) setSelected(focus);
+  }
+
+  useEffect(
+    () => () => {
+      // Everything shown counts as seen once the menu closes.
       const g = useGame.getState();
       g.seeGear(g.gear.filter((x) => x.fresh).map((x) => x.id));
-    };
-  }, []);
-  useEffect(() => {
-    if (focus != null) setSelected(focus);
-  }, [focus]);
+    },
+    [],
+  );
   useEffect(() => {
     if (!armed) return;
     const t = window.setTimeout(() => setArmed(null), 3000);
     return () => window.clearTimeout(t);
   }, [armed]);
+
+  const endBulk = () => {
+    setPicking(false);
+    setChecked(new Set());
+    setArmed(null);
+  };
+  useEscapeBack(picking ? endBulk : null);
 
   const list = useMemo(() => {
     const by: Record<SortKey, (a: GearItem, b: GearItem) => number> = {
@@ -112,9 +129,9 @@ export function InventoryWindow() {
       slot: (a, b) => GEAR_SLOTS.indexOf(a.slot) - GEAR_SLOTS.indexOf(b.slot) || rank(b.rarity) - rank(a.rarity) || b.stars - a.stars,
     };
     return gear
-      .filter((g) => (slots.size === 0 || slots.has(g.slot)) && (rarities.size === 0 || rarities.has(g.rarity)) && (setFilter === 'all' || g.set === setFilter) && !(hideWorn && g.owner))
+      .filter((g) => (slot === 'all' || g.slot === slot) && (rarity === 'all' || g.rarity === rarity) && (setFilter === 'all' || g.set === setFilter) && !(hideWorn && g.owner))
       .sort((a, b) => by[sort](a, b) || b.id - a.id);
-  }, [gear, slots, rarities, setFilter, sort, hideWorn]);
+  }, [gear, slot, rarity, setFilter, sort, hideWorn]);
 
   const item = selected != null ? gear.find((g) => g.id === selected) : undefined;
   const bag = bagCount({ gear });
@@ -122,6 +139,7 @@ export function InventoryWindow() {
   const chosenGold = chosen.reduce((n, g) => n + sellValue(g), 0);
   const chosenOre = chosen.reduce((n, g) => n + salvageOre(g), 0);
   const free = (g: GearItem) => !g.locked && !g.owner;
+  const filtered = slot !== 'all' || rarity !== 'all' || setFilter !== 'all' || hideWorn;
 
   const show = (n: Notice) => setNotice((prev) => ({ ...n, n: (prev?.n ?? 0) + 1 }));
   const click = (g: GearItem, el: HTMLElement) => {
@@ -174,148 +192,137 @@ export function InventoryWindow() {
   };
 
   return (
-    <section className="hz inv f-panel" style={{ left: FIELD.x, top: FIELD.y, width: FIELD.w, height: FIELD.h }}>
-      <header className="hz-head">
-        <div className="hz-title f-banner">Inventory</div>
-        <Tip
-          tip={
-            <>
-              <b>Bag</b>
-              <p>Items nobody wears. When the bag is full, new drops are sold on the spot.</p>
-            </>
-          }
-        >
-          <span className={`inv-bag ${bag >= GEAR.bagSize ? 'is-full' : ''}`}>
-            <Icon name="menu_inventory" scale={2} />
-            {bag} / {GEAR.bagSize}
-          </span>
-        </Tip>
-        <span className="inv-purses">
-          {GEAR_MATERIALS.map((id) => (
-            <Purse key={id} id={id} />
-          ))}
-        </span>
-        <Tip
-          tip={
-            <>
-              <b>Auto-sell</b>
-              <p>Sells new drops of the chosen rarities the moment they drop, for gold. Items you already own are never touched.</p>
-            </>
-          }
-        >
-          <SortSelect
-            label="Auto-sell"
-            value={String(autoSell)}
-            options={AUTO_SELL}
-            onChange={(v) => {
-              useGame.getState().setAutoSell(Number(v));
-            }}
-          />
-        </Tip>
-        <Tip tip="Back to the battle (Esc)">
-          <button
-            type="button"
-            className="icon-btn hz-close"
-            onMouseEnter={() => audio.ui('hover')}
-            onClick={() => {
-              audio.ui('close');
-              closeWindow();
-            }}
-          >
-            <Icon name="cross" scale={3} />
-          </button>
-        </Tip>
-      </header>
-
-      <div className="hz-body">
-        <div className="hz-collection inv-list">
-          <div className="hz-filters">
-            <div className="hz-chips">
-              {GEAR_SLOTS.map((slot) => (
-                <Chip key={slot} on={slots.has(slot)} onClick={() => setSlots(toggle(slots, slot))} tip={SLOT_NAMES[slot]}>
-                  <Icon name={`slot_${slot}`} scale={2} />
-                </Chip>
-              ))}
-            </div>
-            <div className="hz-chips">
-              {[...RARITY_ORDER].reverse().map((r) => (
-                <Chip key={r} on={rarities.has(r)} onClick={() => setRarities(toggle(rarities, r))} tip={RARITY_INFO[r].name}>
-                  <span className={`hz-gem is-${r}`} />
-                </Chip>
-              ))}
-            </div>
-            <SortSelect label="Set" value={setFilter} options={SET_OPTIONS} onChange={setSetFilter} />
-            <SortSelect value={sort} options={SORTS} onChange={setSort} />
+    <MenuScreen id="inventory" title="Inventory" tone="armoury">
+      <div className="mn-page inv">
+        <div className="inv-bag">
+          <div className="mn-toolbar">
+            <Select label="Slot" all="all" value={slot} options={SLOT_OPTIONS} onChange={setSlot} />
+            <Select label="Rarity" all="all" value={rarity} options={RARITY_OPTIONS} onChange={setRarity} />
+            <Select label="Set" all="all" value={setFilter} options={SET_OPTIONS} onChange={setSetFilter} />
+            <span className="mn-gap" />
+            <Toggle on={hideWorn} onChange={setHideWorn} tip="Hide the items champions are wearing.">
+              Hide worn
+            </Toggle>
+            <Select label="Sort" value={sort} options={SORTS} onChange={setSort} right />
           </div>
 
-          <div className="hz-grid-wrap">
-            <div className="hz-grid inv-grid">
+          <div className="inv-scroll">
+            <div className="inv-grid">
               {list.map((g) => (
-                <GearTile
-                  key={g.id}
-                  item={g}
-                  selected={!picking && g.id === selected}
-                  checked={picking ? checked.has(g.id) : undefined}
-                  className={picking && !free(g) ? 'is-blocked' : ''}
-                  onClick={(el) => click(g, el)}
-                />
+                <GearTile key={g.id} item={g} selected={!picking && g.id === selected} checked={picking ? checked.has(g.id) : undefined} className={picking && !free(g) ? 'is-blocked' : ''} onClick={(el) => click(g, el)} />
               ))}
-              {list.length === 0 && <div className="hz-empty">{gear.length === 0 ? 'No gear yet. Waves drop it as the squad fights on.' : 'No items match these filters.'}</div>}
             </div>
+            {list.length === 0 && (
+              <div className="mn-empty">
+                <p>{gear.length === 0 ? 'No gear yet. Waves drop it as the squad fights on.' : 'No items match these filters.'}</p>
+                {filtered && (
+                  <button
+                    type="button"
+                    className="mn-link"
+                    onClick={() => {
+                      setSlot('all');
+                      setRarity('all');
+                      setSetFilter('all');
+                      setHideWorn(false);
+                    }}
+                  >
+                    Clear the filters
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="inv-foot">
             {picking ? (
               <>
-                <span className="inv-count">
-                  <b>{chosen.length}</b> selected
+                <span className="mn-label">
+                  <b>{chosen.length}</b> picked
                 </span>
-                <Button
-                  small
+                <button
+                  type="button"
+                  className="mn-link"
                   onClick={() => {
+                    audio.ui('tick');
                     setChecked(new Set(list.filter(free).map((g) => g.id)));
                     setArmed(null);
                   }}
                 >
                   All shown
-                </Button>
-                <Button
-                  small
+                </button>
+                <button
+                  type="button"
+                  className="mn-link"
                   onClick={() => {
+                    audio.ui('tick');
                     setChecked(new Set());
                     setArmed(null);
                   }}
                 >
                   None
-                </Button>
-                <span className="inv-gap" />
+                </button>
+                <span className="mn-gap" />
                 <Button small silent kind={armed === 'sell' ? 'red' : 'ember'} className={chosen.length ? '' : 'is-off'} onClick={(e) => bulk('sell', e.currentTarget)}>
                   {armed === 'sell' ? 'Sure? Sell' : 'Sell'} <Icon name="gold" scale={2} /> {fmt(chosenGold)}
                 </Button>
                 <Button small silent kind={armed === 'salvage' ? 'red' : 'blue'} className={chosen.length ? '' : 'is-off'} onClick={(e) => bulk('salvage', e.currentTarget)}>
                   {armed === 'salvage' ? 'Sure? Salvage' : 'Salvage'} <Icon name="star_ore" scale={2} /> {fmt(chosenOre)}
                 </Button>
-                <Button
-                  small
-                  kind="blue"
-                  onClick={() => {
-                    setPicking(false);
-                    setChecked(new Set());
-                    setArmed(null);
-                  }}
-                >
+                <Button small kind="blue" onClick={endBulk}>
                   Done
                 </Button>
               </>
             ) : (
               <>
-                <span className="inv-count">
-                  <b>{list.length}</b> of {gear.length} items
-                </span>
-                <Chip on={hideWorn} onClick={() => setHideWorn(!hideWorn)} tip={hideWorn ? 'Show worn items too' : 'Hide items champions are wearing'} className="inv-worn">
-                  <Icon name="menu_heroes" scale={2} />
-                </Chip>
-                <span className="inv-gap" />
+                <Tip
+                  tip={
+                    <>
+                      <b>Bag</b>
+                      <p>Items nobody wears. When the bag is full, new drops are sold on the spot.</p>
+                      <p className="dim">
+                        {list.length} of {gear.length} items shown, worn ones included.
+                      </p>
+                    </>
+                  }
+                >
+                  <span className={`mn-label ${bag >= GEAR.bagSize ? 'inv-full' : ''}`}>
+                    Bag <b>{bag}</b> / {GEAR.bagSize}
+                  </span>
+                </Tip>
+                <Select
+                  label="Auto-sell"
+                  value={String(autoSell)}
+                  options={AUTO_SELL}
+                  onChange={(v) => useGame.getState().setAutoSell(Number(v))}
+                  tip={
+                    <>
+                      <b>Auto-sell</b>
+                      <p>Sells new drops of the chosen rarities the moment they drop, for gold. Items you already own are never touched.</p>
+                    </>
+                  }
+                />
+                <span className="mn-gap" />
+                <Tip
+                  tip={
+                    <>
+                      <b>Sell or salvage many</b>
+                      <p>Tick items, then sell them for gold or salvage them for Star Ore. Worn and locked items cannot be picked.</p>
+                    </>
+                  }
+                >
+                  <button
+                    type="button"
+                    className="mn-link"
+                    onMouseEnter={() => audio.ui('hover')}
+                    onClick={() => {
+                      audio.ui('click');
+                      setPicking(true);
+                      setChecked(new Set());
+                    }}
+                  >
+                    Sell or salvage many
+                  </button>
+                </Tip>
                 <Tip
                   tip={
                     <>
@@ -328,30 +335,12 @@ export function InventoryWindow() {
                     Auto-equip squad
                   </Button>
                 </Tip>
-                <Tip
-                  tip={
-                    <>
-                      <b>Sell or salvage many</b>
-                      <p>Tick items, then sell them for gold or salvage them for Star Ore. Worn and locked items cannot be picked.</p>
-                    </>
-                  }
-                >
-                  <Button
-                    small
-                    onClick={() => {
-                      setPicking(true);
-                      setChecked(new Set());
-                    }}
-                  >
-                    Sell or salvage many
-                  </Button>
-                </Tip>
               </>
             )}
           </div>
         </div>
 
-        <div className="hz-detail">{item ? <ItemPanel item={item} onNotice={show} /> : <Guide />}</div>
+        <div className="inv-side">{item ? <ItemPanel item={item} onNotice={show} /> : <Guide />}</div>
       </div>
 
       {notice && (
@@ -360,6 +349,6 @@ export function InventoryWindow() {
           {notice.text}
         </div>
       )}
-    </section>
+    </MenuScreen>
   );
 }
