@@ -212,6 +212,11 @@ describe('gear drops', () => {
     backfillGear(again, 2, 11, new Rng(5));
     expect(again.gear).toEqual(acc.gear);
     expect(backfillGear(account(), 1, 1, new Rng(5))).toBe(0);
+    // Far along, it stops once the bag is full, with the newest (best) drops.
+    const veteran = account();
+    expect(backfillGear(veteran, 1e9, 1, new Rng(5))).toBe(GEAR.bagSize);
+    expect(bagCount(veteran)).toBe(GEAR.bagSize);
+    expect(Math.min(...veteran.gear.map((g) => g.stars))).toBeGreaterThanOrEqual(GEAR.maxStars - 1);
   });
 });
 

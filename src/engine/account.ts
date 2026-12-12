@@ -244,16 +244,16 @@ export function dropGear(acc: Account, stage: number, kind: Exclude<WaveKind, 't
 }
 
 /**
- * Gear an older save would have found: what every wave cleared before
- * (stage, wave) drops under today's rules, straight into the bag (what does
- * not fit is sold). Runs once, when a save from before gear is loaded.
- * Returns the number of items kept.
+ * Gear an older save would have found: what the waves cleared before
+ * (stage, wave) drop under today's rules, newest wave first, until the bag is
+ * full (the latest drops are the ones worth having). Runs once, when a save
+ * from before gear is loaded. Returns the number of items kept.
  */
 export function backfillGear(acc: Account, stage: number, wave: number, rng: Rng): number {
   let kept = 0;
-  for (let s = 1; s <= stage; s++) {
-    const last = s < stage ? BALANCE.wave.perStage : wave - 1;
-    for (let w = 1; w <= last; w++) {
+  for (let s = stage; s >= 1; s--) {
+    for (let w = s === stage ? wave - 1 : BALANCE.wave.perStage; w >= 1; w--) {
+      if (bagCount(acc) >= GEAR.bagSize) return kept;
       const kind = waveKind(w);
       if (kind !== 'training') kept += dropGear(acc, s, kind, 0, rng).kept.length;
     }
