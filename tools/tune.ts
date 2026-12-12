@@ -20,8 +20,12 @@ const arg = (name: string, fallback: string) => {
   return i >= 0 ? process.argv[i + 1] : fallback;
 };
 
-/** Minutes of play (at x1) a stage should take a fresh account. Index 0 = stage 1. */
-const TARGET_MINUTES = [32, 40, 48, 56, 64, 72, 80, 88, 96, 104];
+/**
+ * Minutes of play (at x1) a stage should take the slower fresh accounts. Index 0 = stage 1.
+ * The pace approved after the Milestone 2 test: a stage in about 25–35 minutes,
+ * ×2 speed (stage 10) after about 4–5 hours, stages slowly getting longer.
+ */
+const TARGET_MINUTES = [32, 30, 32, 33, 34, 35, 36, 37, 38, 40];
 const stages = Math.min(Number(arg('stages', '10')), TARGET_MINUTES.length);
 const seeds = Number(arg('seeds', '2'));
 const from = Number(arg('from', '1'));
