@@ -59,6 +59,11 @@
     "kind": "champion",
     "size": 32
   },
+  "placeholderchampion": {
+    "name": "Placeholder Champion",
+    "kind": "champion",
+    "size": 64
+  },
   "placeholderenemie": {
     "name": "Placeholder Enemie",
     "kind": "enemy",
