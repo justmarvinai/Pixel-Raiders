@@ -1,7 +1,6 @@
-import { BALANCE } from '@/data/balance';
 import { CHAMPION_BY_ID } from '@/data/champions';
 import { FEATURES } from '@/data/features';
-import { fmt, fmtDuration } from '@/game/format';
+import { fmt, fmtDuration, pct } from '@/game/format';
 import { useGame } from '@/game/store';
 import { Button, Icon } from '../kit';
 import { closeModal } from '../uiStore';
@@ -36,8 +35,8 @@ export function AwayPanel() {
   return (
     <Modal title="While you were away" width={820} onClose={dismiss}>
       <p>
-        Your squad kept training for <b className="gold-text">{fmtDuration(Math.min(away.seconds, BALANCE.offline.capHours * 3600))}</b>
-        {away.capped ? ` (the most that counts is ${BALANCE.offline.capHours} hours)` : ''}.
+        You were gone for <b className="gold-text">{fmtDuration(away.seconds)}</b>. The camp kept a little of the march going: <b>{pct(away.rate)}</b> of what the squad earns in battle
+        {away.capped ? `, for the first ${fmtDuration(away.capSeconds)}` : ''}.
       </p>
       <div className="away-rewards">
         <div className="away-reward f-inset">

@@ -1,16 +1,19 @@
 import { audio } from '@/audio/audio';
-import { FEATURES } from '@/data/features';
+import { CURRENT_MILESTONE, FEATURES } from '@/data/features';
 import { Icon } from './kit';
 import { Tip } from './tooltip';
-import { openModal } from './uiStore';
+import { closeWindow, openModal, openWindow, useUi, type WindowId } from './uiStore';
+
+const WINDOWS: Record<string, WindowId> = { heroes: 'heroes', summon: 'summon' };
 
 export function SideMenu() {
+  const open = useUi((s) => s.window);
   return (
     <nav className="sidemenu f-panel">
       <div className="sidemenu-items">
         {FEATURES.map((f) => {
-          const locked = f.milestone > 1;
-          const active = f.id === 'battle';
+          const locked = f.milestone > CURRENT_MILESTONE;
+          const active = f.id === 'battle' ? open === null : WINDOWS[f.id] === open;
           return (
             <Tip
               key={f.id}
@@ -25,11 +28,14 @@ export function SideMenu() {
             >
               <button
                 type="button"
+                data-tut={`menu-${f.id}`}
                 className={`menu-item f-${active ? 'tab_active' : 'tab'} ${locked ? 'is-locked' : ''}`}
                 onMouseEnter={() => audio.ui('hover')}
                 onClick={() => {
                   audio.ui(locked ? 'error' : 'click');
                   if (locked) openModal({ kind: 'locked', feature: f.id });
+                  else if (WINDOWS[f.id]) openWindow(WINDOWS[f.id]);
+                  else closeWindow();
                 }}
               >
                 <span className="menu-icon">
@@ -42,7 +48,7 @@ export function SideMenu() {
           );
         })}
       </div>
-      <div className="sidemenu-foot">v0.0.1 · M1</div>
+      <div className="sidemenu-foot">v0.0.1 · M{CURRENT_MILESTONE}</div>
     </nav>
   );
 }

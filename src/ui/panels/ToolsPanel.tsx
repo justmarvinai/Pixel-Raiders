@@ -5,19 +5,22 @@ import { stageAt } from '@/data/stages';
 import { levelCap } from '@/engine/stats';
 import { fmt } from '@/game/format';
 import { teamPower, useGame } from '@/game/store';
-import { Button, Icon, Stars, UnitSprite } from '../kit';
+import { CURRENCIES } from '@/data/currencies';
+import { SHARD_ORDER, SHARDS } from '@/data/summon';
+import { AffinityIcon, Button, ChampionSprite, Icon, Stars } from '../kit';
 import { live } from '../uiStore';
 import { Modal } from './Modal';
 
 /**
- * Milestone 1 testing tools: the real game has no summoning or ascension yet,
- * so this panel lets the tester pick a squad and set levels, stars and progress.
+ * Testing tools (key T): shortcuts around the normal progression so any part of
+ * the game can be reached quickly. Not part of the released game.
  */
 export function ToolsPanel() {
   const team = useGame((s) => s.team);
   const heroes = useGame((s) => s.heroes);
   const run = useGame((s) => s.run);
   const power = useGame((s) => teamPower(s));
+  const flags = useGame((s) => s.flags);
   const [selected, setSelected] = useState(team[0] ?? CHAMPIONS[0].id);
   const g = useGame.getState;
   const refresh = () => live.director?.restart();
@@ -53,22 +56,22 @@ export function ToolsPanel() {
   const sel = heroes[selected];
   return (
     <Modal title="Testing Tools" width={1320}>
-      <p className="dim">Only for testing Milestone 1. Summoning, ascension and gear arrive in later milestones; until then, set things up by hand here. Every change restarts the current wave.</p>
+      <p className="dim">Shortcuts for testing: set levels and stars by hand, jump through the stages, hand out shards and materials. Squad changes restart the current wave.</p>
       <div className="tools-grid">
         <section>
           <h3>
             Squad <small>click to add or remove · {team.length}/{BALANCE.team.max} · power {fmt(power)}</small>
           </h3>
           <div className="roster">
-            {CHAMPIONS.map((c) => {
+            {CHAMPIONS.filter((c) => heroes[c.id]).map((c) => {
               const p = heroes[c.id];
               const slot = team.indexOf(c.id);
               return (
                 <button type="button" key={c.id} className={`roster-card f-card_${c.rarity} ${slot >= 0 ? 'in-team' : ''} ${selected === c.id ? 'is-selected' : ''}`} onClick={() => toggle(c.id)}>
-                  <UnitSprite sprite={c.sprite} scale={3} />
+                  <ChampionSprite def={c} scale={2} />
                   <span className={`roster-name rar-${c.rarity}`}>{c.name}</span>
                   <span className="roster-meta">
-                    <Icon name={`el_${c.element}`} scale={2} />
+                    <AffinityIcon affinity={c.affinity} />
                     <Icon name={`role_${c.role}`} scale={2} />
                     Lv {p.level}
                   </span>
@@ -149,6 +152,30 @@ export function ToolsPanel() {
             </Button>
             <Button small onClick={() => g().addCurrency('starstones', 50)}>
               <Icon name="starstone" scale={2} /> +50
+            </Button>
+            <Button small onClick={() => g().addCurrency('soulfire', 100)}>
+              <Icon name="soulfire" scale={2} /> +100
+            </Button>
+            {SHARD_ORDER.map((id) => (
+              <Button small key={id} onClick={() => g().addCurrency(SHARDS[id].currency, 10)}>
+                <Icon name={CURRENCIES[SHARDS[id].currency].icon} scale={2} /> +10
+              </Button>
+            ))}
+            {(['tome_rare', 'tome_epic', 'tome_legendary'] as const).map((id) => (
+              <Button small key={id} onClick={() => g().addCurrency(id, 5)}>
+                <Icon name={CURRENCIES[id].icon} scale={2} /> +5
+              </Button>
+            ))}
+          </div>
+          <div className="tools-btns" style={{ marginTop: 12 }}>
+            <Button small onClick={() => g().devUnlockAll()}>
+              Unlock every champion
+            </Button>
+            <Button small className={flags.allSpeeds ? 'is-down' : ''} onClick={() => g().setFlag('allSpeeds', !flags.allSpeeds)}>
+              <Icon name={flags.allSpeeds ? 'check' : 'cross'} scale={2} /> All speeds
+            </Button>
+            <Button small onClick={() => g().setFlag('tutorial', 'done')}>
+              End tutorial
             </Button>
           </div>
         </section>

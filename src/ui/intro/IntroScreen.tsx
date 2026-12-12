@@ -141,7 +141,7 @@ export function IntroScreen() {
           <span>Prologue</span>
           <b>{INTRO_STAGE.name}</b>
         </div>
-        <Button small onClick={finishIntro}>
+        <Button small className="intro-skip" onClick={finishIntro}>
           Skip prologue <Icon name="arrow_right" scale={2} />
         </Button>
       </div>

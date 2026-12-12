@@ -7,7 +7,9 @@
  *
  * Options: --url, --wait (ms of play before the battle shot), --name (file prefix),
  * --width/--height (viewport), --eval "js" (run in the page before the battle shot),
- * --frames N --every ms (a sequence of shots), --clip x,y,w,h (crop).
+ * --frames N --every ms (a sequence of shots), --clip x,y,w,h (crop),
+ * --tour (keep the guided tour open on a new game).
+ * A new game is taken through "Skip prologue" and the first starter champion.
  */
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -28,6 +30,7 @@ const script = arg('eval', '');
 const frames = Number(arg('frames', '1'));
 const every = Number(arg('every', '400'));
 const clip = arg('clip', '');
+const keepTour = process.argv.includes('--tour');
 
 fs.mkdirSync('.shots', { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -37,11 +40,28 @@ page.on('console', (m) => (m.type() === 'error' || m.type() === 'warning') && pr
 page.on('pageerror', (e) => problems.push(`[pageerror] ${e.message}`));
 
 await page.goto(url, { waitUntil: 'networkidle' });
-await page.waitForSelector('.title-start:not([disabled])', { timeout: 20000 });
-await page.waitForTimeout(600);
+await page.waitForSelector('.title-start', { timeout: 20000 });
+// The opening animation plays first; a key press jumps to the menu.
+await page.keyboard.press('Escape');
+await page.waitForTimeout(1200);
 await page.screenshot({ path: `.shots/${prefix}-title.png` });
 
 await page.click('.title-start');
+// A new game goes through the prologue and the starter choice; skip both, and the tour.
+const first = await Promise.race([
+  page.waitForSelector('.intro-skip', { timeout: 20000 }).then(() => 'intro'),
+  page.waitForSelector('.hero-card', { timeout: 20000 }).then(() => 'game'),
+]);
+if (first === 'intro') {
+  await page.click('.intro-skip');
+  await page.waitForSelector('.starter-card', { timeout: 20000 });
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `.shots/${prefix}-starter.png` });
+  await page.click('.starter-card');
+  await page.click('.starter-go');
+  await page.waitForSelector('.hero-card', { timeout: 20000 });
+  if (!keepTour) await page.click('.tut-skip', { timeout: 8000 }).catch(() => {});
+}
 await page.waitForSelector('.battle-canvas canvas', { timeout: 20000 });
 if (script) await page.evaluate(script);
 await page.waitForTimeout(wait);

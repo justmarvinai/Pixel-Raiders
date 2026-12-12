@@ -45,3 +45,5 @@ export function TooltipLayer() {
 }
 
 export const hideTip = () => useTip.setState({ content: null });
+/** Show a tooltip at a point in stage coordinates (for things that are not DOM, like the battle canvas). */
+export const showTipAt = (content: ReactNode, x: number, y: number) => useTip.setState({ content, x, y });
