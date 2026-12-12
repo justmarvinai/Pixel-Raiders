@@ -29,6 +29,13 @@ export function fmtDuration(seconds: number): string {
   return `${s}s`;
 }
 
+/** Time until something, from milliseconds: "2d 4h", "5h 12m", "42m 10s". */
+export function fmtUntil(ms: number): string {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  const d = Math.floor(s / 86400);
+  return d > 0 ? `${d}d ${Math.floor((s % 86400) / 3600)}h` : fmtDuration(s);
+}
+
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 /** Stage cycles: "Greenreach Plains II". */
 export const roman = (n: number) => ROMAN[n] ?? String(n);

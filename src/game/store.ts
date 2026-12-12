@@ -194,7 +194,8 @@ const commit = (s: SaveData, acc: Account) => ({
   shop: acc.shop,
   upgrades: acc.upgrades,
 });
-const shopSeed = (s: SaveData) => hashSeed('shop', s.createdAt);
+/** Seed of the Merchant's shelves: the same offers after a reload, different ones in another game. */
+export const shopSeed = (s: Pick<SaveData, 'createdAt'>) => hashSeed('shop', s.createdAt);
 /** Seed for one gear roll: the same attempt on the same item always ends the same way, so reloading does not help. */
 const gearRng = (s: SaveData, ...parts: (string | number)[]) => new Rng(hashSeed('gear', s.createdAt, ...parts));
 

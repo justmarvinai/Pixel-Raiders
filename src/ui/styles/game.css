@@ -926,3 +926,13 @@
   85% { opacity: 1; transform: translateX(0); }
   100% { opacity: 0; transform: translateX(0) translateY(-10px); }
 }
+
+/* the gifts of the next Commander level, in the level tooltip */
+.tip-gifts {
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 15px;
+  margin: 6px 0;
+}

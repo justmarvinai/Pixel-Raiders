@@ -92,16 +92,18 @@
 }
 
 /* buttons that would be refused stay clickable (they explain why) but look spent */
-.mn .btn.is-off {
+.mn .btn.is-off,
+.modal .btn.is-off {
   filter: grayscale(1) brightness(0.62);
 }
 
-.mn .btn.is-off .btn-label {
+.mn .btn.is-off .btn-label,
+.modal .btn.is-off .btn-label {
   text-shadow: none;
 }
 
-/* the one thing worth pressing right now */
-.mn .btn.hz-go {
+/* the one thing worth pressing right now (menus, panels and the battle screen) */
+.btn.hz-go {
   animation: hz-ready 1.2s steps(2) infinite;
 }
 

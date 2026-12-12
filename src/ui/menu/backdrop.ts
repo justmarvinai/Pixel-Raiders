@@ -7,7 +7,7 @@
 
 type Rgb = readonly [number, number, number];
 
-export type BackdropTone = 'camp' | 'armoury';
+export type BackdropTone = 'camp' | 'armoury' | 'road' | 'market' | 'festival';
 
 const W = 640;
 const H = 360;
@@ -19,6 +19,12 @@ const TONES: Record<BackdropTone, { top: Rgb; bottom: Rgb; glow: Rgb; gx: number
   camp: { top: [17, 20, 36], bottom: [7, 8, 14], glow: [74, 34, 18], gx: 0.5, gy: 1.08, gr: 0.72 },
   // The armoury: cold steel light from above.
   armoury: { top: [12, 22, 34], bottom: [6, 8, 13], glow: [22, 52, 72], gx: 0.5, gy: -0.12, gr: 0.78 },
+  // The road ahead (Quests, Challenges): first light on the far horizon.
+  road: { top: [13, 17, 33], bottom: [6, 8, 13], glow: [30, 60, 62], gx: 0.18, gy: 1.02, gr: 0.8 },
+  // The Merchant's stall: lantern light from the side.
+  market: { top: [20, 15, 24], bottom: [8, 7, 11], glow: [84, 52, 18], gx: 0.9, gy: 0.52, gr: 0.66 },
+  // Events: festival lights over the camp.
+  festival: { top: [18, 13, 32], bottom: [7, 6, 14], glow: [64, 28, 76], gx: 0.5, gy: -0.12, gr: 0.82 },
 };
 
 const cache = new Map<BackdropTone, string>();

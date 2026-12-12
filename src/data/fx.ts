@@ -91,3 +91,15 @@ export const MUSIC = {
  * the fighting (the battle runs on, out of earshot). Summon has its own music.
  */
 export const MENU_SOUND = { music: MUSIC.camp, ambience: TITLE_SOUND.ambience } as const;
+
+/** Claiming and buying: quests, challenges, the Path, events and the Merchant. */
+export const REWARD_SFX = {
+  /** A chest opens: a day's or a week's quests, an event's reward track, a Path step. */
+  chest: 'chest_open',
+  /** Something bought from the Merchant goes into the pack. */
+  buy: 'chest_close',
+  /** A camp upgrade is built. */
+  camp: 'mine',
+  /** A champion joins from the Path of the Raider. */
+  joined: 'gate_open',
+} as const;

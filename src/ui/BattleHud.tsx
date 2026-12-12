@@ -14,6 +14,7 @@ import { AffinityIcon, AffinityTip, Bar, Button, Icon } from './kit';
 import { GEAR_PX, GearStars, gearArt } from './gear/parts';
 import { Tip } from './tooltip';
 import { live } from './uiStore';
+import { PathTracker } from './quests/PathTracker';
 
 /** Gold and hero XP per minute over the last minute of play. */
 function useRates() {
@@ -251,6 +252,7 @@ export function BattleHud() {
     <div className="field" style={{ left: FIELD.x, top: FIELD.y, width: FIELD.w, height: FIELD.h }}>
       <StageBanner />
       <RewardsBox />
+      <PathTracker />
       <TrainingBox />
       <Toasts />
       {marked && (
