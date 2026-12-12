@@ -746,6 +746,12 @@
   --slide: 30px;
 }
 
+/* Text in the chances panel keeps clear of the frame. */
+.sm-rates > * {
+  margin-left: -2px;
+  margin-right: -2px;
+}
+
 @keyframes sm-panel-in {
   from {
     opacity: 0;

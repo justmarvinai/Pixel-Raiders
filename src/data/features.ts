@@ -1,3 +1,6 @@
+/** Who makes the game: shown in the start-up ident, on the title screen and in the credits. */
+export const STUDIO = { name: 'PALLY GAMES', year: 2026 } as const;
+
 /** The side menu. `milestone` marks when a feature unlocks during development (see ROADMAP.md). */
 export const CURRENT_MILESTONE = 2;
 

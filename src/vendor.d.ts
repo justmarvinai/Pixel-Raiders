@@ -1,5 +1,5 @@
 declare module 'zzfx' {
   /** Plays a synthesised sound. Parameters are positional; see the ZzFX docs. */
   export function zzfx(...parameters: (number | undefined)[]): AudioBufferSourceNode;
-  export const ZZFX: { volume: number; sampleRate: number; x: AudioContext };
+  export const ZZFX: { volume: number; sampleRate: number; audioContext: AudioContext };
 }

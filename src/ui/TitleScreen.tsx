@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { audio } from '@/audio/audio';
-import { CURRENT_MILESTONE } from '@/data/features';
-import { SFX } from '@/data/fx';
+import { CURRENT_MILESTONE, STUDIO } from '@/data/features';
+import { MUSIC, SFX, TITLE_SOUND } from '@/data/fx';
 import { stageAt } from '@/data/stages';
 import { useGame } from '@/game/store';
 import type { Settings } from '@/game/types';
 import { SettingsPanel } from './panels/SettingsPanel';
 import { STAGE, useStage } from './stage';
+import { loadTitleArt } from './title/art';
+import { StudioIdent } from './title/Ident';
 import { Logo } from './title/Logo';
 import { Menu, type MenuItem } from './title/Menu';
 import { CreditsPanel, NewGameConfirm } from './title/panels';
 import { TitleCanvas } from './title/TitleCanvas';
+import type { TitleScene } from './title/scene';
 import { enterGame, openModal, useUi } from './uiStore';
 
 /** Seconds from the first frame until the sword lands and until the menu appears (pairs with title.css). */
@@ -19,11 +22,27 @@ const MENU_AT = 3.3;
 /** The fade to black when leaving, in ms. */
 const LEAVE_MS = 520;
 
+/** The studio ident plays once per launch. */
+let identSeen = false;
+
+/** Start-up: the studio ident (which also waits for the click that lets the page play sound), then the main menu. */
+export function TitleScreen({ ready }: { ready: boolean }) {
+  const [ident, setIdent] = useState(!identSeen);
+  const done = useCallback(() => {
+    identSeen = true;
+    setIdent(false);
+  }, []);
+  // The scene's layers load while the ident plays.
+  useEffect(() => void loadTitleArt().catch(() => {}), []);
+  return ident ? <StudioIdent ready={ready} onDone={done} /> : <MainMenu ready={ready} />;
+}
+
 /**
  * Main menu. The scene opens on the sky, tilts down to the camp, the logo is forged, then the
- * menu fades in. Any key or click skips straight to the menu.
+ * menu fades in. Any key or click skips straight to the menu. The music starts with the
+ * opening, so its first big hit lands with the sword.
  */
-export function TitleScreen({ ready }: { ready: boolean }) {
+function MainMenu({ ready }: { ready: boolean }) {
   const started = useGame((s) => s.flags.started);
   const name = useGame((s) => s.player.name);
   const level = useGame((s) => s.player.level);
@@ -41,6 +60,24 @@ export function TitleScreen({ ready }: { ready: boolean }) {
   const gone = useRef(false);
 
   const onLoaded = useCallback(() => setLive(true), []);
+
+  // Music and the camp at night begin with the opening.
+  useEffect(() => {
+    if (!live) return;
+    audio.music(MUSIC.title);
+    audio.ambience(TITLE_SOUND.ambience);
+  }, [live]);
+
+  // Thunder follows the rift's lightning; a falling shard rushes past.
+  const timers = useRef<number[]>([]);
+  const sceneSounds = useMemo<TitleScene['on']>(
+    () => ({
+      bolt: () => timers.current.push(window.setTimeout(() => audio.sfx(TITLE_SOUND.thunder, { volume: 0.85 }), TITLE_SOUND.thunderDelayMs)),
+      meteor: () => audio.sfx(TITLE_SOUND.shard, { volume: 0.9 }),
+    }),
+    [],
+  );
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   // The sword lands with a clang, where the browser already lets the page make sound.
   useEffect(() => {
@@ -94,6 +131,7 @@ export function TitleScreen({ ready }: { ready: boolean }) {
     if (gone.current) return;
     gone.current = true;
     audio.ui('open');
+    audio.sfx(TITLE_SOUND.start, { volume: 0.8 });
     setConfirm(false);
     setLeaving(true);
     setTimeout(() => {
@@ -140,12 +178,14 @@ export function TitleScreen({ ready }: { ready: boolean }) {
 
   return (
     <div ref={root} className={`tt ${live ? 'is-live' : ''} ${skipped ? 'is-skip' : ''} ${menu ? 'is-menu' : ''} ${leaving ? 'is-leaving' : ''}`}>
-      <TitleCanvas settled={skipped} onLoaded={onLoaded} />
+      <TitleCanvas settled={skipped} onLoaded={onLoaded} on={sceneSounds} />
       <div className="tt-vignette" />
       <Logo />
       {menu && ready && !leaving && <Menu key={started ? 'saved' : 'fresh'} items={items} active={!overlay} />}
       {menu && !ready && <div className="tt-loading">Loading...</div>}
-      <div className="tt-foot">v0.0.1 · M{CURRENT_MILESTONE}</div>
+      <div className="tt-foot">
+        {STUDIO.name} · v0.0.1 · M{CURRENT_MILESTONE}
+      </div>
       {menu && ready && <div className="tt-hint">Arrows to choose · Enter to confirm</div>}
       <div className="tt-curtain" />
       {modal?.kind === 'settings' && <SettingsPanel />}

@@ -3,6 +3,10 @@
 Everything that ships in the game, where it comes from, and under which terms.
 Update this file whenever an asset or dependency is added.
 
+Pixel Raiders is a game by **PALLY GAMES**. The in-game credits
+(`src/ui/title/panels.tsx`) take the studio name from `STUDIO` in
+`src/data/features.ts`.
+
 ## Made for Pixel Raiders
 
 | What | Where | Notes |
@@ -13,6 +17,7 @@ Update this file whenever an asset or dependency is added.
 | Summoning chamber, shards and summon effects | `public/assets/summon/` | Code-drawn pixel art, reproducible with `npm run art -- summon` |
 | UI sounds (clicks, coins, level-up, victory, defeat) | `src/audio/audio.ts` | Synthesised at runtime with zzfx |
 | Music (title, battle, boss, camp, intro dungeon, summoning) | `public/assets/audio/music/` | Original compositions written as code scores and rendered by our own synth, reproducible with `npm run music` (`tools/audio/`) |
+| Studio ident sting, rift thunder, falling shard | `public/assets/audio/stings/` | Made with the same synth (`tools/audio/stings.ts`), reproducible with `npm run music` |
 | Game design, code, balance data | `src/`, `docs/` | — |
 
 ## Supplied by the project owner
@@ -29,7 +34,7 @@ packs are respected.
 | Placeholder Champion sprite (8 directions, 64×64), used tinted for the 28 champions without art | `assets/Champions/` | `public/assets/units/placeholderchampion/` |
 | Placeholder enemy sprite | `assets/Enemies/` | `public/assets/units/` |
 | Gear set art | `assets/gear_sets/` | `public/assets/gear/` |
-| Ambience and sound effects | `assets/music_and_sounds/` | `public/assets/audio/ambience/`, `public/assets/audio/sfx/`. Confirmed by the owner as CC0 and safe for commercial use. |
+| Ambience and sound effects | `assets/music_and_sounds/` | `public/assets/audio/ambience/`, `public/assets/audio/sfx/`. Confirmed by the owner as CC0 and safe for commercial use. The main-menu bed `camp_night` is a mix of the "Forest Night" ambience and the "Torch Loop" sound. |
 
 The two tracks in `assets/music_and_sounds/background_music/` are **not shipped**:
 they are not cleared for commercial use. The asset pipeline skips them and the

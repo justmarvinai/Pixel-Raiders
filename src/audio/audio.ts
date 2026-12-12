@@ -1,5 +1,5 @@
 import { Howl, Howler } from 'howler';
-import { zzfx } from 'zzfx';
+import { ZZFX, zzfx } from 'zzfx';
 
 /**
  * All sound goes through here. Recorded SFX, music and ambience come from the
@@ -24,6 +24,8 @@ export type UiSound = 'click' | 'hover' | 'open' | 'close' | 'coin' | 'levelUp' 
 const BASE = `${import.meta.env.BASE_URL}assets/audio/`;
 const FADE_MS = 900;
 const MAX_VOICES_PER_FAMILY = 3;
+/** Input that browsers count as the user's permission to play sound. */
+const GESTURES = ['pointerdown', 'keydown', 'touchend'] as const;
 
 // zzfx parameter sets: [volume, randomness, frequency, attack, sustain, release, shape, shapeCurve, slide, deltaSlide, pitchJump, pitchJumpTime, repeatTime, noise, modulation, bitCrush, delay, sustainVolume, decay, tremolo]
 const UI: Record<UiSound, (number | undefined)[][]> = {
@@ -56,6 +58,9 @@ class AudioManager {
   private volumes: Volumes = { music: 0.5, sfx: 0.7, ambience: 0.5, muted: false };
   private musicId: string | null = null;
   private ambienceId: string | null = null;
+  /** What should be playing, kept while the index is still loading. */
+  private wanted: { music: string | null; ambience: string | null } = { music: null, ambience: null };
+  private retryArmed = false;
   private ready = false;
 
   async init() {
@@ -73,6 +78,43 @@ class AudioManager {
       this.families.set(family, [...(this.families.get(family) ?? []), id]);
     }
     this.ready = true;
+    this.swap('music', this.wanted.music);
+    this.swap('ambience', this.wanted.ambience);
+  }
+
+  /**
+   * True until the browser lets the page make sound. Browsers allow it only after the player
+   * has clicked or pressed a key; a desktop build can allow it from the start.
+   */
+  get locked(): boolean {
+    Howler.volume(); // creates Howler's audio context if there is none yet
+    const ctx = Howler.ctx as AudioContext | undefined;
+    return !!ctx && ctx.state !== 'running';
+  }
+
+  /** Call from inside a click or key handler: wakes both audio engines. */
+  unlock() {
+    void (Howler.ctx as AudioContext | undefined)?.resume().catch(() => {});
+    void ZZFX.audioContext.resume().catch(() => {});
+  }
+
+  /** Music or ambience that the browser refused to start is started again on the next click or key. */
+  private retryOnGesture() {
+    if (this.retryArmed) return;
+    this.retryArmed = true;
+    const again = () => {
+      this.retryArmed = false;
+      for (const e of GESTURES) document.removeEventListener(e, again, true);
+      for (const kind of ['music', 'ambience'] as const) {
+        const id = kind === 'music' ? this.musicId : this.ambienceId;
+        const h = id ? this.howls.get(id) : null;
+        if (h && !h.playing()) {
+          h.play();
+          h.fade(0, kind === 'music' ? this.volumes.music : this.volumes.ambience, FADE_MS);
+        }
+      }
+    };
+    for (const e of GESTURES) document.addEventListener(e, again, true);
   }
 
   private howl(id: string): Howl | null {
@@ -152,15 +194,20 @@ class AudioManager {
     if (!id) return;
     const h = this.howl(id);
     if (!h) return;
-    if (!h.playing()) h.play();
+    if (!h.playing()) {
+      h.once('playerror', () => this.retryOnGesture());
+      h.play();
+    }
     h.fade(0, target, FADE_MS);
   }
 
   music(id: string | null) {
+    this.wanted.music = id;
     if (this.ready) this.swap('music', id);
   }
 
   ambience(id: string | null) {
+    this.wanted.ambience = id;
     if (this.ready) this.swap('ambience', id);
   }
 }

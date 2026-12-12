@@ -39,6 +39,11 @@ function load(name: string): Promise<[string, HTMLImageElement]> {
   });
 }
 
-export async function loadTitleArt(): Promise<TitleArt> {
-  return Object.fromEntries(await Promise.all(TITLE.files.map(load)));
+let loading: Promise<TitleArt> | null = null;
+
+/** Loads the scene's layers once; later calls share the same promise. */
+export function loadTitleArt(): Promise<TitleArt> {
+  loading ??= Promise.all(TITLE.files.map(load)).then(Object.fromEntries as (e: [string, HTMLImageElement][]) => TitleArt);
+  loading.catch(() => (loading = null));
+  return loading;
 }

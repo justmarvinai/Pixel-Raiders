@@ -6,6 +6,43 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Sections used:
 
 ## [Unreleased]
 
+Changes from the Milestone 2 feedback, made before Milestone 3.
+
+### Added
+
+- **Studio ident.** The game opens on a short PALLY GAMES ident with its own
+  sound. In a browser it waits for the first click or key press, because
+  browsers do not let a page play sound before that; then the main menu
+  follows with its music.
+- **Main menu sound.** A night at the Raider camp (night sounds and the
+  crackling fire), thunder that follows the rift's lightning, the rush of
+  falling Gate shards, and a drawn sword when you leave for the march.
+- **Champion art by rarity.** New champion folders can carry their rarity in
+  the name (`13 HERONAME EPIC`). A newly drawn champion replaces a placeholder
+  of that rarity, and saves keep the replaced champion with all its progress.
+- PALLY GAMES in the credits and on the title screen.
+
+### Changed
+
+- **Main menu music** rewritten as an epic theme: brass, horns, choir, war
+  drums and driving strings. It swells in with the opening and its first hit
+  lands with the sword in the logo.
+- **Hidden tab:** while the game's tab is not visible, the battle fights at
+  normal speed (×1). The chosen speed returns when you come back.
+
+### Fixed
+
+- The main menu was silent: its music was blocked by the browser until the
+  first click, which usually left the menu straight away.
+- Text in the Summon screen's chances panel no longer touches the frame.
+
+### Balance
+
+- **Away rewards** stay within 5–20% of active earnings: the share starts at
+  5% and grows 5% → 7.5% → 10% → 12.5% → 15% → 20% with the upgrades that
+  arrive in Milestone 4 (was 1% → 20%). The time cap is unchanged (1 h at the
+  start, up to 48 h).
+
 ## [0.0.1-m2] — Milestone 2: Champions and Summoning
 
 The game now starts the way it is meant to: with a story, one champion and a

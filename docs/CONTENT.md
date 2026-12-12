@@ -14,8 +14,32 @@ the colour of its skill tiles and effects). The two are independent.
 
 Champions marked **art** have their own sprite. The other 28 share the
 **Placeholder Champion** sprite (`placeholderchampion`, 64×64) and are told
-apart by a per-champion `tint` until their art is supplied; swapping art in is
-a one-line `sprite` change per record.
+apart by a per-champion `tint` until their art is supplied.
+
+### New champion art
+
+Art arrives in `assets/Champions/` as one folder per champion, named
+`<number> <NAME> <RARITY>`, for example `13 HERONAME EPIC` (rarity COMMON, RARE,
+EPIC or LEGENDARY), with the eight still directions in `Still/` (32×32 or
+64×64). Each new champion takes the place of one placeholder champion of the
+same rarity.
+
+1. `npm run assets -- sprites` copies the art to `public/assets/units/<id>/`
+   and records its size and rarity in `units.json`.
+2. Pick the placeholder champion of that rarity whose role, affinity and
+   element fit the art best. Its record in `src/data/champions/<rarity>.ts`
+   gets the new id (the unit id), name, title and lore, `sprite` set to the
+   unit id, no `tint`, and skill names and effects that match the look. The
+   kit's numbers stay, unless the art calls for a different role (then
+   rebalance and run `npm run sim`).
+3. Add the old id to `RENAMED_CHAMPIONS` in `src/data/champions/renamed.ts`:
+   saves keep the champion with all its levels, stars and skills.
+4. Starters and the prologue name champions by id: update
+   `src/data/starter.ts` and `src/data/intro.ts` if the replaced champion
+   appears there.
+5. `npm test` checks that every sprite exists, that art made for a rarity is
+   used by a champion of that rarity, and that every rename points at a
+   current champion.
 
 Affinity spread — Legendary 4 Might / 4 Guile / 4 Arcana / 3 Rift · Epic 3/3/3/2 ·
 Rare 2/2/2/2 · Common 2/2/2/0.

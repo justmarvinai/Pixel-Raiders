@@ -113,9 +113,9 @@ export class BattleScene implements SceneApi {
     this.clock.onTick((dt) => this.tick(dt));
   }
 
-  /** Advance scene time without a frame (the tab is hidden and frames have stopped). */
-  advance(ms: number) {
-    this.clock.update(ms);
+  /** Advance scene time without a frame (the tab is hidden and frames have stopped), at `speed`. */
+  advance(ms: number, speed: number) {
+    this.clock.update(ms, speed);
   }
 
   /** Match the canvas to its on-screen size in device pixels. */

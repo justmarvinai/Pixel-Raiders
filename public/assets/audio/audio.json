@@ -107,6 +107,15 @@
   ],
   "dur": 0.843
  },
+ "camp_night": {
+  "kind": "ambience",
+  "file": "ambience/camp_night",
+  "ext": [
+   "ogg",
+   "mp3"
+  ],
+  "dur": 60
+ },
  "cave": {
   "kind": "ambience",
   "file": "ambience/cave",
@@ -485,6 +494,15 @@
   ],
   "dur": 2.531
  },
+ "ident": {
+  "kind": "sfx",
+  "file": "stings/ident",
+  "ext": [
+   "ogg",
+   "mp3"
+  ],
+  "dur": 6.65
+ },
  "lock_unlock": {
   "kind": "sfx",
   "file": "sfx/lock_unlock",
@@ -591,7 +609,7 @@
    "ogg",
    "mp3"
   ],
-  "dur": 91.429
+  "dur": 86.4
  },
  "portcullis_gate": {
   "kind": "sfx",
@@ -601,6 +619,24 @@
    "mp3"
   ],
   "dur": 12
+ },
+ "rift_thunder_1": {
+  "kind": "sfx",
+  "file": "stings/rift_thunder_1",
+  "ext": [
+   "ogg",
+   "mp3"
+  ],
+  "dur": 7.475
+ },
+ "rift_thunder_2": {
+  "kind": "sfx",
+  "file": "stings/rift_thunder_2",
+  "ext": [
+   "ogg",
+   "mp3"
+  ],
+  "dur": 7.681
  },
  "rock_meteor_swarm_1": {
   "kind": "sfx",
@@ -664,6 +700,15 @@
    "mp3"
   ],
   "dur": 60
+ },
+ "shard_fall": {
+  "kind": "sfx",
+  "file": "stings/shard_fall",
+  "ext": [
+   "ogg",
+   "mp3"
+  ],
+  "dur": 6.406
  },
  "spell_impact_1": {
   "kind": "sfx",

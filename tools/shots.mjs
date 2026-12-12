@@ -9,7 +9,8 @@
  * --width/--height (viewport), --eval "js" (run in the page before the battle shot),
  * --frames N --every ms (a sequence of shots), --clip x,y,w,h (crop),
  * --tour (keep the guided tour open on a new game).
- * A new game is taken through "Skip prologue" and the first starter champion.
+ * The studio ident is passed with a key; a new game is taken through "Skip prologue" and the
+ * first starter champion.
  */
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -40,6 +41,14 @@ page.on('console', (m) => (m.type() === 'error' || m.type() === 'warning') && pr
 page.on('pageerror', (e) => problems.push(`[pageerror] ${e.message}`));
 
 await page.goto(url, { waitUntil: 'networkidle' });
+// The studio ident waits for a key where sound is locked, then plays; a second key skips it.
+await page.waitForSelector('.ident', { timeout: 20000 });
+await page.waitForFunction("!document.querySelector('.ident-prompt')?.textContent?.includes('Loading')", null, { timeout: 20000 });
+await page.waitForTimeout(900);
+await page.screenshot({ path: `.shots/${prefix}-ident.png` });
+await page.keyboard.press('Enter');
+await page.waitForTimeout(400);
+await page.keyboard.press('Enter');
 await page.waitForSelector('.title-start', { timeout: 20000 });
 // The opening animation plays first; a key press jumps to the menu.
 await page.keyboard.press('Escape');

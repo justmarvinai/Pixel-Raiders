@@ -141,3 +141,50 @@ export const SWELL: Patch = { wave: 'noise', env: [1.7, 0.1, 0.6, 0.5], highpass
 export const CRASH: Patch = { wave: 'noise', env: [0.002, 1.1, 0, 0.6], highpass: 2400, lowpass: { hz: 7000, q: 0.6 } };
 /** Low wind: filtered noise that swells and dies away. */
 export const WIND: Patch = { wave: 'noise', env: [2.6, 1, 0.7, 3], lowpass: { hz: 520, q: 1.4 }, highpass: 120 };
+
+// ------------------------------------------------------- the epic section
+
+/** Brass lead: a detuned saw whose filter opens on the attack, like a horn section leaning in. */
+export const BRASS: Patch = {
+  wave: 'saw',
+  unison: { voices: 3, cents: 7, width: 0.45 },
+  env: [0.05, 0.3, 0.8, 0.28],
+  vibrato: { rate: 5, cents: 8, delay: 0.4 },
+  lowpass: { hz: 1500, q: 1, envHz: 2800, envTime: 0.35, keyTrack: 0.35 },
+  highpass: 90,
+};
+
+/** Softer, rounder horn for calls and long low notes. */
+export const HORN: Patch = {
+  wave: 'saw',
+  unison: { voices: 2, cents: 6, width: 0.3 },
+  env: [0.09, 0.35, 0.85, 0.4],
+  vibrato: { rate: 4.6, cents: 7, delay: 0.5 },
+  lowpass: { hz: 900, q: 0.85, envHz: 1500, envTime: 0.4, keyTrack: 0.3 },
+  highpass: 60,
+};
+
+/** Low strings playing short bows: the driving ostinato under the theme. */
+export const STRINGS: Patch = {
+  wave: 'saw',
+  unison: { voices: 2, cents: 8, width: 0.5 },
+  env: [0.006, 0.13, 0.4, 0.08],
+  lowpass: { hz: 1300, q: 0.85, envHz: 2200, envTime: 0.07 },
+  highpass: 45,
+};
+
+/** Wordless choir: a slowly breathing pulse through a resonant filter that gives it an "ah". */
+export const CHOIR: Patch = {
+  wave: 'pulse',
+  duty: 0.35,
+  pwm: { depth: 0.12, rate: 0.31 },
+  unison: { voices: 3, cents: 11, width: 0.85 },
+  env: [0.55, 0.5, 0.85, 1.3],
+  vibrato: { rate: 4.4, cents: 9, delay: 0.45 },
+  lowpass: { hz: 1500, q: 2 },
+  highpass: 200,
+};
+
+/** Big war drum: a long, deep thump. Pair with TAIKO_SKIN for the stick. */
+export const TAIKO: Patch = { wave: 'sine', env: [0.001, 0.5, 0, 0.35], pitchDrop: { semis: 15, time: 0.07 } };
+export const TAIKO_SKIN: Patch = { wave: 'noise', noiseRate: 4200, env: [0.001, 0.07, 0, 0.05], lowpass: { hz: 1700, q: 0.7 }, highpass: 160 };

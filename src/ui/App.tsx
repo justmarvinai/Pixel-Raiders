@@ -41,10 +41,9 @@ function useSoundscape() {
   }, [settings.music, settings.sfx, settings.ambience, settings.muted]);
 
   useEffect(() => {
-    if (screen === 'title') {
-      audio.music(MUSIC.title);
-      audio.ambience(null);
-    } else if (screen !== 'game') {
+    // The title screen starts its own music and ambience when its opening begins.
+    if (screen === 'title') return;
+    if (screen !== 'game') {
       audio.music(MUSIC.intro);
       audio.ambience(null);
     } else {
@@ -107,8 +106,8 @@ function useHotkeys() {
 
 /**
  * Play time, and what happens while the tab is hidden: the battle keeps running
- * on a background beat. Only if that is impossible does hidden time count as
- * time away.
+ * on a background beat at normal speed. Only if that is impossible does hidden
+ * time count as time away.
  */
 function usePresence(active: boolean) {
   useEffect(() => {
@@ -120,7 +119,7 @@ function usePresence(active: boolean) {
     }, 1000);
     const onVisibility = () => {
       if (document.visibilityState === 'hidden') {
-        stopBeat = startBackgroundBeat((ms) => live.scene?.advance(ms));
+        stopBeat = startBackgroundBeat((ms) => live.scene?.advance(ms, BALANCE.hiddenSpeed));
         if (!stopBeat) hiddenAt = Date.now();
       } else {
         stopBeat?.();

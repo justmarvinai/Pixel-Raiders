@@ -38,10 +38,10 @@ export class Clock {
   private tickers = new Set<(dt: number) => void>();
   private stop = 0;
 
-  /** Advance by real milliseconds. */
-  update(realMs: number) {
+  /** Advance by real milliseconds, at the game speed unless another is given. */
+  update(realMs: number, speed = this.speed) {
     if (this.paused) return;
-    let dt = Math.min(realMs, 100) * this.speed;
+    let dt = Math.min(realMs, 100) * speed;
     if (this.stop > 0) {
       this.stop -= dt;
       dt *= 0.04;
