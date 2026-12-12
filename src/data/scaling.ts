@@ -58,10 +58,6 @@ export const playerXpPerWave = (gw: number) => Math.round(12 + gw * 0.6);
 export const waveRewardMult = (wave: number) =>
   wave === BALANCE.wave.bossAt ? 6 : wave === BALANCE.wave.midbossAt ? 3 : wave % BALANCE.wave.eliteEvery === 0 ? 1.5 : 1;
 
-/** Starstones from boss waves (spent on ascension from M2). */
-export const starstonesFor = (stage: number, wave: number) =>
-  wave === BALANCE.wave.bossAt ? 10 + stage * 5 : wave === BALANCE.wave.midbossAt ? 4 + stage * 2 : 0;
-
 /** XP needed to go from `level` to `level + 1`. */
 export const heroXpToNext = (level: number) => Math.round(40 + 30 * level ** 1.55);
 export const playerXpToNext = (level: number) => Math.round(80 + 45 * level ** 1.3);

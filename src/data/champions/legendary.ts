@@ -1,37 +1,15 @@
-import type { ChampionDef } from './types';
+import type { ChampionDef } from '../types';
+import { BASIC_UPGRADES, SKILL_UPGRADES, SUPPORT_UPGRADES } from './upgrades';
 
-/**
- * Champion roster. One record per champion; kits are built from effect primitives.
- * Multipliers are fractions of the scaling stat (ATK unless `stat` says otherwise).
- * Skill upgrade steps are applied in order as the player spends tomes.
- */
-
-const BASIC_UPGRADES = [
-  { label: 'Damage +5%', dmgPct: 0.05 },
-  { label: 'Damage +5%', dmgPct: 0.05 },
-  { label: 'Effect chance +10%', chancePct: 0.1 },
-  { label: 'Damage +10%', dmgPct: 0.1 },
-];
-const SKILL_UPGRADES = [
-  { label: 'Damage +10%', dmgPct: 0.1 },
-  { label: 'Effect chance +10%', chancePct: 0.1 },
-  { label: 'Damage +10%', dmgPct: 0.1 },
-  { label: 'Cooldown -1', cooldown: -1 },
-];
-const SUPPORT_UPGRADES = [
-  { label: 'Healing and shields +10%', healPct: 0.1 },
-  { label: 'Effect chance +10%', chancePct: 0.1 },
-  { label: 'Healing and shields +10%', healPct: 0.1 },
-  { label: 'Cooldown -1', cooldown: -1 },
-];
-
-export const CHAMPIONS: ChampionDef[] = [
+/** Legendary champions: basic + skill + passive, base 4 stars. */
+export const LEGENDARY: ChampionDef[] = [
   // ------------------------------------------------------------------ 1
   {
     id: 'vaelzhor',
     name: "Vael'Zhor",
     title: 'the Hollow Executioner',
     rarity: 'legendary',
+    affinity: 'rift',
     element: 'shadow',
     role: 'attacker',
     sprite: 'vaelzhor',
@@ -77,6 +55,7 @@ export const CHAMPIONS: ChampionDef[] = [
     name: 'Solmara',
     title: 'Sunfire Priestess',
     rarity: 'legendary',
+    affinity: 'arcana',
     element: 'fire',
     role: 'support',
     sprite: 'solmara',
@@ -126,6 +105,7 @@ export const CHAMPIONS: ChampionDef[] = [
     name: 'Mordrakk',
     title: 'the Molten Colossus',
     rarity: 'legendary',
+    affinity: 'might',
     element: 'fire',
     role: 'defender',
     sprite: 'mordrakk',
@@ -175,6 +155,7 @@ export const CHAMPIONS: ChampionDef[] = [
     name: 'Nyxara',
     title: 'Frostveil Assassin',
     rarity: 'legendary',
+    affinity: 'guile',
     element: 'frost',
     role: 'attacker',
     sprite: 'nyxara',
@@ -226,6 +207,7 @@ export const CHAMPIONS: ChampionDef[] = [
     name: "Thal'Kor",
     title: 'Tidewarden',
     rarity: 'legendary',
+    affinity: 'might',
     element: 'frost',
     role: 'defender',
     sprite: 'thalkor',
@@ -273,6 +255,7 @@ export const CHAMPIONS: ChampionDef[] = [
     name: 'Aetheryn',
     title: 'Celestial Arbiter',
     rarity: 'legendary',
+    affinity: 'arcana',
     element: 'light',
     role: 'support',
     sprite: 'aetheryn',
@@ -322,6 +305,7 @@ export const CHAMPIONS: ChampionDef[] = [
     name: 'Vesperion',
     title: 'the Plague Alchemist',
     rarity: 'legendary',
+    affinity: 'guile',
     element: 'nature',
     role: 'controller',
     sprite: 'vesperion',
@@ -370,6 +354,7 @@ export const CHAMPIONS: ChampionDef[] = [
     name: "Khar'Zul",
     title: 'Crystal Tyrant',
     rarity: 'legendary',
+    affinity: 'rift',
     element: 'shadow',
     role: 'attacker',
     sprite: 'kharzul',
@@ -415,6 +400,7 @@ export const CHAMPIONS: ChampionDef[] = [
     name: 'Sylvaris',
     title: 'Elder Grovekeeper',
     rarity: 'legendary',
+    affinity: 'arcana',
     element: 'nature',
     role: 'support',
     sprite: 'sylvaris',
@@ -465,6 +451,7 @@ export const CHAMPIONS: ChampionDef[] = [
     name: 'Raijaku',
     title: 'Storm Oni',
     rarity: 'legendary',
+    affinity: 'might',
     element: 'storm',
     role: 'attacker',
     sprite: 'raijaku',
@@ -516,6 +503,7 @@ export const CHAMPIONS: ChampionDef[] = [
     name: 'Ossyrian',
     title: 'Jackal of the Dunes',
     rarity: 'legendary',
+    affinity: 'guile',
     element: 'shadow',
     role: 'controller',
     sprite: 'ossyrian',
@@ -572,6 +560,7 @@ export const CHAMPIONS: ChampionDef[] = [
     name: 'Zero-IX',
     title: 'Siege Automaton',
     rarity: 'legendary',
+    affinity: 'rift',
     element: 'storm',
     role: 'attacker',
     sprite: 'zeroix',
@@ -611,6 +600,171 @@ export const CHAMPIONS: ChampionDef[] = [
       triggers: [{ on: 'onDamaged', effects: [{ type: 'status', status: 'plating', turns: 99, target: 'self' }] }],
     },
   },
-];
 
-export const CHAMPION_BY_ID = Object.fromEntries(CHAMPIONS.map((c) => [c.id, c])) as Record<string, ChampionDef>;
+  // ----------------------------------------------------------------- 13
+  {
+    id: 'orvane',
+    name: 'Orvane',
+    title: 'the Dawn Bastion',
+    rarity: 'legendary',
+    affinity: 'might',
+    element: 'light',
+    role: 'defender',
+    sprite: 'placeholderchampion',
+    tint: 0xffd84a,
+    lore: 'The gate behind him has never been breached. Nobody has got past him to try.',
+    statBias: { def: 1.1 },
+    basic: {
+      id: 'orvane_basic',
+      name: 'Dawnhammer',
+      desc: 'Strikes with DEF-scaling damage. 40% chance to Provoke for 1 turn.',
+      icon: 'gl_smash',
+      cooldown: 0,
+      target: 'enemy',
+      effects: [
+        { type: 'damage', mult: 0.9, stat: 'def' },
+        { type: 'status', status: 'provoke', turns: 1, chance: 0.4 },
+      ],
+      fx: { kind: 'melee', impact: 'melee/hammer-smash', sfxCast: 'sword_attack', sfxHit: 'stone_land', shake: 0.35 },
+      upgrades: BASIC_UPGRADES,
+    },
+    skill: {
+      id: 'orvane_skill',
+      name: 'Unbroken Vow',
+      desc: 'Smites all enemies with DEF-scaling damage and Provokes them for 2 turns (80%). He gains Reflect and Defense Up for 2 turns.',
+      icon: 'gl_sun',
+      cooldown: 4,
+      target: 'allEnemies',
+      effects: [
+        { type: 'damage', mult: 0.8, stat: 'def', target: 'allEnemies' },
+        { type: 'status', status: 'provoke', turns: 2, chance: 0.8 },
+        { type: 'status', status: 'reflect', turns: 2, target: 'self' },
+        { type: 'status', status: 'defUp', turns: 2, target: 'self' },
+      ],
+      fx: { kind: 'cast', cast: 'holy/holy-cast', area: 'holy/holy-sword-fall', impact: 'explosions/holy-explosion', sfxCast: 'sword_unsheath', sfxHit: 'rock_wall', shake: 0.8, cutIn: true },
+      upgrades: SKILL_UPGRADES,
+    },
+    passive: {
+      id: 'orvane_passive',
+      name: "Dawn's Oath",
+      desc: 'The first time each wave he drops below 50% HP, all allies gain Fortify for 2 turns.',
+      icon: 'gl_shield',
+      triggers: [{ on: 'onHpBelow', hpBelow: 0.5, perWave: 1, effects: [{ type: 'status', status: 'fortify', turns: 2, target: 'allAllies' }], fx: 'holy/halo-crown' }],
+    },
+  },
+
+  // ----------------------------------------------------------------- 14
+  {
+    id: 'ysolde',
+    name: 'Ysolde',
+    title: 'Choir of Stars',
+    rarity: 'legendary',
+    affinity: 'arcana',
+    element: 'light',
+    role: 'controller',
+    sprite: 'placeholderchampion',
+    tint: 0xe8c8ff,
+    lore: 'Every star has a note. She knows which ones to leave out.',
+    statBias: { spd: 1.04 },
+    basic: {
+      id: 'ysolde_basic',
+      name: 'Falling Note',
+      desc: 'Strikes one enemy and lowers its turn meter by 15%.',
+      icon: 'gl_star',
+      cooldown: 0,
+      target: 'enemy',
+      effects: [
+        { type: 'damage', mult: 0.9 },
+        { type: 'turnMeter', amount: -15, target: 'hitTargets' },
+      ],
+      fx: { kind: 'ranged', cast: 'holy/holy-cast', projectile: 'projectiles/holy-lance-flight', impact: 'ui/star-burst-pickup@spirit', sfxCast: 'ice_throw', sfxHit: 'spell_impact', shake: 0.15 },
+      upgrades: BASIC_UPGRADES,
+    },
+    skill: {
+      id: 'ysolde_skill',
+      name: 'Hush of the Firmament',
+      desc: 'Damages all enemies, lowers their turn meter by 20% and has a 65% chance to Silence them for 2 turns.',
+      icon: 'gl_hourglass',
+      cooldown: 4,
+      target: 'allEnemies',
+      effects: [
+        { type: 'damage', mult: 0.95, target: 'allEnemies' },
+        { type: 'turnMeter', amount: -20, target: 'hitTargets' },
+        { type: 'status', status: 'silence', turns: 2, chance: 0.65 },
+      ],
+      fx: { kind: 'cast', cast: 'arcane/arcane-cast', area: 'arcane/time-stop', impact: 'holy/divine-beam', sfxCast: 'ice_freeze', sfxHit: 'spell_impact', shake: 0.6, cutIn: true },
+      upgrades: SKILL_UPGRADES,
+    },
+    passive: {
+      id: 'ysolde_passive',
+      name: 'Star Chorus',
+      desc: 'All allies start each wave with Crit Up for 3 turns. Whenever an ally crits, that ally gains 10% turn meter.',
+      icon: 'gl_star',
+      triggers: [
+        { on: 'waveStart', effects: [{ type: 'status', status: 'critUp', turns: 3, target: 'allAllies' }] },
+        { on: 'onAllyCrit', effects: [{ type: 'turnMeter', amount: 10, target: 'source' }] },
+      ],
+    },
+  },
+
+  // ----------------------------------------------------------------- 15
+  {
+    id: 'pyrrhax',
+    name: 'Pyrrhax',
+    title: 'Ashen Wyrmcaller',
+    rarity: 'legendary',
+    affinity: 'guile',
+    element: 'fire',
+    role: 'attacker',
+    sprite: 'placeholderchampion',
+    tint: 0xff5a3a,
+    lore: 'The wyrms answer because she survived the first one. The first one is still sorry.',
+    statBias: { atk: 1.05, critRate: 1.5 },
+    basic: {
+      id: 'pyrrhax_basic',
+      name: 'Cinder Fang',
+      desc: 'Hurls wyrmfire at one enemy. 35% chance to Burn for 2 turns.',
+      icon: 'gl_claw',
+      cooldown: 0,
+      target: 'enemy',
+      effects: [
+        { type: 'damage', mult: 1 },
+        { type: 'status', status: 'burn', turns: 2, chance: 0.35 },
+      ],
+      fx: { kind: 'ranged', cast: 'fire/fire-cast', projectile: 'projectiles/fireball-flight', impact: 'fire/fireball-impact', sfxCast: 'fireball', sfxHit: 'spell_impact', shake: 0.25 },
+      upgrades: BASIC_UPGRADES,
+    },
+    skill: {
+      id: 'pyrrhax_skill',
+      name: 'Wyrmfall',
+      desc: 'An ash wyrm dives on all enemies: heavy damage, 50% more to targets below half HP, and a 70% chance to Burn for 3 turns.',
+      icon: 'gl_wing',
+      cooldown: 4,
+      target: 'allEnemies',
+      effects: [
+        { type: 'damage', mult: 1.2, target: 'allEnemies', execute: { below: 0.5, mult: 1.5 } },
+        { type: 'status', status: 'burn', turns: 3, chance: 0.7 },
+      ],
+      fx: { kind: 'cast', cast: 'fire/fire-cast', area: 'fire/meteor-strike', impact: 'fire/phoenix-burst', sfxCast: 'rock_meteor_throw', sfxHit: 'rock_meteor_swarm', shake: 1, cutIn: true },
+      upgrades: SKILL_UPGRADES,
+    },
+    passive: {
+      id: 'pyrrhax_passive',
+      name: 'Ashen Brood',
+      desc: 'Crits Burn the target for 2 turns. When a Burning enemy dies, she gains Attack Up for 2 turns and 20% turn meter.',
+      icon: 'gl_flame',
+      triggers: [
+        { on: 'onCrit', effects: [{ type: 'status', status: 'burn', turns: 2, target: 'source' }] },
+        {
+          on: 'onEnemyDeath',
+          deadHad: 'burn',
+          effects: [
+            { type: 'status', status: 'atkUp', turns: 2, target: 'self' },
+            { type: 'turnMeter', amount: 20, target: 'self' },
+          ],
+          fx: 'fire/fire-tornado',
+        },
+      ],
+    },
+  },
+];

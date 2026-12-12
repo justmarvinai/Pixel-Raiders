@@ -1,0 +1,120 @@
+/**
+ * The guided tour after the prologue. Steps run in order; the id of the current
+ * one is saved, so a reload continues where the player was.
+ *
+ * `target` is a `data-tut` attribute in the UI. `screen` says where the step makes
+ * sense; it waits quietly while the player is somewhere else. A step with `wait`
+ * moves on by itself when the player has done the thing; the others show a Next
+ * button. Text may use {name}, {x2} and {x3} (stages that unlock the speeds).
+ */
+export type TutorialScreen = 'battle' | 'summon' | 'heroes';
+export type TutorialWait = 'summonOpen' | 'summoned' | 'heroesOpen' | 'squadGrown';
+
+export interface TutorialStep {
+  id: string;
+  screen: TutorialScreen;
+  target?: string;
+  /** Side of the target the bubble sits on. */
+  place?: 'right' | 'left' | 'above' | 'below';
+  title: string;
+  text: string;
+  wait?: TutorialWait;
+}
+
+export const TUTORIAL: TutorialStep[] = [
+  {
+    id: 'start',
+    screen: 'battle',
+    title: 'The march begins, {name}',
+    text: 'Your company fights its way through the rift-lands on its own, wave after wave, for as long as it can stand. Your job is to make it stronger.',
+  },
+  {
+    id: 'waves',
+    screen: 'battle',
+    target: 'wave-track',
+    place: 'below',
+    title: 'Waves and stages',
+    text: 'A stage is 100 waves. Every 10th wave is led by an elite, wave 50 by a warlord and wave 100 by the stage boss. Only those two bosses drop Starstones.',
+  },
+  {
+    id: 'squad',
+    screen: 'battle',
+    target: 'squad',
+    place: 'above',
+    title: 'Your squad',
+    text: 'Health, the yellow turn meter, skills with their cooldowns, and any buffs or debuffs. Hover anything in the game to read what it does.',
+  },
+  {
+    id: 'controls',
+    screen: 'battle',
+    target: 'controls',
+    place: 'above',
+    title: 'Pause, speed and focus',
+    text: 'Pause lets the current move finish, then holds. Speed x2 unlocks at Stage {x2} and x3 at Stage {x3}. Click an enemy on the field to make the squad attack it first.',
+  },
+  {
+    id: 'summon',
+    screen: 'battle',
+    target: 'menu-summon',
+    place: 'right',
+    title: 'Call your first companions',
+    text: 'One champion is not a company. You carry Stone Shards and an Arcane Shard: open the Summoning Gate.',
+    wait: 'summonOpen',
+  },
+  {
+    id: 'summon-do',
+    screen: 'summon',
+    target: 'summon-multi',
+    place: 'above',
+    title: 'Break the shards',
+    text: 'Choose a shard, then summon. Each shard type shows its chances; rarer shards call rarer champions.',
+    wait: 'summoned',
+  },
+  {
+    id: 'heroes',
+    screen: 'battle',
+    target: 'menu-heroes',
+    place: 'right',
+    title: 'Meet the company',
+    text: 'New champions wait at camp until you give them a place. Champions you already own come back as Soulfire instead. Open Heroes.',
+    wait: 'heroesOpen',
+  },
+  {
+    id: 'heroes-add',
+    screen: 'heroes',
+    target: 'hero-squad-btn',
+    place: 'left',
+    title: 'Fill the squad',
+    text: 'Select a champion on the left and add them to the squad. Up to five fight at once, and slot 1 stands in front.',
+    wait: 'squadGrown',
+  },
+  {
+    id: 'grow',
+    screen: 'heroes',
+    target: 'hero-ascend',
+    place: 'left',
+    title: 'Growing stronger',
+    text: 'Champions gain levels by fighting. Stars cap the level: ascend with Starstones from bosses. Soulfire awakens a champion, and tomes upgrade skills.',
+  },
+  {
+    id: 'end',
+    screen: 'battle',
+    title: 'Good hunting',
+    text: 'If the squad falls, it trains at camp and tries again when it is stronger. Away from the game, the camp keeps a small share of the march going. The rest is yours to discover.',
+  },
+];
+
+export const TUTORIAL_DONE = 'done';
+
+/** One-off notes shown the first time something happens. `when` is checked by the game. */
+export interface TipDef {
+  id: string;
+  title: string;
+  text: string;
+}
+
+export const TIPS: Record<string, TipDef> = {
+  training: { id: 'training', title: 'Back at camp', text: 'The squad was beaten, so it trains here for a trickle of gold and XP. It heads out again by itself once it is stronger, or press Retry. Summon, level and ascend to break through.' },
+  starstones: { id: 'starstones', title: 'Starstones', text: 'Bosses of wave 50 and 100 drop Starstones. A champion at its level cap can ascend in the Heroes screen: one more star, a higher cap, better stats.' },
+  affinity: { id: 'affinity', title: 'Affinities', text: 'The enemies of this stage have an affinity. Might beats Guile, Guile beats Arcana, Arcana beats Might; Rift is neutral. The stronger side deals 25% more damage and crits more often.' },
+};

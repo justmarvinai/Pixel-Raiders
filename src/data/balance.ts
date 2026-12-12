@@ -1,4 +1,4 @@
-import type { Element, Mods, Rarity, Role, Stats } from './types';
+import type { Affinity, Mods, Rarity, Role, Stats } from './types';
 
 /** Global balance knobs. See docs/BALANCE.md before changing. */
 export const BALANCE = {
@@ -24,12 +24,12 @@ export const BALANCE = {
     enragePerTurn: 0.02,
   },
 
-  element: {
+  affinity: {
     advantageDmg: 1.25,
     advantageCrit: 15,
     disadvantageDmg: 0.8,
-    /** key beats value */
-    beats: { fire: 'nature', nature: 'storm', storm: 'frost', frost: 'fire', light: 'shadow', shadow: 'light' } as Record<Element, Element>,
+    /** key beats value; Rift has no entry and is neutral both ways. */
+    beats: { might: 'guile', guile: 'arcana', arcana: 'might' } as Partial<Record<Affinity, Affinity>>,
   },
 
   resist: { base: 0.03, perPoint: 1 / 400, min: 0.03, max: 0.85 },
@@ -58,9 +58,25 @@ export const BALANCE = {
     autoRetryRounds: 12,
   },
 
-  offline: { capHours: 8, minSeconds: 60, roundSeconds: 12 },
+  /**
+   * Rewards for time away (game closed or tab hidden): a fraction of what the squad
+   * was earning per second while playing, for at most the cap. Both grow in tiers
+   * (upgrades arrive with the player progression systems); index 0 is the start.
+   */
+  away: {
+    minSeconds: 60,
+    capHours: [1, 4, 8, 12, 18, 24, 32, 48],
+    rate: [0.01, 0.02, 0.05, 0.075, 0.1, 0.2],
+    /** Seconds one cleared wave is assumed to take when estimating active earnings. */
+    waveSeconds: 14,
+  },
 
-  speeds: [1, 2, 3],
+  /** Battle speeds and the stage the player must have reached to use each. */
+  speeds: [
+    { speed: 1, stage: 1 },
+    { speed: 2, stage: 10 },
+    { speed: 3, stage: 50 },
+  ],
 } as const;
 
 /** Level cap for each star count (index = stars). */

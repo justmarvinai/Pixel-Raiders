@@ -1,6 +1,12 @@
 /** Shared content types. Data files hold records of these; the engine interprets them. */
 
+/**
+ * Visual school of a champion's skills: tile colour and effects. No gameplay effect
+ * (a poison alchemist can sit on the nature tile). Advantage comes from Affinity.
+ */
 export type Element = 'fire' | 'frost' | 'nature' | 'storm' | 'light' | 'shadow';
+/** Combat alignment. Might beats Guile, Guile beats Arcana, Arcana beats Might; Rift is neutral. */
+export type Affinity = 'might' | 'guile' | 'arcana' | 'rift';
 export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
 export type Role = 'attacker' | 'defender' | 'support' | 'controller';
 
@@ -248,11 +254,14 @@ export interface ChampionDef {
   name: string;
   title: string;
   rarity: Rarity;
+  affinity: Affinity;
   element: Element;
   role: Role;
   lore: string;
   /** Sprite folder id in public/assets/units. */
   sprite: string;
+  /** Multiplies the sprite colour (0xRRGGBB). Tells champions apart while they share the placeholder sprite. */
+  tint?: number;
   /** Per-champion multipliers on the role template. Use sparingly, with a comment. */
   statBias?: Partial<Record<StatKey, number>>;
   basic: SkillDef;
@@ -271,6 +280,8 @@ export interface EnemyDef {
   scale: number;
   /** Multiplies the sprite colour (0xRRGGBB); stage themes may override. */
   tint?: number;
+  /** Overrides the stage's affinity (bosses). */
+  affinity?: Affinity;
   /** Multipliers on the enemy base stats for the wave. */
   stat: Record<'hp' | 'atk' | 'def' | 'spd', number> & Partial<Record<'critRate' | 'critDmg' | 'acc' | 'res', number>>;
   basic: SkillDef;
@@ -283,7 +294,8 @@ export interface StageDef {
   name: string;
   /** Backdrop theme id in public/assets/backdrops. */
   backdrop: string;
-  element: Element;
+  /** Affinity of this stage's enemies. */
+  affinity: Affinity;
   /** Debuff used by this stage's Hexers and bosses. */
   signature: StatusId;
   ambience: string;

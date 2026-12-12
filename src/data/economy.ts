@@ -1,0 +1,93 @@
+import { BALANCE } from './balance';
+import type { CurrencyId, Drops } from './currencies';
+import { SUMMON } from './summon';
+import type { Rarity } from './types';
+
+/**
+ * Champion growth costs and where the materials come from.
+ * Hero XP and gold curves live in scaling.ts.
+ */
+
+/** Ascension to N stars (index = target stars). The champion must be at its level cap. */
+export const ASCEND = {
+  starstones: [0, 0, 10, 30, 80, 200, 500],
+  gold: [0, 0, 500, 3000, 15000, 60000, 250000],
+} as const;
+
+/** Awakening (blue stars). Cost of blue star N = duplicate value of the rarity x costMult[N - 1]. */
+export const AWAKEN = {
+  max: 6,
+  costMult: [1, 1.5, 2, 3, 4, 6],
+} as const;
+
+export const awakenCost = (rarity: Rarity, target: number) => Math.round(SUMMON.duplicateSoulfire[rarity] * AWAKEN.costMult[target - 1]);
+
+/** One tome of the champion's tier per skill upgrade step, plus a gold fee that grows per step. */
+export const SKILL_UP = {
+  tome: { common: 'tome_rare', rare: 'tome_rare', epic: 'tome_epic', legendary: 'tome_legendary' } as Record<Rarity, CurrencyId>,
+  tomes: 1,
+  goldPerStep: { common: 300, rare: 600, epic: 2000, legendary: 6000 } as Record<Rarity, number>,
+} as const;
+
+/**
+ * Materials from special waves. `amount = base + perStage x (stage - 1)`;
+ * `every: n` means only on every n-th stage.
+ */
+export interface DropRule {
+  id: CurrencyId;
+  base: number;
+  perStage?: number;
+  every?: number;
+}
+
+export const WAVE_DROPS: Record<'elite' | 'midboss' | 'boss', DropRule[]> = {
+  elite: [{ id: 'shard_stone', base: 2 }],
+  midboss: [
+    { id: 'starstones', base: 15, perStage: 5 },
+    { id: 'shard_stone', base: 3 },
+    { id: 'shard_arcane', base: 1 },
+    { id: 'tome_rare', base: 1 },
+    { id: 'soulfire', base: 6, perStage: 2 },
+  ],
+  boss: [
+    { id: 'starstones', base: 35, perStage: 10 },
+    { id: 'shard_arcane', base: 2 },
+    { id: 'shard_astral', base: 1 },
+    { id: 'tome_rare', base: 1 },
+    { id: 'tome_epic', base: 1 },
+    { id: 'tome_legendary', base: 1, every: 2 },
+    { id: 'shard_mythic', base: 1, every: 5 },
+    { id: 'soulfire', base: 15, perStage: 5 },
+  ],
+};
+
+export function waveDrops(stage: number, wave: number): Drops {
+  const w = BALANCE.wave;
+  const rules = wave === w.bossAt ? WAVE_DROPS.boss : wave === w.midbossAt ? WAVE_DROPS.midboss : wave % w.eliteEvery === 0 ? WAVE_DROPS.elite : [];
+  const out: Drops = {};
+  for (const r of rules) {
+    if (r.every && stage % r.every !== 0) continue;
+    out[r.id] = (out[r.id] ?? 0) + r.base + (r.perStage ?? 0) * (stage - 1);
+  }
+  return out;
+}
+
+/** Gifts for reaching a player level. Every rule whose `every` divides the level pays out. */
+export const PLAYER_LEVEL_GIFTS: { every: number; id: CurrencyId; amount: number }[] = [
+  { every: 1, id: 'shard_stone', amount: 1 },
+  { every: 5, id: 'shard_arcane', amount: 1 },
+  { every: 10, id: 'tome_rare', amount: 1 },
+  { every: 25, id: 'shard_astral', amount: 1 },
+  { every: 100, id: 'shard_mythic', amount: 1 },
+];
+
+export function playerLevelGifts(level: number): Drops {
+  const out: Drops = {};
+  for (const g of PLAYER_LEVEL_GIFTS) if (level % g.every === 0) out[g.id] = (out[g.id] ?? 0) + g.amount;
+  return out;
+}
+
+export function addDrops(into: Drops, more: Drops): Drops {
+  for (const [id, n] of Object.entries(more) as [CurrencyId, number][]) into[id] = (into[id] ?? 0) + n;
+  return into;
+}

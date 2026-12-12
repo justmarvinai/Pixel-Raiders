@@ -6,8 +6,9 @@ import { CURRENCIES } from './currencies';
 import { FEATURES } from './features';
 import { FX, MUSIC, SFX } from './fx';
 import { STAGES } from './stages';
+import { STARTERS } from './starter';
 import { STATUSES } from './statuses';
-import type { PassiveDef, SkillDef } from './types';
+import type { Affinity, PassiveDef, Rarity, SkillDef } from './types';
 
 /** Content sanity: every id the data points at must exist in the shipped assets. */
 const vfx = JSON.parse(fs.readFileSync('public/assets/vfx/vfx.json', 'utf8')) as Record<string, { v?: string[] }>;
@@ -20,6 +21,8 @@ function vfxExists(id: string) {
   return base in vfx && (!variant || (vfx[base].v ?? []).includes(variant));
 }
 const sfxExists = (family: string) => audio.some((a) => a === family || a.startsWith(`${family}_`));
+
+const PLACEHOLDER_SPRITE = 'placeholderchampion';
 
 const skills: SkillDef[] = [
   ...CHAMPIONS.flatMap((c) => [c.basic, ...(c.skill ? [c.skill] : [])]),
@@ -66,7 +69,8 @@ describe('content data', () => {
   });
 
   it('champion sprites exist', () => {
-    expect(CHAMPIONS.map((c) => c.sprite).filter((s) => !units.includes(s))).toEqual([]);
+    // The shared placeholder sprite ships with the next run of the sprite pipeline.
+    expect(CHAMPIONS.map((c) => c.sprite).filter((s) => !units.includes(s) && s !== PLACEHOLDER_SPRITE)).toEqual([]);
   });
 
   it('stages reference known enemies, ambience and statuses', () => {
@@ -75,5 +79,61 @@ describe('content data', () => {
       expect(audio, s.id).toContain(s.ambience);
       expect(STATUSES[s.signature].kind).toBe('debuff');
     }
+  });
+});
+
+describe('champion roster', () => {
+  const of = (rarity: Rarity) => CHAMPIONS.filter((c) => c.rarity === rarity);
+  const spread = (rarity: Rarity) => {
+    const n: Record<Affinity, number> = { might: 0, guile: 0, arcana: 0, rift: 0 };
+    for (const c of of(rarity)) n[c.affinity]++;
+    return n;
+  };
+
+  it('has 40 champions: 15 legendary, 11 epic, 8 rare, 6 common', () => {
+    expect(CHAMPIONS).toHaveLength(40);
+    expect(of('legendary')).toHaveLength(15);
+    expect(of('epic')).toHaveLength(11);
+    expect(of('rare')).toHaveLength(8);
+    expect(of('common')).toHaveLength(6);
+  });
+
+  it('champion ids are unique', () => {
+    const ids = CHAMPIONS.map((c) => c.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('kits match the rarity: basic only, basic + skill, basic + skill + passive', () => {
+    for (const c of CHAMPIONS) {
+      const kit = `${c.skill ? 'skill' : '-'}/${c.passive ? 'passive' : '-'}`;
+      const want = c.rarity === 'legendary' ? 'skill/passive' : c.rarity === 'epic' ? 'skill/-' : '-/-';
+      expect(kit, c.id).toBe(want);
+      expect(c.basic.cooldown, c.id).toBe(0);
+      expect(c.basic.id, c.id).toBe(`${c.id}_basic`);
+      if (c.skill) expect(c.skill.id, c.id).toBe(`${c.id}_skill`);
+      if (c.passive) expect(c.passive.id, c.id).toBe(`${c.id}_passive`);
+    }
+  });
+
+  it('every basic attack deals damage', () => {
+    expect(CHAMPIONS.filter((c) => !c.basic.effects.some((e) => e.type === 'damage')).map((c) => c.id)).toEqual([]);
+  });
+
+  it('champions sharing the placeholder sprite have distinct tints', () => {
+    const shared = CHAMPIONS.filter((c) => c.sprite === PLACEHOLDER_SPRITE);
+    expect(shared.filter((c) => c.tint == null).map((c) => c.id)).toEqual([]);
+    expect(new Set(shared.map((c) => c.tint)).size).toBe(shared.length);
+  });
+
+  it('starters exist and are Epic', () => {
+    expect(STARTERS).toHaveLength(4);
+    for (const id of STARTERS) expect(CHAMPIONS.find((c) => c.id === id)?.rarity, id).toBe('epic');
+  });
+
+  it('affinities are spread evenly within each rarity', () => {
+    expect(spread('legendary')).toEqual({ might: 4, guile: 4, arcana: 4, rift: 3 });
+    expect(spread('epic')).toEqual({ might: 3, guile: 3, arcana: 3, rift: 2 });
+    expect(spread('rare')).toEqual({ might: 2, guile: 2, arcana: 2, rift: 2 });
+    expect(spread('common')).toEqual({ might: 2, guile: 2, arcana: 2, rift: 0 });
   });
 });
