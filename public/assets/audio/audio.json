@@ -1,12 +1,4 @@
 {
- "background_music_outside_combat": {
-  "kind": "music",
-  "file": "music/background_music_outside_combat",
-  "ext": [
-   "mp3"
-  ],
-  "dur": 304.296
- },
  "beach": {
   "kind": "ambience",
   "file": "ambience/beach",
@@ -204,14 +196,6 @@
    "mp3"
   ],
   "dur": 0.427
- },
- "combat_campaign_depths_arena": {
-  "kind": "music",
-  "file": "music/combat_campaign_depths_arena",
-  "ext": [
-   "mp3"
-  ],
-  "dur": 359.976
  },
  "dirt_jump": {
   "kind": "sfx",
@@ -554,6 +538,60 @@
    "mp3"
   ],
   "dur": 0.413
+ },
+ "music_battle": {
+  "kind": "music",
+  "file": "music/battle",
+  "ext": [
+   "ogg",
+   "mp3"
+  ],
+  "dur": 106.667
+ },
+ "music_boss": {
+  "kind": "music",
+  "file": "music/boss",
+  "ext": [
+   "ogg",
+   "mp3"
+  ],
+  "dur": 76.8
+ },
+ "music_camp": {
+  "kind": "music",
+  "file": "music/camp",
+  "ext": [
+   "ogg",
+   "mp3"
+  ],
+  "dur": 80
+ },
+ "music_intro": {
+  "kind": "music",
+  "file": "music/intro",
+  "ext": [
+   "ogg",
+   "mp3"
+  ],
+  "dur": 64
+ },
+ "music_summon": {
+  "kind": "music",
+  "file": "music/summon",
+  "ext": [
+   "ogg",
+   "mp3"
+  ],
+  "dur": 76.8
+ },
+ "music_title": {
+  "kind": "music",
+  "file": "music/title",
+  "ext": [
+   "ogg",
+   "mp3"
+  ],
+  "dur": 91.429
  },
  "portcullis_gate": {
   "kind": "sfx",

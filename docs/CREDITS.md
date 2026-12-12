@@ -10,6 +10,7 @@ Update this file whenever an asset or dependency is added.
 | Stage backdrops | `public/assets/backdrops/` | Code-drawn pixel art, reproducible with `npm run art -- backdrops` |
 | UI frames, icons, cursor, logo, coin, training dummy | `public/assets/ui/` | Code-drawn pixel art, reproducible with `npm run art -- ui` |
 | UI sounds (clicks, coins, level-up, victory, defeat) | `src/audio/audio.ts` | Synthesised at runtime with zzfx |
+| Music (title, battle, boss, camp, intro dungeon, summoning) | `public/assets/audio/music/` | Original compositions written as code scores and rendered by our own synth, reproducible with `npm run music` (`tools/audio/`) |
 | Game design, code, balance data | `src/`, `docs/` | — |
 
 ## Supplied by the project owner
@@ -22,7 +23,11 @@ must be confirmed before the Steam release** (see `USER_QUESTIONS.md`, J8).
 | Champion sprites (12 legendaries, 8 directions) | `assets/Champions/` | `public/assets/units/` |
 | Placeholder enemy sprite | `assets/Enemies/` | `public/assets/units/` |
 | Gear set art | `assets/gear_sets/` | `public/assets/gear/` |
-| Music, ambience and sound effects | `assets/music_and_sounds/` | `public/assets/audio/` |
+| Ambience and sound effects | `assets/music_and_sounds/` | `public/assets/audio/ambience/`, `public/assets/audio/sfx/`. Confirmed by the owner as CC0 and safe for commercial use. |
+
+The two tracks in `assets/music_and_sounds/background_music/` are **not shipped**:
+they are not cleared for commercial use. The asset pipeline skips them and the
+game's music is generated instead (see above).
 
 ## Third-party art
 
