@@ -109,22 +109,47 @@ proposals in `docs/design/ui-options/` (`b-*.png`) and applied to every screen
 in Milestone 3. Frames are drawn by `tools/art/ui/frames.ts`; colours are the
 CSS variables at the top of `src/ui/styles/base.css`.
 
-- **Glass, not plaques.** Windows are near-black, slightly see-through slabs
-  (the fight stays visible behind them) with thin luminous corner brackets.
-  Boxes inside them are flatter still: an inset field, or four dim corner
-  ticks (`well`) when a group needs no box at all.
+- **Glass, not plaques.** Panels are near-black, slightly see-through slabs
+  with thin luminous corner brackets. Boxes inside them are flatter still: an
+  inset field, or four dim corner ticks (`well`) when a group needs no box at
+  all.
 - **Ember means "act here".** Ember orange is kept for the main button, the
-  open menu row, the selected speed, the current selection (card outline,
-  filter chip, tutorial ring) and progress (wave bar, training bar). Cool glass
+  open tab, an active filter, the selected speed, the current selection (card
+  outline, tutorial ring) and progress (wave bar, training bar). Cool glass
   light is for structure, headings and information. Blue buttons are for
-  secondary actions, red for destructive ones.
+  secondary actions, red for destructive ones; quiet text links for small
+  ones ("Unequip all", "Clear the filters").
 - **Rarity lights the card.** Champion cards have no box, only a top edge lit
   in the rarity colour; Epic also lights the bottom-right cut and Legendary the
   left edge.
 - **The battlefield is the stage.** The stage name and wave tracker float on
   the field without a plate; HUD boxes on the field (`hud`) are more
-  transparent than windows. The top bar, side menu and hero bar are flat dark
+  transparent than panels. The top bar, side menu and hero bar are flat dark
   chrome (`topbar`, `rail`, `tray`).
+
+### Calm menus
+
+Added after the Milestone 3 test, where Heroes and Inventory felt
+overwhelming. These rules apply to every menu, the ones to come included.
+
+- **One thing on screen.** A side-menu feature opens a full-screen menu with a
+  quiet backdrop of its own; the battle shows only as the one-line strip in
+  the header.
+- **Overview first, detail on demand.** A menu opens on a list (the roster,
+  the bag). A card carries only what you need to pick it (art, name, level,
+  stars); the rest is one level down (a champion's page, an item's panel) or
+  in a tooltip.
+- **One work area at a time.** Tabs split a page (Overview / Skills / Gear;
+  Upgrade / Enhance / Awaken) instead of stacking every section.
+- **Controls stay out of the way.** Filters are drop-downs, not rows of chips;
+  a rare job (selling many items) is a mode you enter; small actions are text
+  links. Ember pulses only for the one thing the player should do now.
+- **Up one level.** "Back" links and Esc climb one level; the close button
+  and Esc at the top return to the battle.
+- **The battle screen shows the fight.** Name, level, health, turn meter,
+  skills and statuses on the hero cards; stars, role and stats in tooltips.
+  Locked features sit small and grey at the foot of the side menu, and a
+  currency you have none of is dimmed.
 - Buttons are outlined slabs with two cut corners and four states: idle (dark,
   dim outline), hover (lit outline, tinted fill), pressed (solid light, dark
   text), disabled (grey).
@@ -159,7 +184,7 @@ Rules:
 
 - Nothing important happens without a visible and audible cue.
 - Every battle animation honours the ×1/×2/×3 speed setting. Screens outside
-  the battle (main menu, summon, windows) run in real time.
+  the battle (main menu, menus) run in real time.
 - Screen shake and flashes have an intensity setting (accessibility).
 - 60 fps on integrated graphics is the budget.
 

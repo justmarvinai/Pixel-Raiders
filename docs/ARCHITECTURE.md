@@ -74,9 +74,13 @@ src/ui/
   title/            studio ident and animated main menu (canvas scene, logo, menu)
   intro/            prologue and starter choice
   tutorial/         guided tour overlay
-  heroes/           Heroes window (Skills and Gear tabs)
-  gear/             Inventory window, item panel, gear tiles, comparisons
-  summon/           Summon screen
+  menu/             the full-screen menu shell (MenuScreen, BattleStrip, Esc and
+                    Back), drop-downs and toggles, generated menu backdrops
+  heroes/           Heroes menu: roster with the squad, champion page (Overview,
+                    Skills and Gear tabs)
+  gear/             Inventory menu, item panel, a champion's gear and picker,
+                    gear tiles, comparisons
+  summon/           Summon menu (the Sanctum scene and the ritual)
   panels/           modal panels (settings, testing tools, away report)
   background.ts     keeps the battle clock running in a hidden tab
 
@@ -103,25 +107,38 @@ the save's creation time and counters.
 Gear items live in one list, worn or not: an item's `owner` is the champion
 wearing it. Rules copy an item before changing it, so the store's previous
 state stays untouched. `heroPower` and `heroSpec` take a champion's worn items,
-so the Heroes window, the squad bar, the battle and the simulator all count
+so the Heroes menu, the squad bar, the battle and the simulator all count
 gear the same way. The battle reads gear when a wave is built, so a change
 applies from the next wave.
 
-## Screens, windows, modals
+## Screens, menus, modals
 
 `src/ui/uiStore.ts` has three independent pieces of state:
 
 - **screen**: `title` → `intro` → `starter` → `game`. `enterGame()` leaves the
   title; a save that has not been started goes to the prologue, a started one
   straight to the battle.
-- **window**: a feature screen opened from the side menu (`heroes`, `summon`,
-  `inventory`) while the battle keeps running. One at a time. While the Summon
-  screen is open, `audio.battleQuiet` holds back the battle's sounds and the
-  stage ambience.
-- **itemFocus**: the gear item the Inventory should open on (from a champion's
-  Gear tab).
+- **window**: the full-screen menu opened from the side menu (`heroes`,
+  `summon`, `inventory`), one at a time, while the battle keeps running.
+  `heroFocus` and `itemFocus` say which champion or item it should open on.
 - **modal**: a small panel on top of everything (settings, testing tools,
-  credits, locked feature). Esc closes the modal first, then the window.
+  credits, locked feature). Esc closes the modal first, then the menu.
+
+Every menu is a `MenuScreen` (`src/ui/menu/Menu.tsx`): a backdrop (a generated
+one from `menu/backdrop.ts`, or a scene such as the Sanctum), then a header
+with the title, the `BattleStrip` (stage, wave, squad health, status) and the
+close button. A new side-menu feature (Quests, Challenges, Events, Skill Tree)
+is a `MenuScreen` too. The battle screen stays mounted underneath, so its
+toasts and rate sampling carry on; `audio.battleQuiet` holds back the battle's
+sounds and stage ambience while any menu is open, and menus play
+`MENU_SOUND` (the Sanctum its own music).
+
+Inside a menu, Esc goes up one level before it closes the menu: each menu
+calls `useEscapeBack` once with what "back" means at its current depth (the
+gear picker back to the Gear tab, a champion back to the roster), on the
+document in the capture phase, ahead of the game's own Esc on the window. An
+open drop-down (`menu/Select.tsx`) closes first: it listens on the window in
+the capture phase, which runs before the document.
 
 The prologue reuses `BattleCanvas` with a different driver: `startBattle` runs
 the endless `BattleDirector`, `startIntro` runs the `IntroDirector`.

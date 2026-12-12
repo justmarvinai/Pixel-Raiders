@@ -76,7 +76,7 @@ Feedback from the Milestone 2 test:
 - Hidden tab fights at ×1; away share 5% → 20%
 - Champion art folders carry their rarity; replacing a placeholder keeps saves
 
-## M3 — Gear and Inventory 🧪
+## M3 — Gear and Inventory ✅
 
 - Apply the chosen UI style, **B — Glass & Ember** (dark glass panels, thin
   lines, rarity-lit cards; `docs/design/ui-options/`), to all screens (battle,
@@ -98,6 +98,20 @@ Feedback from the Milestone 2 test:
   does, each enemy only needs its `sprite` set in `src/data/enemies.ts`
   (roughly 10–20 enemies and 10–20 bosses expected for 0.0.1); until then
   enemies keep the tinted placeholder
+
+## Between M3 and M4 🧪
+
+Feedback from the Milestone 3 test: Heroes and Inventory felt overwhelming.
+
+- Every side-menu feature opens a full-screen menu, like Summon, with a strip
+  that shows the running battle and the way back (Esc goes up one level)
+- Heroes rebuilt: the roster with the squad on top, then one page per
+  champion with Overview, Skills and Gear tabs
+- Inventory rebuilt: the bag with drop-down filters, the item panel with the
+  workshop in tabs, bulk selling as a mode
+- Battle screen thinned out: no Battle entry, locked features small at the
+  foot of the side menu, lighter hero cards
+- The rules for later menus: `docs/ART_DIRECTION.md`, "Calm menus"
 
 ## M4 — Player, Quests, Challenges, Events ⬜
 
