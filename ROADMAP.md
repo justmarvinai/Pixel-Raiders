@@ -32,9 +32,10 @@ The core that everything else hangs on.
 Tested and merged. Feedback from the test is folded into M2 (see
 `USER_QUESTIONS.md`, sections A–J).
 
-## M2 — Champions and Summoning 🧪
+## M2 — Champions and Summoning ✅
 
-Ready for testing.
+Tested and merged. Answers to the questions it raised are in
+`USER_QUESTIONS.md`, section L.
 
 - **A new game:** animated main menu, a short scripted prologue (the Vault of
   Echoes), choice of one of four Epic starter champions, Commander name, and a
@@ -65,10 +66,22 @@ in the side menu. The away-reward upgrades and the Merchant come with M4.
 Pacing is provisional until gear and the skill tree exist; enemies still use
 the placeholder sprite.
 
+## Between M2 and M3 🧪
+
+Feedback from the Milestone 2 test, ready for testing:
+
+- Studio ident (PALLY GAMES) at start-up, which also lets the browser play the
+  main menu music
+- Epic main menu theme, night-camp ambience, thunder and falling-shard sounds
+- Hidden tab fights at ×1; away share 5% → 20%
+- Champion art folders carry their rarity; replacing a placeholder keeps saves
+
 ## M3 — Gear and Inventory ⬜
 
-- Apply the chosen UI style to all screens (battle, Heroes, Summon, prologue,
-  main menu, panels)
+- Apply the chosen UI style, **B — Glass & Ember** (dark glass panels, thin
+  lines, rarity-lit cards; `docs/design/ui-options/`), to all screens (battle,
+  Heroes, Summon, prologue, main menu, panels)
+- New champion art swapped in for placeholder champions as it arrives
 - Gear drops, six slots, fourteen sets with bonuses
 - Upgrade (+20), enhance (stars), awaken (blue stars). Upgrades may fail at
   higher levels, but a failure never destroys or downgrades the item and each
@@ -84,9 +97,13 @@ the placeholder sprite.
 
 - Player level rewards and feature unlock pacing
 - Daily and weekly quests, challenge chapters
+- **Path of the Raider** questline: its first chapter guides the first hours
+  and ends with a guaranteed first Legendary, about 1.5–2 hours in. Proposed:
+  Thal'Kor, Tidewarden (a defender whose strength is shields and damage
+  reduction: a real prize that does not carry the squad alone)
 - Scheduled local events with reward tracks
 - Away-reward upgrades: time cap 1 h → 4 → 8 → 12 → 18 → 24 → 32 → 48 h and
-  share of active earnings 1% → 2% → 5% → 7.5% → 10% → 20%
+  share of active earnings 5% → 7.5% → 10% → 12.5% → 15% → 20%
 - Merchant with an hourly and a daily rotating shop (daily turnover at 0:00
   German time), paid with earned currencies only
 
@@ -115,7 +132,8 @@ the placeholder sprite.
 
 ## After 0.0.1 — Steam
 
-- Electron wrapper, file-based saves, fullscreen/resolution options
+- Electron wrapper, file-based saves, fullscreen/resolution options; sound
+  allowed from the start, so the studio ident no longer waits for a key
 - Steamworks: achievements, cloud saves, rich presence
 - Controller and Steam Deck check
 - Store assets and build pipeline

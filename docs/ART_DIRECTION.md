@@ -97,9 +97,14 @@ Element colours remain for skill tiles and effects only (cosmetic):
 
 ## 2. UI
 
-Three restyling proposals for the interface (Gilded Ledger, Glass & Ember,
-Parchment & Iron) are in `docs/design/ui-options/`, awaiting the owner's
-choice. Until one is chosen the rules below describe the current look.
+The owner chose **B — Glass & Ember** from the three proposals in
+`docs/design/ui-options/` (README there, `b-*.png`, and the working style in
+`skins.patch`): near-black smoked-glass panels with thin cool-blue corner
+brackets, ember orange only for what the player acts on, hero cards lit along
+the top edge in their rarity colour, the stage name and wave tracker floating
+on the battlefield, and spaced capitals for titles (blackletter stays on the
+logo and skill call-outs). It is applied to every screen at the start of
+Milestone 3; until then the rules below describe the current look.
 
 - Frames are 9-slice pixel panels: dark fill, gold bevel, cut corners, small
   rivet/ornament details on primary windows.

@@ -6,8 +6,8 @@ Everything I need to know to build the game exactly as you picture it.
 it blank to accept the **Default**. Development continues on the defaults in
 the meantime, and I fold your answers in at the start of the next milestone.
 
-**Status:** sections A–J were answered after Milestone 1 and are recorded
-below. The open questions are in **section L** at the end.
+**Status:** sections A–J were answered after Milestone 1, section L after
+Milestone 2; all answers are recorded below. No questions are open right now.
 
 ---
 
@@ -422,6 +422,16 @@ Answer (after Milestone 1), all built in Milestone 2 unless noted:
 - **Pause** lets the running action finish and then idles instead of freezing.
 - Always a **break between milestones**: no further coding until you say so.
 
+Answer (after Milestone 2), built before Milestone 3 unless noted:
+
+- **New champion art** arrives in folders named with the rarity, for example
+  `13 HERONAME EPIC`. Each one replaces one of the placeholder champions of that
+  rarity (any of them); names are given with the upload. The pipeline reads the
+  rarity from the folder name and saves keep a replaced champion's progress
+  (see `docs/CONTENT.md`, "New champion art").
+- **First Legendary sooner**, through a progression questline, and not an
+  overpowered one (Milestone 4, see L5).
+
 ---
 
 ## L. Open questions after Milestone 2
@@ -437,13 +447,13 @@ somewhere between Stage 13 and 20.
 Is that the feel you want, or should ×2 come earlier (for example Stage 5,
 about 2 hours)?
 Default: keep ×2 at Stage 10 and ×3 at Stage 50.
-Answer:
+Answer: Fine as it is. ×2 stays at Stage 10, ×3 at Stage 50.
 
 **L2. Away rate.** You wrote "5–20% of normal earnings" and also the upgrade
 ladder 1% → 2% → 5% → 7.5% → 10% → 20%. I built the ladder, so a new player
 starts at 1% for at most 1 hour. Should the first step be 5% instead?
 Default: the ladder as written (start at 1%, 1 hour).
-Answer:
+Answer: Your recommendation. → The share now stays inside the 5–20% you named: 5% → 7.5% → 10% → 12.5% → 15% → 20%; the time ladder (1 h → 48 h) is unchanged.
 
 **L3 ⭐ UI style.** Three proposals are in `docs/design/ui-options/`
 (`overview.png` shows them side by side, `README.md` explains each):
@@ -452,7 +462,7 @@ dark glass, thin lines), **C Parchment & Iron** (warm storybook). You can also
 mix ("A with B's hero cards"). The chosen style is applied to every screen at
 the start of Milestone 3.
 Default: A as the base with B's floating stage title and rarity-lit hero cards.
-Answer:
+Answer: **B — Glass & Ember.** Applied to every screen at the start of Milestone 3.
 
 **L4. Battle in a hidden tab.** While the game's browser tab is in the
 background the battle now keeps running at normal earnings; only a closed game
@@ -460,7 +470,7 @@ background the battle now keeps running at normal earnings; only a closed game
 background too. Is that right, or should a hidden tab be silent, or count as
 away?
 Default: keeps fighting, sound stays on.
-Answer:
+Answer: While the player is not in the tab, the battle always fights at base speed (×1). → Done; the chosen speed returns when the tab is visible again. Sound was not mentioned, so it stays on.
 
 **L5. Summon generosity.** A new player has about 42 summons by the end of
 Stage 1 and owns 2–5 Epics by then; all Epics are usually collected around
@@ -469,16 +479,16 @@ Stage 5–10. Legendaries are rare: many accounts have none after ten stages
 Merchant will add more sources in Milestone 4. Shard sources are in
 `src/data/economy.ts`. Too generous, too stingy, or right?
 Default: keep until the later sources exist, then tune.
-Answer:
+Answer: Players should get a first Legendary a bit sooner, through the challenges or a progression questline, and it should not be overpowered. → Planned for Milestone 4 (quests and challenges): the first chapter of a "Path of the Raider" questline ends with a Legendary, see `ROADMAP.md` M4 and `docs/GDD.md`.
 
 **L6. Studio name for the credits.** The Credits screen names no author yet.
 What name should it show?
 Default: none shown.
-Answer:
+Answer: **PALLY GAMES.** Shown in a short studio ident at start-up, on the title screen and in the credits.
 
 **L7. Music.** Six original tracks are synthesised by the project itself
 (title, battle, boss, camp, prologue, summon). I can only measure them, not
 hear them. Tell me which ones you like or dislike and in what way (too busy,
 too quiet, wrong mood) and I will rework them.
 Default: keep.
-Answer:
+Answer: Sounds fine so far, but the main menu had no music and should be more epic, with sound effects that fit the scene. → The menu music never started because browsers block sound until the first click; the game now opens on the PALLY GAMES ident, which waits for that click. The title theme was rewritten as an epic piece and the menu has night-camp ambience, thunder with the rift lightning and the rush of falling Gate shards.

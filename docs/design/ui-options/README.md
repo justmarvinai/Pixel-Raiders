@@ -1,5 +1,8 @@
 # UI style options
 
+**Chosen: B — Glass & Ember** (after Milestone 2). It is applied to every screen
+at the start of Milestone 3.
+
 Three directions for the game's interface, to choose from. Every screenshot is the
 real game running with that style switched on, at 1920×1080, in the same battle
 (Stage 2, wave 37, five champions). Layout and features are identical in all three;

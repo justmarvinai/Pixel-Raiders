@@ -66,8 +66,15 @@ in-game purchases, Electron/Steam packaging (kept in mind, done after 0.0.1).
 
 ### 2.1 A new game
 
+0. **Studio ident.** A short PALLY GAMES ident with its own sound. Browsers do
+   not let a page play sound before the player's first click or key press, so
+   on the web the ident waits for that input ("Press any key or click to
+   begin"); a desktop build plays it straight away. Any key moves on.
 1. **Main menu.** An animated camp above the rift valley with the broken Gate
-   on the horizon. Continue (if a game exists), New Game, Settings, Credits.
+   on the horizon, scored by the epic main theme (its first hit lands with the
+   sword in the logo), a night of crickets and campfire, thunder after the
+   rift's lightning and the rush of falling Gate shards. Continue (if a game
+   exists), New Game, Settings, Credits.
 2. **Prologue** (skippable, a few minutes). Four veteran raiders delve the
    **Vault of Echoes** for the largest shard ever found. Narration, short
    dialogue and three scripted fights show how a battle reads. The last fight
@@ -84,7 +91,9 @@ in-game purchases, Electron/Steam packaging (kept in mind, done after 0.0.1).
    position is saved. Later, one-off tips explain training, Starstones and
    affinities the first time each comes up.
 
-No legendary is handed out at the start.
+No legendary is handed out at the start. The first one is earned: the
+**Path of the Raider** questline (§9) ends its first chapter, about 1.5–2 hours
+in, with a guaranteed Legendary.
 
 ### 2.2 Rhythm
 
@@ -377,7 +386,8 @@ Summon ×1 or ×10.
 - elite waves (Stone);
 - the wave-50 boss (Stone and Arcane) and the stage boss (Arcane and Astral,
   a Mythic on every fifth stage);
-- later: quests, challenges and events.
+- later: quests, challenges and events; the Path of the Raider questline
+  hands out the first Legendary outright (§9).
 
 The summon is a set-piece in the **Sanctum of Echoes**: the chosen shard floats
 in the gate ring, cracks, the runes light and a beam builds in the colour of
@@ -464,6 +474,13 @@ still reads as the original.
 - **Challenges:** long-term chapters that double as the guide through the game:
   Campaign, Collection, Power, Forge, Summoning, Mastery. Each tier pays out
   and points at what to do next.
+- **Path of the Raider:** the progression questline. Its first chapter walks a
+  new player through the first hours (clear waves and bosses, summon, ascend,
+  fill the squad) and ends with a **guaranteed first Legendary**, so the "my
+  first legendary" moment does not depend on summon luck. The reward is a
+  champion who is a real prize without carrying the squad alone; proposed:
+  **Thal'Kor, Tidewarden** (a defender: team shields, Defense Up, less damage
+  taken). The champion and the steps are data.
 
 ---
 
@@ -523,8 +540,16 @@ There is no energy system.
 - Music: six original tracks, written as code scores and rendered by the
   project's own synthesiser (`npm run music`): main menu, prologue, battle,
   boss waves, camp (training) and summoning, with crossfades between them. The
-  two tracks supplied with the repository are not cleared for commercial use
-  and are not shipped.
+  main menu theme is the epic statement of the leitmotif (brass, horns, choir,
+  war drums); its opening swell breaks exactly when the sword lands in the
+  logo. The two tracks supplied with the repository are not cleared for
+  commercial use and are not shipped.
+- One-off sounds made with the same synthesiser (`tools/audio/stings.ts`): the
+  studio ident, the rift's thunder and the falling shard of the main menu.
+- Main menu ambience: a night at the camp, mixed by the asset pipeline from
+  the supplied night ambience and campfire loop.
+- Browsers block sound until the first click or key press. The start-up ident
+  waits for it, and any music the browser refused starts on the next input.
 - Ambience bed per stage theme (forest, cave, beach, sea …).
 - SFX from the supplied library for combat; UI, coins, level-ups and summon
   stingers are synthesised where no asset exists.
