@@ -55,7 +55,7 @@ export function TopBar() {
           </div>
           <div className="player-info">
             <div className="player-line">
-              <span className="gold-text">Commander</span>
+              <span className="gold-text">{player.name}</span>
               <span className="player-level">Lv {player.level}</span>
             </div>
             <Bar value={capped ? 1 : player.xp / need} color="#4fb8ff" height={15} className="xp-bar" />

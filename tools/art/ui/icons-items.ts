@@ -522,6 +522,105 @@ KxxxxxxKK.....K.
 ...KKVVVVVVKK...
 .....KKKKKK.....`);
 
+// -------------------------------------------------------------- affinities
+
+/** Affinity ramps, dark -> light. The third tone is the affinity's key colour. */
+const AFFINITY = {
+  might: ['#6e1a18', '#a8302a', '#e0503c', '#ffb09a'],
+  guile: ['#145a30', '#2a8a48', '#4cc46a', '#b4f5c0'],
+  arcana: ['#173a78', '#2a66c0', '#4c9cf0', '#c2e4ff'],
+  rift: ['#3a1c78', '#6a3ec0', '#a56cf0', '#e6d0ff'],
+} satisfies Record<string, [string, string, string, string]>;
+
+/** Might: a clenched gauntlet, knuckles up. */
+const afMight = ramped(
+  art('af_might', 16, 16, `
+...KK.KK.KK.KK..
+..K44K44K44K33K.
+..K43K43K43K32K.
+..K33K33K33K22K.
+.KKKKKKKKKKK22K.
+K4443333332K22K.
+K4333333222K21K.
+K3333222221K21K.
+.KKKKKKKKKKK21K.
+..K3333222221K..
+..K3222222211K..
+...KKKKKKKKKK...
+..K4443333222K..
+..K3332222111K..
+...KKKKKKKKKK...
+................`),
+  'af_might',
+  AFFINITY.might,
+);
+
+/** Guile: a broad dagger held point-up, edge catching the light. */
+const afGuile = ramped(
+  art('af_guile', 16, 16, `
+.KK.............
+K44KK...........
+K4443KK.........
+.K44433KK.......
+.K3443332K......
+..K3443322K.....
+...K334332K.KK..
+....K33322KK32K.
+.....KK322K321K.
+.......K2K321K..
+......KK1321K...
+.....K3K321KK...
+....K32KKK2332K.
+....KKK...K221K.
+...........K21K.
+............KK..`),
+  'af_guile',
+  AFFINITY.guile,
+);
+
+/** Arcana: a four-pointed rune star with a white heart and two small sparks. */
+function afArcana(): AtlasEntry {
+  const r = AFFINITY.arcana;
+  const c = new Canvas(16, 16);
+  for (let y = 0; y < 16; y++)
+    for (let x = 0; x < 16; x++) {
+      const dx = x - 7.5;
+      const dy = y - 7.5;
+      if (Math.abs(dx) ** 0.62 + Math.abs(dy) ** 0.62 > 7 ** 0.62) continue;
+      const d = Math.hypot(dx, dy);
+      const lit = -(dx + dy);
+      c.set(x, y, hex(d < 1.3 ? '#ffffff' : d < 2.4 ? r[3] : lit > 2.5 ? r[3] : lit > -1.5 ? r[2] : r[1]));
+    }
+  c.outline(hex(PAL.K));
+  for (const [x, y] of [[2, 2], [13, 13]]) {
+    c.set(x, y, hex(r[3]));
+    for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) if (c.get(x + ox, y + oy)[3] === 0) c.set(x + ox, y + oy, hex(PAL.K));
+  }
+  return { name: 'af_arcana', canvas: c };
+}
+
+/** Rift: a two-armed vortex around a white-hot eye. */
+function afRift(): AtlasEntry {
+  const r = AFFINITY.rift;
+  const c = new Canvas(16, 16);
+  for (let y = 0; y < 16; y++)
+    for (let x = 0; x < 16; x++) {
+      const dx = x - 7.5;
+      const dy = y - 7.5;
+      const d = Math.hypot(dx, dy);
+      if (d < 2.3) {
+        c.set(x, y, hex(d < 1.3 ? '#ffffff' : r[3]));
+        continue;
+      }
+      if (d > 7.5) continue;
+      // two spiral arms that thin out toward the rim
+      if (Math.sin(2 * (Math.atan2(dy, dx) - 0.7 * d)) <= -0.18 + (d / 7.5) * 0.75) continue;
+      const lit = -(dx + dy);
+      c.set(x, y, hex(d < 3.4 || lit > 4 ? r[3] : lit > -4 ? r[2] : r[1]));
+    }
+  return { name: 'af_rift', canvas: c.outline(hex(PAL.K)) };
+}
+
 // ------------------------------------------------------------------ roles
 
 const DISC_ROWS = [6, 10, 12, 12, 14, 14, 14, 14, 14, 14, 12, 12, 10, 6];
@@ -609,6 +708,10 @@ export function buildItemIcons(): AtlasEntry[] {
     out(elStorm),
     out(elLight),
     out(elShadow),
+    out(afMight),
+    out(afGuile),
+    afArcana(),
+    afRift(),
     role('role_attacker', RAMPS.red, ROLE_SWORD),
     role('role_defender', RAMPS.blue, ROLE_SHIELD),
     role('role_support', RAMPS.green, ROLE_CROSS),

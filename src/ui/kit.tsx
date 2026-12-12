@@ -1,8 +1,13 @@
 import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react';
 import frames from '../../public/assets/ui/frames.json';
 import icons from '../../public/assets/ui/icons.json';
+import units from '../../public/assets/units/units.json';
 import { audio } from '@/audio/audio';
-import type { Element } from '@/data/types';
+import { AFFINITIES } from '@/data/affinities';
+import { CURRENCIES, type CurrencyId, type Drops } from '@/data/currencies';
+import { STATUSES } from '@/data/statuses';
+import type { Affinity, ChampionDef, Element, StatusId } from '@/data/types';
+import { fmt } from '@/game/format';
 
 /** One art pixel of the UI kit in stage pixels. */
 export const U = 3;
@@ -100,9 +105,85 @@ export function Stars({ count, awaken = 0, max = 6, scale = 2 }: { count: number
   );
 }
 
-/** A unit sprite still, facing the given direction. */
-export function UnitSprite({ sprite, dir = 'south', scale = 3, className = '' }: { sprite: string; dir?: string; scale?: number; className?: string }) {
-  return <img className={`px ${className}`} src={asset(`units/${sprite}/${dir}.png`)} width={32 * scale} height={32 * scale} alt="" draggable={false} />;
+const UNIT_SIZE = units as Record<string, { size: number }>;
+const hex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
+
+/**
+ * A unit sprite still, facing the given direction, in a box of 32 x `scale` pixels.
+ * Larger source art (64px) is drawn at the nearest whole-pixel scale and centred, so
+ * it stays crisp; use even scales where the whole figure must fit. `tint` multiplies
+ * the sprite's colours, exactly as the battle scene does.
+ */
+export function UnitSprite({ sprite, dir = 'south', scale = 3, tint, className = '' }: { sprite: string; dir?: string; scale?: number; tint?: number; className?: string }) {
+  const src = asset(`units/${sprite}/${dir}.png`);
+  const size = UNIT_SIZE[sprite]?.size ?? 32;
+  const box = 32 * scale;
+  const px = size * Math.max(1, Math.ceil((scale * 32) / size));
+  // Larger than the box: centre sideways and favour the head over the feet.
+  const off = (box - px) / 2;
+  return (
+    <span className={`unit-sprite ${className}`} style={{ width: box, height: box }}>
+      <span className="unit-sprite-in" style={{ left: off, top: off < 0 ? Math.round(off * 0.4) : off, width: px, height: px }}>
+        <img className="px" src={src} width={px} height={px} alt="" draggable={false} />
+        {tint != null && tint !== 0xffffff && <span className="unit-tint" style={{ background: hex(tint), maskImage: `url(${src})`, WebkitMaskImage: `url(${src})` }} />}
+      </span>
+    </span>
+  );
+}
+
+/** A champion's sprite with its tint. */
+export function ChampionSprite({ def, dir = 'south', scale = 3, className = '' }: { def: ChampionDef; dir?: string; scale?: number; className?: string }) {
+  return <UnitSprite sprite={def.sprite} tint={def.tint} dir={dir} scale={scale} className={className} />;
+}
+
+export function AffinityIcon({ affinity, scale = 2 }: { affinity: Affinity; scale?: number }) {
+  return <Icon name={AFFINITIES[affinity].icon} scale={scale} />;
+}
+
+/** Tooltip body explaining an affinity. */
+export function AffinityTip({ affinity }: { affinity: Affinity }) {
+  const a = AFFINITIES[affinity];
+  return (
+    <>
+      <b style={{ color: a.color }}>{a.name}</b>
+      <p>{a.desc}</p>
+    </>
+  );
+}
+
+/** Tooltip body for a buff or debuff. Without `turns` (unknown) only the description shows. */
+export function StatusTip({ id, stacks = 1, turns, owner }: { id: StatusId; stacks?: number; turns?: number; owner?: string }) {
+  const sd = STATUSES[id];
+  return (
+    <>
+      <b style={{ color: sd.color }}>
+        {sd.name}
+        {stacks > 1 ? ` x${stacks}` : ''}
+      </b>
+      <p className="dim">
+        {sd.kind === 'buff' ? 'Buff' : 'Debuff'}
+        {owner ? ` on ${owner}` : ''}
+      </p>
+      <p>{sd.desc}</p>
+      {!sd.permanent && turns != null && <p className="dim">{turns} turn{turns === 1 ? '' : 's'} left</p>}
+    </>
+  );
+}
+
+/** A row of prices or rewards. With `have`, amounts the player cannot pay turn red. */
+export function Cost({ cost, have, scale = 2, sign = '' }: { cost: Drops; have?: Record<CurrencyId, number>; scale?: number; sign?: string }) {
+  const entries = Object.entries(cost) as [CurrencyId, number][];
+  return (
+    <span className="cost">
+      {entries.map(([id, n]) => (
+        <span key={id} className={`cost-item ${have && (have[id] ?? 0) < n ? 'is-short' : ''}`} title={CURRENCIES[id].name}>
+          <Icon name={CURRENCIES[id].icon} scale={scale} />
+          {sign}
+          {fmt(n)}
+        </span>
+      ))}
+    </span>
+  );
 }
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { kind?: 'gold' | 'blue' | 'red'; small?: boolean; silent?: boolean };

@@ -196,5 +196,38 @@
     "ambient": "#fff0d8",
     "shadow": "#86603a",
     "particles": "ambient/dust-motes"
+  },
+  "vault": {
+    "name": "Vault of Echoes",
+    "layers": [
+      {
+        "file": "vault/sky.png",
+        "factor": 0
+      },
+      {
+        "file": "vault/far.png",
+        "factor": 0.1
+      },
+      {
+        "file": "vault/mid.png",
+        "factor": 0.3
+      },
+      {
+        "file": "vault/near.png",
+        "factor": 0.6
+      },
+      {
+        "file": "vault/ground.png",
+        "factor": 1
+      },
+      {
+        "file": "vault/fore.png",
+        "factor": 1.4
+      }
+    ],
+    "horizon": 170,
+    "ambient": "#ece6f4",
+    "shadow": "#171a24",
+    "particles": "ambient/rising-embers"
   }
 }

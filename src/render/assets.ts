@@ -50,6 +50,7 @@ const VFX_COLUMNS = 8;
 let vfxIndex: Record<string, VfxMeta> = {};
 let backdropIndex: Record<string, BackdropMeta> = {};
 let iconIndex: Record<string, IconRect> = {};
+let unitIndex: Record<string, { size: number }> = {};
 let iconSheet: Texture | null = null;
 
 const vfxFrames = new Map<string, Texture[]>();
@@ -76,10 +77,11 @@ async function tex(path: string): Promise<Texture> {
 
 /** Load the indexes and the small always-needed textures. */
 export async function loadCore() {
-  [vfxIndex, backdropIndex, iconIndex] = await Promise.all([
+  [vfxIndex, backdropIndex, iconIndex, unitIndex] = await Promise.all([
     json<Record<string, VfxMeta>>('vfx/vfx.json'),
     json<Record<string, BackdropMeta>>('backdrops/backdrops.json'),
     json<Record<string, IconRect>>('ui/icons.json'),
+    json<Record<string, { size: number }>>('units/units.json'),
   ]);
   iconSheet = await tex('ui/icons.png');
   await Promise.all(['shadow', 'coin', 'xp_orb'].map(async (name) => misc.set(name, await tex(`ui/sprites/${name}.png`))));
@@ -88,6 +90,9 @@ export async function loadCore() {
 export const vfxMeta = (id: string): VfxMeta | undefined => vfxIndex[id.split('@')[0]];
 export const backdropMeta = (id: string): BackdropMeta | undefined => backdropIndex[id];
 export const miscTexture = (name: string): Texture => misc.get(name) ?? Texture.WHITE;
+/** Side length of a unit's source art in pixels (32 or 64). Everything is drawn as if it were 32. */
+export const unitSize = (sprite: string): number => unitIndex[sprite]?.size ?? UNIT_BASE;
+export const UNIT_BASE = 32;
 
 export function iconTexture(name: string): Texture {
   let t = icons.get(name);

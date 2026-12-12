@@ -1,10 +1,11 @@
 import { BALANCE } from '@/data/balance';
+import type { Drops } from '@/data/currencies';
 import { TRAINING_BACKDROP, stageAt } from '@/data/stages';
 import { Battle, type BattleEvent } from '@/engine/battle';
-import { advance, killGold, trainingRewards, waveRewards } from '@/engine/progression';
+import { advance, killGold, retryPowerGain, trainingRewards, waveRewards } from '@/engine/progression';
 import { buildTraining, buildWave, heroSpec, type WavePlan } from '@/engine/waves';
 import { hud, useHud } from './hud';
-import { saveNow, teamPower, useGame } from './store';
+import { saveNow, teamPower, useGame, type GrantResult } from './store';
 import type { LevelUp, SceneApi } from './types';
 
 /**
@@ -22,6 +23,8 @@ export class BattleDirector {
   private replace = false;
   private disposed = false;
   private attempt = 0;
+  private paused = false;
+  private resume: (() => void)[] = [];
   private unsubscribe: () => void;
 
   constructor(private scene: SceneApi) {
@@ -34,6 +37,7 @@ export class BattleDirector {
 
   dispose() {
     this.disposed = true;
+    this.setPaused(false);
     this.unsubscribe();
     this.scene.onPick = null;
     this.scene.skip(true);
@@ -67,9 +71,19 @@ export class BattleDirector {
     this.scene.setMarked(next);
   }
 
+  /**
+   * Pausing never freezes the picture: whatever is being animated plays out,
+   * then the squads stand idle until the battle is resumed.
+   */
   setPaused(paused: boolean) {
     hud.setPaused(paused);
-    this.scene.setPaused(paused);
+    this.paused = paused;
+    if (!paused) for (const go of this.resume.splice(0)) go();
+  }
+
+  /** Resolves at once, or when the battle is resumed. */
+  private async hold() {
+    while (this.paused && !this.replace && !this.disposed) await new Promise<void>((r) => this.resume.push(r));
   }
 
   /** Leave training and try the wall again. */
@@ -118,8 +132,12 @@ export class BattleDirector {
     if (this.replace || this.disposed) return;
 
     hud.phase('fight');
+    if (!training && stageAt(stage).def.affinity !== 'rift') hud.tip('affinity', g.seeTip('affinity'));
+    await this.hold();
     await this.show(battle, battle.start(), stage, wave);
     while (battle.outcome === 'ongoing' && !this.replace && !this.disposed) {
+      await this.hold();
+      if (this.replace || this.disposed) break;
       await this.show(battle, battle.nextTurn(), stage, wave);
     }
     if (this.replace || this.disposed) return;
@@ -130,7 +148,7 @@ export class BattleDirector {
       if (training) await this.trainingRoundDone(stage, wave, team);
       else await this.waveCleared(stage, wave, team, plan);
     } else {
-      await this.wiped(training);
+      await this.wiped(training, battle.enemyHpLeft());
     }
     saveNow();
   }
@@ -151,6 +169,13 @@ export class BattleDirector {
     if (!this.replace) hud.sync(battle);
   }
 
+  /** Tell the player about materials picked up and commander levels gained. */
+  private announce(drops: Drops, res: GrantResult) {
+    hud.loot(drops);
+    if (res.playerLevels > 0) hud.toast('xp', `Commander level ${useGame.getState().player.level}`, 'level');
+    hud.loot(res.gifts);
+  }
+
   private levelUps(heroLevels: Record<string, number>): LevelUp[] {
     const heroes = useGame.getState().heroes;
     return Object.keys(heroLevels).map((id) => ({ uid: `h:${id}`, level: heroes[id].level }));
@@ -160,9 +185,13 @@ export class BattleDirector {
     const g = useGame.getState();
     const rewards = waveRewards(stage, wave);
     const res = g.grant(rewards, team);
+    this.announce(rewards.drops, res);
     g.bump('waves');
     const boss = plan.kind === 'boss' || plan.kind === 'midboss';
-    if (boss) g.bump('bosses');
+    if (boss) {
+      g.bump('bosses');
+      hud.tip('starstones', g.seeTip('starstones'));
+    }
 
     hud.phase('victory');
     await this.scene.victory({ heroXp: rewards.heroXp, levelUps: this.levelUps(res.heroLevels), boss });
@@ -177,6 +206,7 @@ export class BattleDirector {
     const g = useGame.getState();
     const rewards = trainingRewards(stage, wave);
     const res = g.grant(rewards, team);
+    this.announce({}, res);
     const round = g.run.trainingRound + 1;
 
     hud.phase('victory');
@@ -184,7 +214,7 @@ export class BattleDirector {
 
     const now = useGame.getState();
     const t = BALANCE.training;
-    const stronger = teamPower(now) >= now.run.powerAtDefeat * (1 + t.autoRetryPowerGain);
+    const stronger = teamPower(now) >= now.run.powerAtDefeat * (1 + now.run.retryGain);
     if (now.run.mode === 'training' && now.run.autoRetry && (stronger || round >= t.autoRetryRounds)) {
       now.patchRun({ mode: 'push', trainingRound: 0 });
       this.fresh = true;
@@ -194,14 +224,15 @@ export class BattleDirector {
     }
   }
 
-  private async wiped(training: boolean) {
+  private async wiped(training: boolean, hpLeft: number) {
     const g = useGame.getState();
     this.attempt++;
     this.fresh = true;
     this.cooldowns = {};
     if (!training) {
+      hud.tip('training', g.seeTip('training'));
       g.bump('wipes');
-      g.patchRun({ mode: 'training', trainingRound: 0, powerAtDefeat: teamPower(g) });
+      g.patchRun({ mode: 'training', trainingRound: 0, powerAtDefeat: teamPower(g), retryGain: retryPowerGain(hpLeft) });
     } else {
       g.patchRun({ trainingRound: g.run.trainingRound + 1 });
     }

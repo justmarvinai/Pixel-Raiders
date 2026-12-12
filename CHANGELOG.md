@@ -6,6 +6,134 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Sections used:
 
 ## [Unreleased]
 
+## [0.0.1-m2] — Milestone 2: Champions and Summoning
+
+The game now starts the way it is meant to: with a story, one champion and a
+squad to build. Saves from the Milestone 1 test build start over (settings are
+kept), because that build handed out every legendary.
+
+### Added
+
+- **Main menu.** An animated dusk scene: the Raider camp on a cliff, the rift
+  valley and the broken Gate of Echoes, with moving clouds, mist, firelight, a
+  waving banner and a logo that assembles itself. Continue, New Game, Settings
+  and Credits; mouse or keyboard.
+- **Prologue.** A short, skippable delve into the Vault of Echoes with four
+  veteran raiders: narration, dialogue, three scripted fights with hints, and
+  a finale against the Echo Warden that ends in the Riftbreak.
+- **Starter choice.** Pick one of four Epic champions (attacker, defender,
+  support or controller) to start with, name your Commander and receive your
+  first shards.
+- **Guided tour.** Step-by-step pointers through the wave tracker, the squad
+  bar, pause and speed, the first summons, the Heroes window and filling the
+  squad. Skippable at any step; continues where you left off after a reload.
+  One-off tips explain training, Starstones and affinities when they first
+  matter.
+- **Heroes window.** Your collection with filters (rarity, affinity, role) and
+  sorting, locked silhouettes for champions you have not summoned yet, a
+  detail view with stats, skills and lore, and a squad strip to place and
+  reorder up to five champions.
+- **Champion growth.** Ascend with Starstones (bosses of waves 50 and 100
+  only) to raise the level cap, awaken with Soulfire for blue stars, and
+  upgrade skills with tomes. Each action shows its cost, says why it is
+  refused, and has its own animation and sound.
+- **40 champions.** 15 Legendary, 11 Epic, 8 Rare, 6 Common. Twelve
+  legendaries have their own art; the other 28 use the Placeholder Champion
+  with a colour of their own until their art arrives.
+- **Summoning.** The Sanctum of Echoes with four shards (Stone, Arcane, Astral,
+  Mythic), their chances and guarantee counters on screen, ×1 and ×10 summons,
+  and a summon sequence whose light climbs through the rarity colours.
+  Champions you already own come back as Soulfire. A header strip shows the
+  running battle while you summon.
+- **Affinities.** Might beats Guile, Guile beats Arcana, Arcana beats Might;
+  Rift is neutral. Every champion, enemy and stage has one, shown by an icon.
+  They replace the element wheel; elements now only colour skills.
+- **Shards and materials from play.** Elite waves, both bosses of a stage and
+  every player level pay shards; bosses also pay tomes and Soulfire. Drops
+  appear as toasts on the battlefield.
+- **Original music.** Six tracks made for the game: main menu, prologue,
+  battle, boss waves, camp and summoning.
+- **Hover help on the battlefield.** The buff and debuff icons above every
+  fighter show what the effect does, how many stacks and how long.
+- **64×64 sprites** are supported next to 32×32 and stand the same height.
+- **Three interface style proposals** to choose from, with screenshots, in
+  `docs/design/ui-options/`.
+- **Testing tools (T):** grant Soulfire, shards and tomes, unlock every
+  champion, unlock all speeds, end the tour.
+- **Tooling.** `npm run sim` now plays a fresh account from the starter choice
+  onward; `npm run tune` fits the enemy curve to pacing targets; `npm run
+  music` renders the soundtrack. Tests for summoning, growth rules, rewards
+  and saves.
+
+### Changed
+
+- **Pause** no longer freezes the picture: the current move finishes, then
+  both sides hold their idle stance.
+- **Battle speed** ×2 and ×3 are unlocked by progress instead of being
+  available from the start. Locked buttons say which stage unlocks them.
+- **A hidden browser tab keeps fighting.** Only closing the game counts as
+  being away.
+- **Away rewards** are now a small share of active earnings for a capped time,
+  in upgradeable tiers; the upgrades arrive with Milestone 4.
+- **Auto-retry** looks at how close the lost fight was: after a near win the
+  squad retries almost at once, after a hopeless one it trains longer first.
+- **A new game** has no champions until the starter choice; the Milestone 1
+  roster of twelve legendaries is no longer handed out.
+- The top bar shows the Commander's name, Starstones and Soulfire.
+- The two music tracks that came with the repository are no longer shipped
+  (not cleared for commercial use).
+
+### Balance
+
+All numbers are in `src/data/` (`balance.ts`, `scaling.ts`, `enemies.ts`,
+`summon.ts`, `economy.ts`).
+
+- **Measured pace** (simulator, fresh accounts, ×1): a stage takes about
+  25–35 minutes, a normal wave about 13 s, the wave-50 boss about 2 minutes,
+  the stage boss 2–4 minutes; ×2 speed arrives after roughly 4–5 hours. The
+  table is in `docs/BALANCE.md`.
+- **Enemy base** HP 260 → 210, ATK 220 → 260 (DEF 60, SPD 92 unchanged), and a
+  new, much flatter stage curve (`STAGE_START_MULT`) fitted to a squad that
+  starts with one Epic. Normal waves take about 10–20 s at ×1.
+- **Wave sizes:** 1–2 enemies on waves 1–3, 2–3 up to wave 8, 3–4 up to wave
+  60, 3–5 after that.
+- **Boss fights last minutes.** Stage boss HP ×14 → ×70 and ATK ×0.95 → ×0.3;
+  warlord HP ×10 → ×55 and ATK ×1.0 → ×0.35; elite HP ×4 → ×8 and ATK ×1.25 →
+  ×0.85. Boss enrage starts after 300 turns (was 150) at +1.5% damage per turn (was +2%); the
+  hard stop for a wave is 900 turns (was 400).
+- **Champion XP** needed per level is now `40 + 12 × level²` (was
+  `40 + 30 × level^1.55`): similar early on, slower at high levels, so levels
+  stay close to the star caps instead of far ahead of them.
+- **Training** pays 40% of the wave's XP (was 20%) and 25% of its gold (was
+  20%), so a wall is broken sooner.
+- **Auto-retry** needs between +3% and +30% squad power depending on how much
+  of the enemy was left, or retries after 40 training rounds (was a fixed +3%
+  or 12 rounds).
+- **Affinity:** +25% damage and +15 crit chance with the advantage, −20%
+  damage at a disadvantage.
+- **Speed unlocks:** ×2 on reaching Stage 10, ×3 on reaching Stage 50.
+- **Away rewards:** tier 0 is 1% of active earnings for at most 1 hour. Tiers
+  go up to 48 hours and 20%.
+- **Summon chances:** Stone 62% Common / 33% Rare / 5% Epic (an Epic within
+  40); Arcane 79% Rare / 20% Epic / 1% Legendary (within 120); Astral 95% Epic
+  / 5% Legendary (within 30); Mythic 90% Epic / 10% Legendary (within 12).
+  Duplicates pay 2 / 6 / 30 / 150 Soulfire by rarity.
+- **Ascension** costs 10 / 30 / 80 / 200 / 500 Starstones for 2★ to 6★, plus
+  gold. **Awakening** costs the duplicate value of the rarity times 1 / 1.5 /
+  2 / 3 / 4 / 6 per blue star, for +5% HP, ATK and DEF each. **Skill
+  upgrades** cost one tome of the champion's tier and a rising gold fee.
+- **Drops:** the wave-50 boss pays 15 Starstones (+5 per stage), the stage
+  boss 35 (+10 per stage); shards, tomes and Soulfire as listed in
+  `economy.ts`. Every player level pays a Stone Shard.
+- **Starter:** the chosen Epic at level 1 plus 10 Stone Shards and 1 Arcane
+  Shard.
+- Pacing for this milestone is provisional; it will be refitted when gear and
+  the skill tree add growth.
+
+### Removed
+
+- The element advantage wheel (replaced by affinities).
+
 ## [0.0.1-m1] — Milestone 1: The Battlefield
 
 First playable build. Everything below is new.

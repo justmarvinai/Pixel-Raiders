@@ -11,7 +11,7 @@
 | State | Zustand | Tiny, no boilerplate, usable from non-React code |
 | Audio | Howler (files) + synthesised UI sounds | Reliable looping, fading, pooling |
 | Tests | Vitest | Engine is pure TS and fully testable |
-| Tooling scripts | Node + tsx, sharp, ffmpeg | Asset pipeline, art generators, balance sim |
+| Tooling scripts | Node + tsx, sharp, ffmpeg | Asset pipeline, art and music generators, balance simulator and curve fitter |
 
 No backend. The production build is a folder of static files.
 
@@ -34,6 +34,80 @@ src/ui        React screens and widgets. Reads the store, calls game actions.
 Dependencies only point upward in this list: `ui`/`render` may import `game`,
 `engine`, `data`; `engine` imports only `data`; `data` imports nothing.
 
+## Where things are
+
+```
+src/data/
+  balance.ts        global knobs: combat, affinities, waves, training, away, speeds
+  scaling.ts        enemy curve, reward and XP curves
+  champions/        the roster, one file per rarity (+ shared upgrade steps)
+  affinities.ts     the four affinities (names, icons, colours)
+  summon.ts         shards, rates, guarantees, duplicate values
+  economy.ts        ascension, awakening and skill costs; wave and level drops
+  starter.ts        starter champions and the starter gift
+  intro.ts          the prologue script (narration, dialogue, fights)
+  tutorial.ts       the guided tour steps and one-off tips
+  enemies.ts stages.ts statuses.ts currencies.ts features.ts fx.ts
+
+src/engine/
+  battle.ts         one fight: turn meter, skills, statuses, affinities, events
+  waves.ts          builds the squad and the enemy pack for a wave
+  stats.ts          champion stats and power from level, stars, awakening
+  progression.ts    wave, training and away rewards, XP, the retry rule
+  account.ts        what the player owns and the rules for growing it:
+                    rewards, summoning, ascension, awakening, skill upgrades
+
+src/game/
+  store.ts          the Zustand store; every action runs an account rule on a copy
+  save.ts           save format, migration, storage adapter
+  director.ts       the endless battle: paces engine turns, grants rewards
+  intro.ts          the prologue director (same engine and scene, no save)
+  hud.ts            live battle state for the UI, toasts, tips
+
+src/ui/
+  App.tsx           routes screens, hotkeys, music, presence
+  uiStore.ts        screen / window / modal state
+  title/            animated main menu (canvas scene, logo, menu)
+  intro/            prologue and starter choice
+  tutorial/         guided tour overlay
+  heroes/           Heroes window
+  summon/           Summon screen
+  panels/           modal panels (settings, testing tools, away report)
+  background.ts     keeps the battle clock running in a hidden tab
+
+tools/
+  assets.ts         raw assets/ -> public/assets/
+  art/              code-drawn art: backdrops, ui, title, summon
+  audio/            the synthesiser and the scores of the six music tracks
+  sim.ts            career simulator of a fresh account
+  tune.ts           fits the enemy curve to pacing targets
+  shots.mjs         headless screenshots
+```
+
+## The account
+
+`src/engine/account.ts` holds every rule about what the player owns as pure
+functions over a plain `Account` object (`player`, `currencies`, `heroes`,
+`pity`). The game store calls them on a copy of its state and commits the
+result; the simulator calls the same functions on its own object. Rules that can
+be refused come in pairs: `ascendCheck` returns `{ ok, reason, cost }` for the
+UI, `ascend` performs it. Randomness (summoning) takes the seeded `Rng`.
+
+## Screens, windows, modals
+
+`src/ui/uiStore.ts` has three independent pieces of state:
+
+- **screen**: `title` → `intro` → `starter` → `game`. `enterGame()` leaves the
+  title; a save that has not been started goes to the prologue, a started one
+  straight to the battle.
+- **window**: a feature screen opened from the side menu (`heroes`, `summon`)
+  while the battle keeps running. One at a time.
+- **modal**: a small panel on top of everything (settings, testing tools,
+  credits, locked feature). Esc closes the modal first, then the window.
+
+The prologue reuses `BattleCanvas` with a different driver: `startBattle` runs
+the endless `BattleDirector`, `startIntro` runs the `IntroDirector`.
+
 ## Battle flow
 
 ```
@@ -49,8 +123,18 @@ Because the engine resolves a turn instantly and independently of rendering,
 the same code runs:
 
 - on screen, paced by animations;
-- headless in the **balance simulator** (`npm run sim`);
+- headless in the **balance simulator** (`npm run sim`) and the curve fitter
+  (`npm run tune`);
 - in unit tests.
+
+Pausing is a hold, not a freeze: the director waits before the next turn, the
+scene clock keeps running, so the current move finishes and units keep idling.
+
+All scene animation runs on the scene clock (`src/render/clock.ts`), which Pixi's
+ticker advances each frame. Browsers stop frames in a hidden tab, so while the
+tab is hidden `src/ui/background.ts` advances the same clock from a worker
+timer instead and the battle carries on. Only if no worker can be started does
+hidden time fall back to away rewards.
 
 ## Content as data
 
@@ -73,12 +157,16 @@ public/assets/    Optimised, shipped assets. Generated, but committed so the
                   Vercel build needs no ffmpeg/sharp step.
 ```
 
-- Champion/enemy sprites: copied per direction.
+- Champion/enemy sprites: copied per direction; `units.json` records each
+  sprite's size and the bounds of its art.
 - Gear icons: 1254px sources downscaled to small WebP.
 - VFX: PVFX Foundry `lit/grid` sheets plus one compact `vfx.json` index
   (frame size, count, timing, pivot, loop). Loaded lazily.
-- Audio: WAV sources encoded to OGG + MP3; music re-encoded.
-- Backdrops, UI frames, icons, placeholder heroes: generated by `tools/art`.
+- Audio: WAV sources (ambience, SFX) encoded to OGG + MP3. Music is not taken
+  from `assets/`: `tools/audio` renders six original tracks from code scores
+  (`npm run music`), and the pipeline keeps those entries in `audio.json`.
+- Backdrops, UI frames and icons, the main-menu scene and the summon scene:
+  generated by `tools/art` (`npm run art -- backdrops|ui|title|summon`).
 
 ## Scaling and pixels
 
@@ -86,11 +174,39 @@ The whole game is a fixed 1920×1080 stage scaled to fit the window. The Pixi
 canvas renders at device resolution with nearest-neighbour textures, and sprite
 scales are snapped so art pixels map to whole screen pixels where possible.
 
+Unit sprites are 32×32 by default. A sprite of another size (the Placeholder
+Champion is 64×64) is handled by **density** = sprite size / 32: the battle
+scene divides its draw scale by the density, so a 64px unit stands as tall as a
+32px one with twice the detail. In the DOM, `UnitSprite` in `src/ui/kit.tsx`
+draws at a whole-number scale, centres the art and crops any overflow in favour
+of the head. Tints are applied in Pixi with a sprite tint and in the DOM with a
+masked multiply overlay.
+
 ## Saving
 
 `SaveStorage` interface with a `localStorage` implementation today. Saves are
-versioned JSON with step-wise migrations. The Electron build will add a
-file-backed implementation (Steam Cloud friendly) behind the same interface.
+versioned JSON. The Electron build will add a file-backed implementation
+(Steam Cloud friendly) behind the same interface.
+
+The current format is **version 2** (`src/game/save.ts`). `migrate` never
+throws and always returns a complete save:
+
+- anything that is not an object, or has no usable version, becomes a new game;
+- a **version 1** save (the Milestone 1 test build, which handed out every
+  legendary) starts over but keeps its settings;
+- a version 2 save is filled up with defaults for missing fields, loses
+  champions that no longer exist, gets its squad repaired, and has its battle
+  speed clamped to what it has unlocked.
+
+A new save has no champions and `flags.started = false`, which is what sends
+the player through the prologue and the starter choice.
+
+## Development hooks
+
+In a dev build `window.__pr = { game, ui, hud }` exposes the three stores, so
+the screenshot scripts can set up a situation (start a game, grant shards, open
+a window) without clicking through it. It does not exist in production builds.
+The in-game testing tools (T) are the player-facing counterpart.
 
 ## Electron readiness (post-0.0.1)
 

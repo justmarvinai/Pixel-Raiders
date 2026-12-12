@@ -1,10 +1,12 @@
 /** The side menu. `milestone` marks when a feature unlocks during development (see ROADMAP.md). */
+export const CURRENT_MILESTONE = 2;
+
 export interface FeatureDef {
   id: string;
   name: string;
   /** Icon name in the UI atlas. */
   icon: string;
-  /** 1 = available now. */
+  /** Available when <= CURRENT_MILESTONE. */
   milestone: number;
   desc: string;
 }

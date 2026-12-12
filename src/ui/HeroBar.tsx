@@ -1,3 +1,4 @@
+import { AFFINITIES } from '@/data/affinities';
 import { BALANCE } from '@/data/balance';
 import { CHAMPION_BY_ID } from '@/data/champions';
 import { heroXpToNext } from '@/data/scaling';
@@ -6,9 +7,10 @@ import type { ChampionDef, PassiveDef, SkillDef } from '@/data/types';
 import { championPower, championStats, levelCap, upgradedSkill, type ChampionProgress } from '@/engine/stats';
 import { fmt } from '@/game/format';
 import { useHud } from '@/game/hud';
+import { maxSpeed } from '@/game/save';
 import { teamPower, useGame } from '@/game/store';
 import type { HudUnit } from '@/game/types';
-import { Bar, Button, Icon, SkillIcon, Stars, UnitSprite } from './kit';
+import { AffinityIcon, Bar, Button, ChampionSprite, Icon, SkillIcon, Stars, StatusTip } from './kit';
 import { Tip } from './tooltip';
 import { live } from './uiStore';
 
@@ -21,7 +23,10 @@ function ChampionTip({ def, p }: { def: ChampionDef; p: ChampionProgress }) {
     <>
       <b className={`rar-${def.rarity}`}>{def.name}</b>
       <p className="dim">
-        {def.title} · {cap(def.rarity)} {cap(def.element)} {cap(def.role)}
+        {def.title} · {cap(def.rarity)} {cap(def.role)}
+      </p>
+      <p>
+        <AffinityIcon affinity={def.affinity} /> <span style={{ color: AFFINITIES[def.affinity].color }}>{AFFINITIES[def.affinity].name}</span> <span className="dim">· {AFFINITIES[def.affinity].desc}</span>
       </p>
       <div className="stat-grid">
         <span>
@@ -97,9 +102,9 @@ function HeroCard({ id, slot }: { id: string; slot: number }) {
       <div className="hero-top">
         <Tip tip={<ChampionTip def={def} p={p} />}>
           <div className="hero-portrait">
-            <UnitSprite sprite={def.sprite} scale={3} />
+            <ChampionSprite def={def} scale={3} />
             <span className="hero-el">
-              <Icon name={`el_${def.element}`} scale={2} />
+              <AffinityIcon affinity={def.affinity} />
             </span>
             {dead && (
               <span className="hero-skull">
@@ -152,16 +157,7 @@ function HeroCard({ id, slot }: { id: string; slot: number }) {
             return (
               <Tip
                 key={s.id}
-                tip={
-                  <>
-                    <b style={{ color: sd.color }}>
-                      {sd.name}
-                      {s.stacks > 1 ? ` x${s.stacks}` : ''}
-                    </b>
-                    <p>{sd.desc}</p>
-                    {!sd.permanent && <p className="dim">{s.turns} turn{s.turns === 1 ? '' : 's'} left</p>}
-                  </>
-                }
+                tip={<StatusTip id={s.id} stacks={s.stacks} turns={s.turns} />}
               >
                 <span className="status-chip">
                   <Icon name={sd.icon} scale={2} />
@@ -180,17 +176,21 @@ function HeroCard({ id, slot }: { id: string; slot: number }) {
 function Controls() {
   const speed = useGame((s) => s.settings.speed);
   const setSetting = useGame((s) => s.setSetting);
+  const fastest = useGame((s) => maxSpeed(s));
   const paused = useHud((s) => s.paused);
   return (
-    <div className="controls f-inset">
+    <div className="controls f-inset" data-tut="controls">
       <div className="speed-row">
-        {BALANCE.speeds.map((sp) => (
-          <Tip key={sp} tip={`Game speed x${sp} (key ${sp})`}>
-            <Button small className={speed === sp ? 'is-down is-selected' : ''} onClick={() => setSetting('speed', sp)}>
-              x{sp}
-            </Button>
-          </Tip>
-        ))}
+        {BALANCE.speeds.map(({ speed: sp, stage }) => {
+          const locked = sp > fastest;
+          return (
+            <Tip key={sp} tip={locked ? `Speed x${sp} unlocks when you reach Stage ${stage}.` : `Game speed x${sp} (key ${sp})`}>
+              <Button small disabled={locked} className={speed === sp ? 'is-down is-selected' : ''} onClick={() => setSetting('speed', sp)}>
+                {locked ? <Icon name="lock" scale={2} /> : `x${sp}`}
+              </Button>
+            </Tip>
+          );
+        })}
       </div>
       <Tip tip="Pause or resume the battle (Space)" block>
         <Button kind={paused ? 'blue' : 'gold'} className="pause-btn" onClick={() => live.director?.setPaused(!paused)}>
@@ -210,7 +210,7 @@ export function HeroBar() {
   const heroes = useGame((s) => s.heroes);
   const strongest = team.reduce((best, id) => Math.max(best, championPower(CHAMPION_BY_ID[id], heroes[id])), 0);
   return (
-    <footer className="herobar f-panel">
+    <footer className="herobar f-panel" data-tut="squad">
       <Tip
         tip={
           <>

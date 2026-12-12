@@ -14,8 +14,9 @@ import { desert } from './themes/desert.ts';
 import { cave } from './themes/cave.ts';
 import { swamp } from './themes/swamp.ts';
 import { training } from './themes/training.ts';
+import { vault } from './themes/vault.ts';
 
-export const THEMES: Theme[] = [plains, forest, desert, cave, swamp, training];
+export const THEMES: Theme[] = [plains, forest, desert, cave, swamp, training, vault];
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 const OUT = path.join(ROOT, 'public/assets/backdrops');

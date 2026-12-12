@@ -1,21 +1,15 @@
 import { Container, Graphics, Sprite } from 'pixi.js';
+import { AFFINITIES } from '@/data/affinities';
 import { STATUSES } from '@/data/statuses';
-import type { Element, StatusId } from '@/data/types';
+import type { StatusId } from '@/data/types';
 import type { UnitSpec } from '@/engine/battle';
-import { iconTexture, miscTexture, unitArt, type UnitArt } from './assets';
+import { UNIT_BASE, iconTexture, miscTexture, unitArt, unitSize, type UnitArt } from './assets';
 import { ease, lerp, type Clock } from './clock';
 import { ART, COLORS, TIME } from './config';
 import type { FxHandle, FxPlayer } from './fx';
 import { textSprite } from './pixelText';
 
-const ELEMENT_COLOR: Record<Element, number> = {
-  fire: 0xff6a3d,
-  frost: 0x6ad0ff,
-  nature: 0x6fdc5a,
-  storm: 0xffe14a,
-  light: 0xfff2b0,
-  shadow: 0xb06aff,
-};
+const hexColor = (css: string) => Number.parseInt(css.slice(1), 16);
 
 export const facingOf = (spec: UnitSpec) => (spec.side === 'hero' ? 'south-east' : 'south-west');
 
@@ -36,7 +30,6 @@ export class UnitView {
   /** Logical size of the visible art. */
   height = 0;
   width = 0;
-  /** Stacked floating texts spawned recently, to offset the next one. */
   /** Where the latest damage number / label started and when, so the next one stacks clear of it. */
   lastNumber = { off: 0, at: -1e9 };
   lastLabel = { off: 0, at: -1e9 };
@@ -57,6 +50,11 @@ export class UnitView {
   private statuses: StatusView[] = [];
   private k = 1;
   private scale = 1;
+  /** Source art pixels per base (32px) pixel: 1 for 32px sprites, 2 for 64px ones. */
+  private density: number;
+  private hovered: StatusId | null = null;
+  /** Called when the pointer enters or leaves one of the status icons. */
+  onStatusHover: ((status: StatusId | null, clientX: number, clientY: number) => void) | null = null;
   private hp: number;
   private maxHp: number;
   private shield = 0;
@@ -78,6 +76,7 @@ export class UnitView {
     this.dir = spec.side === 'hero' ? 1 : -1;
     this.hp = this.maxHp = this.trail = spec.stats.hp;
     this.art = unitArt(spec.view.sprite, facingOf(spec));
+    this.density = unitSize(spec.view.sprite) / UNIT_BASE;
     this.barWidth = spec.rank === 'boss' ? 46 : spec.rank === 'midboss' ? 40 : spec.rank === 'elite' ? 34 : 28;
 
     this.shadow = new Sprite(miscTexture('shadow'));
@@ -113,15 +112,15 @@ export class UnitView {
 
   layout(k: number) {
     this.k = k;
-    this.scale = Math.max(1, Math.round(ART.unit * this.spec.view.scale * k)) / k;
+    this.scale = Math.max(1, Math.round(((ART.unit * this.spec.view.scale) / this.density) * k)) / k;
     this.sprite.scale.set(this.scale);
     this.flash.scale.set(this.scale);
-    const artH = this.art ? this.art.bottom - this.art.top + 1 : 32;
-    const artW = this.art ? this.art.right - this.art.left + 1 : 32;
+    const artH = this.art ? this.art.bottom - this.art.top + 1 : UNIT_BASE;
+    const artW = this.art ? this.art.right - this.art.left + 1 : UNIT_BASE;
     this.height = artH * this.scale;
     this.width = artW * this.scale;
     const shadowScale = Math.max(1, Math.round(ART.unit * k)) / k;
-    this.shadow.scale.set((shadowScale * artW) / 24, shadowScale * Math.min(1.6, this.spec.view.scale));
+    this.shadow.scale.set((shadowScale * artW) / this.density / 24, shadowScale * Math.min(1.6, this.spec.view.scale));
     this.dirty = true;
     this.layoutIcons();
   }
@@ -413,6 +412,10 @@ export class UnitView {
 
   private layoutIcons() {
     this.icons.removeChildren().forEach((c) => c.destroy());
+    if (this.hovered) {
+      this.hovered = null;
+      this.onStatusHover?.(null, 0, 0);
+    }
     const s = Math.max(1, Math.round(2 * this.k)) / this.k;
     const shown = this.statuses.filter((x) => x.id !== 'shield').slice(0, 6);
     const step = 12 * s + 2;
@@ -422,6 +425,19 @@ export class UnitView {
       icon.anchor.set(0.5, 1);
       icon.scale.set(s);
       icon.position.set(startX + i * step, 0);
+      icon.eventMode = 'static';
+      icon.cursor = 'help';
+      const over = (e: { clientX: number; clientY: number }) => {
+        this.hovered = st.id;
+        this.onStatusHover?.(st.id, e.clientX, e.clientY);
+      };
+      icon.on('pointerover', over);
+      icon.on('pointermove', over);
+      icon.on('pointerout', () => {
+        if (this.hovered !== st.id) return;
+        this.hovered = null;
+        this.onStatusHover?.(null, 0, 0);
+      });
       this.icons.addChild(icon);
       if (st.stacks > 1) {
         const n = textSprite(String(st.stacks), { fill: 0xffffff }, 2, this.k, true);
@@ -438,9 +454,9 @@ export class UnitView {
     g.clear();
     g.scale.set(p);
     const x0 = -Math.round(w / 2);
-    // element pip
+    // affinity pip
     g.rect(x0 - 7, 0, 7, 7).fill(COLORS.ink);
-    g.rect(x0 - 6, 1, 5, 5).fill(ELEMENT_COLOR[this.spec.element]);
+    g.rect(x0 - 6, 1, 5, 5).fill(hexColor(AFFINITIES[this.spec.affinity].color));
     g.rect(x0 - 6, 4, 5, 2).fill({ color: 0x000000, alpha: 0.22 });
     // frame
     g.rect(x0 - 1, 0, w + 2, 7).fill(COLORS.ink);

@@ -4,7 +4,9 @@ import { BALANCE } from '@/data/balance';
 import { MUSIC } from '@/data/fx';
 import { TRAINING_AMBIENCE, stageAt } from '@/data/stages';
 import { useHud } from '@/game/hud';
+import { maxSpeed } from '@/game/save';
 import { startAutosave, useGame } from '@/game/store';
+import { startBackgroundBeat } from './background';
 import { BattleCanvas } from './BattleCanvas';
 import { BattleHud } from './BattleHud';
 import { HeroBar } from './HeroBar';
@@ -14,7 +16,13 @@ import { Stage, StageProvider } from './stage';
 import { TitleScreen } from './TitleScreen';
 import { TooltipLayer, hideTip } from './tooltip';
 import { TopBar } from './TopBar';
-import { closeModal, live, openModal, useUi } from './uiStore';
+import { closeModal, closeWindow, live, openModal, useUi } from './uiStore';
+import { HeroesWindow } from './heroes/HeroesWindow';
+import { IntroScreen } from './intro/IntroScreen';
+import { startIntro } from './intro/introStore';
+import { StarterScreen } from './intro/StarterScreen';
+import { Tutorial } from './tutorial/Tutorial';
+import { SummonScreen } from './summon/SummonScreen';
 import { AwayPanel, LockedPanel } from './panels/OtherPanels';
 import { SettingsPanel } from './panels/SettingsPanel';
 import { ToolsPanel } from './panels/ToolsPanel';
@@ -22,9 +30,11 @@ import { ToolsPanel } from './panels/ToolsPanel';
 /** Music and ambience follow what is on screen. */
 function useSoundscape() {
   const screen = useUi((s) => s.screen);
+  const summoning = useUi((s) => s.window === 'summon');
   const settings = useGame((s) => s.settings);
   const stage = useGame((s) => s.run.stage);
   const mode = useGame((s) => s.run.mode);
+  const bossWave = useGame((s) => s.run.wave === BALANCE.wave.bossAt || s.run.wave === BALANCE.wave.midbossAt);
 
   useEffect(() => {
     audio.setVolumes({ music: settings.music, sfx: settings.sfx, ambience: settings.ambience, muted: settings.muted });
@@ -32,13 +42,17 @@ function useSoundscape() {
 
   useEffect(() => {
     if (screen === 'title') {
-      audio.music(MUSIC.calm);
+      audio.music(MUSIC.title);
+      audio.ambience(null);
+    } else if (screen !== 'game') {
+      audio.music(MUSIC.intro);
       audio.ambience(null);
     } else {
-      audio.music(mode === 'training' ? MUSIC.calm : MUSIC.battle);
-      audio.ambience(mode === 'training' ? TRAINING_AMBIENCE : stageAt(stage).def.ambience);
+      const training = mode === 'training';
+      audio.music(summoning ? MUSIC.summon : training ? MUSIC.camp : bossWave ? MUSIC.boss : MUSIC.battle);
+      audio.ambience(training ? TRAINING_AMBIENCE : stageAt(stage).def.ambience);
     }
-  }, [screen, stage, mode]);
+  }, [screen, stage, mode, bossWave, summoning]);
 }
 
 function useHotkeys() {
@@ -49,7 +63,8 @@ function useHotkeys() {
       const ui = useUi.getState();
       if (e.key === 'Escape') {
         if (useGame.getState().away) useGame.getState().dismissAway();
-        else closeModal();
+        else if (ui.modal) closeModal();
+        else if (ui.window) closeWindow();
         return;
       }
       if (ui.screen !== 'game') return;
@@ -63,7 +78,8 @@ function useHotkeys() {
         case '2':
         case '3': {
           const sp = Number(e.key);
-          if ((BALANCE.speeds as readonly number[]).includes(sp)) g.setSetting('speed', sp);
+          if (sp <= maxSpeed(g)) g.setSetting('speed', sp);
+          else audio.ui('error');
           break;
         }
         case 'r':
@@ -89,25 +105,34 @@ function useHotkeys() {
   }, []);
 }
 
-/** Play time, and rewards for time spent with the tab hidden (the battle cannot run there). */
+/**
+ * Play time, and what happens while the tab is hidden: the battle keeps running
+ * on a background beat. Only if that is impossible does hidden time count as
+ * time away.
+ */
 function usePresence(active: boolean) {
   useEffect(() => {
     if (!active) return;
     let hiddenAt = 0;
+    let stopBeat: (() => void) | null = null;
     const tick = setInterval(() => {
-      if (document.visibilityState === 'visible') useGame.getState().touch(Date.now(), 1);
+      if (document.visibilityState === 'visible' || stopBeat) useGame.getState().touch(Date.now(), 1);
     }, 1000);
     const onVisibility = () => {
       if (document.visibilityState === 'hidden') {
-        hiddenAt = Date.now();
-      } else if (hiddenAt) {
-        useGame.getState().applyAway((Date.now() - hiddenAt) / 1000);
+        stopBeat = startBackgroundBeat((ms) => live.scene?.advance(ms));
+        if (!stopBeat) hiddenAt = Date.now();
+      } else {
+        stopBeat?.();
+        stopBeat = null;
+        if (hiddenAt) useGame.getState().applyAway((Date.now() - hiddenAt) / 1000);
         hiddenAt = 0;
       }
     };
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       clearInterval(tick);
+      stopBeat?.();
       document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [active]);
@@ -115,17 +140,21 @@ function usePresence(active: boolean) {
 
 function GameScreen() {
   const modal = useUi((s) => s.modal);
-  useEffect(() => hideTip, [modal]);
+  const win = useUi((s) => s.window);
+  useEffect(() => hideTip, [modal, win]);
   return (
     <>
       <BattleHud />
       <TopBar />
       <SideMenu />
       <HeroBar />
+      {win === 'heroes' && <HeroesWindow />}
+      {win === 'summon' && <SummonScreen />}
       {modal?.kind === 'settings' && <SettingsPanel />}
       {modal?.kind === 'tools' && <ToolsPanel />}
       {modal?.kind === 'locked' && <LockedPanel feature={modal.feature} />}
       <AwayPanel />
+      <Tutorial />
     </>
   );
 }
@@ -150,9 +179,13 @@ export function App() {
 
   return (
     <StageProvider>
-      {screen === 'game' && <BattleCanvas />}
+      {screen === 'game' && <BattleCanvas key="game" />}
+      {screen === 'intro' && <BattleCanvas key="intro" start={startIntro} />}
       <Stage>
-        {screen === 'title' ? <TitleScreen ready={ready} /> : <GameScreen />}
+        {screen === 'title' && <TitleScreen ready={ready} />}
+        {screen === 'intro' && <IntroScreen />}
+        {screen === 'starter' && <StarterScreen />}
+        {screen === 'game' && <GameScreen />}
         <TooltipLayer />
       </Stage>
     </StageProvider>

@@ -1,4 +1,4 @@
-import type { Element, Mods, Rarity, Role, Stats } from './types';
+import type { Affinity, Mods, Rarity, Role, Stats } from './types';
 
 /** Global balance knobs. See docs/BALANCE.md before changing. */
 export const BALANCE = {
@@ -17,19 +17,23 @@ export const BALANCE = {
     counterDamage: 0.75,
     /** Percent-max-HP damage on elites/bosses is capped at source ATK x this, per stack. */
     dotCapAtkMult: 2.2,
-    /** Hard stop for a single wave. */
-    maxTurns: 400,
-    /** Bosses gain this much damage per turn (all units' turns) after `enrageAfterTurns`. */
-    enrageAfterTurns: 150,
-    enragePerTurn: 0.02,
+    /** Hard stop for a single wave (about 9 minutes at x1). */
+    maxTurns: 900,
+    /**
+     * Bosses gain this much damage per turn (all units' turns) after `enrageAfterTurns`.
+     * A turn is about 0.6 s at x1, so the pressure starts after three minutes and
+     * ends a hopeless boss fight at around five.
+     */
+    enrageAfterTurns: 300,
+    enragePerTurn: 0.015,
   },
 
-  element: {
+  affinity: {
     advantageDmg: 1.25,
     advantageCrit: 15,
     disadvantageDmg: 0.8,
-    /** key beats value */
-    beats: { fire: 'nature', nature: 'storm', storm: 'frost', frost: 'fire', light: 'shadow', shadow: 'light' } as Record<Element, Element>,
+    /** key beats value; Rift has no entry and is neutral both ways. */
+    beats: { might: 'guile', guile: 'arcana', arcana: 'might' } as Partial<Record<Affinity, Affinity>>,
   },
 
   resist: { base: 0.03, perPoint: 1 / 400, min: 0.03, max: 0.85 },
@@ -47,20 +51,41 @@ export const BALANCE = {
 
   training: {
     /** Fraction of the last cleared wave's rewards per training round. */
-    goldRate: 0.2,
-    xpRate: 0.2,
+    goldRate: 0.25,
+    xpRate: 0.4,
     dummies: 3,
     /** Dummy HP as a multiple of a normal enemy on the farm wave. */
     dummyHp: 1.6,
-    /** Auto-retry once team power has grown by this fraction since the wipe. */
-    autoRetryPowerGain: 0.03,
+    /**
+     * Auto-retry once squad power has grown enough since the wipe. How much is
+     * enough depends on how close the fight was (see `retryPowerGain`): a wave
+     * lost with the enemy nearly dead needs `min`, a hopeless one `max`.
+     */
+    retryGain: { min: 0.03, max: 0.3 },
     /** ...or after this many training rounds regardless, so a lucky run can happen. */
-    autoRetryRounds: 12,
+    autoRetryRounds: 40,
   },
 
-  offline: { capHours: 8, minSeconds: 60, roundSeconds: 12 },
+  /**
+   * Rewards for time away (game closed; a hidden tab keeps fighting): a fraction
+   * of what the squad was earning per second while playing, for at most the cap.
+   * Both grow in tiers (upgrades arrive with the player progression systems);
+   * index 0 is the start.
+   */
+  away: {
+    minSeconds: 60,
+    capHours: [1, 4, 8, 12, 18, 24, 32, 48],
+    rate: [0.01, 0.02, 0.05, 0.075, 0.1, 0.2],
+    /** Seconds one cleared wave is assumed to take when estimating active earnings. */
+    waveSeconds: 14,
+  },
 
-  speeds: [1, 2, 3],
+  /** Battle speeds and the stage the player must have reached to use each. */
+  speeds: [
+    { speed: 1, stage: 1 },
+    { speed: 2, stage: 10 },
+    { speed: 3, stage: 50 },
+  ],
 } as const;
 
 /** Level cap for each star count (index = stars). */

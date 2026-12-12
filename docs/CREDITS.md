@@ -9,20 +9,31 @@ Update this file whenever an asset or dependency is added.
 | --- | --- | --- |
 | Stage backdrops | `public/assets/backdrops/` | Code-drawn pixel art, reproducible with `npm run art -- backdrops` |
 | UI frames, icons, cursor, logo, coin, training dummy | `public/assets/ui/` | Code-drawn pixel art, reproducible with `npm run art -- ui` |
+| Main-menu scene and logo parts | `public/assets/title/` | Code-drawn pixel art, reproducible with `npm run art -- title` |
+| Summoning chamber, shards and summon effects | `public/assets/summon/` | Code-drawn pixel art, reproducible with `npm run art -- summon` |
 | UI sounds (clicks, coins, level-up, victory, defeat) | `src/audio/audio.ts` | Synthesised at runtime with zzfx |
+| Music (title, battle, boss, camp, intro dungeon, summoning) | `public/assets/audio/music/` | Original compositions written as code scores and rendered by our own synth, reproducible with `npm run music` (`tools/audio/`) |
 | Game design, code, balance data | `src/`, `docs/` | — |
 
 ## Supplied by the project owner
 
-These came with the repository under `assets/`. **Their sources and licences
-must be confirmed before the Steam release** (see `USER_QUESTIONS.md`, J8).
+These came with the repository under `assets/`. The owner has confirmed
+(`USER_QUESTIONS.md`, J8) that the champion sprites are self-made and that the
+sprites, gear art, ambience and sound effects are cleared for commercial use.
+The supplied music is not (see below). Licence and readme files inside the
+packs are respected.
 
 | What | Raw location | Shipped as |
 | --- | --- | --- |
-| Champion sprites (12 legendaries, 8 directions) | `assets/Champions/` | `public/assets/units/` |
+| Champion sprites (12 legendaries, 8 directions, 32×32) | `assets/Champions/` | `public/assets/units/` |
+| Placeholder Champion sprite (8 directions, 64×64), used tinted for the 28 champions without art | `assets/Champions/` | `public/assets/units/placeholderchampion/` |
 | Placeholder enemy sprite | `assets/Enemies/` | `public/assets/units/` |
 | Gear set art | `assets/gear_sets/` | `public/assets/gear/` |
-| Music, ambience and sound effects | `assets/music_and_sounds/` | `public/assets/audio/` |
+| Ambience and sound effects | `assets/music_and_sounds/` | `public/assets/audio/ambience/`, `public/assets/audio/sfx/`. Confirmed by the owner as CC0 and safe for commercial use. |
+
+The two tracks in `assets/music_and_sounds/background_music/` are **not shipped**:
+they are not cleared for commercial use. The asset pipeline skips them and the
+game's music is generated instead (see above).
 
 ## Third-party art
 

@@ -37,22 +37,32 @@ only needs `public/assets/`.
 | --- | --- |
 | `ROADMAP.md` | Milestones and what is in each |
 | `CHANGELOG.md` | What changed, including balance |
-| `USER_QUESTIONS.md` | Open design questions with recommended defaults |
+| `USER_QUESTIONS.md` | Design questions, the answers given so far and what is still open |
 | `docs/GDD.md` | The game design |
 | `docs/CONTENT.md` | Champions, enemies, stages, gear sets |
 | `docs/BALANCE.md` | How the numbers work and how to change them |
 | `docs/ART_DIRECTION.md` | Look and feel rules |
 | `docs/ARCHITECTURE.md` | How the code is organised |
 | `docs/CREDITS.md` | Asset sources and licences |
+| `docs/design/ui-options/` | Three interface style proposals to choose from |
 | `AGENTS.md` | Rules for anyone (human or AI) changing the code |
 
 All balance numbers live in `src/data/`. After changing them run `npm test`
-and `npm run sim`.
+and `npm run sim`; `npm run tune` refits the enemy curve to the pacing targets.
+
+## How a game starts
+
+Main menu → a short prologue (skippable) → choose one of four Epic starter
+champions and name your Commander → a guided tour through the first waves, the
+first summons and the squad. After that the squad marches on its own; you
+summon, level, ascend and awaken to push further.
 
 ## Testing a milestone build
 
-Press **T** in the game for the testing tools: change the squad, set champion
-levels and stars, jump to any stage and wave, grant currency.
+Press **T** in the game for the testing tools: set champion levels and stars,
+jump to any stage and wave, grant gold, Starstones, Soulfire, shards and tomes,
+unlock every champion, unlock all battle speeds, end the tour.
 
-Keys: **Space** pause · **1 2 3** speed · **R** retry the wave · **M** mute ·
-**F** fullscreen · **Esc** close a window.
+Keys: **Space** pause · **1 2 3** speed (×2 and ×3 unlock with progress) ·
+**R** retry the wave · **M** mute · **F** fullscreen · **T** testing tools ·
+**Esc** close a window.

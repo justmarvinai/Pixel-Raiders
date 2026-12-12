@@ -1,10 +1,14 @@
-import { BASE_STARS } from '@/data/balance';
+import { BALANCE } from '@/data/balance';
 import { CHAMPION_BY_ID } from '@/data/champions';
-import { STARTER_CURRENCIES, STARTER_ROSTER, STARTER_TEAM } from '@/data/starter';
+import { CURRENCIES, type CurrencyId } from '@/data/currencies';
+import { DEFAULT_COMMANDER_NAME } from '@/data/starter';
+import { SHARD_ORDER } from '@/data/summon';
+import { freshHero } from '@/engine/account';
 import type { ChampionProgress } from '@/engine/stats';
 import type { SaveData } from './types';
 
-export const SAVE_VERSION = 1;
+/** Version 2: champions are collected (Milestone 2). Version 1 was the Milestone 1 test build with every legendary unlocked. */
+export const SAVE_VERSION = 2;
 const KEY = 'pixel-raiders/save';
 
 /** Where the save lives. The Electron build swaps this for a file on disk. */
@@ -44,22 +48,22 @@ export const setSaveStorage = (s: SaveStorage) => {
   storage = s;
 };
 
-export function freshHero(id: string): ChampionProgress {
-  return { level: 1, xp: 0, stars: BASE_STARS[CHAMPION_BY_ID[id].rarity], awaken: 0, skillLv: [0, 0] };
-}
-
+/** A brand-new game: no champions yet; the intro and the starter choice come first. */
 export function newSave(now: number): SaveData {
   return {
     v: SAVE_VERSION,
     createdAt: now,
     lastSeen: now,
-    player: { level: 1, xp: 0 },
-    currencies: { ...STARTER_CURRENCIES },
-    heroes: Object.fromEntries(STARTER_ROSTER.map((id) => [id, freshHero(id)])),
-    team: [...STARTER_TEAM],
-    run: { stage: 1, wave: 1, mode: 'push', trainingRound: 0, powerAtDefeat: 0, autoRetry: true, bestStage: 1, bestWave: 1 },
+    player: { level: 1, xp: 0, name: DEFAULT_COMMANDER_NAME },
+    currencies: Object.fromEntries(Object.keys(CURRENCIES).map((id) => [id, 0])) as Record<CurrencyId, number>,
+    pity: Object.fromEntries(SHARD_ORDER.map((id) => [id, 0])) as SaveData['pity'],
+    heroes: {},
+    team: [],
+    run: { stage: 1, wave: 1, mode: 'push', trainingRound: 0, powerAtDefeat: 0, retryGain: BALANCE.training.retryGain.min, autoRetry: true, bestStage: 1, bestWave: 1 },
     settings: { speed: 1, music: 0.5, sfx: 0.7, ambience: 0.5, muted: false, screenShake: true, damageNumbers: true },
-    stats: { kills: 0, waves: 0, wipes: 0, bosses: 0, playSeconds: 0 },
+    stats: { kills: 0, waves: 0, wipes: 0, bosses: 0, playSeconds: 0, summons: 0 },
+    flags: { started: false, tutorial: 'start', tips: [], allSpeeds: false },
+    upgrades: { awayCap: 0, awayRate: 0 },
   };
 }
 
@@ -68,27 +72,41 @@ const isObj = (x: unknown): x is Json => typeof x === 'object' && x !== null && 
 
 /** Fill gaps in `data` from `base`, so saves from older builds pick up new fields. */
 function withDefaults<T>(base: T, data: unknown): T {
+  if (Array.isArray(base)) return (Array.isArray(data) ? data : base) as T;
   if (!isObj(base) || !isObj(data)) return (data === undefined || typeof data !== typeof base ? base : data) as T;
   const out: Json = { ...data };
   for (const k of Object.keys(base)) out[k] = withDefaults((base as Json)[k], data[k]);
   return out as T;
 }
 
+/** The fastest battle speed a save may use. */
+export function maxSpeed(save: Pick<SaveData, 'run' | 'flags'>): number {
+  let best = 1;
+  for (const s of BALANCE.speeds) if (save.flags.allSpeeds || save.run.bestStage >= s.stage) best = Math.max(best, s.speed);
+  return best;
+}
+
 /** Bring any stored object up to the current shape. Never throws; bad data falls back to defaults. */
 export function migrate(raw: unknown, now: number): SaveData {
   const base = newSave(now);
   if (!isObj(raw)) return base;
+  // The Milestone 1 test build handed out every legendary; those saves start over but keep their settings.
+  if (typeof raw.v !== 'number' || raw.v < 2) return { ...base, settings: withDefaults(base.settings, raw.settings) };
+
   const save = withDefaults(base, raw);
   save.v = SAVE_VERSION;
 
-  // Champions removed from the game disappear from the save; starter champions are always owned.
+  // Champions removed from the game disappear from the save.
   const heroes: Record<string, ChampionProgress> = {};
   for (const [id, p] of Object.entries(save.heroes)) if (CHAMPION_BY_ID[id]) heroes[id] = withDefaults(freshHero(id), p);
-  for (const id of STARTER_ROSTER) heroes[id] ??= freshHero(id);
   save.heroes = heroes;
 
-  save.team = [...new Set((Array.isArray(save.team) ? save.team : []).filter((id) => typeof id === 'string' && heroes[id]))].slice(0, 5);
-  if (save.team.length === 0) save.team = STARTER_TEAM.filter((id) => heroes[id]);
+  save.team = [...new Set((Array.isArray(save.team) ? save.team : []).filter((id) => typeof id === 'string' && heroes[id]))].slice(0, BALANCE.team.max);
+  if (save.team.length === 0) save.team = Object.keys(heroes).slice(0, 1);
+  // A started game needs at least one champion; anything else goes back to the intro.
+  if (save.team.length === 0) save.flags.started = false;
+  save.flags.tips = save.flags.tips.filter((t) => typeof t === 'string');
+  save.settings.speed = Math.max(1, Math.min(save.settings.speed, maxSpeed(save)));
   return save;
 }
 

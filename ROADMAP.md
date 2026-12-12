@@ -11,7 +11,7 @@ Legend: ✅ done · 🧪 built, waiting for your test · 🚧 in progress · ⬜
 - Open questions with recommended defaults (`USER_QUESTIONS.md`)
 - Project scaffold, asset pipeline, tooling
 
-## M1 — The Battlefield 🧪
+## M1 — The Battlefield ✅
 
 The core that everything else hangs on.
 
@@ -29,34 +29,66 @@ The core that everything else hangs on.
 - Music, ambience, SFX
 - Save/load with export/import, basic away rewards, testing tools panel (T)
 
-Not in M1 on purpose: the side-menu screens (Heroes, Summon, Inventory, Quests,
-Challenges, Events, Skill Tree) are visible but locked until their milestone,
-and all 12 legendaries are handed out for testing. Enemies use the placeholder
-sprite, tinted per archetype. Only Stage 1 is tuned; later stages are playable
-but get their balance pass in M6.
+Tested and merged. Feedback from the test is folded into M2 (see
+`USER_QUESTIONS.md`, sections A–J).
 
-## M2 — Champions and Summoning ⬜
+## M2 — Champions and Summoning 🧪
 
-- Heroes screen: collection, filters, detail view, team builder
-- Ascension (Starstones), awakening (Soulfire), skill upgrades (Tomes)
-- All 40 champions, including generated placeholder heroes
-- Shards, rates, pity, ×1 and ×10 summons
-- The summon set-piece animation
+Ready for testing.
+
+- **A new game:** animated main menu, a short scripted prologue (the Vault of
+  Echoes), choice of one of four Epic starter champions, Commander name, and a
+  guided tour through the first waves, the first summons and the squad
+- **Heroes window:** collection with filters and sorting, detail view, squad
+  builder
+- **Growth:** ascension (Starstones, boss waves only), awakening (Soulfire
+  from duplicates), skill upgrades (Tomes)
+- **All 40 champions:** 12 legendaries with their own art, 28 on the supplied
+  Placeholder Champion with a tint each
+- **Summoning:** four shards with rates, guarantees, ×1 and ×10, duplicates
+  turn into Soulfire; the Sanctum set-piece with rarity escalation; a header
+  strip that shows the running battle
+- **Affinities** (Might, Guile, Arcana, Rift) replace the element wheel
+- **Battle changes from M1 feedback:** pause holds instead of freezing, buff
+  and debuff icons explain themselves on hover, ×2 and ×3 speed unlock with
+  progress, longer normal waves, boss fights of minutes, smarter auto-retry,
+  the battle keeps running in a hidden tab
+- **Away rewards:** small, capped, in upgradeable tiers (first tier active)
+- **Original music:** six tracks generated from code; the supplied tracks are
+  no longer shipped
+- **64×64 sprites** supported next to 32×32
+- **Three UI style proposals** in `docs/design/ui-options/` to choose from
+- Tools: career simulator of a fresh account, curve fitter, save version 2
+
+Not in M2 on purpose: gear, quests, events and the skill tree are still locked
+in the side menu. The away-reward upgrades and the Merchant come with M4.
+Pacing is provisional until gear and the skill tree exist; enemies still use
+the placeholder sprite.
 
 ## M3 — Gear and Inventory ⬜
 
+- Apply the chosen UI style to all screens (battle, Heroes, Summon, prologue,
+  main menu, panels)
 - Gear drops, six slots, fourteen sets with bonuses
-- Upgrade (+20), enhance (stars), awaken (blue stars)
+- Upgrade (+20), enhance (stars), awaken (blue stars). Upgrades may fail at
+  higher levels, but a failure never destroys or downgrades the item and each
+  failure raises the chance of the next attempt
+- Gear icons from the supplied art, lightly pixelated to match the game
 - Equip flow, comparison, auto-equip, sell and salvage
 - Inventory with materials and filters
+- New enemy and boss art wired in as it arrives (roughly 10–20 enemies and
+  10–20 bosses expected for 0.0.1), replacing the tinted placeholder
+- Curve refit with gear in the simulator
 
 ## M4 — Player, Quests, Challenges, Events ⬜
 
 - Player level rewards and feature unlock pacing
 - Daily and weekly quests, challenge chapters
 - Scheduled local events with reward tracks
-- Away/offline rewards
-- Merchant (if confirmed)
+- Away-reward upgrades: time cap 1 h → 4 → 8 → 12 → 18 → 24 → 32 → 48 h and
+  share of active earnings 1% → 2% → 5% → 7.5% → 10% → 20%
+- Merchant with an hourly and a daily rotating shop (daily turnover at 0:00
+  German time), paid with earned currencies only
 
 ## M5 — Skill Tree ⬜
 
@@ -67,13 +99,15 @@ but get their balance pass in M6.
 ## M6 — World and Balance ⬜
 
 - All ten stage themes, cycles beyond stage 10
-- Full enemy and boss roster (using supplied enemy art as it arrives)
+- Full enemy and boss roster (using supplied enemy and champion art as it
+  arrives; the 28 placeholder champions get their real sprites)
 - Per-stage music/ambience
 - Balance pass with the simulator against the playtime targets
 
 ## M7 — Polish and 0.0.1 ⬜
 
-- Onboarding, tooltips, settings (audio, shake, speed, language-ready text)
+- Onboarding pass over the later features (the prologue and the first tour
+  exist since M2), tooltips, settings (audio, shake, speed, language-ready text)
 - Performance and memory pass, low-spec check
 - Save export/import, save migration tests
 - Full QA pass, final balance, release notes

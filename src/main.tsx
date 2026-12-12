@@ -4,7 +4,18 @@ import '@fontsource/jersey-10/latin-400.css';
 import '@fontsource/jacquard-24/latin-400.css';
 import './ui/styles/base.css';
 import './ui/styles/game.css';
+import './ui/styles/title.css';
+import './ui/styles/heroes.css';
+import './ui/styles/summon.css';
+import './ui/styles/intro.css';
+import './ui/styles/tutorial.css';
+import { useHud } from './game/hud';
+import { useGame } from './game/store';
 import { App } from './ui/App';
+import { useUi } from './ui/uiStore';
+
+// Development only: lets the screenshot tools drive the game from the console.
+if (import.meta.env.DEV) Object.assign(window, { __pr: { game: useGame, ui: useUi, hud: useHud } });
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

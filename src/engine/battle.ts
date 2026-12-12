@@ -9,7 +9,7 @@
  */
 import { BALANCE, ZERO_MODS } from '@/data/balance';
 import { STATUSES } from '@/data/statuses';
-import type { Effect, Element, EnemyRank, Mods, PassiveDef, PassiveTrigger, SkillDef, Stats, StatusId, TargetRule } from '@/data/types';
+import type { Affinity, Effect, EnemyRank, Mods, PassiveDef, PassiveTrigger, SkillDef, Stats, StatusId, TargetRule } from '@/data/types';
 import { Rng } from './rng';
 
 export type Side = 'hero' | 'enemy';
@@ -23,7 +23,7 @@ export interface UnitSpec {
   side: Side;
   /** Formation slot, 0-based. */
   slot: number;
-  element: Element;
+  affinity: Affinity;
   rank: EnemyRank | 'hero';
   stats: Stats;
   /** [basic, ...actives] with upgrades already applied. */
@@ -151,6 +151,18 @@ export class Battle {
         u.hp = u.maxHp;
       }
     }
+  }
+
+  /** Share of the enemy pack's total HP that is still standing (0 = all dead). */
+  enemyHpLeft(): number {
+    let hp = 0;
+    let max = 0;
+    for (const u of this.units) {
+      if (u.side !== 'enemy') continue;
+      hp += u.alive ? u.hp : 0;
+      max += u.maxHp;
+    }
+    return max > 0 ? hp / max : 0;
   }
 
   unit(uid: string): Unit {
@@ -524,9 +536,10 @@ export class Battle {
 
   // ----------------------------------------------------------------- damage
 
-  private elementAdv(a: Element, b: Element): -1 | 0 | 1 {
-    if (BALANCE.element.beats[a] === b) return 1;
-    if (BALANCE.element.beats[b] === a) return -1;
+  private affinityAdv(a: Affinity, b: Affinity): -1 | 0 | 1 {
+    const beats = BALANCE.affinity.beats;
+    if (beats[a] === b) return 1;
+    if (beats[b] === a) return -1;
     return 0;
   }
 
@@ -536,13 +549,13 @@ export class Battle {
     const statValue = stat === 'hp' ? actor.maxHp : this.stat(actor, stat);
     const S = Math.max(1, statValue * C.statAsAtk[stat]);
     const def = this.stat(target, 'def') * (1 - (e.ignoreDef ?? 0));
-    const adv = this.elementAdv(actor.element, target.element);
-    const critChance = Math.min(C.critRateCap, this.stat(actor, 'critRate') + (adv > 0 ? BALANCE.element.advantageCrit : 0));
+    const adv = this.affinityAdv(actor.affinity, target.affinity);
+    const critChance = Math.min(C.critRateCap, this.stat(actor, 'critRate') + (adv > 0 ? BALANCE.affinity.advantageCrit : 0));
     const crit = this.rng.chance(critChance / 100);
 
     let dmg = S * e.mult * (S / (S + def * C.defWeight));
     if (crit) dmg *= 1 + this.stat(actor, 'critDmg') / 100;
-    dmg *= adv > 0 ? BALANCE.element.advantageDmg : adv < 0 ? BALANCE.element.disadvantageDmg : 1;
+    dmg *= adv > 0 ? BALANCE.affinity.advantageDmg : adv < 0 ? BALANCE.affinity.disadvantageDmg : 1;
     dmg *= Math.max(0.1, 1 + this.mods(actor).dmgDealtPct) * Math.max(0.1, 1 + this.mods(target).dmgTakenPct);
     if (e.execute && target.hp / target.maxHp < e.execute.below) dmg *= e.execute.mult;
     if (actor.rank === 'boss' || actor.rank === 'midboss') dmg *= 1 + Math.max(0, this.turnCount - C.enrageAfterTurns) * C.enragePerTurn;

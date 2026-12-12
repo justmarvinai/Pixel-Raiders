@@ -420,3 +420,45 @@ textarea {
   display: inline-block;
   animation: pop 0.18s steps(3) both;
 }
+
+/* ---------------------------------------------------------------- unit sprites */
+.unit-sprite {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  overflow: hidden;
+  vertical-align: top;
+}
+.unit-sprite-in {
+  position: absolute;
+  isolation: isolate;
+}
+.unit-sprite img {
+  display: block;
+}
+.unit-tint {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: multiply;
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------- costs and loot */
+.cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+.cost-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.cost-item.is-short {
+  color: #ff6a5a;
+}

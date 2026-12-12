@@ -104,7 +104,7 @@ const list: EnemyDef[] = [
     sprite: SPRITE,
     scale: 1.4,
     tint: 0xffe08a,
-    stat: { hp: 4, atk: 1.25, def: 1.2, spd: 1, res: 30 },
+    stat: { hp: 8, atk: 0.85, def: 1.2, spd: 1, res: 30 },
     basic: strike('elite_basic', 'Cleave', 1.1, 'melee/sword-combo'),
     skills: [
       {
@@ -129,7 +129,7 @@ const list: EnemyDef[] = [
     sprite: SPRITE,
     scale: 1.75,
     tint: 0xff9a9a,
-    stat: { hp: 10, atk: 1.0, def: 1.1, spd: 1, res: 60, acc: 30 },
+    stat: { hp: 55, atk: 0.35, def: 1.1, spd: 1, res: 60, acc: 30 },
     basic: strike('midboss_basic', 'Brutal Swing', 1.15, 'melee/axe-smear'),
     skills: [
       {
@@ -155,7 +155,7 @@ const list: EnemyDef[] = [
     sprite: SPRITE,
     scale: 2.15,
     tint: 0xff7a7a,
-    stat: { hp: 14, atk: 0.95, def: 1.1, spd: 1, res: 80, acc: 50 },
+    stat: { hp: 70, atk: 0.3, def: 1.1, spd: 1, res: 80, acc: 50 },
     basic: strike('boss_basic', 'Ruinous Blow', 1.2, 'melee/axe-smear'),
     skills: [
       {

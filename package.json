@@ -1,6 +1,6 @@
 {
   "name": "pixel-raiders",
-  "version": "0.0.1-m1",
+  "version": "0.0.1-m2",
   "private": true,
   "type": "module",
   "description": "Pixel Raiders - endless-wave auto-battler and hero collection RPG",
@@ -12,8 +12,10 @@
     "lint": "eslint src tools",
     "test": "vitest run",
     "sim": "tsx tools/sim.ts",
+    "tune": "tsx tools/tune.ts",
     "assets": "tsx tools/assets.ts",
     "art": "tsx tools/art/index.ts",
+    "music": "tsx tools/audio/music.ts",
     "shots": "node tools/shots.mjs"
   },
   "dependencies": {

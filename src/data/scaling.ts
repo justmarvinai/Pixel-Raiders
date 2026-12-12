@@ -9,14 +9,21 @@ import { BALANCE } from './balance';
 /**
  * A normal enemy at multiplier 1, before archetype multipliers.
  *
- * Enemies are glass cannons on purpose: low HP so waves resolve in a few rounds,
- * high ATK so a squad that cannot kill fast enough is wiped quickly. That gives
- * short waves and a sharp, readable wall.
+ * Normal enemies are glass cannons on purpose: low HP so a wave resolves in a
+ * few rounds (10-20 s at x1), high ATK so a squad that cannot kill fast enough
+ * is wiped quickly. Bosses are the opposite (see enemies.ts): huge HP, modest
+ * hits, a fight of minutes.
  */
-export const ENEMY_BASE: Stats = { hp: 260, atk: 220, def: 60, spd: 92, critRate: 5, critDmg: 50, acc: 0, res: 0 };
+export const ENEMY_BASE: Stats = { hp: 210, atk: 260, def: 60, spd: 92, critRate: 5, critDmg: 50, acc: 0, res: 0 };
 
-/** Enemy HP/ATK/DEF multiplier at the first wave of each stage (index 0 = stage 1). */
-export const STAGE_START_MULT = [0.7, 6.8, 10, 12.6, 15, 17.4, 19.8, 22.2, 24.6, 27];
+/**
+ * Enemy HP/ATK/DEF multiplier at the first wave of each stage (index 0 = stage 1).
+ * The last wave of a stage (its boss) sits just under the next entry.
+ * Tuned against what a squad can be at that point: star caps and Starstones
+ * gate champion levels, so the table flattens after stage 3 until gear and the
+ * skill tree add more growth.
+ */
+export const STAGE_START_MULT = [0.55, 2.85, 4.3, 6.0, 7.8, 8.7, 9.5, 10.3, 11.1, 11.9, 12.7];
 /** Growth per stage once the table runs out. */
 export const STAGE_MULT_BEYOND = 1.08;
 /** ACC and RES enemies gain per stage. */
@@ -39,8 +46,9 @@ export const globalWave = (stage: number, wave: number) => (stage - 1) * BALANCE
 
 /** How many enemies a normal wave fields. */
 export function waveSize(wave: number): { min: number; max: number } {
+  if (wave <= 3) return { min: 1, max: 2 };
   if (wave <= 8) return { min: 2, max: 3 };
-  if (wave <= 30) return { min: 3, max: 4 };
+  if (wave <= 60) return { min: 3, max: 4 };
   return { min: 3, max: 5 };
 }
 
@@ -58,11 +66,7 @@ export const playerXpPerWave = (gw: number) => Math.round(12 + gw * 0.6);
 export const waveRewardMult = (wave: number) =>
   wave === BALANCE.wave.bossAt ? 6 : wave === BALANCE.wave.midbossAt ? 3 : wave % BALANCE.wave.eliteEvery === 0 ? 1.5 : 1;
 
-/** Starstones from boss waves (spent on ascension from M2). */
-export const starstonesFor = (stage: number, wave: number) =>
-  wave === BALANCE.wave.bossAt ? 10 + stage * 5 : wave === BALANCE.wave.midbossAt ? 4 + stage * 2 : 0;
-
 /** XP needed to go from `level` to `level + 1`. */
-export const heroXpToNext = (level: number) => Math.round(40 + 30 * level ** 1.55);
+export const heroXpToNext = (level: number) => Math.round(40 + 12 * level ** 2);
 export const playerXpToNext = (level: number) => Math.round(80 + 45 * level ** 1.3);
 export const PLAYER_LEVEL_CAP = 1000;

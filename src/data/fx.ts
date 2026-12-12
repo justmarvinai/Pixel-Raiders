@@ -23,6 +23,10 @@ export const FX = {
   coin: 'ui/coin-pickup',
   resist: 'impacts/parry',
   spawn: 'smoke/dust-puff',
+  enrage: 'telegraphs/enrage-flare',
+  rift: 'shadow/void-rift',
+  riftCollapse: 'shadow/void-implosion',
+  blinkOut: 'arcane/blink-out',
 } as const;
 
 /** Sound families (random numbered variant is picked at play time) for generic moments. */
@@ -41,8 +45,12 @@ export const SFX = {
   chest: 'chest_open',
 } as const;
 
-/** Music tracks. */
+/** Music tracks: original scores rendered by `npm run music` (tools/audio). */
 export const MUSIC = {
-  battle: 'combat_campaign_depths_arena',
-  calm: 'background_music_outside_combat',
+  title: 'music_title',
+  battle: 'music_battle',
+  boss: 'music_boss',
+  camp: 'music_camp',
+  intro: 'music_intro',
+  summon: 'music_summon',
 } as const;

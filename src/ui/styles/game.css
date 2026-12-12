@@ -1,106 +1,4 @@
-/* Screens: title, top bar, side menu, battlefield HUD, hero bar, panels. */
-
-/* -------------------------------------------------------------- title */
-.title {
-  position: absolute;
-  inset: 0;
-  pointer-events: auto;
-  overflow: hidden;
-  background: #0b0d1a;
-}
-
-.title-sky,
-.title-layer {
-  position: absolute;
-  left: 0;
-  width: 1920px;
-}
-
-.title-sky {
-  top: 0;
-  height: 1080px;
-}
-
-.title-layer {
-  top: -200px;
-  height: 1280px;
-  background-size: 3840px 1280px;
-  background-repeat: repeat-x;
-  image-rendering: pixelated;
-}
-
-@keyframes drift {
-  from {
-    background-position-x: 0;
-  }
-  to {
-    background-position-x: -3840px;
-  }
-}
-
-.title-layer-1 {
-  animation: drift 900s linear infinite;
-}
-.title-layer-2 {
-  animation: drift 360s linear infinite;
-}
-.title-layer-3 {
-  animation: drift 170s linear infinite;
-}
-.title-layer-4 {
-  animation: drift 100s linear infinite;
-}
-.title-layer-5 {
-  animation: drift 70s linear infinite;
-}
-
-.title-shade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(rgba(5, 6, 15, 0.1), rgba(5, 6, 15, 0) 40%, rgba(5, 6, 15, 0.55));
-}
-
-.title-logo {
-  position: absolute;
-  left: 520px;
-  top: 120px;
-  filter: drop-shadow(0 12px 0 rgba(5, 6, 15, 0.45));
-}
-
-.title-menu {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 560px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
-}
-
-.title-start {
-  width: 420px;
-  height: 96px;
-  font-size: 60px;
-  line-height: 60px;
-}
-
-.title-save {
-  padding: 6px 18px;
-  background: rgba(11, 13, 26, 0.78);
-  border: 3px solid var(--ink);
-  color: var(--gold4);
-}
-
-.title-foot {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 24px;
-  text-align: center;
-  color: var(--parch);
-  text-shadow: 3px 3px 0 var(--ink);
-}
+/* Screens: top bar, side menu, battlefield HUD, hero bar, panels. */
 
 /* ---------------------------------------------------------- battlefield */
 .battle-canvas {
@@ -949,4 +847,36 @@
   gap: 15px;
   font-size: 40px;
   color: var(--gold4);
+}
+
+/* ------------------------------------------------------------------- toasts */
+.toasts {
+  position: absolute;
+  right: 18px;
+  top: 196px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 5;
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 10px;
+  font-size: 26px;
+  color: #ffe9a8;
+  white-space: nowrap;
+  animation: toast-life 4.2s ease-out forwards;
+}
+.toast.is-level {
+  color: #9fe0ff;
+}
+@keyframes toast-life {
+  0% { opacity: 0; transform: translateX(40px); }
+  6% { opacity: 1; transform: translateX(0); }
+  85% { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(0) translateY(-10px); }
 }

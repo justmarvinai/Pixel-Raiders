@@ -9,6 +9,8 @@ export {};
 const generators: Record<string, () => Promise<{ default: () => Promise<void> | void }>> = {
   backdrops: () => import('./backdrops/index.ts'),
   ui: () => import('./ui/index.ts'),
+  title: () => import('./title/index.ts'),
+  summon: () => import('./summon/index.ts'),
 };
 
 const wanted = process.argv.slice(2).filter((a) => a in generators);

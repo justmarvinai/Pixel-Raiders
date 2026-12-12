@@ -2,7 +2,7 @@ import { Application, Container, Graphics, Rectangle, Sprite } from 'pixi.js';
 import { audio } from '@/audio/audio';
 import { FX, SFX } from '@/data/fx';
 import { STATUSES } from '@/data/statuses';
-import type { SkillDef, SkillFx } from '@/data/types';
+import type { SkillDef, SkillFx, StatusId } from '@/data/types';
 import type { BattleEvent, UnitSpec } from '@/engine/battle';
 import { fmt } from '@/game/format';
 import type { LevelUp, SceneApi, WaveIntro } from '@/game/types';
@@ -46,6 +46,7 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a);
  */
 export class BattleScene implements SceneApi {
   onPick: ((uid: string) => void) | null = null;
+  onStatusHover: ((info: { uid: string; status: StatusId; clientX: number; clientY: number } | null) => void) | null = null;
   readonly clock = new Clock();
   shakeEnabled = true;
   numbersEnabled = true;
@@ -106,10 +107,15 @@ export class BattleScene implements SceneApi {
     this.root.addChild(this.world, this.overlay);
     this.app.stage.addChild(this.root);
     // Only enemy units take pointer input; everything painted over them must not swallow the click.
-    for (const layer of [this.backdrop.back, this.dim, this.ground, this.fxLayer, this.backdrop.fore, this.ambient, this.hudLayer, this.floatLayer, this.overlay]) layer.eventMode = 'none';
+    for (const layer of [this.backdrop.back, this.dim, this.ground, this.fxLayer, this.backdrop.fore, this.ambient, this.floatLayer, this.overlay]) layer.eventMode = 'none';
 
     this.app.ticker.add((t) => this.clock.update(t.deltaMS));
     this.clock.onTick((dt) => this.tick(dt));
+  }
+
+  /** Advance scene time without a frame (the tab is hidden and frames have stopped). */
+  advance(ms: number) {
+    this.clock.update(ms);
   }
 
   /** Match the canvas to its on-screen size in device pixels. */
@@ -135,10 +141,6 @@ export class BattleScene implements SceneApi {
 
   setSpeed(speed: number) {
     this.clock.speed = speed;
-  }
-
-  setPaused(paused: boolean) {
-    this.clock.paused = paused;
   }
 
   skip(on: boolean) {
@@ -307,6 +309,61 @@ export class BattleScene implements SceneApi {
     this.dim.alpha = 0;
   }
 
+  async cataclysm(bossUid: string, title: string, sub: string): Promise<void> {
+    const boss = this.views.get(bossUid);
+    const heroes = [...this.views.values()].filter((v) => v.spec.side === 'hero' && v.alive);
+    const cx = VIEW.w / 2;
+    const cy = 500;
+    for (const v of this.views.values()) {
+      v.setBreathing(false);
+      v.setOverheadVisible(false);
+    }
+    void this.clock.tween(500, (t) => {
+      this.dim.alpha = 0.6 * t;
+    });
+    if (boss) {
+      this.fx.spawn(FX.enrage, this.fxLayer, boss.x, boss.y - boss.height * 0.5, { scale: 2 });
+      this.fx.spawn(FX.bossRoar, this.fxLayer, boss.x, boss.y - boss.height * 0.5, { scale: 2, flipX: true });
+      boss.flashColor(0xb080ff, 1, 700);
+    }
+    this.sfx(SFX.bossIntro);
+    this.shake(0.6);
+    void this.banner(title, { fill: 0xc9a0ff }, 1700, VIEW.h * 0.26, 4, sub, -1);
+    await this.clock.wait(1100);
+
+    // The rift opens between the two sides and drags the squad in.
+    const rift = this.fx.spawn(FX.rift, this.fxLayer, cx, cy, { scale: 3, loop: true });
+    this.flash(0.7, 500);
+    this.shake(1);
+    this.sfx(SFX.crit);
+    await this.clock.wait(450);
+    const starts = heroes.map((v) => ({ x: v.x, y: v.y }));
+    for (const v of heroes) this.fx.spawn(FX.blinkOut, this.fxLayer, v.x, v.y - v.height * 0.5, {});
+    await this.clock.tween(
+      900,
+      (t) => {
+        heroes.forEach((v, i) => {
+          const a = t * (4 + i);
+          const r = (1 - t) * 60;
+          v.place(lerp(starts[i].x, cx, t) + Math.cos(a) * r, lerp(starts[i].y, cy + 40, t) + Math.sin(a) * r * 0.5 - Math.sin(t * Math.PI) * 120);
+          v.root.scale.set(1 - 0.85 * t);
+          v.root.alpha = 1 - t * t;
+        });
+        if (Math.random() < 0.3) this.shake(0.3);
+      },
+      ease.inQuad,
+    );
+    for (const v of heroes) v.root.visible = false;
+    rift?.stop();
+    this.fx.spawn(FX.riftCollapse, this.fxLayer, cx, cy, { scale: 4 });
+    this.flash(1, 1200);
+    this.shake(1);
+    this.sfx(SFX.death);
+    await this.clock.wait(500);
+    await this.fade(1, 1100);
+    this.dim.alpha = 0;
+  }
+
   // --------------------------------------------------------------- setup
 
   private addView(spec: UnitSpec): UnitView {
@@ -314,6 +371,7 @@ export class BattleScene implements SceneApi {
     v.layout(this.k);
     this.units.addChild(v.root);
     this.hudLayer.addChild(v.overhead);
+    v.onStatusHover = (status, clientX, clientY) => this.onStatusHover?.(status ? { uid: spec.uid, status, clientX, clientY } : null);
     this.views.set(spec.uid, v);
     return v;
   }

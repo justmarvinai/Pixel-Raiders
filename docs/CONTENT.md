@@ -1,64 +1,92 @@
 # Pixel Raiders — Content Plan (0.0.1)
 
 Names, kits and numbers are starting designs. The source of truth once
-implemented is `src/data/`. Champions marked **art** have sprites in
-`assets/Champions`; the rest use a code-generated placeholder hero.
+implemented is `src/data/`. Champions marked **art** have their own sprites in
+`assets/Champions`; the rest share the supplied Placeholder Champion sprite
+with a per-champion tint until their art arrives.
 
 ## 1. Champion roster (40)
 
+The source of truth is `src/data/champions/` (`legendary.ts`, `epic.ts`,
+`rare.ts`, `common.ts`). Every champion has an **affinity** (combat advantage:
+Might ► Guile ► Arcana ► Might, Rift is neutral) and an **element** (cosmetic:
+the colour of its skill tiles and effects). The two are independent.
+
+Champions marked **art** have their own sprite. The other 28 share the
+**Placeholder Champion** sprite (`placeholderchampion`, 64×64) and are told
+apart by a per-champion `tint` until their art is supplied; swapping art in is
+a one-line `sprite` change per record.
+
+Affinity spread — Legendary 4 Might / 4 Guile / 4 Arcana / 3 Rift · Epic 3/3/3/2 ·
+Rare 2/2/2/2 · Common 2/2/2/0.
+
 ### Legendary (15) — Basic + Skill + Passive, base 4★
 
-| # | Champion | Element | Role | Identity |
-|---|---|---|---|---|
-| 1 | **Vael'Zhor**, the Hollow Executioner *(art)* | Shadow | Attacker | Finisher. Ignores DEF, extra turn on kill, hits harder on wounded targets |
-| 2 | **Solmara**, Sunfire Priestess *(art)* | Fire | Support | AoE Burn that heals the squad for a share of damage dealt |
-| 3 | **Mordrakk**, the Molten Colossus *(art)* | Fire | Defender | DEF-scaling bruiser. Provokes, burns whoever hits him |
-| 4 | **Nyxara**, Frostveil Assassin *(art)* | Frost | Attacker | Fast multi-hit crits, Slow and Freeze, Haste on kill |
-| 5 | **Thal'Kor**, Tidewarden *(art)* | Frost | Defender | Team shields and Defense Up, Weaken on basic, guards wounded allies |
-| 6 | **Aetheryn**, Celestial Arbiter *(art)* | Light | Support | Team heal, cleanse, Attack Up; revives the first fallen ally each wave |
-| 7 | **Vesperion**, the Plague Alchemist *(art)* | Nature | Controller | Poison stacker; poisons spread when a victim dies; Curse |
-| 8 | **Khar'Zul**, Crystal Tyrant *(art)* | Shadow | Attacker | AoE nuker with Armor Break; grows ATK every turn |
-| 9 | **Sylvaris**, Elder Grovekeeper *(art)* | Nature | Support | Regen and shields, Slow on basic, passive top-up heals |
-| 10 | **Raijaku**, Storm Oni *(art)* | Storm | Attacker | Chain lightning, Stun chances, gains turn meter from ally crits |
-| 11 | **Ossyrian**, Jackal of the Dunes *(art)* | Shadow | Controller | Mark and Curse on all enemies; kills feed the squad turn meter and HP |
-| 12 | **Zero-IX**, Siege Automaton *(art)* | Storm | Attacker | Missile barrages on random targets, self shield, immune to Poison/Bleed |
-| 13 | **Orvane**, the Dawn Bastion | Light | Defender | Provoke plus Reflect; team Fortify once per wave |
-| 14 | **Ysolde**, Choir of Stars | Light | Controller | Turn-meter manipulation, Silence, Crit Up for allies |
-| 15 | **Pyrrhax**, Ashen Wyrmcaller | Fire | Attacker | Detonates Burns for burst damage; Burn on crit |
+| # | Champion | Affinity | Element | Role | Identity |
+|---|---|---|---|---|---|
+| 1 | **Vael'Zhor**, the Hollow Executioner *(art)* | Rift | Shadow | Attacker | Finisher. Ignores DEF, extra turn on kill, hits harder on wounded targets |
+| 2 | **Solmara**, Sunfire Priestess *(art)* | Arcana | Fire | Support | AoE Burn that heals the squad for a share of damage dealt |
+| 3 | **Mordrakk**, the Molten Colossus *(art)* | Might | Fire | Defender | DEF-scaling bruiser. Provokes, burns whoever hits him |
+| 4 | **Nyxara**, Frostveil Assassin *(art)* | Guile | Frost | Attacker | Fast multi-hit crits, Slow and Freeze, Haste on kill |
+| 5 | **Thal'Kor**, Tidewarden *(art)* | Might | Frost | Defender | Team shields and Defense Up, Weaken on basic, allies take less damage |
+| 6 | **Aetheryn**, Celestial Arbiter *(art)* | Arcana | Light | Support | Team heal, cleanse, Attack Up; revives the first fallen ally each wave |
+| 7 | **Vesperion**, the Plague Alchemist *(art)* | Guile | Nature | Controller | Poison stacker; poisons spread when a victim dies; Curse |
+| 8 | **Khar'Zul**, Crystal Tyrant *(art)* | Rift | Shadow | Attacker | AoE nuker with Armor Break; grows ATK every turn |
+| 9 | **Sylvaris**, Elder Grovekeeper *(art)* | Arcana | Nature | Support | Regen and shields, Slow on basic, passive top-up heals |
+| 10 | **Raijaku**, Storm Oni *(art)* | Might | Storm | Attacker | Chain lightning, Stun chances, gains turn meter from ally crits |
+| 11 | **Ossyrian**, Jackal of the Dunes *(art)* | Guile | Shadow | Controller | Mark and Curse on all enemies; kills feed the squad turn meter and HP |
+| 12 | **Zero-IX**, Siege Automaton *(art)* | Rift | Storm | Attacker | Missile barrages on random targets, self shield, immune to Poison/Bleed |
+| 13 | **Orvane**, the Dawn Bastion | Might | Light | Defender | DEF-scaling AoE that Provokes everyone, Reflect and Defense Up on himself; team Fortify the first time he drops below half HP each wave |
+| 14 | **Ysolde**, Choir of Stars | Arcana | Light | Controller | Pushes enemy turn meters back, AoE Silence; squad starts each wave with Crit Up and crits grant turn meter |
+| 15 | **Pyrrhax**, Ashen Wyrmcaller | Guile | Fire | Attacker | Crits Burn; AoE that hits wounded targets 50% harder; Attack Up and turn meter whenever a Burning enemy dies |
 
 ### Epic (11) — Basic + Skill, base 3★
 
-| Champion | Element | Role | Skill theme |
-|---|---|---|---|
-| Brakka Emberfist | Fire | Attacker | Burn |
-| Cindra, Ash Dancer | Fire | Controller | Weaken + Burn |
-| Halvard Frostbrand | Frost | Defender | Freeze, Provoke |
-| Mirelle Tidecaller | Frost | Support | Heal + cleanse |
-| Thornwick | Nature | Controller | Poison |
-| Elowen Briarheart | Nature | Support | Regen |
-| Voltrik | Storm | Attacker | Shock |
-| Zephyra Galeblade | Storm | Attacker | Haste, extra hit |
-| Sister Auriel | Light | Support | Shield |
-| Malrek, Dusk Reaver | Shadow | Attacker | Bleed |
-| Morwen, Grave Whisper | Shadow | Controller | Curse + Armor Break |
+The first four are the **starter choices** (one per affinity and role); each can
+fight alone and has a signature cut-in.
+
+| Champion | Affinity | Element | Role | Basic | Skill |
+|---|---|---|---|---|---|
+| **Brakka**, Emberfist *(starter)* | Might | Fire | Attacker | Hit, 35% Burn | *Forgefire Slam* (4): AoE damage, 65% Burn |
+| **Halvard**, Frostbrand *(starter)* | Arcana | Frost | Defender | DEF-scaling hit, 30% Slow | *Hold the Pass* (4): DEF-scaling blow, 60% Freeze, 75% Provoke on all enemies, Defense Up on himself |
+| **Elowen**, Briarheart *(starter)* | Guile | Nature | Support | Hit, 40% Regen on the most wounded ally | *Thornbloom* (4): AoE damage, heals the squad 10%, Regen for all |
+| **Morwen**, Grave Whisper *(starter)* | Rift | Shadow | Controller | Hit, heals herself for 25% of the damage | *Last Rites* (4): AoE damage, 65% Armor Break, 65% Curse |
+| **Cindra**, Ash Dancer | Guile | Fire | Controller | Two hits, 30% Weaken | *Cinder Waltz* (3): three strikes on random enemies, 70% Weaken, 50% Burn |
+| **Mirelle**, Tidecaller | Arcana | Frost | Support | Hit, cleanses one debuff from the most wounded ally | *Cleansing Tide* (4): heals the squad 18%, cleanses 2 debuffs each |
+| **Thornwick**, the Bramble Hermit | Guile | Nature | Controller | Hit, 50% Poison | *Strangleroot* (3): heavy hit, 3 stacks of Poison (85%) |
+| **Voltrik**, the Live Wire | Might | Storm | Attacker | Hit, 25% Shock | *Short Circuit* (3): very heavy single hit, 75% Shock |
+| **Zephyra**, Galeblade | Rift | Storm | Attacker | Two fast hits | *Tailwind Flurry* (3): three hits, Haste on herself |
+| **Auriel**, Sister of the Dawn Abbey | Arcana | Light | Support | Hit, small shield on the most wounded ally | *Aegis Hymn* (4): shields the squad for 24% of her max HP, 3 turns |
+| **Malrek**, Dusk Reaver | Might | Shadow | Attacker | Hit, 35% Bleed | *Open Veins* (3): two hits, 2 stacks of Bleed (80%) |
+
+Numbers in brackets are skill cooldowns in turns.
 
 ### Rare (8) — Basic only, base 2★
 
-Tobin, Ember Squire (Fire, Attacker) · Sahir, Dune Lancer (Fire, Attacker) ·
-Rilka, Icefang Hunter (Frost, Attacker) · Fenn, Mosscloak Ranger (Nature,
-Attacker) · Orla, Bog Witch (Nature, Controller) · Pim, Sparkwright (Storm,
-Support) · Alden, Temple Guard (Light, Defender) · Vex, Cutpurse (Shadow,
-Attacker)
+| Champion | Affinity | Element | Role | Basic |
+|---|---|---|---|---|
+| **Tobin**, Ember Squire | Might | Fire | Attacker | Hit, 20% Burn |
+| **Sahir**, Dune Lancer | Guile | Fire | Attacker | Hit that ignores 20% of DEF |
+| **Rilka**, Icefang Hunter | Arcana | Frost | Attacker | Hit, 25% Slow; higher crit rate |
+| **Fenn**, Mosscloak Ranger | Guile | Nature | Attacker | Two arrows, 20% Poison |
+| **Orla**, Bog Witch | Arcana | Nature | Controller | Hit, 30% Weaken |
+| **Pim**, Sparkwright | Rift | Storm | Support | Hit, +12% turn meter for the most wounded ally |
+| **Alden**, Temple Guard | Might | Light | Defender | DEF-scaling hit, 25% Provoke |
+| **Vex**, Cutpurse | Rift | Shadow | Attacker | Hit; on a crit gains 20% turn meter; high crit rate |
 
 ### Common (6) — Basic only, base 1★
 
-Garrick, Militia Recruit (Light, Defender) · Wren, Village Archer (Nature,
-Attacker) · Odo, Apprentice Mage (Fire, Attacker) · Hobb, Tavern Brawler
-(Storm, Attacker) · Lysa, Novice Acolyte (Frost, Support) · Nib, Street Urchin
-(Shadow, Attacker)
+| Champion | Affinity | Element | Role | Basic |
+|---|---|---|---|---|
+| **Garrick**, Militia Recruit | Might | Light | Defender | DEF-scaling hit |
+| **Wren**, Village Archer | Guile | Nature | Attacker | Plain hit |
+| **Odo**, Apprentice Mage | Arcana | Fire | Attacker | Hit, 15% Burn |
+| **Hobb**, Tavern Brawler | Might | Storm | Attacker | Hit, 10% Stun |
+| **Lysa**, Novice Acolyte | Arcana | Frost | Support | Weak hit, heals the most wounded ally for 4% |
+| **Nib**, Street Urchin | Guile | Shadow | Attacker | Two quick hits |
 
-Rare and Common basics still carry a small themed rider (for example a 15%
-Burn chance) so every champion has a reason to exist early.
+Rare and Common basics carry at most one small themed rider so every champion
+has a reason to exist early without needing a skill.
 
 ## 2. Stages (10 themes, then endless cycles)
 
