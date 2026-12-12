@@ -173,7 +173,12 @@ export function ToolsPanel() {
                 <Button small onClick={() => shiftClock(HOUR)}>+1 hour</Button>
                 <Button small onClick={() => shiftClock(DAY)}>+1 day</Button>
                 <Button small onClick={() => shiftClock(7 * DAY)}>+1 week</Button>
-                <Button small onClick={() => shiftClock(null)}>Real time</Button>
+              </span>
+            </div>
+            <div className="tools-line">
+              <span>Back to the real clock</span>
+              <span className="tools-btns">
+                <Button small onClick={() => shiftClock(null)}>Reset</Button>
               </span>
             </div>
           </div>
