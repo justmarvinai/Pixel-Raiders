@@ -19,6 +19,8 @@
   padding: 0 24px 0 30px;
   background: linear-gradient(#0d0f20, #080914);
   border-bottom: 3px solid #23284a;
+  /* Above the narration, so the prologue can be skipped at any moment. */
+  z-index: 3;
 }
 .intro-chapter {
   display: flex;

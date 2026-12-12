@@ -1,6 +1,6 @@
 {
   "name": "pixel-raiders",
-  "version": "0.0.1-m1",
+  "version": "0.0.1-m2",
   "private": true,
   "type": "module",
   "description": "Pixel Raiders - endless-wave auto-battler and hero collection RPG",

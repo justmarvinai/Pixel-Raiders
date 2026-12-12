@@ -65,7 +65,7 @@ export const TUTORIAL: TutorialStep[] = [
     id: 'summon-do',
     screen: 'summon',
     target: 'summon-multi',
-    place: 'above',
+    place: 'right',
     title: 'Break the shards',
     text: 'Choose a shard, then summon. Each shard type shows its chances; rarer shards call rarer champions.',
     wait: 'summoned',
