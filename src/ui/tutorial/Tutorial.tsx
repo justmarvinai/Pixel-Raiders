@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { audio } from '@/audio/audio';
 import { BALANCE } from '@/data/balance';
-import { TIPS, TUTORIAL, TUTORIAL_DONE, type TutorialStep } from '@/data/tutorial';
+import { TIPS, TUTORIAL, TUTORIAL_DONE, type TutorialPlace, type TutorialStep } from '@/data/tutorial';
 import { hud, useHud } from '@/game/hud';
 import { useGame } from '@/game/store';
 import { Button, Icon } from '../kit';
@@ -18,31 +18,46 @@ interface Box {
 const speedStage = (speed: number) => BALANCE.speeds.find((s) => s.speed === speed)?.stage ?? 1;
 const fill = (text: string, name: string) => text.replaceAll('{name}', name).replaceAll('{x2}', String(speedStage(2))).replaceAll('{x3}', String(speedStage(3)));
 
-/** Where a `data-tut` element sits, in stage pixels. Re-measured while visible, since windows open and close. */
-function useTarget(target: string | undefined): Box | null {
+/**
+ * Where a step's `data-tut` element sits, in stage pixels, and on which side the
+ * bubble goes: the target if it is on screen, else the alternative. Re-measured
+ * while visible, since menus open, close and change page.
+ */
+function useTarget(step: TutorialStep | null): { box: Box | null; place: TutorialPlace | undefined } {
   const stage = useStage();
-  const [box, setBox] = useState<Box | null>(null);
+  const [found, setFound] = useState<{ box: Box; alt: boolean } | null>(null);
+  const target = step?.target;
+  const alt = step?.alt?.target;
   useEffect(() => {
     if (!target) {
-      setBox(null);
+      setFound(null);
       return;
     }
+    const at = (name: string | undefined): Box | null => {
+      const r = name ? document.querySelector(`[data-tut="${name}"]`)?.getBoundingClientRect() : undefined;
+      return r && r.width > 0 ? { x: (r.left - stage.left) / stage.scale, y: (r.top - stage.top) / stage.scale, w: r.width / stage.scale, h: r.height / stage.scale } : null;
+    };
     const measure = () => {
-      const el = document.querySelector(`[data-tut="${target}"]`);
-      const r = el?.getBoundingClientRect();
-      const next = r && r.width > 0 ? { x: (r.left - stage.left) / stage.scale, y: (r.top - stage.top) / stage.scale, w: r.width / stage.scale, h: r.height / stage.scale } : null;
-      setBox((prev) => (prev && next && Math.abs(prev.x - next.x) + Math.abs(prev.y - next.y) + Math.abs(prev.w - next.w) + Math.abs(prev.h - next.h) < 1 ? prev : next));
+      const main = at(target);
+      const other = main ? null : at(alt);
+      const next = main ? { box: main, alt: false } : other ? { box: other, alt: true } : null;
+      setFound((prev) => {
+        if (!prev || !next || prev.alt !== next.alt) return next;
+        const a = prev.box;
+        const b = next.box;
+        return Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(a.w - b.w) + Math.abs(a.h - b.h) < 1 ? prev : next;
+      });
     };
     measure();
     const id = setInterval(measure, 250);
     return () => clearInterval(id);
-  }, [target, stage]);
-  return box;
+  }, [target, alt, stage]);
+  return { box: found?.box ?? null, place: found?.alt ? step?.alt?.place : step?.place };
 }
 
 const BUBBLE = { w: 560, gap: 26 };
 
-function bubbleStyle(box: Box | null, place: TutorialStep['place']): React.CSSProperties {
+function bubbleStyle(box: Box | null, place: TutorialPlace | undefined): React.CSSProperties {
   if (!box) return { left: (STAGE.w - BUBBLE.w) / 2, top: 330 };
   const clampX = (x: number) => Math.max(16, Math.min(STAGE.w - BUBBLE.w - 16, x));
   const clampY = (y: number) => Math.max(16, Math.min(STAGE.h - 330, y));
@@ -58,7 +73,7 @@ function bubbleStyle(box: Box | null, place: TutorialStep['place']): React.CSSPr
   }
 }
 
-function Bubble({ title, text, box, place, action, footer }: { title: string; text: string; box: Box | null; place?: TutorialStep['place']; action: React.ReactNode; footer?: React.ReactNode }) {
+function Bubble({ title, text, box, place, action, footer }: { title: string; text: string; box: Box | null; place?: TutorialPlace; action: React.ReactNode; footer?: React.ReactNode }) {
   return (
     <>
       {box && <div className="tut-ring" style={{ left: box.x - 9, top: box.y - 9, width: box.w + 18, height: box.h + 18 }} />}
@@ -90,7 +105,7 @@ export function Tutorial() {
   const step = index >= 0 ? TUTORIAL[index] : null;
   const screen = win ?? 'battle';
   const visible = !!step && step.screen === screen && !modal && !away;
-  const box = useTarget(visible ? step.target : undefined);
+  const { box, place } = useTarget(visible ? step : null);
 
   const go = (to: number) => {
     setFlag('tutorial', TUTORIAL[to]?.id ?? TUTORIAL_DONE);
@@ -111,7 +126,7 @@ export function Tutorial() {
           title={fill(step.title, name)}
           text={fill(step.text, name)}
           box={box}
-          place={step.place}
+          place={place}
           footer={
             <button type="button" className="tut-skip" onClick={() => setFlag('tutorial', TUTORIAL_DONE)}>
               Skip the tour

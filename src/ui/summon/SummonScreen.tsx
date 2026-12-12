@@ -2,17 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { audio } from '@/audio/audio';
 import { SHARDS, SHARD_ORDER, type ShardId } from '@/data/summon';
 import { useGame } from '@/game/store';
-import { Icon } from '../kit';
-import { Tip, hideTip } from '../tooltip';
-import { closeWindow } from '../uiStore';
-import { BattleStrip } from './BattleStrip';
+import { MenuScreen } from '../menu/Menu';
+import { hideTip } from '../tooltip';
 import { RatesPanel, ShardList, SummonBar } from './Panels';
 import { Board, RevealCard, Summary } from './Results';
 import { RARITY_RANK, useRitual } from './ritual';
 import { Sanctum } from './Sanctum';
 
 /**
- * The Summoning Gate. A full-screen scene over the running battle: pick a shard,
+ * The Summoning Gate. A full-screen menu over the running battle: pick a shard,
  * read its chances, break one or ten. The summon is rolled first; the ritual then
  * plays it out and can be skipped at any time.
  */
@@ -27,10 +25,6 @@ export function SummonScreen() {
   const busy = phase === 'ritual' || phase === 'reveal';
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
-
-  useEffect(() => {
-    audio.ui('open');
-  }, []);
 
   // Space and Escape belong to this screen while it is open (they would pause the battle or close the screen).
   useEffect(() => {
@@ -68,28 +62,18 @@ export function SummonScreen() {
   const single = results.length === 1;
 
   return (
-    <section className={`sm is-${phase}`} style={{ ['--tint' as string]: tint }}>
-      <Sanctum shard={shard} beat={state.beat} level={phase === 'idle' ? 0 : RARITY_RANK.indexOf(tier)} pulse={state.pulse} shake={shake} tint={tint} grand={phase !== 'idle' && state.path[state.path.length - 1] === 'legendary'} />
-      <div className="sm-shade" />
-
-      <header className="sm-head">
-        <div className="sm-title f-banner">Summoning Gate</div>
-        <BattleStrip />
-        <Tip tip="Back to the battle (Esc)">
-          <button
-            type="button"
-            className="icon-btn sm-close"
-            onMouseEnter={() => audio.ui('hover')}
-            onClick={() => {
-              audio.ui('close');
-              closeWindow();
-            }}
-          >
-            <Icon name="cross" scale={3} />
-          </button>
-        </Tip>
-      </header>
-
+    <MenuScreen
+      id="summon"
+      title="Summoning Gate"
+      className={`sm is-${phase}`}
+      style={{ ['--tint' as string]: tint }}
+      backdrop={
+        <>
+          <Sanctum shard={shard} beat={state.beat} level={phase === 'idle' ? 0 : RARITY_RANK.indexOf(tier)} pulse={state.pulse} shake={shake} tint={tint} grand={phase !== 'idle' && state.path[state.path.length - 1] === 'legendary'} />
+          <div className="sm-shade" />
+        </>
+      }
+    >
       {phase === 'idle' && (
         <>
           <ShardList selected={selected} onSelect={setSelected} />
@@ -110,6 +94,6 @@ export function SummonScreen() {
           <Summary ready={phase === 'done'} results={results} shard={state.shard} onAgain={summon} onDone={reset} />
         </div>
       )}
-    </section>
+    </MenuScreen>
   );
 }

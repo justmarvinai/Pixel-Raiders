@@ -1,9 +1,9 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { audio } from '@/audio/audio';
 import { CHAMPIONS, CHAMPION_BY_ID } from '@/data/champions';
 import { GEAR_SFX } from '@/data/fx';
 import { GEAR, GEAR_SETS, SLOT_NAMES } from '@/data/gear';
-import type { CurrencyId, Drops } from '@/data/currencies';
+import type { Drops } from '@/data/currencies';
 import { awakenGearCheck, enhanceGearCheck, upgradeGearCheck } from '@/engine/account';
 import { mainValue, salvageOre, sellValue, upgradeChance, type GearItem } from '@/engine/gear';
 import { championPower } from '@/engine/stats';
@@ -13,6 +13,8 @@ import { Bar, Button, ChampionSprite, Icon, Stars } from '../kit';
 import { Tip } from '../tooltip';
 import { Price, Purse, refuse, useAccount } from '../heroes/parts';
 import { RARITY_INFO } from '../heroes/text';
+import { BackLink } from '../menu/Menu';
+import { LinkButton } from './HeroGear';
 import { Compare, Delta, GEAR_PX, ItemStats, SetLine, gearArt, itemName, statParts, useWornBy, withItem } from './parts';
 
 /** Something to show briefly in the window: a sale, a salvage. */
@@ -26,18 +28,12 @@ export const precious = (g: GearItem) => g.rarity === 'epic' || g.rarity === 'le
 /** The next level that adds or boosts a substat. */
 const nextMilestone = (level: number) => GEAR.subLevels.find((l) => l > level) ?? GEAR.maxLevel;
 
-function Card({ icon, title, purse, children }: { icon: string; title: string; purse?: CurrencyId; children: ReactNode }) {
-  return (
-    <div className="hz-action ip-card f-inset">
-      <div className="hz-action-head">
-        <Icon name={icon} scale={2} />
-        <span>{title}</span>
-        {purse && <Purse id={purse} />}
-      </div>
-      {children}
-    </div>
-  );
-}
+type Work = 'upgrade' | 'enhance' | 'awaken';
+const WORK: { id: Work; name: string }[] = [
+  { id: 'upgrade', name: 'Upgrade' },
+  { id: 'enhance', name: 'Enhance' },
+  { id: 'awaken', name: 'Awaken' },
+];
 
 /** Who could wear the item, with what it would do to their power. */
 function ChooseChampion({ item, onDone }: { item: GearItem; onDone: () => void }) {
@@ -61,21 +57,11 @@ function ChooseChampion({ item, onDone }: { item: GearItem; onDone: () => void }
   };
 
   return (
-    <div className="ip-choose f-inset">
+    <div className="ip-choose">
       <div className="ip-choose-head">
-        <span className="accent-text">Equip on…</span>
+        <BackLink onClick={onDone}>Back</BackLink>
+        <span>{item.owner ? 'Move to…' : 'Equip on…'}</span>
         <span className="dim">Power change if they wear it</span>
-        <button
-          type="button"
-          className="icon-btn ip-choose-close"
-          onMouseEnter={() => audio.ui('hover')}
-          onClick={() => {
-            audio.ui('close');
-            onDone();
-          }}
-        >
-          <Icon name="cross" scale={2} />
-        </button>
       </div>
       <div className="ip-choose-list">
         {rows.map(({ def, p, mine, now, gain, slot }) => (
@@ -117,6 +103,7 @@ export function ItemPanel({ item, onNotice }: { item: GearItem; onNotice: (n: No
   const [fx, setFx] = useState<Fx | null>(null);
   const [choosing, setChoosing] = useState(false);
   const [armed, setArmed] = useState<'sell' | 'salvage' | null>(null);
+  const [work, setWork] = useState<Work>('upgrade');
 
   useEffect(() => {
     setChoosing(false);
@@ -216,7 +203,7 @@ export function ItemPanel({ item, onNotice }: { item: GearItem; onNotice: (n: No
   const subNote = maxed ? '' : (GEAR.subLevels as readonly number[]).includes(item.level + 1) ? (item.subs.length < GEAR.maxSubs ? ' · new substat' : ' · boosts a substat') : '';
 
   return (
-    <div className="ip">
+    <div className="ip mn-pane">
       <div className="ip-head">
         <div className={`ip-art is-${item.rarity}`}>
           <img className="px" src={gearArt(item.set, item.slot)} width={GEAR_PX * 3} height={GEAR_PX * 3} alt="" draggable={false} />
@@ -236,21 +223,18 @@ export function ItemPanel({ item, onNotice }: { item: GearItem; onNotice: (n: No
         <div className="ip-id">
           <div className={`ip-name rar-${item.rarity}`}>{itemName(item)}</div>
           <div className="ip-kind">
-            <span className={`hz-gem is-${item.rarity}`} />
-            {RARITY_INFO[item.rarity].name} {SLOT_NAMES[item.slot]} · {GEAR_SETS[item.set].name} set
+            {RARITY_INFO[item.rarity].name} {SLOT_NAMES[item.slot].toLowerCase()} · {GEAR_SETS[item.set].name} set
           </div>
-          <div className="ip-stars">
-            <Tip
-              tip={
-                <>
-                  <b>Stars</b>
-                  <p>Gold stars set the item's tier: Enhance adds one. Blue stars come from Awaken.</p>
-                </>
-              }
-            >
-              <Stars count={item.stars} awaken={item.awaken} max={GEAR.maxStars} scale={3} />
-            </Tip>
-          </div>
+          <Tip
+            tip={
+              <>
+                <b>Stars</b>
+                <p>Gold stars set the item's tier: Enhance adds one. Blue stars come from Awaken.</p>
+              </>
+            }
+          >
+            <Stars count={item.stars} awaken={item.awaken} max={GEAR.maxStars} scale={2} />
+          </Tip>
           <Tip
             block
             tip={
@@ -276,162 +260,190 @@ export function ItemPanel({ item, onNotice }: { item: GearItem; onNotice: (n: No
           }
         >
           <button type="button" className={`icon-btn ip-lock ${item.locked ? 'is-on' : ''}`} onMouseEnter={() => audio.ui('hover')} onClick={doLock}>
-            <Icon name="lock" scale={3} />
+            <Icon name="lock" scale={2} />
           </button>
         </Tip>
+      </div>
+
+      <div className="ip-owner">
+        {owner ? (
+          <>
+            <ChampionSprite def={owner} scale={2} />
+            <span>
+              Worn by <span className={`rar-${owner.rarity}`}>{owner.name}</span>
+            </span>
+          </>
+        ) : (
+          <span className="dim">In the bag: nobody wears it.</span>
+        )}
+        <span className="mn-gap" />
+        {owner && (
+          <LinkButton tip="Take it off: it goes back to the bag." onClick={doUnequip}>
+            Unequip
+          </LinkButton>
+        )}
+        {!choosing && (
+          <Button small kind="blue" onClick={() => setChoosing(true)}>
+            {owner ? 'Move to…' : 'Equip on…'}
+          </Button>
+        )}
       </div>
 
       {choosing ? (
         <ChooseChampion item={item} onDone={() => setChoosing(false)} />
       ) : (
         <>
-          <div className="ip-mid">
-            <div className="ip-box f-inset">
-              <div className="ip-box-head accent-text">Stats</div>
+          <div className="ip-info">
+            <div className="ip-col">
+              <h3>Stats</h3>
               <ItemStats item={item} />
             </div>
-            <div className="ip-side">
-              <div className="ip-box f-inset">
-                <div className="ip-box-head accent-text">Set</div>
-                <SetLine set={item.set} />
-              </div>
-              <div className="ip-box ip-owner f-inset">
-                <div className="ip-box-head accent-text">{owner ? 'Worn by' : 'In the bag'}</div>
-                <div className="ip-owner-row">
-                  {owner ? (
-                    <>
-                      <ChampionSprite def={owner} scale={2} />
-                      <span className={`rar-${owner.rarity}`}>{owner.name}</span>
-                    </>
-                  ) : (
-                    <span className="dim">Nobody wears it.</span>
-                  )}
-                  <span className="ip-owner-btns">
-                    {owner && (
-                      <Button small kind="red" silent onClick={doUnequip}>
-                        Unequip
-                      </Button>
-                    )}
-                    <Button small kind="blue" onClick={() => setChoosing(true)}>
-                      {owner ? 'Move' : 'Equip on…'}
-                    </Button>
-                  </span>
-                </div>
-              </div>
+            <div className="ip-col">
+              <h3>Set</h3>
+              <SetLine set={item.set} />
             </div>
           </div>
 
-          <div className="hz-actions ip-actions">
-            <Card icon="plus" title="Upgrade" purse="gold">
-              {maxed ? (
-                <p className="hz-action-info">Fully upgraded. Enhance and Awaken still make it stronger.</p>
-              ) : (
-                <>
-                  <p className="hz-action-info">
-                    +{item.level} → <b>+{item.level + 1}</b> · <b>{pct(up.chance)}</b> chance{subNote}
-                    <br />
-                    {nowMain.label} {nowMain.value} → {nextMain?.value}
-                    {item.fails > 0 && <span className="dim"> · {item.fails} failed</span>}
-                  </p>
-                  <div className="hz-action-foot">
+          <div className="ip-work">
+            <div className="mn-tabs">
+              {WORK.map((w) => (
+                <button
+                  type="button"
+                  key={w.id}
+                  className={`mn-tab ${work === w.id ? 'is-on' : ''}`}
+                  onMouseEnter={() => audio.ui('hover')}
+                  onClick={() => {
+                    if (work === w.id) return;
+                    audio.ui('tick');
+                    setWork(w.id);
+                  }}
+                >
+                  {w.name}
+                </button>
+              ))}
+            </div>
+
+            {work === 'upgrade' && (
+              <div className="ip-work-body">
+                <div className="ip-work-head">
+                  <span>{maxed ? 'Fully upgraded.' : <>+{item.level} → <b>+{item.level + 1}</b>, <b>{pct(up.chance)}</b> chance{subNote}</>}</span>
+                  <Purse id="gold" />
+                </div>
+                <p className="ip-work-text">
+                  {maxed ? (
+                    'Enhance and Awaken still make it stronger.'
+                  ) : (
+                    <>
+                      {nowMain.label} {nowMain.value} → {nextMain?.value}
+                      {item.fails > 0 && <span className="dim"> · {item.fails} failed so far</span>}
+                    </>
+                  )}
+                </p>
+                {!maxed && (
+                  <div className="ip-work-foot">
                     <Price cost={up.cost} />
-                    <span className="ip-btns">
-                      {target > item.level + 1 && (
-                        <Tip
-                          tip={
-                            <>
-                              <b>Upgrade to +{target}</b>
-                              <p>Keeps trying until the item reaches +{target} or the gold runs out. Every failed try makes the next one likelier.</p>
-                            </>
-                          }
-                        >
-                          <Button small silent kind="blue" className={up.ok ? '' : 'is-off'} onClick={(e) => attempt(e.currentTarget, target)}>
-                            To +{target}
-                          </Button>
-                        </Tip>
-                      )}
+                    <span className="mn-gap" />
+                    {target > item.level + 1 && (
                       <Tip
                         tip={
                           <>
-                            <b>Upgrade</b>
-                            <p>A failure costs the gold but never harms the item, and raises the chance of the next try.</p>
-                            {!up.ok && <p className="hz-reason">{up.reason}</p>}
+                            <b>Upgrade to +{target}</b>
+                            <p>Keeps trying until the item reaches +{target} or the gold runs out. Every failed try makes the next one likelier.</p>
                           </>
                         }
                       >
-                        <Button small silent className={up.ok ? 'hz-go' : 'is-off'} onClick={(e) => attempt(e.currentTarget, item.level + 1)}>
-                          Upgrade
+                        <Button small silent kind="blue" className={up.ok ? '' : 'is-off'} onClick={(e) => attempt(e.currentTarget, target)}>
+                          To +{target}
                         </Button>
                       </Tip>
-                    </span>
-                  </div>
-                </>
-              )}
-            </Card>
-
-            <Card icon="star" title="Enhance" purse="star_ore">
-              {item.stars >= GEAR.maxStars ? (
-                <p className="hz-action-info">Six stars: the highest tier.</p>
-              ) : (
-                <>
-                  <p className="hz-action-info">
-                    {item.stars} → <b>{item.stars + 1} stars</b>, every stat grows
-                    <br />
-                    {nowMain.label} {nowMain.value} → {starMain?.value}
-                  </p>
-                  <div className="hz-action-foot">
-                    <Price cost={enh.cost} />
+                    )}
                     <Tip
                       tip={
                         <>
-                          <b>Enhance</b>
-                          <p>Raises the star tier. Main stat and substats all grow. Star Ore comes from elites, bosses and salvaging.</p>
-                          {!enh.ok && <p className="hz-reason">{enh.reason}</p>}
+                          <b>Upgrade</b>
+                          <p>A failure costs the gold but never harms the item, and raises the chance of the next try.</p>
+                          {!up.ok && <p className="hz-reason">{up.reason}</p>}
                         </>
                       }
                     >
-                      <Button small silent className={enh.ok ? 'hz-go' : 'is-off'} onClick={(e) => doEnhance(e.currentTarget)}>
-                        Enhance
+                      <Button small silent className={up.ok ? '' : 'is-off'} onClick={(e) => attempt(e.currentTarget, item.level + 1)}>
+                        Upgrade
                       </Button>
                     </Tip>
                   </div>
-                </>
-              )}
-            </Card>
+                )}
+              </div>
+            )}
 
-            <Card icon="star_blue" title="Awaken" purse="aether">
-              {item.awaken >= GEAR.maxAwaken ? (
-                <p className="hz-action-info">Fully awakened.</p>
-              ) : (
-                <>
-                  <p className="hz-action-info">
-                    Blue star <b>{item.awaken + 1}</b> of {GEAR.maxAwaken}
-                    <br />
-                    Main stat +{pct(GEAR.awaken.mainPct)}
-                    {awakenSub ? `, substats +${pct(GEAR.awaken.subPct)}` : ''}
-                  </p>
-                  <div className="hz-action-foot">
-                    <Price cost={awk.cost} />
-                    <Tip
-                      tip={
-                        <>
-                          <b>Awaken</b>
-                          <p>
-                            Each blue star adds {pct(GEAR.awaken.mainPct)} to the main stat; at {GEAR.awaken.subAt.join(' and ')} the substats grow {pct(GEAR.awaken.subPct)} as well. Aether Crystals drop from bosses and
-                            from salvaging Epic and Legendary gear.
-                          </p>
-                          {!awk.ok && <p className="hz-reason">{awk.reason}</p>}
-                        </>
-                      }
-                    >
-                      <Button small silent kind="blue" className={awk.ok ? 'hz-go' : 'is-off'} onClick={(e) => doAwaken(e.currentTarget)}>
-                        Awaken
-                      </Button>
-                    </Tip>
-                  </div>
-                </>
-              )}
-            </Card>
+            {work === 'enhance' && (
+              <div className="ip-work-body">
+                <div className="ip-work-head">
+                  <span>{item.stars >= GEAR.maxStars ? 'Six stars: the highest tier.' : <>{item.stars} → <b>{item.stars + 1} stars</b>, every stat grows</>}</span>
+                  <Purse id="star_ore" />
+                </div>
+                {item.stars < GEAR.maxStars && (
+                  <>
+                    <p className="ip-work-text">
+                      {nowMain.label} {nowMain.value} → {starMain?.value}
+                    </p>
+                    <div className="ip-work-foot">
+                      <Price cost={enh.cost} />
+                      <span className="mn-gap" />
+                      <Tip
+                        tip={
+                          <>
+                            <b>Enhance</b>
+                            <p>Raises the star tier. Main stat and substats all grow. Star Ore comes from elites, bosses and salvaging.</p>
+                            {!enh.ok && <p className="hz-reason">{enh.reason}</p>}
+                          </>
+                        }
+                      >
+                        <Button small silent className={enh.ok ? '' : 'is-off'} onClick={(e) => doEnhance(e.currentTarget)}>
+                          Enhance
+                        </Button>
+                      </Tip>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+
+            {work === 'awaken' && (
+              <div className="ip-work-body">
+                <div className="ip-work-head">
+                  <span>{item.awaken >= GEAR.maxAwaken ? 'Fully awakened.' : <>Blue star <b>{item.awaken + 1}</b> of {GEAR.maxAwaken}</>}</span>
+                  <Purse id="aether" />
+                </div>
+                {item.awaken < GEAR.maxAwaken && (
+                  <>
+                    <p className="ip-work-text">
+                      Main stat +{pct(GEAR.awaken.mainPct)}
+                      {awakenSub ? `, substats +${pct(GEAR.awaken.subPct)}` : ''}
+                    </p>
+                    <div className="ip-work-foot">
+                      <Price cost={awk.cost} />
+                      <span className="mn-gap" />
+                      <Tip
+                        tip={
+                          <>
+                            <b>Awaken</b>
+                            <p>
+                              Each blue star adds {pct(GEAR.awaken.mainPct)} to the main stat; at {GEAR.awaken.subAt.join(' and ')} the substats grow {pct(GEAR.awaken.subPct)} as well. Aether Crystals drop from bosses and
+                              from salvaging Epic and Legendary gear.
+                            </p>
+                            {!awk.ok && <p className="hz-reason">{awk.reason}</p>}
+                          </>
+                        }
+                      >
+                        <Button small silent kind="blue" className={awk.ok ? '' : 'is-off'} onClick={(e) => doAwaken(e.currentTarget)}>
+                          Awaken
+                        </Button>
+                      </Tip>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
           </div>
         </>
       )}

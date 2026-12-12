@@ -16,9 +16,9 @@ function Chip({ unit, active }: { unit: HudUnit; active: boolean }) {
   const def = hero ? CHAMPION_BY_ID[unit.defId] : ENEMIES[unit.defId];
   const hp = unit.maxHp > 0 ? Math.max(0, Math.min(1, unit.hp / unit.maxHp)) : 0;
   return (
-    <span className={`sm-chip ${hero ? 'is-hero' : 'is-enemy'} ${unit.alive ? '' : 'is-dead'} ${active ? 'is-active' : ''} ${unit.rank === 'boss' || unit.rank === 'midboss' ? 'is-boss' : ''}`}>
+    <span className={`mb-chip ${hero ? 'is-hero' : 'is-enemy'} ${unit.alive ? '' : 'is-dead'} ${active ? 'is-active' : ''} ${unit.rank === 'boss' || unit.rank === 'midboss' ? 'is-boss' : ''}`}>
       {def && <UnitSprite sprite={def.sprite} tint={def.tint} dir={hero ? 'south-east' : 'south-west'} scale={CHIP_SCALE} />}
-      <span className="sm-chip-hp">
+      <span className="mb-chip-hp">
         <i style={{ width: `${hp * 100}%` }} />
       </span>
     </span>
@@ -26,9 +26,9 @@ function Chip({ unit, active }: { unit: HudUnit; active: boolean }) {
 }
 
 /**
- * The header's live readout of the march: stage, wave progress and a small
+ * The menu header's live readout of the march: stage, wave progress and a small
  * animated line-up of the squad against the current pack. The battle keeps
- * running under the Summon screen; this is how the player keeps an eye on it.
+ * running under every menu; this is how the player keeps an eye on it.
  */
 export function BattleStrip() {
   const run = useGame((s) => s.run);
@@ -68,44 +68,44 @@ export function BattleStrip() {
   return (
     <Tip
       block
-      className="sm-strip-host"
+      className="mb-host"
       tip={
         <>
           <b>The march goes on</b>
-          <p>Your squad keeps fighting while you are at the Gate. New champions join the fight once you give them a place in the Heroes screen.</p>
+          <p>Your squad keeps fighting while you are in a menu. Close the menu (Esc) to watch it.</p>
         </>
       }
     >
-      <div className={`sm-battle ${training ? 'is-training' : ''} ${fighting ? 'is-fighting' : ''} is-${phase}`}>
-        <div className="sm-battle-where">
-          <span className="sm-battle-stage">Stage {run.stage}</span>
-          <span className="sm-battle-name">
+      <div className={`mb ${training ? 'is-training' : ''} ${fighting ? 'is-fighting' : ''} is-${phase}`}>
+        <div className="mb-where">
+          <span className="mb-stage">Stage {run.stage}</span>
+          <span className="mb-name">
             {def.name}
             {cycle > 1 ? ` ${roman(cycle)}` : ''}
           </span>
         </div>
-        <div className="sm-battle-wave">
+        <div className="mb-wave">
           <span>{training ? `Held at wave ${run.wave}` : `Wave ${run.wave} / ${per}`}</span>
           <div className="wave-bar">
             <div className="wave-fill" style={{ width: `${((run.wave - 1) / (per - 1)) * 100}%` }} />
           </div>
         </div>
-        <div className="sm-lineup">
-          <span className="sm-side">
+        <div className="mb-lineup">
+          <span className="mb-side">
             {heroes.map((u) => (
               <Chip key={u.uid} unit={u} active={fighting && active === u.uid} />
             ))}
           </span>
-          <span className="sm-clash">
+          <span className="mb-clash">
             <Icon name={training ? 'potion_xp' : 'atk'} scale={2} />
           </span>
-          <span className="sm-side">
+          <span className="mb-side">
             {enemies.slice(0, BALANCE.team.max).map((u) => (
               <Chip key={u.uid} unit={u} active={fighting && active === u.uid} />
             ))}
           </span>
         </div>
-        <div className="sm-battle-status">{status}</div>
+        <div className="mb-status">{status}</div>
       </div>
     </Tip>
   );

@@ -1,6 +1,6 @@
-/* Gear: item tiles, stat lists, the item panel, the Inventory window and the
-   champion's Gear tab. Sizes are stage pixels; one UI art pixel = 3px, gear
-   art is 48px shown at 2x (tiles) and 3x (item panel). */
+/* Gear: item tiles, stat lists, tooltips, the item panel, the Inventory menu, and
+   the Gear tab and slot picker of a champion. Sizes are stage pixels; one UI art
+   pixel = 3px, gear art is 48px shown at 2x (tiles) and 3x (item panel). */
 
 /* ------------------------------------------------------------------ tiles */
 .gt {
@@ -108,15 +108,15 @@
 
 .gt-check {
   position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 36px;
-  height: 36px;
+  left: 3px;
+  bottom: 3px;
+  width: 33px;
+  height: 33px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--ink);
-  border: 3px solid var(--panel3);
+  background: rgba(5, 7, 12, 0.55);
+  border: 3px solid var(--muted);
 }
 
 .gt-check.is-on {
@@ -375,20 +375,20 @@
   color: var(--bad);
 }
 
+
 /* ------------------------------------------------------------ item panel */
 .ip {
-  flex: 1;
-  min-height: 0;
+  height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  padding: 24px 27px 21px;
 }
 
 .ip-head {
-  display: flex;
-  gap: 15px;
-  height: 156px;
   flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 21px;
 }
 
 .ip-art {
@@ -498,165 +498,120 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  align-items: flex-start;
+  gap: 9px;
 }
 
 .ip-name {
+  max-width: 100%;
   font-size: 40px;
-  line-height: 36px;
-  white-space: nowrap;
+  line-height: 40px;
   overflow: hidden;
-  text-shadow: 3px 3px 0 var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ip-kind {
-  display: flex;
-  align-items: center;
-  gap: 9px;
+  margin-top: -3px;
   font-size: 20px;
   line-height: 24px;
   color: var(--muted);
 }
 
-.ip-kind .hz-gem {
-  width: 18px;
-  height: 18px;
-}
-
-.ip-stars {
-  height: 30px;
-  line-height: 0;
-}
-
-.ip-level .bar-text {
-  font-size: 20px;
+.ip-id > div.tip-host {
+  align-self: stretch;
 }
 
 .ip-lock {
-  flex: none;
-  align-self: flex-start;
-}
-
-.ip-lock .icon {
-  opacity: 0.45;
+  width: 48px;
+  height: 48px;
+  opacity: 0.5;
 }
 
 .ip-lock.is-on {
+  opacity: 1;
   background: var(--ember1);
   border-color: var(--ember3);
 }
 
-.ip-lock.is-on .icon {
-  opacity: 1;
+/* who wears it */
+.ip-owner {
+  flex: none;
+  min-height: 66px;
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 0 6px;
+  box-shadow: inset 0 -3px 0 var(--panel2);
 }
 
-.ip-mid {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  gap: 9px;
+/* stats and set side by side */
+.ip-info {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  margin-top: 24px;
 }
 
-.ip-box {
-  display: flex;
-  flex-direction: column;
+.ip-col {
   min-width: 0;
 }
 
-.ip-box > * {
-  margin-left: -6px;
-  margin-right: -6px;
-  padding: 0 6px;
-}
-
-.ip-mid > .ip-box {
-  width: 372px;
+/* the workshop: one track at a time */
+.ip-work {
   flex: none;
+  margin-top: 21px;
 }
 
-.ip-box-head {
-  margin-top: -6px;
-  margin-bottom: 3px;
-  height: 33px;
-  flex: none;
-  display: flex;
-  align-items: center;
-  padding-bottom: 3px;
-  text-shadow: 3px 3px 0 var(--ink);
-  border-bottom: 3px solid var(--panel2);
-}
-
-.ip-side {
-  flex: 1;
-  min-width: 0;
+.ip-work-body {
+  min-height: 186px;
   display: flex;
   flex-direction: column;
   gap: 9px;
+  padding-top: 18px;
 }
 
-.ip-side > .ip-box:first-child {
-  flex: 1;
-}
-
-.ip-owner-row {
+.ip-work-head {
   display: flex;
   align-items: center;
-  gap: 9px;
-  height: 66px;
-  white-space: nowrap;
+  justify-content: space-between;
+  gap: 18px;
 }
 
-.ip-owner-btns {
-  margin-left: auto;
-  display: flex;
-  gap: 6px;
-}
-
-.ip-owner-btns .btn {
+.ip-work-text {
+  margin: 0;
   font-size: 20px;
+  line-height: 24px;
+  color: var(--muted);
 }
 
-.ip-actions .hz-action:nth-child(n) {
-  flex: 1 1 0;
-  width: auto;
-}
-
-.ip-btns {
+.ip-work-foot {
+  margin-top: auto;
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: 15px;
 }
 
-.ip-card .hz-action-foot .btn {
-  font-size: 20px;
+.ip-work-foot .btn {
+  min-width: 150px;
 }
 
 .ip-foot {
-  height: 48px;
-  flex: none;
+  margin-top: auto;
+  padding-top: 15px;
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 15px;
+  box-shadow: inset 0 3px 0 var(--panel2);
 }
 
 .ip-hint {
   flex: 1;
   min-width: 0;
   font-size: 20px;
-  line-height: 20px;
-  white-space: nowrap;
-  overflow: hidden;
-}
-
-.ip-foot .btn {
-  gap: 6px;
-  font-size: 20px;
-}
-
-.ip-foot .btn-label,
-.inv-foot .btn-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  line-height: 24px;
 }
 
 /* champion chooser */
@@ -665,55 +620,43 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-}
-
-.ip-choose > * {
-  margin-left: -6px;
-  margin-right: -6px;
+  margin-top: 15px;
 }
 
 .ip-choose-head {
-  margin-top: -6px;
-  height: 45px;
   flex: none;
   display: flex;
   align-items: center;
   gap: 18px;
-  padding: 0 0 3px 6px;
-  border-bottom: 3px solid var(--panel2);
+  margin-bottom: 9px;
 }
 
 .ip-choose-head .dim {
-  font-size: 20px;
-}
-
-.ip-choose-close {
-  width: 42px;
-  height: 42px;
   margin-left: auto;
+  font-size: 20px;
 }
 
 .ip-choose-list {
   flex: 1;
   min-height: 0;
-  margin-bottom: -6px;
   overflow-y: auto;
+  padding-right: 9px;
 }
 
 .ip-choose-row {
   width: 100%;
-  height: 66px;
+  height: 60px;
   display: grid;
-  grid-template-columns: 64px 1fr 90px 120px 150px 120px;
+  grid-template-columns: 64px 1fr 66px 87px 111px 78px;
   align-items: center;
   gap: 9px;
-  padding: 0 9px 0 3px;
+  padding: 0 9px;
   text-align: left;
-  white-space: nowrap;
+  box-shadow: inset 0 -3px 0 rgba(42, 50, 69, 0.55);
 }
 
 .ip-choose-row:hover {
-  background: var(--panel3);
+  background: var(--accent1);
 }
 
 .ip-choose-row .dim {
@@ -722,12 +665,13 @@
 
 .ip-choose-name {
   overflow: hidden;
-  text-shadow: 3px 3px 0 var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ip-squad-tag {
   font-size: 20px;
-  color: var(--accent3);
+  color: var(--ember3);
 }
 
 .ip-choose-power {
@@ -741,107 +685,96 @@
 }
 
 .ip-choose-none {
-  padding: 30px;
-  text-align: center;
+  padding: 18px 9px;
 }
 
 /* nothing selected */
-.ip-guide {
-  gap: 12px;
-  padding: 6px 6px 0;
-}
-
 .ip-guide p {
-  margin: 0;
+  margin: 0 0 12px;
   font-size: 20px;
   line-height: 24px;
 }
 
-.ip-guide .ip-guide-title {
-  font-size: 40px;
-  line-height: 40px;
+.ip-guide h3 + p {
+  margin-top: 0;
 }
 
 .ip-guide-list {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 15px;
+  margin-bottom: 18px;
 }
 
 .ip-guide-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 15px;
 }
 
 .ip-guide-row > div {
   flex: 1;
+  min-width: 0;
 }
 
-.ip-guide-row b {
-  line-height: 30px;
+.ip-guide-row p {
+  margin: 3px 0 0;
+  color: var(--muted);
 }
 
 /* ------------------------------------------------------------- inventory */
-.inv .hz-head {
-  gap: 24px;
+.inv {
+  flex-direction: row;
+  gap: 30px;
 }
 
 .inv-bag {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
-.inv-bag.is-full {
+.inv-full,
+.inv-full b {
   color: var(--bad);
 }
 
-.inv-purses {
-  display: flex;
-  gap: 24px;
-}
-
-.inv .hz-head .hz-sort-btn {
-  width: 270px;
-  background: var(--ink2);
-}
-
-.inv .hz-head .hz-sort-list {
-  width: 270px;
+.inv-scroll {
+  flex: 1;
+  min-height: 0;
+  margin-top: 18px;
+  padding: 15px 12px 15px 3px;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .inv-grid {
-  grid-template-columns: repeat(7, 108px);
-  grid-auto-rows: 132px;
-  gap: 15px 9px;
-  padding-top: 15px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 108px);
+  justify-content: space-between;
+  gap: 21px 15px;
 }
 
 .inv-foot {
-  height: 54px;
   flex: none;
+  min-height: 66px;
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 15px;
+  padding-top: 12px;
+  box-shadow: inset 0 3px 0 var(--panel2);
 }
 
-.inv-foot .btn {
-  font-size: 20px;
+.inv-foot .mn-select-list {
+  top: auto;
+  bottom: 51px;
 }
 
-.inv-count {
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.inv-count b {
-  color: var(--text);
-}
-
-.inv-gap {
-  flex: 1;
+.inv-side {
+  width: 720px;
+  flex: none;
+  min-height: 0;
 }
 
 .inv-notice {
@@ -902,177 +835,92 @@
   flex: none;
 }
 
-/* ------------------------------------------------- heroes: tabs and gear */
-.hz-tabs {
-  display: flex;
-  gap: 6px;
-  align-self: stretch;
-  margin-left: -6px;
-}
 
-.hz-tab {
-  height: 33px;
-  padding: 0 12px 3px;
-  color: var(--muted);
-  text-shadow: 3px 3px 0 var(--ink);
-  border-bottom: 3px solid transparent;
-  margin-bottom: -3px;
-}
-
-.hz-tab:hover {
-  color: var(--text);
-}
-
-.hz-tab.is-on {
-  color: var(--accent3);
-  border-bottom-color: var(--ember3);
-}
-
-.hz-stat.is-geared {
-  color: var(--accent3);
-}
-
-.hz-mini {
-  width: auto;
-  height: 30px;
-  gap: 6px;
-  padding: 0 9px 3px;
-  font-size: 20px;
-  white-space: nowrap;
-}
-
-.hg-tools {
-  display: flex;
-  gap: 6px;
-  text-shadow: none;
-}
-
-.hg-closed {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 15px;
-  color: var(--muted);
-  text-align: center;
-}
-
-.hg-closed .icon {
-  opacity: 0.5;
-}
-
-.hg-closed p {
+/* ---------------------------------------------- a champion's Gear tab */
+.hg .mn-toolbar p {
   margin: 0;
-  max-width: 520px;
   font-size: 20px;
   line-height: 24px;
 }
 
 .hg-slots {
   display: flex;
-  justify-content: space-between;
-  padding: 18px 6px 9px !important;
-  flex: none;
+  gap: 33px;
+  margin-top: 21px;
 }
 
 .hg-info {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  gap: 18px;
-  padding: 0 6px 3px !important;
-  margin-bottom: -6px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 36px;
 }
 
 .hg-col {
-  flex: 1;
   min-width: 0;
-  min-height: 0;
+}
+
+.hg-closed {
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  text-align: center;
+  color: var(--muted);
 }
 
-.hg-col-head {
-  flex: none;
-  height: 27px;
-  font-size: 20px;
-  line-height: 20px;
-  border-bottom: 3px solid var(--panel2);
-  margin-bottom: 6px;
+.hg-closed .icon {
+  opacity: 0.5;
 }
 
-/* slot picker (in place of the collection) */
-.gp-head {
-  justify-content: space-between;
+/* ------------------------------------------------- the slot picker */
+.gp {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0;
 }
 
 .gp-title {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 9px;
   white-space: nowrap;
 }
 
-.gp-tools {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.gp-current {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 15px;
-}
-
 .gp-list {
   flex: 1;
-  padding: 6px 6px 6px 9px;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  overflow-y: scroll;
-  overflow-x: hidden;
+  min-height: 0;
+  margin-top: 12px;
+  padding: 6px 12px 12px 3px;
+  overflow-y: auto;
 }
 
 .gp-row {
   display: flex;
   align-items: center;
-  gap: 15px;
-  padding: 6px 9px 6px 6px;
-  background: var(--panel);
-  box-shadow: inset 0 0 0 3px var(--panel2);
+  gap: 24px;
+  padding: 12px 15px;
+  box-shadow: inset 0 -3px 0 rgba(42, 50, 69, 0.55);
 }
 
-.gp-row:hover {
-  background: var(--panel2);
+.gp-row.is-current {
+  flex: none;
+  margin-top: 15px;
+  box-shadow: inset 0 0 0 3px var(--accent2);
 }
 
 .gp-stats {
-  flex: 1;
-  min-width: 0;
-}
-
-.gp-stats .gs-stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0 18px;
-}
-
-.gp-stats .gs-line.is-main {
-  grid-column: 1 / -1;
+  width: 420px;
+  flex: none;
 }
 
 .gp-side {
-  width: 192px;
-  flex: none;
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 3px;
+  gap: 6px;
 }
 
 .gp-gain {
@@ -1084,25 +932,11 @@
 
 .gp-note {
   font-size: 20px;
-  line-height: 20px;
-  white-space: nowrap;
-}
-
-.gp-side .btn {
-  font-size: 20px;
+  line-height: 24px;
 }
 
 .gp-btns {
   display: flex;
-  gap: 6px;
-}
-
-.gp .hz-empty {
-  font-size: 30px;
-  line-height: 36px;
-}
-
-.gp .hz-sort-btn,
-.gp .hz-sort-list {
-  width: 240px;
+  align-items: center;
+  gap: 12px;
 }

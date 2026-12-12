@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { audio } from '@/audio/audio';
 import { BALANCE } from '@/data/balance';
-import { MUSIC } from '@/data/fx';
+import { MENU_SOUND, MUSIC } from '@/data/fx';
 import { TRAINING_AMBIENCE, stageAt } from '@/data/stages';
 import { useHud } from '@/game/hud';
 import { maxSpeed } from '@/game/save';
@@ -17,8 +17,8 @@ import { TitleScreen } from './TitleScreen';
 import { TooltipLayer, hideTip } from './tooltip';
 import { TopBar } from './TopBar';
 import { closeModal, closeWindow, live, openModal, useUi } from './uiStore';
-import { InventoryWindow } from './gear/InventoryWindow';
-import { HeroesWindow } from './heroes/HeroesWindow';
+import { InventoryMenu } from './gear/InventoryMenu';
+import { HeroesMenu } from './heroes/HeroesMenu';
 import { IntroScreen } from './intro/IntroScreen';
 import { startIntro } from './intro/introStore';
 import { StarterScreen } from './intro/StarterScreen';
@@ -31,7 +31,7 @@ import { ToolsPanel } from './panels/ToolsPanel';
 /** Music and ambience follow what is on screen. */
 function useSoundscape() {
   const screen = useUi((s) => s.screen);
-  const summoning = useUi((s) => s.window === 'summon');
+  const menu = useUi((s) => s.window);
   const settings = useGame((s) => s.settings);
   const stage = useGame((s) => s.run.stage);
   const mode = useGame((s) => s.run.mode);
@@ -47,17 +47,23 @@ function useSoundscape() {
     if (screen !== 'game') {
       audio.music(MUSIC.intro);
       audio.ambience(null);
+    } else if (menu === 'summon') {
+      audio.music(MUSIC.summon);
+      audio.ambience(null);
+    } else if (menu) {
+      audio.music(MENU_SOUND.music);
+      audio.ambience(MENU_SOUND.ambience);
     } else {
       const training = mode === 'training';
-      audio.music(summoning ? MUSIC.summon : training ? MUSIC.camp : bossWave ? MUSIC.boss : MUSIC.battle);
-      audio.ambience(summoning ? null : training ? TRAINING_AMBIENCE : stageAt(stage).def.ambience);
+      audio.music(training ? MUSIC.camp : bossWave ? MUSIC.boss : MUSIC.battle);
+      audio.ambience(training ? TRAINING_AMBIENCE : stageAt(stage).def.ambience);
     }
-  }, [screen, stage, mode, bossWave, summoning]);
+  }, [screen, stage, mode, bossWave, menu]);
 
-  // The battle keeps running behind the Summon screen, but out of earshot.
+  // The battle keeps running behind every menu, but out of earshot.
   useEffect(() => {
-    audio.battleQuiet = summoning;
-  }, [summoning]);
+    audio.battleQuiet = menu !== null;
+  }, [menu]);
 }
 
 function useHotkeys() {
@@ -153,9 +159,9 @@ function GameScreen() {
       <TopBar />
       <SideMenu />
       <HeroBar />
-      {win === 'heroes' && <HeroesWindow />}
+      {win === 'heroes' && <HeroesMenu />}
       {win === 'summon' && <SummonScreen />}
-      {win === 'inventory' && <InventoryWindow />}
+      {win === 'inventory' && <InventoryMenu />}
       {modal?.kind === 'settings' && <SettingsPanel />}
       {modal?.kind === 'tools' && <ToolsPanel />}
       {modal?.kind === 'locked' && <LockedPanel feature={modal.feature} />}

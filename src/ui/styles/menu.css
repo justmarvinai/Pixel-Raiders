@@ -1,0 +1,520 @@
+/*
+ * Full-screen menus (Heroes, Summon, Inventory): one shell, one header, a quiet
+ * backdrop, and calm building blocks (toolbar, selects, tabs, panes) shared by all
+ * of them. Calm means: few frames, clear sizes, one accent for what to press.
+ * Sizes are stage pixels; one UI art pixel = 3px.
+ */
+
+.mn {
+  --awake: #4fe0ff;
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  pointer-events: auto;
+  background: #05060f;
+  animation: mn-open 0.3s steps(5) both;
+}
+
+/* a page kept mounted (and its scroll kept) while another one is shown */
+.mn .is-hidden {
+  display: none;
+}
+
+@keyframes mn-open {
+  from {
+    opacity: 0;
+  }
+}
+
+.mn-bg {
+  position: absolute;
+  inset: 0;
+  background-size: 1920px 1080px;
+  image-rendering: pixelated;
+}
+
+/* ================================================================== header */
+.mn-head {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 12px 3px 6px;
+  background: linear-gradient(rgba(5, 7, 12, 0.94), rgba(5, 7, 12, 0.86));
+  box-shadow:
+    0 3px 0 var(--ink),
+    0 6px 0 var(--accent1),
+    0 9px 0 rgba(3, 4, 8, 0.6);
+  z-index: 6;
+}
+
+.mn-title {
+  width: 366px;
+  height: 66px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  line-height: 40px;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: var(--accent4);
+  white-space: nowrap;
+}
+
+.mb-host {
+  flex: 1;
+  min-width: 0;
+}
+
+.mn-close {
+  flex: none;
+}
+
+/* the march, in miniature */
+.mb {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 18px;
+  background: var(--ink2);
+  border: 3px solid var(--ink);
+  box-shadow: inset 0 0 0 3px var(--panel2);
+  white-space: nowrap;
+}
+
+.mb-where {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 264px;
+  flex: none;
+  line-height: 24px;
+}
+
+.mb-stage {
+  font-size: 30px;
+  color: var(--accent3);
+}
+
+.mb-name {
+  font-size: 20px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mb-wave {
+  width: 246px;
+  flex: none;
+  font-size: 20px;
+  line-height: 24px;
+  text-align: center;
+}
+
+.mb-wave .wave-bar {
+  height: 12px;
+  margin: 6px 3px 0;
+}
+
+.mb.is-training .wave-fill {
+  background: #6f86c9;
+  box-shadow:
+    inset 0 3px 0 #a9b8ea,
+    inset 0 -3px 0 #47599a;
+}
+
+.mb-lineup {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+}
+
+.mb-side {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.mb-chip {
+  position: relative;
+  width: 48px;
+  height: 54px;
+  flex: none;
+  animation: mb-chip-bob 0.9s steps(2) infinite;
+}
+
+.mb-chip:nth-child(2n) {
+  animation-delay: -0.45s;
+}
+
+.mb-chip.is-enemy .unit-sprite {
+  filter: drop-shadow(0 0 0 #000);
+}
+
+.mb-chip.is-boss::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 48px;
+  box-shadow: inset 0 0 0 3px #e2531f;
+  pointer-events: none;
+}
+
+.mb-chip-hp {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  bottom: 0;
+  height: 6px;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px #000;
+}
+
+.mb-chip-hp i {
+  display: block;
+  height: 100%;
+  background: #6fe36a;
+}
+
+.mb-chip.is-enemy .mb-chip-hp i {
+  background: #ef5b4c;
+}
+
+.mb-chip.is-active {
+  animation: mb-chip-act 0.36s steps(4) infinite;
+  z-index: 1;
+}
+
+.mb-chip.is-active .unit-sprite {
+  filter: brightness(1.35);
+}
+
+.mb-chip.is-dead {
+  animation: none;
+}
+
+.mb-chip.is-dead .unit-sprite {
+  filter: grayscale(1) brightness(0.45);
+  transform: translateY(6px);
+}
+
+@keyframes mb-chip-bob {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes mb-chip-act {
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+.mb:not(.is-fighting) .mb-chip {
+  animation-duration: 1.4s;
+}
+
+.mb.is-travel .mb-chip.is-hero,
+.mb.is-boot .mb-chip.is-hero {
+  animation: mb-chip-march 0.4s steps(2) infinite;
+}
+
+@keyframes mb-chip-march {
+  50% {
+    transform: translate(3px, -3px);
+  }
+}
+
+.mb-clash {
+  width: 36px;
+  display: flex;
+  justify-content: center;
+  opacity: 0.45;
+}
+
+.mb.is-fighting .mb-clash {
+  opacity: 1;
+  animation: mb-clash 0.5s steps(2) infinite;
+}
+
+@keyframes mb-clash {
+  50% {
+    transform: scale(1.5) rotate(-14deg);
+    filter: brightness(1.6);
+  }
+}
+
+.mb-status {
+  width: 216px;
+  flex: none;
+  text-align: right;
+  font-size: 30px;
+  color: var(--accent4);
+}
+
+.mb.is-training .mb-status {
+  color: #a9b8ea;
+}
+
+.mb.is-defeat .mb-status {
+  color: var(--bad);
+}
+
+
+/* ============================================================ page area */
+.mn-page {
+  position: absolute;
+  left: 48px;
+  right: 48px;
+  top: 102px;
+  bottom: 33px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* up one level inside a menu */
+.mn-backlink {
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 15px 3px 9px;
+  color: var(--accent3);
+  white-space: nowrap;
+}
+
+.mn-backlink:hover {
+  color: var(--accent4);
+  background: rgba(18, 56, 74, 0.5);
+}
+
+/* a quiet text button for secondary actions */
+.mn-link {
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px 3px;
+  color: var(--accent3);
+  white-space: nowrap;
+}
+
+.mn-link:hover {
+  color: var(--accent4);
+  background: rgba(18, 56, 74, 0.5);
+}
+
+.mn-link:active {
+  transform: translateY(3px);
+}
+
+/* a pane of smoked glass, no frame art */
+.mn-pane {
+  background: rgba(9, 12, 20, 0.84);
+  box-shadow: inset 0 0 0 3px rgba(42, 50, 69, 0.6);
+}
+
+/* small spaced capitals that name a part of the page */
+.mn-label {
+  font-size: 20px;
+  line-height: 20px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.mn-label b {
+  letter-spacing: 0;
+  font-size: 30px;
+  color: var(--text);
+}
+
+/* ============================================================ toolbar */
+.mn-toolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-height: 54px;
+}
+
+.mn-gap {
+  flex: 1;
+}
+
+/* drop-down select */
+.mn-select {
+  position: relative;
+  flex: none;
+}
+
+.mn-select-btn {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px 3px 15px;
+  background: rgba(9, 12, 20, 0.84);
+  box-shadow: inset 0 0 0 3px var(--panel3);
+  white-space: nowrap;
+}
+
+.mn-select-btn:hover,
+.mn-select-btn.is-open {
+  box-shadow: inset 0 0 0 3px var(--accent2);
+}
+
+/* a filter that is narrowing the list */
+.mn-select-btn.is-set {
+  color: var(--ember4);
+  box-shadow: inset 0 0 0 3px var(--ember2);
+}
+
+/* a small pixel caret: five pixels, then three, then one */
+.mn-caret {
+  width: 3px;
+  height: 3px;
+  margin: 0 15px 3px 3px;
+  flex: none;
+  background: currentColor;
+  box-shadow:
+    3px 0 0 currentColor,
+    6px 0 0 currentColor,
+    9px 0 0 currentColor,
+    12px 0 0 currentColor,
+    3px 3px 0 currentColor,
+    6px 3px 0 currentColor,
+    9px 3px 0 currentColor,
+    6px 6px 0 currentColor;
+  transform: translateY(-3px);
+}
+
+.mn-select-btn.is-open .mn-caret {
+  transform: translateY(3px) scaleY(-1);
+}
+
+.mn-select-btn .mn-select-label {
+  font-size: 20px;
+  color: var(--muted);
+}
+
+.mn-select-list {
+  position: absolute;
+  left: 0;
+  top: 51px;
+  min-width: 100%;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 0;
+  background: var(--ink2);
+  box-shadow:
+    inset 0 0 0 3px var(--panel3),
+    6px 6px 0 rgba(0, 0, 0, 0.45);
+}
+
+.mn-select.is-right .mn-select-list {
+  left: auto;
+  right: 0;
+}
+
+.mn-select-item {
+  height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 18px 3px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.mn-select-item:hover {
+  background: var(--panel2);
+  color: var(--accent4);
+}
+
+.mn-select-item.is-on {
+  color: var(--ember3);
+}
+
+/* on/off switch with a label */
+.mn-toggle {
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px 3px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.mn-toggle:hover {
+  color: var(--text);
+}
+
+.mn-toggle-box {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 0 3px var(--panel3);
+}
+
+.mn-toggle.is-on {
+  color: var(--text);
+}
+
+.mn-toggle.is-on .mn-toggle-box {
+  background: var(--ember1);
+  box-shadow: inset 0 0 0 3px var(--ember3);
+}
+
+/* ============================================================ tabs */
+.mn-tabs {
+  flex: none;
+  display: flex;
+  gap: 6px;
+  box-shadow: inset 0 -3px 0 var(--panel2);
+}
+
+.mn-tab {
+  height: 57px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 27px 6px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.mn-tab:hover {
+  color: var(--text);
+}
+
+.mn-tab.is-on {
+  color: var(--accent4);
+  box-shadow: inset 0 -6px 0 var(--ember3);
+}
+
+.mn-empty {
+  padding: 72px 0;
+  text-align: center;
+  color: var(--muted);
+}
