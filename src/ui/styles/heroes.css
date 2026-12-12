@@ -527,6 +527,35 @@ button.hs-slot:hover .hs-art {
   margin-top: 3px;
 }
 
+/* Affinity (left) and role (right) in the lower corners of a portrait. */
+.hz-tags {
+  position: absolute;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.hz-tag {
+  line-height: 0;
+  filter: drop-shadow(0 3px 0 var(--ink));
+}
+
+.hr-card-tags {
+  left: 12px;
+  right: 12px;
+  top: 114px;
+}
+
+.hs-tags {
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+}
+
+.hr-card.is-locked .hz-tags {
+  opacity: 0.55;
+}
+
 .hr-card-level {
   position: absolute;
   right: 12px;

@@ -31,6 +31,20 @@ const RARITY_OPTIONS: Option<RosterView['rarity']>[] = [{ id: 'all', name: 'All'
 const ROLE_OPTIONS: Option<RosterView['role']>[] = [{ id: 'all', name: 'All' }, ...ROLE_ORDER.map((r) => ({ id: r, name: ROLE_INFO[r].name, icon: <Icon name={`role_${r}`} scale={2} /> }))];
 const AFFINITY_OPTIONS: Option<RosterView['affinity']>[] = [{ id: 'all', name: 'All' }, ...AFFINITY_ORDER.map((a) => ({ id: a, name: AFFINITIES[a].name, icon: <AffinityIcon affinity={a} /> }))];
 
+/** Affinity and role at a glance, in the lower corners of a portrait. */
+function Tags({ def, className }: { def: ChampionDef; className: string }) {
+  return (
+    <span className={`hz-tags ${className}`}>
+      <span className="hz-tag">
+        <AffinityIcon affinity={def.affinity} />
+      </span>
+      <span className="hz-tag">
+        <Icon name={`role_${def.role}`} scale={2} />
+      </span>
+    </span>
+  );
+}
+
 /** The champions the roster shows, in its order: owned first, then the rest by rarity. */
 export function useRosterList(view: RosterView): ChampionDef[] {
   const heroes = useGame((s) => s.heroes);
@@ -122,6 +136,7 @@ function SquadBand({ onOpen }: { onOpen: (id: string) => void }) {
                   <span className="hs-art">
                     <ChampionSprite def={def} scale={4} />
                     <span className="hs-num">{i + 1}</span>
+                    <Tags def={def} className="hs-tags" />
                   </span>
                   <span className={`hs-name rar-${def.rarity}`}>{def.name}</span>
                   <span className="hs-level">Lv {p.level}</span>
@@ -178,6 +193,7 @@ function Card({ def, slot, pick, onOpen }: { def: ChampionDef; slot: number; pic
         <span className="hr-card-art">
           <ChampionSprite def={def} scale={4} />
         </span>
+        <Tags def={def} className="hr-card-tags" />
         {slot >= 0 && <span className="hr-card-slot">{slot + 1}</span>}
         {owned && <span className="hr-card-level">Lv {p.level}</span>}
         <span className={`hr-card-name ${owned ? `rar-${def.rarity}` : ''}`}>{def.name}</span>
