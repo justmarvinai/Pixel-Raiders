@@ -1,0 +1,36 @@
+{
+  "group_id": "8b812b84-1b9b-4f53-b960-fcb318692a0a",
+  "states": [
+    {
+      "character": {
+        "id": "f93a919d-cd73-4eb7-bba8-4410cb71abed",
+        "name": "Idle",
+        "prompt": "A sturdy frog warrior with moss-green skin and amber eyes, wearing a reed skirt and leather shoulder guard, holding a bone-tipped fishing spear in a combat-ready stance with bent, webbed legs.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-12T16:48:11.563024+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-12T16:49:59.779293"
+}

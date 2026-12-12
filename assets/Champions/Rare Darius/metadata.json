@@ -1,0 +1,36 @@
+{
+  "group_id": "0f2db1d9-6706-46d9-b3fc-a79bdaea0b2a",
+  "states": [
+    {
+      "character": {
+        "id": "dc2da8f4-296b-4be2-8c31-d0c90dafbe4e",
+        "name": "Idle",
+        "prompt": "A broad muscular human warrior with a shaved head, short dark beard and a stern weathered face. He wears a sleeveless charcoal tunic beneath thick battered iron armor protecting his chest and shoulders. Broken shackles remain attached to his wrists, with short heavy chains hanging from them. He carries a large rectangular iron shield resembling a reinforced prison door, decorated with simple metal rivets and scratches. His other hand holds a short heavy iron flail. A faded red cloth hangs from his waist. Rugged imposing proportions and a practical intimidating appearance without elaborate magical decorations. Standing firmly in a defensive combat-ready idle position, shield raised slightly and flail hanging low. Full-body, high-quality dark fantasy RPG pixel art, crisp pixel clusters, strong contrast, isolated character.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-12T17:13:48.330386+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-12T17:15:00.936212"
+}

@@ -1,0 +1,36 @@
+{
+  "group_id": "63a08c7f-0e6b-4f0e-baa8-ad086d98ec42",
+  "states": [
+    {
+      "character": {
+        "id": "d87d06ac-ad2f-48d9-aa5b-ab1a2fe1aa1c",
+        "name": "Idle",
+        "prompt": "A short mysterious humanoid mushroom creature with a thick cream-colored fungal body and a broad dark red mushroom cap forming its head. Small pale spots decorate the cap, and two gentle yellow eyes are visible beneath its brim. Its body is covered with a simple moss-green traveling cloak, rope belt and several small herbal pouches. Tiny mushrooms grow naturally from its shoulders and forearms. It carries a crooked wooden walking staff with a cluster of medicinal mushrooms growing from its upper end. Rounded organic proportions and an unusual recognizable silhouette, appearing ancient and peaceful rather than cartoonish. Standing in a stable combat-ready idle position, wooden staff planted beside its body. Full-body, high-quality dark fantasy RPG pixel art, crisp pixel clusters, strong contrast, isolated character.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-12T17:14:58.934690+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-12T17:17:08.513990"
+}

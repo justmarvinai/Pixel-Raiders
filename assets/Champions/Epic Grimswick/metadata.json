@@ -1,0 +1,36 @@
+{
+  "group_id": "29b83d76-6872-45d3-a894-769f14be9e71",
+  "states": [
+    {
+      "character": {
+        "id": "9686ece4-7f6d-423d-b0f6-7db720f6a047",
+        "name": "Idle",
+        "prompt": "A tall and unsettling living scarecrow with elongated wooden limbs, exposed straw joints and a body wrapped in a ragged brown traveling coat. His head is an old stitched burlap sack with a crooked carved smile and two glowing amber eyes. He wears a battered wide-brimmed hat decorated with dried wheat and black feathers. Rusted iron plates protect his shoulders and forearms, attached using coarse rope. He carries an oversized curved harvesting scythe made from weathered iron and twisted dark wood. A small cursed lantern hangs from his belt, emitting dim orange light. Thin, crooked and distinctly unnatural silhouette. Standing in a slightly hunched combat-ready idle position, scythe resting low beside his body. Full-body, high-quality dark fantasy RPG pixel art, crisp pixel clusters, strong contrast, isolated character.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-12T17:06:58.523946+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-12T17:08:36.008231"
+}

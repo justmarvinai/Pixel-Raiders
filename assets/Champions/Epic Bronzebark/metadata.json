@@ -1,0 +1,36 @@
+{
+  "group_id": "5ffdb80b-b6d1-44ad-9869-5c34798dccf6",
+  "states": [
+    {
+      "character": {
+        "id": "ed30efee-6b24-4edd-b407-450597417e6c",
+        "name": "Idle",
+        "prompt": "A stocky elderly dwarven siege engineer with an enormous braided copper-colored beard, thick eyebrows and a mechanical brass monocle. He wears a heavy mustard-yellow work coat underneath reinforced iron shoulder plates and a wide leather utility harness. His back carries a compact mechanical ammunition pack with exposed gears and thick metal tubing. He holds a large portable brass siege cannon with a short reinforced barrel, wooden grips and visible mechanical loading components. Heavy protective boots and thick leather gloves complete his industrial appearance. Compact muscular proportions and a distinctive bulky mechanical silhouette. Standing in a stable combat-ready idle stance, both hands supporting the heavy cannon at waist height. Full-body, high-quality dark fantasy RPG pixel art, crisp pixel clusters, strong contrast, isolated character.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-12T17:08:33.894678+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-12T17:10:19.916919"
+}

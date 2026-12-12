@@ -1,0 +1,36 @@
+{
+  "group_id": "3f01a008-f775-4ecc-8c02-97670eaae809",
+  "states": [
+    {
+      "character": {
+        "id": "5efb57fc-e2a3-45f6-b293-aeb96ab6f824",
+        "name": "Idle",
+        "prompt": "A powerful northern sorceress with long dark blue hair, pale skin and luminous icy blue eyes. She wears a fitted dark teal battle robe beneath elegant silver armor, surrounded by a thick white fur collar. One forearm is encased in a large angular gauntlet made from solid translucent ice. She carries an ornate silver lantern containing a small suspended shard of eternal frost, used as a magical focus. Several restrained ice formations decorate her shoulder armor and boots. Her layered clothing resembles that of an aristocratic ruler from a frozen mountain kingdom. Tall, composed and dignified appearance. Standing calmly in a balanced combat-ready idle position, frost lantern held securely and armored hand slightly raised. Full-body, high-quality dark fantasy RPG pixel art, crisp pixel clusters, strong contrast, isolated character.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-12T17:10:17.884139+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-12T17:12:20.738639"
+}

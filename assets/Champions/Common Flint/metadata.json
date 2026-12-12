@@ -1,0 +1,36 @@
+{
+  "group_id": "acdb7f0d-65b9-4cbf-ab29-4de8fdf0ad52",
+  "states": [
+    {
+      "character": {
+        "id": "6ba0fc68-f525-46ba-89dc-5556094f614b",
+        "name": "Idle",
+        "prompt": "A compact, rounded stone creature, grey granite body, brown leather apron, rope belt, iron forearm guards, holding a heavy mallet and a small banded wooden shield, grounded combat-ready stance, side profile.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-12T16:50:18.391229+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-12T16:52:58.027407"
+}

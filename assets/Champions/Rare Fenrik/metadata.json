@@ -1,0 +1,36 @@
+{
+  "group_id": "3be732f5-3c97-4b9d-8ec5-99902b0be43b",
+  "states": [
+    {
+      "character": {
+        "id": "9b89fa37-7e62-4d36-99b9-3d5457a5a8d9",
+        "name": "Idle",
+        "prompt": "A lean humanoid wolf hunter with ash-grey fur, pointed ears, amber eyes and a long bushy tail. He wears a weathered olive-green hooded cloak, dark leather chest armor and practical fur-lined boots adapted to his wolf-like legs. A compact hunting knife and several small animal-bone trophies hang from his belt. He carries a heavy wooden crossbow reinforced with simple iron components, with a leather bolt quiver attached to his back. His muzzle has a small old scar and his posture is alert and observant. Rugged athletic proportions, practical wilderness equipment and a distinctive animal-like silhouette. Standing in a vigilant combat-ready idle position, crossbow held diagonally across his torso. Full-body, high-quality dark fantasy RPG pixel art, crisp pixel clusters, strong contrast, isolated character.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-12T17:22:57.626938+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-12T17:27:38.178549"
+}

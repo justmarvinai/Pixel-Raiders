@@ -1,0 +1,36 @@
+{
+  "group_id": "eae85153-bf0b-469d-b853-ba65e58b6ceb",
+  "states": [
+    {
+      "character": {
+        "id": "c2bf7e09-6695-4e89-9128-3189db157ec8",
+        "name": "Idle",
+        "prompt": "A fierce female avian huntress with a humanoid upper body, powerful bird-like taloned legs and two large folded crimson feathered wings attached to her back. Her dark auburn hair is decorated with bronze feather ornaments, and her sharp amber eyes resemble those of a hunting falcon. She wears lightweight dark leather armor reinforced with curved bronze plates and red feathers. Her weapon is an elegant recurved hunting bow constructed from dark wood, bronze and hardened feathers, accompanied by a compact quiver. Her proportions are athletic and predatory, with a distinctive feathered silhouette. Standing on both taloned feet in a vigilant combat-ready idle position, bow held ready and wings folded close to her body. Full-body, high-quality dark fantasy RPG pixel art, crisp pixel clusters, strong contrast, isolated character.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-12T17:04:48.952383+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-12T17:07:00.566133"
+}

@@ -1,0 +1,36 @@
+{
+  "group_id": "4f68ddec-88f4-4e6a-bc7e-1e3142e300fe",
+  "states": [
+    {
+      "character": {
+        "id": "75c37c73-5ed7-49ec-b8aa-f5f89ac64d8d",
+        "name": "Idle",
+        "prompt": "A small cunning humanoid rat with grey fur, large rounded ears, a pointed snout and a long thin tail. He wears a patched brown leather vest, a yellow neck scarf and oversized bronze protective goggles resting on his forehead. Several round black explosive containers are attached to a practical leather belt and a small backpack. He carries a crude mechanical bomb launcher assembled from wood, iron and scavenged metal parts. His hands and feet resemble those of a large rat, giving him an agile animal-like silhouette. Mischievous expression and slightly hunched posture. Standing in a cautious combat-ready idle position, holding his improvised launcher securely with both hands. Full-body, high-quality dark fantasy RPG pixel art, crisp pixel clusters, strong contrast, isolated character.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-12T17:12:17.872603+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-12T17:13:50.630490"
+}

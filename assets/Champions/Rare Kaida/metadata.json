@@ -1,0 +1,36 @@
+{
+  "group_id": "d538bbd1-3e1f-4915-bd12-4373a0c8266b",
+  "states": [
+    {
+      "character": {
+        "id": "925af81a-d932-4008-b97a-6524eb6f3d29",
+        "name": "Idle",
+        "prompt": "An athletic female wandering martial artist with short black hair, a calm determined expression and a small scar across one eyebrow. She wears a practical sleeveless dark jade-green martial arts outfit with loose trousers, tightly wrapped linen forearms and a weathered bronze waist guard. One shoulder is protected by a compact curved metal plate. Large circular bronze rings are fitted around her wrists as weighted striking equipment. A long narrow fabric sash hangs from her waist. Her hands are unarmed and her equipment is simple but distinctive. Lean muscular proportions and disciplined posture. Standing in a grounded martial arts combat-ready idle stance, knees slightly bent, one open palm raised and the other hand held close to her body. Full-body, high-quality dark fantasy RPG pixel art, crisp pixel clusters, strong contrast, isolated character.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-12T17:17:06.758351+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-12T17:22:59.633704"
+}

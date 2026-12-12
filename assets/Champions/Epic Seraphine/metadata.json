@@ -1,0 +1,36 @@
+{
+  "group_id": "05ee337d-fdb0-49ab-be95-fc08eac5a5bf",
+  "states": [
+    {
+      "character": {
+        "id": "1de1b140-512b-43a4-a0b9-360845825584",
+        "name": "Idle",
+        "prompt": "An elegant female duelist with short silver hair, pale blue eyes and sophisticated polished silver armor worn over a fitted dark indigo coat. Her armor features several large reflective glass surfaces framed with decorative metal edges. She carries a long thin rapier with a translucent mirror-glass blade and an elaborate silver handguard. Her opposite forearm carries a small angular shield composed of enchanted mirror fragments. A flowing split coat hangs from her waist, decorated with subtle geometric patterns. Confident aristocratic appearance, slim athletic proportions and precise elegant equipment. Standing in a refined fencing-inspired combat-ready idle stance, rapier extended slightly forward and shield held close. Full-body, high-quality dark fantasy RPG pixel art, crisp pixel clusters, strong contrast, isolated character.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-12T17:03:18.561670+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-12T17:04:51.888434"
+}

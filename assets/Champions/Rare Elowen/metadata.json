@@ -1,0 +1,36 @@
+{
+  "group_id": "a4168680-469d-4bf8-a05c-d8c01c145217",
+  "states": [
+    {
+      "character": {
+        "id": "552569db-61d9-41e5-942a-c81a0da88580",
+        "name": "Idle",
+        "prompt": "A compassionate female battlefield medic with shoulder-length chestnut hair, a practical cream-colored hood and a determined expression. She wears layered ivory traveling robes reinforced with modest brown leather armor and small brass shoulder guards. A large leather medical satchel hangs from her waist, filled with rolled bandages, herbs and small potion bottles. She carries a short wooden staff with a simple brass lantern attached to its upper end, containing a softly glowing golden light. A small embroidered protective symbol decorates her chest. Modest practical equipment and a recognizable supportive silhouette. Standing calmly in a combat-ready idle position, staff held firmly and free hand resting near her medical satchel. Full-body, high-quality dark fantasy RPG pixel art, crisp pixel clusters, strong contrast, isolated character.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-12T17:27:34.068494+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-12T17:29:05.283606"
+}

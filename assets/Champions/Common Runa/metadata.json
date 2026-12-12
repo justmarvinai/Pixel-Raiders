@@ -1,0 +1,36 @@
+{
+  "group_id": "b29eea1b-f648-4eb7-97a9-08fba73e7fd2",
+  "states": [
+    {
+      "character": {
+        "id": "999ce2ec-8e07-4558-b373-ba7b6bc908c0",
+        "name": "Idle",
+        "prompt": "A female shepherd with long braided hair, wearing a thick cream vest over a burgundy tunic, practical trousers, and fur-lined boots, standing in an alert, combat-ready pose holding a leather sling.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-12T16:43:32.723891+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-12T16:47:34.510754"
+}

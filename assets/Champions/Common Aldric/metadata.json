@@ -1,0 +1,36 @@
+{
+  "group_id": "907e9a77-ec1e-4ba7-920f-58b500ef2022",
+  "states": [
+    {
+      "character": {
+        "id": "e69e6b06-eb22-4479-93fb-43e7a51f87a7",
+        "name": "Idle",
+        "prompt": "A weathered older human infantry veteran with short greying hair, a neatly trimmed beard and a tired but determined expression. He wears simple iron chest armor over a faded navy-blue military tunic, with worn leather gloves and practical armored boots. He carries a long wooden spear with a small torn blue military banner tied beneath its iron spearhead. A modest round wooden shield is strapped to his opposite forearm. His armor features scratches and signs of years of service, without luxurious decorations or magical effects. Solid mature proportions and a disciplined military silhouette. Standing firmly in a combat-ready idle position, spear held upright and shield ready. Full-body, high-quality dark fantasy RPG pixel art, crisp pixel clusters, strong contrast, isolated character.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-12T16:57:00.108011+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-12T16:58:58.617806"
+}
