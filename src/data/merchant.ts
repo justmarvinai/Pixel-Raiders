@@ -33,7 +33,7 @@ export const MERCHANT: { hourly: ShelfDef; daily: ShelfDef } = {
       { id: 'h_ore', item: 'star_ore', amount: 20, price: { goldWaves: 20 }, weight: 4 },
       { id: 'h_tome', item: 'tome_rare', amount: 1, price: { goldWaves: 40 }, weight: 3 },
       { id: 'h_soul', item: 'soulfire', amount: 20, price: { goldWaves: 25 }, weight: 3 },
-      { id: 'h_arcane', item: 'shard_arcane', amount: 1, price: { gems: 50 }, weight: 2 },
+      { id: 'h_arcane', item: 'shard_arcane', amount: 1, price: { gems: 75 }, weight: 2 },
       { id: 'h_aether', item: 'aether', amount: 1, price: { gems: 30 }, weight: 2 },
       { id: 'h_epic_tome', item: 'tome_epic', amount: 1, price: { goldWaves: 120 }, weight: 1 },
     ],
@@ -42,14 +42,14 @@ export const MERCHANT: { hourly: ShelfDef; daily: ShelfDef } = {
   daily: {
     size: 4,
     offers: [
-      { id: 'd_arcane', item: 'shard_arcane', amount: 3, price: { gems: 140 }, weight: 4 },
-      { id: 'd_astral', item: 'shard_astral', amount: 1, price: { gems: 280 }, weight: 3 },
+      { id: 'd_arcane', item: 'shard_arcane', amount: 3, price: { gems: 200 }, weight: 4 },
+      { id: 'd_astral', item: 'shard_astral', amount: 1, price: { gems: 400 }, weight: 3 },
       { id: 'd_epic_tome', item: 'tome_epic', amount: 1, price: { gems: 100 }, weight: 3 },
       { id: 'd_leg_tome', item: 'tome_legendary', amount: 1, price: { gems: 220 }, weight: 2 },
       { id: 'd_aether', item: 'aether', amount: 5, price: { gems: 120 }, weight: 3 },
       { id: 'd_ore', item: 'star_ore', amount: 100, price: { goldWaves: 100 }, weight: 3 },
       { id: 'd_soul', item: 'soulfire', amount: 100, price: { gems: 110 }, weight: 3 },
-      { id: 'd_mythic', item: 'shard_mythic', amount: 1, price: { gems: 600 }, weight: 1 },
+      { id: 'd_mythic', item: 'shard_mythic', amount: 1, price: { gems: 900 }, weight: 1 },
     ],
   },
 };

@@ -8,12 +8,18 @@
  *   npm run sim -- --quiet              # summary lines only
  *   npm run sim -- --gear auto          # gear: none, auto (equip only) or full (default)
  *   npm run sim -- --table --hours 14   # the pacing table of docs/BALANCE.md (--seeds 4)
+ *   npm run sim -- --day-hours 2        # hours played per calendar day (quests, events, Merchant)
+ *   npm run sim -- --no-rewards         # no quests, challenges, Path, events or Merchant (--no-kill-gold: wave gold only)
  *
  * The "player" is a simple policy: fight the first waves alone (the tutorial),
  * then summon everything at once, field the five champions with the highest
  * potential (with an eye on the stage's affinity) and buy every upgrade as
  * soon as it is affordable. Gear: auto-equip the squad, salvage the weakest
  * of the bag, and spend what the champions leave on the gear they wear.
+ * Rewards: claim every quest, chest, challenge tier, Path step and event tier
+ * as soon as it is ready; at the Merchant buy the camp upgrades, then shards,
+ * tomes and materials (see `shop`). The calendar assumes `--day-hours` of
+ * play a day.
  * Play time is estimated from the number of actions (see SECONDS_*).
  */
 import { pathToFileURL } from 'node:url';
@@ -22,6 +28,8 @@ import { CHAMPION_BY_ID } from '../src/data/champions';
 import { featureOpen } from '../src/data/features';
 import { GEAR } from '../src/data/gear';
 import { stageAt } from '../src/data/stages';
+import type { CurrencyId, Drops } from '../src/data/currencies';
+import type { EventMods } from '../src/data/events';
 import { STARTERS, STARTER_GIFT } from '../src/data/starter';
 import { SHARD_ORDER, SHARDS } from '../src/data/summon';
 import {
@@ -40,6 +48,7 @@ import {
   heroPower,
   salvageGear,
   summonOnce,
+  tally,
   unequip,
   upgradeGear,
   upgradeGearCheck,
@@ -47,8 +56,11 @@ import {
   type Account,
 } from '../src/engine/account';
 import { Battle } from '../src/engine/battle';
-import { advance, retryPowerGain, trainingRewards, waveRewards } from '../src/engine/progression';
-import { Rng } from '../src/engine/rng';
+import { DAY, clockAt, type Clock } from '../src/engine/calendar';
+import { buyCamp, buyCheck, buyOffer, campCheck, rollShop, shelf, shelfKey } from '../src/engine/merchant';
+import { advance, killGold, retryPowerGain, trainingRewards, waveRewards } from '../src/engine/progression';
+import { CHALLENGE_TIERS, challengeReady, claimChallenge, claimEvent, claimPath, claimPeriod, eventMods, rollPeriods, squadPower } from '../src/engine/quests';
+import { Rng, hashSeed } from '../src/engine/rng';
 import { championPower, levelCap } from '../src/engine/stats';
 import { buildTraining, buildWave, heroSpec, waveKind } from '../src/engine/waves';
 
@@ -62,6 +74,14 @@ const SIM_BAG = 40;
 /** Waves between gear sessions when nothing new dropped (spending saved-up gold). */
 const GEAR_EVERY = 10;
 const RARITY_RANK = { common: 0, rare: 1, epic: 2, legendary: 3 } as const;
+/** What the simulated player buys from the Merchant, most wanted first (anything else stays on the shelf). */
+const SHOP_WANT: CurrencyId[] = ['shard_mythic', 'shard_astral', 'shard_arcane', 'tome_legendary', 'tome_epic', 'aether', 'shard_stone', 'tome_rare', 'star_ore', 'soulfire'];
+/** Gold offers are bought only with this many times their price in the purse (ascensions come first). */
+const SHOP_GOLD_SLACK = 3;
+/** The simulated calendar starts on a Monday evening: 5 January 2026, 18:00 UTC. */
+const SIM_START = Date.UTC(2026, 0, 5, 18);
+/** Seconds of wall clock between two squad power samples in the report. */
+const POWER_EVERY = 900;
 
 export interface SimOptions {
   starter: string;
@@ -76,6 +96,12 @@ export interface SimOptions {
    * `auto` only presses Auto-equip, `none` never touches it.
    */
   gear?: GearHabit;
+  /** Hours played per calendar day, in one sitting (daily quests, events and the Merchant follow the calendar). Default 3. */
+  dayHours?: number;
+  /** Pay the gold enemies drop as they fall, as the game does. Default true (false: wave gold only, the model before M4). */
+  killGold?: boolean;
+  /** Claim quests, challenges, the Path and events, and shop at the Merchant. Default true (false: the game before M4). */
+  rewards?: boolean;
 }
 
 export type GearHabit = 'none' | 'auto' | 'full';
@@ -105,6 +131,15 @@ export interface SimReport {
   bossLines: string[];
   /** Boss fights won: seconds at x1. */
   bosses: { stage: number; kind: 'midboss' | 'boss'; seconds: number }[];
+  /** When each Path of the Raider step was claimed (wall clock). */
+  path: { id: string; seconds: number; joined?: string }[];
+  /** Gems earned by source, gems spent at the Merchant, what was bought and the camp upgrades. */
+  gems: Record<string, number>;
+  gemsSpent: number;
+  bought: Partial<Record<CurrencyId, number>>;
+  camp: number;
+  /** Squad power every 15 minutes of wall clock. */
+  power: { seconds: number; power: number }[];
 }
 
 function newAccount(starter: string): Account {
@@ -143,7 +178,7 @@ function bestTeam(acc: Account, stage: number): string[] {
  * champions leave: Aether first, then enhancing with Star Ore, then upgrading the
  * lowest items while keeping gold for the next ascension.
  */
-function manageGear(acc: Account, team: string[], rng: Rng, habit: GearHabit) {
+function manageGear(acc: Account, team: string[], rng: Rng, habit: GearHabit, mods: EventMods) {
   for (const g of acc.gear) if (g.owner && !team.includes(g.owner)) unequip(acc, g.id);
   for (const id of team) autoEquip(acc, id);
   const bag = acc.gear.filter((g) => !g.owner);
@@ -165,17 +200,17 @@ function manageGear(acc: Account, team: string[], rng: Rng, habit: GearHabit) {
       .filter((g) => g.level < GEAR.maxLevel)
       .sort((a, b) => a.level - b.level || b.stars - a.stars)[0];
     if (!next) break;
-    const c = upgradeGearCheck(acc, next.id);
+    const c = upgradeGearCheck(acc, next.id, mods);
     if (!c.ok || acc.currencies.gold - (c.cost.gold ?? 0) < reserve) break;
-    upgradeGear(acc, next.id, rng);
+    upgradeGear(acc, next.id, rng, mods);
   }
 }
 
 /** Spend everything sensible. Returns the squad to field. */
-function manage(acc: Account, rng: Rng, log: { summons: number; gearSeen: number; gearTick: number }, stage: number, habit: GearHabit): string[] {
+function manage(acc: Account, rng: Rng, log: { summons: number; gearSeen: number; gearTick: number }, stage: number, habit: GearHabit, mods: EventMods): string[] {
   for (const shard of SHARD_ORDER) {
     while (acc.currencies[SHARDS[shard].currency] > 0) {
-      if (!summonOnce(acc, shard, rng)) break;
+      if (!summonOnce(acc, shard, rng, mods)) break;
       log.summons++;
     }
   }
@@ -191,7 +226,7 @@ function manage(acc: Account, rng: Rng, log: { summons: number; gearSeen: number
     team = bestTeam(acc, stage);
   }
   if (habit !== 'none' && (acc.gearSeq !== log.gearSeen || ++log.gearTick >= GEAR_EVERY)) {
-    manageGear(acc, team, rng, habit);
+    manageGear(acc, team, rng, habit, mods);
     log.gearSeen = acc.gearSeq;
     log.gearTick = 0;
   }
@@ -207,7 +242,72 @@ function fight(acc: Account, team: string[], stage: number, wave: number, traini
     b.nextTurn();
     actions++;
   }
-  return { win: b.outcome === 'win', seconds: actions * SECONDS_PER_ACTION + SECONDS_BETWEEN_WAVES, actions, hpLeft: b.enemyHpLeft() };
+  // Enemies that fell, and the gold they dropped (training dummies drop none).
+  const fallen = b.units.filter((u) => u.side === 'enemy' && !u.alive && u.rank !== 'dummy');
+  const gold = fallen.reduce((n, u) => n + killGold(stage, wave, u.rank), 0);
+  return { win: b.outcome === 'win', seconds: actions * SECONDS_PER_ACTION + SECONDS_BETWEEN_WAVES, actions, hpLeft: b.enemyHpLeft(), kills: fallen.length, gold };
+}
+
+/** The calendar at a moment of play: `dayHours` of play a day, starting on a Monday evening. */
+export function playClock(t: number, dayHours: number): Clock {
+  const sitting = dayHours * 3600;
+  return clockAt(SIM_START + Math.floor(t / sitting) * DAY + (t % sitting) * 1000, 0);
+}
+
+interface Ledger {
+  gems: Record<string, number>;
+  gemsSpent: number;
+  bought: Partial<Record<CurrencyId, number>>;
+  camp: number;
+  path: SimReport['path'];
+}
+
+/** A new day, week, event or shelf; then claim everything that is ready, as the player would. */
+function collect(acc: Account, clock: Clock, t: number, ledger: Ledger) {
+  const level = acc.player.level;
+  const add = (source: string, drops: Drops | null) => {
+    if (drops?.gems) ledger.gems[source] = (ledger.gems[source] ?? 0) + drops.gems;
+  };
+  add('quests', rollPeriods(acc, clock, featureOpen('events', level)).drops);
+  rollShop(acc, clock);
+  if (featureOpen('quests', level)) {
+    add('quests', claimPeriod(acc, 'day'));
+    add('quests', claimPeriod(acc, 'week'));
+  }
+  if (featureOpen('challenges', level)) for (const tier of CHALLENGE_TIERS) if (challengeReady(acc, tier)) add('challenges', claimChallenge(acc, tier.id));
+  for (let p = claimPath(acc); p; p = claimPath(acc)) {
+    add('path', p.reward);
+    ledger.path.push({ id: p.step.id, seconds: t, ...(p.joined ? { joined: p.joined.id } : {}) });
+  }
+  if (featureOpen('events', level)) add('events', claimEvent(acc));
+}
+
+/**
+ * The camp upgrades first, the cheaper of the two as soon as it is affordable
+ * (away rewards are not simulated, but the gems they cost are). Then what the
+ * player wants from both shelves, most wanted first, while the purse allows.
+ */
+function shop(acc: Account, clock: Clock, seed: number, ledger: Ledger) {
+  if (!featureOpen('merchant', acc.player.level)) return;
+  for (;;) {
+    const next = (['awayCap', 'awayRate'] as const).map((which) => ({ which, check: campCheck(acc, which) })).filter((c) => !c.check.max);
+    const cheapest = next.sort((a, b) => (a.check.cost.gems ?? 0) - (b.check.cost.gems ?? 0))[0];
+    if (!cheapest?.check.ok || !buyCamp(acc, cheapest.which)) break;
+    ledger.gemsSpent += cheapest.check.cost.gems ?? 0;
+    ledger.camp++;
+  }
+  for (const id of ['daily', 'hourly'] as const) {
+    const offers = shelf(id, shelfKey(id, clock), seed)
+      .filter((o) => SHOP_WANT.includes(o.item))
+      .sort((a, b) => SHOP_WANT.indexOf(a.item) - SHOP_WANT.indexOf(b.item));
+    for (const o of offers) {
+      const check = buyCheck(acc, id, o);
+      if (!check.ok || acc.currencies.gold < (check.cost.gold ?? 0) * SHOP_GOLD_SLACK) continue;
+      if (!buyOffer(acc, id, o.id, clock, seed)) continue;
+      ledger.gemsSpent += check.cost.gems ?? 0;
+      ledger.bought[o.item] = (ledger.bought[o.item] ?? 0) + o.amount;
+    }
+  }
 }
 
 const speedAt = (bestStage: number) => Math.max(...BALANCE.speeds.filter((s) => bestStage >= s.stage).map((s) => s.speed));
@@ -218,6 +318,10 @@ export function simulate(o: SimOptions): SimReport {
   const rng = new Rng(o.seed * 7919 + o.starter.length);
   const log = { summons: 0, gearSeen: 0, gearTick: 0 };
   const limit = o.hours * 3600;
+  const dayHours = o.dayHours ?? 3;
+  const shopSeed = hashSeed('shop', 'sim');
+  const ledger: Ledger = { gems: {}, gemsSpent: 0, bought: {}, camp: 0, path: [] };
+  const powerLog: SimReport['power'] = [];
   const soloWaves = o.soloWaves ?? 4;
   let stage = 1;
   let wave = 1;
@@ -240,12 +344,31 @@ export function simulate(o: SimOptions): SimReport {
 
   let team = [o.starter];
   note('start', team);
+  /** Wall-clock seconds pass: the play-time tally follows. */
+  const pass = (seconds: number) => {
+    t += seconds;
+    tally(acc, 'playSeconds', Math.round(seconds));
+  };
+  /** Gold the fallen enemies dropped, and the kills, as the game pays them during the fight. */
+  const kills = (r: { kills: number; gold: number }, mods: EventMods) => {
+    tally(acc, 'kills', r.kills);
+    if (o.killGold ?? true) addCurrencies(acc, { gold: Math.round(r.gold * mods.gold) });
+  };
   while (t < limit && !(o.untilStage && stage > o.untilStage)) {
-    if (stage > 1 || wave > soloWaves) team = manage(acc, rng, log, stage, o.gear ?? 'full');
+    const clock = playClock(t, dayHours);
+    if (o.rewards ?? true) {
+      collect(acc, clock, t, ledger);
+      shop(acc, clock, shopSeed, ledger);
+    }
+    const mods = eventMods(acc);
+    if (stage > 1 || wave > soloWaves) team = manage(acc, rng, log, stage, o.gear ?? 'full', mods);
+    acc.team = team;
+    if (t >= powerLog.length * POWER_EVERY) powerLog.push({ seconds: t, power: squadPower(acc) });
     const speed = speedAt(stage);
     const r = fight(acc, team, stage, wave, false, attempt);
-    t += r.seconds / speed;
+    pass(r.seconds / speed);
     t1 += r.seconds;
+    kills(r, mods);
     const kind = waveKind(wave);
     if (r.win) {
       if (kind === 'normal') {
@@ -256,8 +379,14 @@ export function simulate(o: SimOptions): SimReport {
         bossLines.push(`  ${stage}-${wave}: ${fmtT(r.actions * SECONDS_PER_ACTION)} at x1 with ${desc(team)}`);
         bosses.push({ stage, kind, seconds: r.actions * SECONDS_PER_ACTION });
       }
-      grantRewards(acc, waveRewards(stage, wave), team);
-      if (kind !== 'training' && featureOpen('inventory', acc.player.level)) dropGear(acc, stage, kind, 0, rng);
+      const rewards = waveRewards(stage, wave);
+      rewards.gold = Math.round(rewards.gold * mods.gold);
+      grantRewards(acc, rewards, team);
+      if (kind !== 'training' && featureOpen('inventory', acc.player.level)) dropGear(acc, stage, kind, 0, rng, mods);
+      tally(acc, 'waves');
+      if (kind === 'elite') tally(acc, 'elites');
+      if (kind === 'boss' || kind === 'midboss') tally(acc, 'bosses');
+      acc.cleared = Math.max(acc.cleared, (stage - 1) * BALANCE.wave.perStage + wave);
       if (kind === 'boss' || kind === 'midboss' || (stage === 1 && (wave === 10 || wave === 25 || wave === 75))) note(`cleared ${stage}-${wave}`, team);
       if (kind === 'boss') {
         const seconds = t1 - mark1.t1;
@@ -267,17 +396,19 @@ export function simulate(o: SimOptions): SimReport {
       ({ stage, wave } = advance(stage, wave));
     } else {
       wipes++;
+      tally(acc, 'wipes');
       attempt++;
       const before = team.reduce((a, id) => a + power(acc, id), 0);
       const gain = retryPowerGain(r.hpLeft);
       // Training until the auto-retry fires.
       for (let round = 0; t < limit; round++) {
         const tr = fight(acc, team, stage, wave, true, round);
-        t += tr.seconds / speed;
+        pass(tr.seconds / speed);
         t1 += tr.seconds;
         training1 += tr.seconds;
         grantRewards(acc, trainingRewards(stage, wave), team);
-        team = manage(acc, rng, log, stage, o.gear ?? 'full');
+        team = manage(acc, rng, log, stage, o.gear ?? 'full', mods);
+        acc.team = team;
         const now = team.reduce((a, id) => a + power(acc, id), 0);
         if (now >= before * (1 + gain) || round + 1 >= BALANCE.training.autoRetryRounds) break;
       }
@@ -298,6 +429,12 @@ export function simulate(o: SimOptions): SimReport {
     lines,
     bossLines,
     bosses,
+    path: ledger.path,
+    gems: ledger.gems,
+    gemsSpent: ledger.gemsSpent,
+    bought: ledger.bought,
+    camp: ledger.camp,
+    power: powerLog,
   };
 }
 
@@ -308,8 +445,8 @@ export const quantile = (values: number[], at: number) => {
 };
 
 /** The pacing table of docs/BALANCE.md: every starter with `seeds` seeds, play time at x1. */
-function pacingTable(hours: number, seeds: number, gear: GearHabit) {
-  const runs = STARTERS.flatMap((starter) => Array.from({ length: seeds }, (_, i) => simulate({ starter, hours, seed: i + 1, gear })));
+function pacingTable(hours: number, seeds: number, gear: GearHabit, habits: Pick<SimOptions, 'dayHours' | 'killGold' | 'rewards'> = {}) {
+  const runs = STARTERS.flatMap((starter) => Array.from({ length: seeds }, (_, i) => simulate({ starter, hours, seed: i + 1, gear, ...habits })));
   const minutes = (stage: number) => runs.map((r) => (r.stages.find((s) => s.stage === stage)?.seconds ?? Infinity) / 60);
   const h = (m: number) => (Number.isFinite(m) ? `${(m / 60).toFixed(1)} h` : 'not reached');
   console.log(`Measured with the simulator: ${runs.length} fresh accounts (${STARTERS.length} starters × ${seeds} seeds, gear ${gear}),`);
@@ -355,12 +492,15 @@ function main() {
   const quiet = process.argv.includes('--quiet');
   const gear = arg('gear', 'full') as GearHabit;
   if (!['none', 'auto', 'full'].includes(gear)) throw new Error(`--gear takes none, auto or full, not ${gear}`);
-  if (process.argv.includes('--table')) return pacingTable(hours, Number(arg('seeds', '4')), gear);
+  const dayHours = Number(arg('day-hours', '3'));
+  const killGold = !process.argv.includes('--no-kill-gold');
+  const rewards = !process.argv.includes('--no-rewards');
+  if (process.argv.includes('--table')) return pacingTable(hours, Number(arg('seeds', '4')), gear, { dayHours, killGold, rewards });
   const starters = arg('starter') ? [arg('starter')!] : STARTERS;
   for (const starter of starters) {
     if (!CHAMPION_BY_ID[starter]) throw new Error(`Unknown champion: ${starter}`);
-    const r = simulate({ starter, hours, seed, soloWaves: arg('solo') ? Number(arg('solo')) : undefined, gear });
-    console.log(`\nStarter ${starter}, ${hours} h, seed ${seed}, gear ${gear}`);
+    const r = simulate({ starter, hours, seed, soloWaves: arg('solo') ? Number(arg('solo')) : undefined, gear, dayHours, killGold, rewards });
+    console.log(`\nStarter ${starter}, ${hours} h, seed ${seed}, gear ${gear}, ${dayHours} h a day${killGold ? '' : ', no kill gold'}${rewards ? '' : ', no M4 rewards'}`);
     if (!quiet) {
       console.log(r.lines.join('\n'));
       console.log(' boss fights');
@@ -376,6 +516,13 @@ function main() {
       ` => ${starter}: stage ${r.stage} wave ${r.wave} after ${fmtT(r.seconds)} | normal wave ${r.normalWaveSeconds.toFixed(1)} s at x1 | training ${(r.trainingShare * 100).toFixed(0)}% | wipes ${r.wipes} | player lv ${r.account.player.level} | summons ${r.summons} | roster C${by('common')} R${by('rare')} E${by('epic')} L${by('legendary')} | gold ${c.gold} starstones ${c.starstones} soulfire ${c.soulfire}`,
     );
     console.log(`    gear: ${worn.length} worn, ${avg((g) => g.stars)} stars +${avg((g) => g.level)} on average, ${r.account.gear.length - worn.length} in the bag | star ore ${c.star_ore} aether ${c.aether}`);
+    const joined = r.path.filter((p) => p.joined).map((p) => `${p.joined} joined at ${fmtT(p.seconds)}`);
+    console.log(`    path: ${r.path.length} steps claimed${joined.length ? `, ${joined.join(', ')}` : ''}${r.path.length ? `, last ${r.path[r.path.length - 1].id} at ${fmtT(r.path[r.path.length - 1].seconds)}` : ''}`);
+    const earned = Object.entries(r.gems).map(([k, v]) => `${k} ${v}`).join(', ');
+    const bought = Object.entries(r.bought).map(([k, v]) => `${k} ${v}`).join(', ');
+    console.log(`    gems: earned ${earned || 'none'} | spent ${r.gemsSpent} at the Merchant (${r.camp} camp upgrades), ${c.gems} left | bought ${bought || 'nothing'}`);
+    console.log(`    squad power: ${r.power.map((p) => `${fmtT(p.seconds)} ${Math.round(p.power)}`).join(' · ')}`);
+    if (!quiet) for (const p of r.path) console.log(`      ${fmtT(p.seconds).padStart(9)}  ${p.id}${p.joined ? ` (${p.joined} joins)` : ''}`);
   }
 }
 
