@@ -4,7 +4,7 @@
  * ascension, awakening, skill upgrades, training after a wipe.
  *
  *   npm run sim                         # all four starters, 3 hours
- *   npm run sim -- --starter halvard --hours 8 --seed 7
+ *   npm run sim -- --starter seraphine --hours 8 --seed 7
  *   npm run sim -- --quiet              # summary lines only
  *
  * The "player" is a simple policy: fight the first waves alone (the tutorial),

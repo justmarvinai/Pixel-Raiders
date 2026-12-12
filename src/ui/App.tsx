@@ -49,9 +49,14 @@ function useSoundscape() {
     } else {
       const training = mode === 'training';
       audio.music(summoning ? MUSIC.summon : training ? MUSIC.camp : bossWave ? MUSIC.boss : MUSIC.battle);
-      audio.ambience(training ? TRAINING_AMBIENCE : stageAt(stage).def.ambience);
+      audio.ambience(summoning ? null : training ? TRAINING_AMBIENCE : stageAt(stage).def.ambience);
     }
   }, [screen, stage, mode, bossWave, summoning]);
+
+  // The battle keeps running behind the Summon screen, but out of earshot.
+  useEffect(() => {
+    audio.battleQuiet = summoning;
+  }, [summoning]);
 }
 
 function useHotkeys() {

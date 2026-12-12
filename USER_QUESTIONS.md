@@ -481,6 +481,8 @@ Merchant will add more sources in Milestone 4. Shard sources are in
 Default: keep until the later sources exist, then tune.
 Answer: Players should get a first Legendary a bit sooner, through the challenges or a progression questline, and it should not be overpowered. → Planned for Milestone 4 (quests and challenges): the first chapter of a "Path of the Raider" questline ends with a Legendary, see `ROADMAP.md` M4 and `docs/GDD.md`.
 
+Decided after the first art batch (start of Milestone 3): the questline's Legendary is **Raijaku, Storm Oni** — a showy lightning attacker whose damage is spread over random targets, with chance-based stuns and no healing, so he is a real prize without carrying the squad. (Thal'Kor, the earlier proposal, is a defender, and the new art already brings several.)
+
 **L6. Studio name for the credits.** The Credits screen names no author yet.
 What name should it show?
 Default: none shown.

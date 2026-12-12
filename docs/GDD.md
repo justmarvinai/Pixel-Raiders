@@ -478,9 +478,12 @@ still reads as the original.
   new player through the first hours (clear waves and bosses, summon, ascend,
   fill the squad) and ends with a **guaranteed first Legendary**, so the "my
   first legendary" moment does not depend on summon luck. The reward is a
-  champion who is a real prize without carrying the squad alone; proposed:
-  **Thal'Kor, Tidewarden** (a defender: team shields, Defense Up, less damage
-  taken). The champion and the steps are data.
+  champion who is a real prize without carrying the squad alone:
+  **Raijaku, Storm Oni**. His lightning is the most visible kit in the game,
+  but it lands on random targets, his stuns are chances and he cannot heal,
+  so he lifts a squad without replacing it. Most of the new art champions are
+  attackers and defenders, so a flashy storm attacker feels new where another
+  defender would not. The champion and the steps are data.
 
 ---
 

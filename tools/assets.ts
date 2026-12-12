@@ -52,25 +52,27 @@ async function pool<T>(items: T[], size: number, fn: (item: T) => Promise<void>)
 type UnitRarity = 'common' | 'rare' | 'epic' | 'legendary';
 
 /**
- * A unit folder is "<number> <name>" with an optional rarity at the end:
- * "1 Vael'Zhor" -> vaelzhor; "13 Iron Maw EPIC" -> ironmaw, epic; "X. Placeholder Enemie" -> placeholderenemie.
+ * Champion folders are "<Rarity> <Name>": "Epic Azhara" -> azhara (epic), "Legendary Zero-IX" -> zeroix.
+ * Enemy folders are "<Name>", optionally numbered: "X. Placeholder Enemie" -> placeholderenemie.
  */
 function unitFolder(folder: string): { id: string; name: string; rarity?: UnitRarity } {
-  let name = folder.replace(/^[0-9a-z]+\.?\s+/i, '').trim();
-  const tag = /\s+(common|rare|epic|legendary)$/i.exec(name);
-  const rarity = tag ? (tag[1].toLowerCase() as UnitRarity) : undefined;
-  if (tag) name = name.slice(0, tag.index).trim();
+  const tagged = /^(common|rare|epic|legendary)\s+(.+)$/i.exec(folder.trim());
+  const name = tagged ? tagged[2].trim() : folder.replace(/^(?:\d+\.?|[a-z]\.)\s+/i, '').trim();
+  const rarity = tagged ? (tagged[1].toLowerCase() as UnitRarity) : undefined;
   return { id: slug(name).replace(/_/g, ''), name, rarity };
 }
 
 async function sprites() {
   const index: Record<string, { name: string; kind: 'champion' | 'enemy'; size: number; rarity?: string }> = {};
+  // Units whose folder is gone (renamed or replaced) must not linger in the build.
+  await fs.rm(path.join(OUT, 'units'), { recursive: true, force: true });
   for (const [kind, sub] of [
     ['champion', 'Champions'],
     ['enemy', 'Enemies'],
   ] as const) {
     for (const folder of await listDirs(path.join(RAW, sub))) {
       const { id, name, rarity } = unitFolder(folder);
+      if (kind === 'champion' && !rarity) console.warn(`sprites: "${folder}" has no rarity; name champion folders "<Rarity> <Name>"`);
       if (index[id]) throw new Error(`sprites: "${folder}" and "${index[id].name}" both become "${id}"`);
       const outDir = path.join(OUT, 'units', id);
       await ensureDir(outDir);

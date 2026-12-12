@@ -75,46 +75,46 @@ describe('summoning', () => {
 
 describe('champion growth', () => {
   it('ascends only at the level cap and with the materials', () => {
-    const acc = account(['brakka']);
-    const hero = acc.heroes.brakka;
+    const acc = account(['bronzebark']);
+    const hero = acc.heroes.bronzebark;
     const to = hero.stars + 1;
     acc.currencies.starstones = ASCEND.starstones[to];
     acc.currencies.gold = ASCEND.gold[to];
-    expect(ascendCheck(acc, 'brakka').ok).toBe(false);
+    expect(ascendCheck(acc, 'bronzebark').ok).toBe(false);
     hero.level = LEVEL_CAP[hero.stars];
     acc.currencies.gold -= 1;
-    expect(ascend(acc, 'brakka')).toBe(false);
+    expect(ascend(acc, 'bronzebark')).toBe(false);
     acc.currencies.gold += 1;
-    expect(ascend(acc, 'brakka')).toBe(true);
+    expect(ascend(acc, 'bronzebark')).toBe(true);
     expect(hero.stars).toBe(to);
     expect(acc.currencies.starstones).toBe(0);
     expect(acc.currencies.gold).toBe(0);
   });
 
   it('awakens with Soulfire up to the maximum', () => {
-    const acc = account(['brakka']);
+    const acc = account(['bronzebark']);
     for (let star = 1; star <= AWAKEN.max; star++) {
-      expect(awakenCheck(acc, 'brakka').ok).toBe(false);
+      expect(awakenCheck(acc, 'bronzebark').ok).toBe(false);
       acc.currencies.soulfire = awakenCost('epic', star);
-      expect(awaken(acc, 'brakka')).toBe(true);
+      expect(awaken(acc, 'bronzebark')).toBe(true);
       expect(acc.currencies.soulfire).toBe(0);
     }
     acc.currencies.soulfire = 99999;
-    expect(awaken(acc, 'brakka')).toBe(false);
-    expect(acc.heroes.brakka.awaken).toBe(AWAKEN.max);
+    expect(awaken(acc, 'bronzebark')).toBe(false);
+    expect(acc.heroes.bronzebark.awaken).toBe(AWAKEN.max);
   });
 
   it('upgrades skills with a tome of the right tier and stops at the last step', () => {
-    const acc = account(['brakka', 'garrick']);
-    const steps = CHAMPION_BY_ID.brakka.skill!.upgrades!.length;
+    const acc = account(['bronzebark', 'flint']);
+    const steps = CHAMPION_BY_ID.bronzebark.skill!.upgrades!.length;
     acc.currencies.gold = 1e9;
-    expect(upgradeSkill(acc, 'brakka', 1)).toBe(false);
+    expect(upgradeSkill(acc, 'bronzebark', 1)).toBe(false);
     acc.currencies[SKILL_UP.tome.epic] = steps + 1;
-    for (let i = 0; i < steps; i++) expect(upgradeSkill(acc, 'brakka', 1)).toBe(true);
-    expect(skillUpCheck(acc, 'brakka', 1).reason).toBe('Fully upgraded');
+    for (let i = 0; i < steps; i++) expect(upgradeSkill(acc, 'bronzebark', 1)).toBe(true);
+    expect(skillUpCheck(acc, 'bronzebark', 1).reason).toBe('Fully upgraded');
     expect(acc.currencies[SKILL_UP.tome.epic]).toBe(1);
     // Commons have no second skill.
-    expect(skillUpCheck(acc, 'garrick', 1).ok).toBe(false);
+    expect(skillUpCheck(acc, 'flint', 1).ok).toBe(false);
   });
 });
 
@@ -124,11 +124,11 @@ describe('rewards', () => {
   });
 
   it('grants XP, levels, gold, drops and player-level gifts', () => {
-    const acc = account(['brakka', 'halvard']);
+    const acc = account(['bronzebark', 'seraphine']);
     const rewards = { ...waveRewards(1, 50), playerXp: playerXpToNext(1) + playerXpToNext(2) };
-    const result = grantRewards(acc, rewards, ['brakka']);
-    expect(result.heroLevels.brakka).toBeGreaterThan(0);
-    expect(acc.heroes.halvard.level).toBe(1);
+    const result = grantRewards(acc, rewards, ['bronzebark']);
+    expect(result.heroLevels.bronzebark).toBeGreaterThan(0);
+    expect(acc.heroes.seraphine.level).toBe(1);
     expect(result.playerLevels).toBe(2);
     expect(acc.player.level).toBe(3);
     const gifts = (playerLevelGifts(2).shard_stone ?? 0) + (playerLevelGifts(3).shard_stone ?? 0);

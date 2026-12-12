@@ -5,44 +5,55 @@ implemented is `src/data/`. Champions marked **art** have their own sprites in
 `assets/Champions`; the rest share the supplied Placeholder Champion sprite
 with a per-champion tint until their art arrives.
 
-## 1. Champion roster (40)
+## 1. Champion roster (41)
 
 The source of truth is `src/data/champions/` (`legendary.ts`, `epic.ts`,
 `rare.ts`, `common.ts`). Every champion has an **affinity** (combat advantage:
 Might ► Guile ► Arcana ► Might, Rift is neutral) and an **element** (cosmetic:
 the colour of its skill tiles and effects). The two are independent.
 
-Champions marked **art** have their own sprite. The other 28 share the
-**Placeholder Champion** sprite (`placeholderchampion`, 64×64) and are told
-apart by a per-champion `tint` until their art is supplied.
+Champions marked **art** have their own sprite (30 of 41). The other 11 share
+Flint's sprite, the placeholder model, and are told apart by a per-champion
+`tint` until their art is supplied.
 
 ### New champion art
 
 Art arrives in `assets/Champions/` as one folder per champion, named
-`<number> <NAME> <RARITY>`, for example `13 HERONAME EPIC` (rarity COMMON, RARE,
-EPIC or LEGENDARY), with the eight still directions in `Still/` (32×32 or
-64×64). Each new champion takes the place of one placeholder champion of the
-same rarity.
+`<Rarity> <Name>`, for example `Epic Azhara` or `Legendary Thal'Kor`, with the
+eight still directions in `Still/` at 32×32. The `metadata.json` next to them
+holds the prompt the art was drawn from: read it for the look when writing the
+kit and lore. Each new champion takes the place of one placeholder champion of
+the same rarity.
 
 1. `npm run assets -- sprites` copies the art to `public/assets/units/<id>/`
-   and records its size and rarity in `units.json`.
-2. Pick the placeholder champion of that rarity whose role, affinity and
-   element fit the art best. Its record in `src/data/champions/<rarity>.ts`
-   gets the new id (the unit id), name, title and lore, `sprite` set to the
-   unit id, no `tint`, and skill names and effects that match the look. The
-   kit's numbers stay, unless the art calls for a different role (then
-   rebalance and run `npm run sim`).
-3. Add the old id to `RENAMED_CHAMPIONS` in `src/data/champions/renamed.ts`:
-   saves keep the champion with all its levels, stars and skills.
+   (the name without spaces or punctuation, lower case: `Zero-IX` -> `zeroix`)
+   and records its size and rarity in `units.json`. Units whose folder is gone
+   are removed.
+2. Pick the placeholder champion of that rarity whose role and theme fit the
+   art best. Its record in `src/data/champions/<rarity>.ts` gets the new id,
+   name, title and lore, `sprite` set to the id, no `tint`, and skill names,
+   descriptions and effects (`fx`) that match the look. The kit's numbers
+   stay, unless the art calls for a different role (then rebalance and run
+   `npm run sim`). Keep the affinity spread below.
+3. List the old id under the next save version in `RENAMED_CHAMPIONS`
+   (`src/data/champions/renamed.ts`) and raise `SAVE_VERSION` in
+   `src/game/save.ts`: saves move the champion's levels, stars and skills to
+   the new one. Renames apply once per version, so a later champion may reuse
+   an old id (the Rare Elowen took the name of the Epic placeholder that
+   became Isolde).
 4. Starters and the prologue name champions by id: update
    `src/data/starter.ts` and `src/data/intro.ts` if the replaced champion
    appears there.
 5. `npm test` checks that every sprite exists, that art made for a rarity is
-   used by a champion of that rarity, and that every rename points at a
-   current champion.
+   used by a champion of that rarity, that champions without art use the
+   placeholder with a tint of their own, and that every rename points at a
+   champion of the same rarity.
+
+Champions still waiting for art use `PLACEHOLDER_SPRITE`
+(`src/data/champions/placeholder.ts`): Flint's art, tinted per champion.
 
 Affinity spread — Legendary 4 Might / 4 Guile / 4 Arcana / 3 Rift · Epic 3/3/3/2 ·
-Rare 2/2/2/2 · Common 2/2/2/0.
+Rare 2/2/2/2 · Common 2/2/2/1.
 
 ### Legendary (15) — Basic + Skill + Passive, base 4★
 
@@ -66,20 +77,20 @@ Rare 2/2/2/2 · Common 2/2/2/0.
 
 ### Epic (11) — Basic + Skill, base 3★
 
-The first four are the **starter choices** (one per affinity and role); each can
+The four marked starters are the **starter choices** (one per role); each can
 fight alone and has a signature cut-in.
 
 | Champion | Affinity | Element | Role | Basic | Skill |
 |---|---|---|---|---|---|
-| **Brakka**, Emberfist *(starter)* | Might | Fire | Attacker | Hit, 35% Burn | *Forgefire Slam* (4): AoE damage, 65% Burn |
-| **Halvard**, Frostbrand *(starter)* | Arcana | Frost | Defender | DEF-scaling hit, 30% Slow | *Hold the Pass* (4): DEF-scaling blow, 60% Freeze, 75% Provoke on all enemies, Defense Up on himself |
-| **Elowen**, Briarheart *(starter)* | Guile | Nature | Support | Hit, 40% Regen on the most wounded ally | *Thornbloom* (4): AoE damage, heals the squad 10%, Regen for all |
-| **Morwen**, Grave Whisper *(starter)* | Rift | Shadow | Controller | Hit, heals herself for 25% of the damage | *Last Rites* (4): AoE damage, 65% Armor Break, 65% Curse |
+| **Bronzebark**, the Siege Engineer *(art, starter)* | Might | Fire | Attacker | Cannon shot, 35% Burn | *Siege Barrage* (4): AoE damage, 65% Burn |
+| **Seraphine**, the Mirror Duelist *(art, starter)* | Rift | Light | Defender | DEF-scaling thrust, 30% Weaken | *Hall of Mirrors* (4): DEF-scaling blow, 60% Stun, 75% Provoke on all enemies, Reflect and Defense Up on herself |
+| **Isolde**, the Winter Regent *(art, starter)* | Arcana | Frost | Support | Hit, 40% Regen on the most wounded ally | *Court of Winter* (4): AoE damage, 30% Slow, heals the squad 10%, Regen for all |
+| **Grimswick**, the Hollow Harvest *(art, starter)* | Rift | Shadow | Controller | Scythe hit, heals himself for 25% of the damage | *Lantern of Dread* (4): AoE damage, 65% Armor Break, 65% Curse |
+| **Azhara**, the Crimson Talon *(art)* | Guile | Storm | Attacker | Two fast arrows | *Falcon Dive* (3): three arrows, Haste on herself |
 | **Cindra**, Ash Dancer | Guile | Fire | Controller | Two hits, 30% Weaken | *Cinder Waltz* (3): three strikes on random enemies, 70% Weaken, 50% Burn |
 | **Mirelle**, Tidecaller | Arcana | Frost | Support | Hit, cleanses one debuff from the most wounded ally | *Cleansing Tide* (4): heals the squad 18%, cleanses 2 debuffs each |
 | **Thornwick**, the Bramble Hermit | Guile | Nature | Controller | Hit, 50% Poison | *Strangleroot* (3): heavy hit, 3 stacks of Poison (85%) |
 | **Voltrik**, the Live Wire | Might | Storm | Attacker | Hit, 25% Shock | *Short Circuit* (3): very heavy single hit, 75% Shock |
-| **Zephyra**, Galeblade | Rift | Storm | Attacker | Two fast hits | *Tailwind Flurry* (3): three hits, Haste on herself |
 | **Auriel**, Sister of the Dawn Abbey | Arcana | Light | Support | Hit, small shield on the most wounded ally | *Aegis Hymn* (4): shields the squad for 24% of her max HP, 3 turns |
 | **Malrek**, Dusk Reaver | Might | Shadow | Attacker | Hit, 35% Bleed | *Open Veins* (3): two hits, 2 stacks of Bleed (80%) |
 
@@ -89,25 +100,26 @@ Numbers in brackets are skill cooldowns in turns.
 
 | Champion | Affinity | Element | Role | Basic |
 |---|---|---|---|---|
-| **Tobin**, Ember Squire | Might | Fire | Attacker | Hit, 20% Burn |
-| **Sahir**, Dune Lancer | Guile | Fire | Attacker | Hit that ignores 20% of DEF |
+| **Rikkit**, the Powder Rat *(art)* | Guile | Fire | Attacker | Bomb, 20% Burn |
+| **Kaida**, the Wandering Fist *(art)* | Might | Storm | Attacker | Palm strike that ignores 20% of DEF |
 | **Rilka**, Icefang Hunter | Arcana | Frost | Attacker | Hit, 25% Slow; higher crit rate |
-| **Fenn**, Mosscloak Ranger | Guile | Nature | Attacker | Two arrows, 20% Poison |
-| **Orla**, Bog Witch | Arcana | Nature | Controller | Hit, 30% Weaken |
-| **Pim**, Sparkwright | Rift | Storm | Support | Hit, +12% turn meter for the most wounded ally |
-| **Alden**, Temple Guard | Might | Light | Defender | DEF-scaling hit, 25% Provoke |
+| **Fenrik**, the Ashpelt Tracker *(art)* | Guile | Nature | Attacker | Two crossbow bolts, 20% Bleed |
+| **Myrr**, the Spore Sage *(art)* | Rift | Nature | Controller | Spores, 30% Weaken |
+| **Elowen**, the Lantern Medic *(art)* | Arcana | Light | Support | Staff hit, heals the most wounded ally for 6% |
+| **Darius**, the Unchained *(art)* | Might | Shadow | Defender | DEF-scaling hit, 25% Provoke |
 | **Vex**, Cutpurse | Rift | Shadow | Attacker | Hit; on a crit gains 20% turn meter; high crit rate |
 
-### Common (6) — Basic only, base 1★
+### Common (7) — Basic only, base 1★
 
 | Champion | Affinity | Element | Role | Basic |
 |---|---|---|---|---|
-| **Garrick**, Militia Recruit | Might | Light | Defender | DEF-scaling hit |
-| **Wren**, Village Archer | Guile | Nature | Attacker | Plain hit |
-| **Odo**, Apprentice Mage | Arcana | Fire | Attacker | Hit, 15% Burn |
-| **Hobb**, Tavern Brawler | Might | Storm | Attacker | Hit, 10% Stun |
-| **Lysa**, Novice Acolyte | Arcana | Frost | Support | Weak hit, heals the most wounded ally for 4% |
-| **Nib**, Street Urchin | Guile | Shadow | Attacker | Two quick hits |
+| **Flint**, the Granite Mason *(art)* | Might | Nature | Defender | DEF-scaling hit |
+| **Runa**, the Hill Shepherd *(art)* | Guile | Nature | Attacker | Sling stone |
+| **Nemi**, the Candle Witch *(art)* | Arcana | Fire | Attacker | Hit, 15% Burn |
+| **Borik**, the Tavern Brawler *(art)* | Might | Storm | Attacker | Hit, 10% Stun |
+| **Aldric**, the Old Standard *(art)* | Arcana | Light | Support | Weak hit, heals the most wounded ally for 4% |
+| **Tink**, the Scrap Goblin *(art)* | Guile | Shadow | Attacker | Two quick hits |
+| **Murruk**, the Bog Spear *(art)* | Rift | Nature | Attacker | Spear jab, 15% Poison |
 
 Rare and Common basics carry at most one small themed rider so every champion
 has a reason to exist early without needing a skill.

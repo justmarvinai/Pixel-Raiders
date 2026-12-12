@@ -98,9 +98,10 @@ Feedback from the Milestone 2 test, ready for testing:
 - Player level rewards and feature unlock pacing
 - Daily and weekly quests, challenge chapters
 - **Path of the Raider** questline: its first chapter guides the first hours
-  and ends with a guaranteed first Legendary, about 1.5–2 hours in. Proposed:
-  Thal'Kor, Tidewarden (a defender whose strength is shields and damage
-  reduction: a real prize that does not carry the squad alone)
+  and ends with a guaranteed first Legendary, about 1.5–2 hours in:
+  **Raijaku, Storm Oni** (chosen after the Milestone 3 art; a showy lightning
+  kit whose damage is spread over random targets, with chance-based stuns and
+  no healing: a real prize that does not carry the squad alone)
 - Scheduled local events with reward tracks
 - Away-reward upgrades: time cap 1 h → 4 → 8 → 12 → 18 → 24 → 32 → 48 h and
   share of active earnings 5% → 7.5% → 10% → 12.5% → 15% → 20%

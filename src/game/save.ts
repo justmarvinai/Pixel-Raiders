@@ -7,8 +7,11 @@ import { freshHero } from '@/engine/account';
 import type { ChampionProgress } from '@/engine/stats';
 import type { SaveData } from './types';
 
-/** Version 2: champions are collected (Milestone 2). Version 1 was the Milestone 1 test build with every legendary unlocked. */
-export const SAVE_VERSION = 2;
+/**
+ * Version 3: the first champion art replaced placeholders (Milestone 3; see RENAMED_CHAMPIONS).
+ * Version 2: champions are collected (Milestone 2). Version 1 was the Milestone 1 test build with every legendary unlocked.
+ */
+export const SAVE_VERSION = 3;
 const KEY = 'pixel-raiders/save';
 
 /** Where the save lives. The Electron build swaps this for a file on disk. */
@@ -93,18 +96,20 @@ export function migrate(raw: unknown, now: number): SaveData {
   // The Milestone 1 test build handed out every legendary; those saves start over but keep their settings.
   if (typeof raw.v !== 'number' || raw.v < 2) return { ...base, settings: withDefaults(base.settings, raw.settings) };
 
+  const savedVersion = raw.v;
   const save = withDefaults(base, raw);
   save.v = SAVE_VERSION;
 
   // Renamed champions (a placeholder that got its own art) carry over; removed ones disappear.
+  const renamed = (id: string) => currentChampionId(id, savedVersion);
   const heroes: Record<string, ChampionProgress> = {};
   for (const [old, p] of Object.entries(save.heroes)) {
-    const id = currentChampionId(old);
+    const id = renamed(old);
     if (CHAMPION_BY_ID[id] && !heroes[id]) heroes[id] = withDefaults(freshHero(id), p);
   }
   save.heroes = heroes;
 
-  const team = (Array.isArray(save.team) ? save.team : []).filter((id): id is string => typeof id === 'string').map(currentChampionId);
+  const team = (Array.isArray(save.team) ? save.team : []).filter((id): id is string => typeof id === 'string').map(renamed);
   save.team = [...new Set(team.filter((id) => heroes[id]))].slice(0, BALANCE.team.max);
   if (save.team.length === 0) save.team = Object.keys(heroes).slice(0, 1);
   // A started game needs at least one champion; anything else goes back to the intro.

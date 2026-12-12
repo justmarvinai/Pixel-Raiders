@@ -1,4 +1,5 @@
 import type { ChampionDef } from '../types';
+import { PLACEHOLDER_SPRITE } from './placeholder';
 import { BASIC_UPGRADES, SKILL_UPGRADES, SUPPORT_UPGRADES } from './upgrades';
 
 /** Legendary champions: basic + skill + passive, base 4 stars. */
@@ -610,7 +611,7 @@ export const LEGENDARY: ChampionDef[] = [
     affinity: 'might',
     element: 'light',
     role: 'defender',
-    sprite: 'placeholderchampion',
+    sprite: PLACEHOLDER_SPRITE,
     tint: 0xffd84a,
     lore: 'The gate behind him has never been breached. Nobody has got past him to try.',
     statBias: { def: 1.1 },
@@ -662,7 +663,7 @@ export const LEGENDARY: ChampionDef[] = [
     affinity: 'arcana',
     element: 'light',
     role: 'controller',
-    sprite: 'placeholderchampion',
+    sprite: PLACEHOLDER_SPRITE,
     tint: 0xe8c8ff,
     lore: 'Every star has a note. She knows which ones to leave out.',
     statBias: { spd: 1.04 },
@@ -716,7 +717,7 @@ export const LEGENDARY: ChampionDef[] = [
     affinity: 'guile',
     element: 'fire',
     role: 'attacker',
-    sprite: 'placeholderchampion',
+    sprite: PLACEHOLDER_SPRITE,
     tint: 0xff5a3a,
     lore: 'The wyrms answer because she survived the first one. The first one is still sorry.',
     statBias: { atk: 1.05, critRate: 1.5 },

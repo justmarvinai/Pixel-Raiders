@@ -1,68 +1,183 @@
 {
-  "vaelzhor": {
-    "name": "Vael'Zhor",
+  "aldric": {
+    "name": "Aldric",
     "kind": "champion",
-    "size": 32
+    "size": 32,
+    "rarity": "common"
   },
-  "raijaku": {
-    "name": "Raijaku",
+  "borik": {
+    "name": "Borik",
     "kind": "champion",
-    "size": 32
+    "size": 32,
+    "rarity": "common"
   },
-  "ossyrian": {
-    "name": "Ossyrian",
+  "flint": {
+    "name": "Flint",
     "kind": "champion",
-    "size": 32
+    "size": 32,
+    "rarity": "common"
   },
-  "zeroix": {
-    "name": "Zero-IX",
+  "murruk": {
+    "name": "Murruk",
     "kind": "champion",
-    "size": 32
+    "size": 32,
+    "rarity": "common"
   },
-  "solmara": {
-    "name": "Solmara",
+  "nemi": {
+    "name": "Nemi",
     "kind": "champion",
-    "size": 32
+    "size": 32,
+    "rarity": "common"
   },
-  "mordrakk": {
-    "name": "Mordrakk",
+  "runa": {
+    "name": "Runa",
     "kind": "champion",
-    "size": 32
+    "size": 32,
+    "rarity": "common"
   },
-  "nyxara": {
-    "name": "Nyxara",
+  "tink": {
+    "name": "Tink",
     "kind": "champion",
-    "size": 32
+    "size": 32,
+    "rarity": "common"
   },
-  "thalkor": {
-    "name": "Thal'Kor",
+  "azhara": {
+    "name": "Azhara",
     "kind": "champion",
-    "size": 32
+    "size": 32,
+    "rarity": "epic"
+  },
+  "bronzebark": {
+    "name": "Bronzebark",
+    "kind": "champion",
+    "size": 32,
+    "rarity": "epic"
+  },
+  "grimswick": {
+    "name": "Grimswick",
+    "kind": "champion",
+    "size": 32,
+    "rarity": "epic"
+  },
+  "isolde": {
+    "name": "Isolde",
+    "kind": "champion",
+    "size": 32,
+    "rarity": "epic"
+  },
+  "seraphine": {
+    "name": "Seraphine",
+    "kind": "champion",
+    "size": 32,
+    "rarity": "epic"
   },
   "aetheryn": {
     "name": "Aetheryn",
     "kind": "champion",
-    "size": 32
-  },
-  "vesperion": {
-    "name": "Vesperion",
-    "kind": "champion",
-    "size": 32
+    "size": 32,
+    "rarity": "legendary"
   },
   "kharzul": {
     "name": "Khar'Zul",
     "kind": "champion",
-    "size": 32
+    "size": 32,
+    "rarity": "legendary"
+  },
+  "mordrakk": {
+    "name": "Mordrakk",
+    "kind": "champion",
+    "size": 32,
+    "rarity": "legendary"
+  },
+  "nyxara": {
+    "name": "Nyxara",
+    "kind": "champion",
+    "size": 32,
+    "rarity": "legendary"
+  },
+  "ossyrian": {
+    "name": "Ossyrian",
+    "kind": "champion",
+    "size": 32,
+    "rarity": "legendary"
+  },
+  "raijaku": {
+    "name": "Raijaku",
+    "kind": "champion",
+    "size": 32,
+    "rarity": "legendary"
+  },
+  "solmara": {
+    "name": "Solmara",
+    "kind": "champion",
+    "size": 32,
+    "rarity": "legendary"
   },
   "sylvaris": {
     "name": "Sylvaris",
     "kind": "champion",
-    "size": 32
+    "size": 32,
+    "rarity": "legendary"
   },
-  "placeholderchampion": {
-    "name": "Placeholder Champion",
+  "thalkor": {
+    "name": "Thal'Kor",
     "kind": "champion",
-    "size": 64
+    "size": 32,
+    "rarity": "legendary"
+  },
+  "vaelzhor": {
+    "name": "Vael'Zhor",
+    "kind": "champion",
+    "size": 32,
+    "rarity": "legendary"
+  },
+  "vesperion": {
+    "name": "Vesperion",
+    "kind": "champion",
+    "size": 32,
+    "rarity": "legendary"
+  },
+  "zeroix": {
+    "name": "Zero-IX",
+    "kind": "champion",
+    "size": 32,
+    "rarity": "legendary"
+  },
+  "darius": {
+    "name": "Darius",
+    "kind": "champion",
+    "size": 32,
+    "rarity": "rare"
+  },
+  "elowen": {
+    "name": "Elowen",
+    "kind": "champion",
+    "size": 32,
+    "rarity": "rare"
+  },
+  "fenrik": {
+    "name": "Fenrik",
+    "kind": "champion",
+    "size": 32,
+    "rarity": "rare"
+  },
+  "kaida": {
+    "name": "Kaida",
+    "kind": "champion",
+    "size": 32,
+    "rarity": "rare"
+  },
+  "myrr": {
+    "name": "Myrr",
+    "kind": "champion",
+    "size": 32,
+    "rarity": "rare"
+  },
+  "rikkit": {
+    "name": "Rikkit",
+    "kind": "champion",
+    "size": 32,
+    "rarity": "rare"
   },
   "placeholderenemie": {
     "name": "Placeholder Enemie",

@@ -57,8 +57,8 @@ export const INTRO = {
     {
       kind: 'talk',
       lines: [
-        { who: 'brakka', text: 'The Vault of Echoes. Biggest shard anyone has ever heard of, and it is sitting right under our boots.' },
-        { who: 'elowen', text: 'It is not sitting. It is listening. Stay close.' },
+        { who: 'bronzebark', text: 'The Vault of Echoes. Biggest shard anyone has ever heard of, and it is sitting right under our boots.' },
+        { who: 'isolde', text: 'It is not sitting. It is listening. Stay close.' },
       ],
     },
     {
@@ -70,8 +70,8 @@ export const INTRO = {
     {
       kind: 'talk',
       lines: [
-        { who: 'morwen', text: 'More of them, and one is stitching the others back together.' },
-        { who: 'halvard', text: 'Then that one falls first.' },
+        { who: 'grimswick', text: 'More of them, and one is stitching the others back together.' },
+        { who: 'seraphine', text: 'Then that one falls first.' },
       ],
     },
     {
@@ -83,9 +83,9 @@ export const INTRO = {
     {
       kind: 'talk',
       lines: [
-        { who: 'halvard', text: 'The shard. It is the size of a cathedral door.' },
+        { who: 'seraphine', text: 'The shard. It is the size of a cathedral door.' },
         { who: 'warden', text: 'THE GATE REMEMBERS. THE GATE DOES NOT FORGIVE.' },
-        { who: 'brakka', text: 'Good. I was getting bored.' },
+        { who: 'bronzebark', text: 'Good. I was getting bored.' },
       ],
     },
     {

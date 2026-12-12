@@ -1,5 +1,5 @@
 import { Application, Container, Graphics, Rectangle, Sprite } from 'pixi.js';
-import { audio } from '@/audio/audio';
+import { audio, type UiSound } from '@/audio/audio';
 import { FX, SFX } from '@/data/fx';
 import { STATUSES } from '@/data/statuses';
 import type { SkillDef, SkillFx, StatusId } from '@/data/types';
@@ -154,7 +154,7 @@ export class BattleScene implements SceneApi {
     const v = uid ? this.views.get(uid) : undefined;
     if (v?.alive) {
       this.markFx = this.fx.spawn(FX.mark, this.fxLayer, v.chest.x, v.chest.y, { loop: true });
-      audio.ui('mark');
+      this.ui('mark');
     }
   }
 
@@ -278,7 +278,7 @@ export class BattleScene implements SceneApi {
       this.floatText(`+${fmt(info.heroXp)} XP`, cx, top - 40, { fill: COLORS.xp }, 3, 1000);
     }
     if (info.boss) {
-      audio.ui('victory');
+      this.ui('victory');
       this.flash(0.5, 500);
       void this.banner('Victory', { fill: 0xffd24a }, 1300, VIEW.h * 0.36, 4);
       await this.clock.wait(1100);
@@ -292,14 +292,14 @@ export class BattleScene implements SceneApi {
       this.floatText(`Lv ${up.level}`, v.x, v.head.y + 6, { fill: 0xffffff }, 3, 1100);
     }
     if (info.levelUps.length) {
-      audio.ui('levelUp');
+      this.ui('levelUp');
       await this.clock.wait(520);
     }
     await this.clock.wait(TIME.victory);
   }
 
   async defeat(): Promise<void> {
-    audio.ui('defeat');
+    this.ui('defeat');
     void this.clock.tween(300, (t) => {
       this.dim.alpha = 0.6 * t;
     });
@@ -408,7 +408,7 @@ export class BattleScene implements SceneApi {
 
   private async bossIntro(boss: UnitView | undefined, intro: WaveIntro) {
     if (!boss) return;
-    audio.ui('boss');
+    this.ui('boss');
     this.sfx(SFX.bossIntro, { volume: 0.8 });
     void this.clock.tween(250, (t) => {
       this.dim.alpha = 0.45 * t;
@@ -431,7 +431,11 @@ export class BattleScene implements SceneApi {
   }
 
   private sfx(family: string | undefined, opts?: { volume?: number; rate?: number; throttleMs?: number }) {
-    if (family && !this.clock.skipping) audio.sfx(family, opts);
+    if (family && !this.clock.skipping && !audio.battleQuiet) audio.sfx(family, opts);
+  }
+
+  private ui(name: UiSound, volume?: number) {
+    if (!audio.battleQuiet) audio.ui(name, volume);
   }
 
   /** Events that are not part of an action: turn start, status ticks, skips. */
@@ -810,7 +814,7 @@ export class BattleScene implements SceneApi {
     });
     actor.flashColor(0xffffff, 0.8, 300);
     void this.punch(0.025, TIME.cutIn + 200);
-    audio.ui('open', 0.6);
+    this.ui('open', 0.6);
     void this.banner(skill.name, { fill: 0xfff0b0 }, TIME.cutIn + 420, 236, 3, actor.spec.name, actor.dir);
     await this.clock.wait(TIME.cutIn * 0.6);
   }
@@ -886,7 +890,7 @@ export class BattleScene implements SceneApi {
         await this.clock.tween(rand(320, 420), (t) => coin.position.set(lerp(sx, GOLD_TARGET[0], t), lerp(sy, GOLD_TARGET[1], t)), ease.inCubic);
         off();
         coin.destroy();
-        if (i === 0) audio.ui('coin', 0.7);
+        if (i === 0) this.ui('coin', 0.7);
       })();
     }
   }
