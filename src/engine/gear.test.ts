@@ -8,6 +8,7 @@ import {
   awakenGear,
   awakenGearCheck,
   bagCount,
+  backfillGear,
   dropGear,
   enhanceGear,
   enhanceGearCheck,
@@ -194,6 +195,23 @@ describe('gear drops', () => {
     expect(res.kept).toEqual([]);
     expect(res.sold.length).toBe(GEAR_DROPS.waves.boss.count);
     expect(bagCount(full)).toBe(GEAR.bagSize);
+  });
+
+  it('backfills an older save with what its cleared waves drop', () => {
+    const acc = account();
+    // Stage 1 cleared, standing on 2-11: every elite, the midboss and the boss of stage 1, and the elite on 2-10.
+    const kept = backfillGear(acc, 2, 11, new Rng(5));
+    const sure = (GEAR_DROPS.waves.elite.count * 9 + GEAR_DROPS.waves.midboss.count + GEAR_DROPS.waves.boss.count) * GEAR_DROPS.waves.elite.chance;
+    expect(kept).toBe(acc.gear.length);
+    expect(kept).toBeGreaterThanOrEqual(sure);
+    expect(acc.gear.every((g) => !g.owner)).toBe(true);
+    expect(new Set(acc.gear.map((g) => g.id)).size).toBe(kept);
+    expect(acc.gearSeq).toBe(Math.max(...acc.gear.map((g) => g.id)));
+    // The same seed finds the same gear; nothing at all before the first wave is cleared.
+    const again = account();
+    backfillGear(again, 2, 11, new Rng(5));
+    expect(again.gear).toEqual(acc.gear);
+    expect(backfillGear(account(), 1, 1, new Rng(5))).toBe(0);
   });
 });
 

@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
+import { audio } from '@/audio/audio';
 import { BALANCE } from '@/data/balance';
+import { featureOpen } from '@/data/features';
+import { GEAR_SFX } from '@/data/fx';
+import { GEAR_SLOTS } from '@/data/gear';
 import { stageAt } from '@/data/stages';
 import { waveRewards } from '@/engine/progression';
 import { fmt, roman } from '@/game/format';
@@ -141,8 +145,33 @@ function RewardsBox() {
   );
 }
 
+/** Empty gear slots in the squad that the bag could fill: the first thing to try at a wall. */
+function useOpenSlots(): number {
+  return useGame((s) => {
+    if (!featureOpen('inventory', s.player.level)) return 0;
+    const bag = new Set(s.gear.filter((g) => !g.owner).map((g) => g.slot));
+    let n = 0;
+    for (const id of s.team) {
+      const worn = new Set(s.gear.filter((g) => g.owner === id).map((g) => g.slot));
+      for (const slot of GEAR_SLOTS) if (!worn.has(slot) && bag.has(slot)) n++;
+    }
+    return n;
+  });
+}
+
+function gearUp(el: HTMLElement) {
+  const g = useGame.getState();
+  const n = g.autoEquip(g.team);
+  if (n === 0) return audio.ui('mark');
+  audio.sfx(GEAR_SFX.equip, { volume: 0.8 });
+  audio.ui('levelUp', 0.4);
+  el.animate([{ filter: 'brightness(1.6)' }, { filter: 'none' }], { duration: 300, easing: 'steps(3)' });
+  hud.toast('menu_heroes', `Squad geared up: ${n} slot${n === 1 ? '' : 's'} changed`);
+}
+
 function TrainingBox() {
   const run = useGame((s) => s.run);
+  const openSlots = useOpenSlots();
   const power = useGame((s) => teamPower(s));
   const patchRun = useGame((s) => s.patchRun);
   if (run.mode !== 'training') return null;
@@ -177,6 +206,17 @@ function TrainingBox() {
         </div>
         <Bar value={progress} color="var(--ember3)" height={12} />
       </Tip>
+      {openSlots > 0 && (
+        <div className="training-gear">
+          <Icon name="slot_weapon" scale={2} />
+          <span>
+            {openSlots} empty gear slot{openSlots === 1 ? '' : 's'} in the squad, and the bag has gear for {openSlots === 1 ? 'it' : 'them'}.
+          </span>
+          <Button small kind="blue" onClick={(e) => gearUp(e.currentTarget)}>
+            Auto-equip
+          </Button>
+        </div>
+      )}
       <div className="training-actions">
         <Button kind="blue" onClick={() => live.director?.retry()}>
           <Icon name="retry" scale={2} /> Retry now

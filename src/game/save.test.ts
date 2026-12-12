@@ -127,4 +127,29 @@ describe('save', () => {
     expect(s.gear).toEqual([]);
     expect(s.gearSeq).toBe(0);
   });
+
+  it('fills the bag of a started save from before gear with what its cleared waves dropped', () => {
+    const base = newSave(1);
+    const raw: Record<string, unknown> = {
+      ...base,
+      v: 3,
+      flags: { ...base.flags, started: true },
+      player: { ...base.player, level: 20 },
+      heroes: { bronzebark: freshHero('bronzebark') },
+      team: ['bronzebark'],
+      run: { ...base.run, stage: 3, wave: 40, bestStage: 3, bestWave: 40 },
+    };
+    delete raw.gear;
+    delete raw.gearSeq;
+    const s = migrate(JSON.parse(JSON.stringify(raw)), 3);
+    expect(s.gear.length).toBeGreaterThan(20);
+    expect(s.gear.every((g) => !g.owner && g.fresh)).toBe(true);
+    expect(s.gearSeq).toBe(Math.max(...s.gear.map((g) => g.id)));
+    // Loading the same old save again finds the same gear; a current save is never backfilled.
+    expect(migrate(JSON.parse(JSON.stringify(raw)), 9).gear).toEqual(s.gear);
+    expect(migrate(JSON.parse(JSON.stringify({ ...raw, v: 4, gear: [] })), 3).gear).toEqual([]);
+    // Below the Inventory's unlock level the drops start later, as they would in play.
+    const early = migrate(JSON.parse(JSON.stringify({ ...raw, player: { ...base.player, level: 1 } })), 3);
+    expect(early.gear).toEqual([]);
+  });
 });

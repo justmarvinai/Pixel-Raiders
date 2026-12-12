@@ -1,12 +1,14 @@
 import { BALANCE } from '@/data/balance';
 import { CHAMPION_BY_ID, currentChampionId } from '@/data/champions';
 import { CURRENCIES, type CurrencyId } from '@/data/currencies';
+import { featureOpen } from '@/data/features';
 import { GEAR, GEAR_SETS, GEAR_STATS, MAIN_STATS, SUB_STATS } from '@/data/gear';
 import { DEFAULT_COMMANDER_NAME } from '@/data/starter';
 import { SHARD_ORDER } from '@/data/summon';
 import type { GearSlot, GearStat, Rarity } from '@/data/types';
-import { freshHero } from '@/engine/account';
+import { backfillGear, freshHero } from '@/engine/account';
 import type { GearItem, GearSub } from '@/engine/gear';
+import { Rng, hashSeed } from '@/engine/rng';
 import type { ChampionProgress } from '@/engine/stats';
 import type { SaveData } from './types';
 
@@ -127,6 +129,9 @@ export function migrate(raw: unknown, now: number): SaveData {
   save.gear = cleanGear(save.gear, renamed, heroes);
   save.gearSeq = Math.max(Math.floor(Number(save.gearSeq)) || 0, ...save.gear.map((g) => g.id));
   save.autoSell = Math.max(0, Math.min(3, Math.floor(Number(save.autoSell)) || 0));
+  // The enemy curve counts on gear: a save from before gear gets what its cleared waves would have dropped.
+  if (savedVersion < 4 && save.flags.started && featureOpen('inventory', save.player.level))
+    backfillGear(save, save.run.bestStage, save.run.bestWave, new Rng(hashSeed('gear', save.createdAt, 'backfill')));
   return save;
 }
 

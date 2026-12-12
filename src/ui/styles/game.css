@@ -222,6 +222,20 @@
   margin-left: auto;
 }
 
+.training-gear {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 12px;
+  font-size: 20px;
+  line-height: 22px;
+  color: var(--accent3);
+}
+
+.training-gear .btn {
+  flex: none;
+}
+
 .training-actions {
   display: flex;
   gap: 9px;

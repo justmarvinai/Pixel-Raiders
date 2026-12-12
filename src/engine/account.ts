@@ -5,7 +5,7 @@
  * account do so in place; callers pass a copy (gear items are copied by
  * `editItem` before they change, so a shallow copy of the list is enough).
  */
-import { BASE_STARS, LEVEL_CAP, MAX_STARS } from '@/data/balance';
+import { BALANCE, BASE_STARS, LEVEL_CAP, MAX_STARS } from '@/data/balance';
 import { CHAMPIONS, CHAMPION_BY_ID } from '@/data/champions';
 import type { CurrencyId, Drops } from '@/data/currencies';
 import { ASCEND, AWAKEN, SKILL_UP, addDrops, awakenCost, playerLevelGifts } from '@/data/economy';
@@ -16,7 +16,7 @@ import { levelUp, rollDrops, salvageOre, sellValue, upgradeChance, upgradeGold, 
 import { addHeroXp, addPlayerXp, type WaveRewards } from './progression';
 import type { Rng } from './rng';
 import { championPower, type ChampionProgress } from './stats';
-import type { WaveKind } from './waves';
+import { waveKind, type WaveKind } from './waves';
 
 export interface Account {
   player: { level: number; xp: number };
@@ -241,6 +241,24 @@ export function dropGear(acc: Account, stage: number, kind: Exclude<WaveKind, 't
   }
   addCurrencies(acc, { gold: res.gold });
   return res;
+}
+
+/**
+ * Gear an older save would have found: what every wave cleared before
+ * (stage, wave) drops under today's rules, straight into the bag (what does
+ * not fit is sold). Runs once, when a save from before gear is loaded.
+ * Returns the number of items kept.
+ */
+export function backfillGear(acc: Account, stage: number, wave: number, rng: Rng): number {
+  let kept = 0;
+  for (let s = 1; s <= stage; s++) {
+    const last = s < stage ? BALANCE.wave.perStage : wave - 1;
+    for (let w = 1; w <= last; w++) {
+      const kind = waveKind(w);
+      if (kind !== 'training') kept += dropGear(acc, s, kind, 0, rng).kept.length;
+    }
+  }
+  return kept;
 }
 
 /** Put an item on a champion. Whatever it wore in that slot goes back to the bag; an item worn by someone else moves. */
