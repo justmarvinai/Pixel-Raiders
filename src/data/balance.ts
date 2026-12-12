@@ -67,9 +67,10 @@ export const BALANCE = {
   },
 
   /**
-   * Rewards for time away (game closed or tab hidden): a fraction of what the squad
-   * was earning per second while playing, for at most the cap. Both grow in tiers
-   * (upgrades arrive with the player progression systems); index 0 is the start.
+   * Rewards for time away (game closed; a hidden tab keeps fighting): a fraction
+   * of what the squad was earning per second while playing, for at most the cap.
+   * Both grow in tiers (upgrades arrive with the player progression systems);
+   * index 0 is the start.
    */
   away: {
     minSeconds: 60,

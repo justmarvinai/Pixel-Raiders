@@ -1,11 +1,12 @@
 # Pixel Raiders — Game Design Document
 
-Version 0.1 of the plan, targeting game release **0.0.1** (first full release).
+Version 0.2 of the plan, targeting game release **0.0.1** (first full release).
 Every number in this document is a *starting value*. All of them live in `src/data/`
-and are tuned with the headless simulator (see `docs/BALANCE.md`).
+and are tuned with the headless simulator (see `docs/BALANCE.md`). Where this
+document and the data disagree, the data is right.
 
-Open decisions are listed in `USER_QUESTIONS.md`. Until answered, the
-**recommended default** there is what this document describes.
+Decisions are recorded in `USER_QUESTIONS.md`. Sections A–J there were answered
+after Milestone 1 and this document describes the game with those answers.
 
 ---
 
@@ -32,6 +33,13 @@ re-spec until they can push further.
 5. **Built to be rebalanced.** Hundreds of heroes are planned. Content is data,
    balance is a handful of curves, and a simulator tells us how far a team gets.
 
+**The world.** Once a single Gate joined every realm. Then the **Gate of
+Echoes** shattered; its shards rained down across the world, and where they
+fell the land tore open into rift-lands. Those who march in to claim the shards
+are called **Raiders**. The player is the **Commander**: the one who carries a
+banner woven from a thread of the old Gate. The banner can call raiders through
+the rift, which is what summoning is, and shards are what it costs.
+
 **Not in scope for 0.0.1:** multiplayer, PvP/arena, guilds, cloud accounts,
 in-game purchases, Electron/Steam packaging (kept in mind, done after 0.0.1).
 
@@ -56,6 +64,30 @@ in-game purchases, Electron/Steam packaging (kept in mind, done after 0.0.1).
                                   └────────── retry the wave ──────────┘
 ```
 
+### 2.1 A new game
+
+1. **Main menu.** An animated camp above the rift valley with the broken Gate
+   on the horizon. Continue (if a game exists), New Game, Settings, Credits.
+2. **Prologue** (skippable, a few minutes). Four veteran raiders delve the
+   **Vault of Echoes** for the largest shard ever found. Narration, short
+   dialogue and three scripted fights show how a battle reads. The last fight
+   is against the **Echo Warden** and cannot be won: its **Riftbreak** tears the
+   vault open and scatters the four across the rift.
+3. **Starter choice.** The banner has strength to call one of them back. The
+   player picks one of four **Epic** champions (an attacker, a defender, a
+   support and a controller, listed in `src/data/starter.ts`), names the
+   Commander and receives a few shards.
+4. **Guided tour.** The chosen champion starts the march alone at level 1. A
+   step-by-step tour points at the wave tracker, the squad bar and the
+   controls, then leads through the first summons, the Heroes window and
+   adding champions to the squad. It can be skipped at any step and its
+   position is saved. Later, one-off tips explain training, Starstones and
+   affinities the first time each comes up.
+
+No legendary is handed out at the start.
+
+### 2.2 Rhythm
+
 - **Seconds:** watch turns resolve, mark a target, enjoy the kill.
 - **Minutes:** clear waves, pick up drops, upgrade something.
 - **Hours:** beat a boss, ascend a champion, finish dailies, open shards.
@@ -71,14 +103,18 @@ not a web page. Layout follows `assets/visual_inspiration/Game_Main_Layout_Wiref
 
 | Region | Content |
 |---|---|
-| **Top bar** | Player portrait, name, level + XP bar, gold, gems, shard count, settings |
+| **Top bar** | Commander name, level + XP bar, gold, gems, Starstones, Soulfire, sound, fullscreen, help, settings |
 | **Side menu** (left) | Battle · Heroes · Summon · Inventory · Quests · Challenges · Events · Skill Tree |
-| **Battlefield** (main) | Always-running battle. HUD: stage name, wave track (boss markers at 50/100), reward rate, boss HP bar, speed ×1/×2/×3, pause |
-| **Hero bar** (bottom) | The 5 active champions: portrait, level, stars, HP, turn meter, skill cooldowns, buffs |
+| **Battlefield** (main) | Always-running battle. HUD: stage name, wave track (boss markers at 50/100), reward rate, boss HP bar with the boss's affinity, loot toasts |
+| **Hero bar** (bottom) | The 5 active champions: portrait, affinity, level, stars, HP, turn meter, skill cooldowns; speed ×1/×2/×3 and pause |
 
-Feature screens open as framed windows over the battlefield area; the side menu
-and top bar stay. The battle keeps running underneath. Summoning is a full
-takeover scene.
+Feature screens open as framed windows over the battlefield area; the side menu,
+top bar and hero bar stay. The battle keeps running underneath. Summoning is a
+full takeover scene with a header strip that shows the running battle (stage,
+wave, squad health), so nothing is missed while summoning.
+
+Everything explains itself on hover: stats, currencies, skills, costs, locked
+buttons, and the buff and debuff icons above every fighter on the field.
 
 ---
 
@@ -125,22 +161,30 @@ attack. Skills have cooldowns in turns and optional use conditions
 ### 4.4 Damage
 
 ```
-raw      = scalingStat × skillMultiplier          (ATK by default; DEF or HP for some)
-mitigate = 1 − DEF / (DEF + K × (1 + attackerLevel × kPerLevel))
-damage   = raw × mitigate × crit × element × buffs × variance(±5%)
+S       = scalingStat in ATK terms             (ATK by default; DEF or HP for some skills)
+raw     = S × skillMultiplier
+damage  = raw × S / (S + DEF) × crit × affinity × buffs × variance(±5%)
 ```
 
-### 4.5 Elements
+Constants are in `BALANCE.combat`.
 
-Six elements. Advantage: +25% damage and +15% crit chance. Disadvantage: −20%
-damage.
+### 4.5 Affinities
+
+Every champion and every enemy has one of four **affinities**. They decide who
+has the upper hand:
 
 ```
-Fire ► Nature ► Storm ► Frost ► Fire          Light ◄► Shadow (strong vs each other)
+Might ► Guile ► Arcana ► Might          Rift: neutral both ways
 ```
 
-Each stage theme has a dominant enemy element, which makes roster breadth
-matter.
+Attacking with the advantage: +25% damage and +15 crit chance. Attacking at a
+disadvantage: −20% damage (`BALANCE.affinity`). Each stage's enemies share an
+affinity (a few enemy types may override it), shown next to the stage boss and
+on a pip above every unit, so roster breadth matters.
+
+A champion's **element** (Fire, Frost, Nature, Storm, Light, Shadow) is cosmetic
+only: it colours skill tiles and effects and says nothing about advantage. A
+poison caster and a fire brawler can share an affinity.
 
 ### 4.6 Status effects
 
@@ -169,14 +213,19 @@ mark it, click again to clear. Marking is optional.
 ### 4.8 Waves, stages, bosses
 
 - A **stage** is 100 **waves** in one themed location.
-- Normal waves: 2–5 enemies drawn from the stage's enemy pool.
+- Normal waves: 1–2 enemies on the first waves of a stage, growing to 3–5,
+  drawn from the stage's enemy pool. A normal wave takes about 10–20 s at ×1.
 - Every 10th wave: an elite pack.
-- **Wave 50:** mid-boss. **Wave 100:** stage boss. Bosses are large, have their
-  own kits, get an intro, and drop Starstones.
+- **Wave 50:** mid-boss (warlord), about 2 minutes. **Wave 100:** stage boss,
+  about 2–4 minutes. Bosses are large, have their own kits, get an intro, and
+  are the only source of Starstones.
+- Bosses are built the opposite way to normal enemies: huge HP and modest
+  hits, so the fight is a race of minutes. After a set number of turns a boss
+  **enrages** and its damage climbs every turn (`BALANCE.combat`), which ends a
+  hopeless fight at around five minutes instead of dragging on.
 - Clearing wave 100 advances to the next stage with a transition.
 - Between waves the squad runs right (parallax scroll) and fully heals. Skill
   cooldowns carry over, so waves do not all open with a full volley.
-  *(Carry-over HP is a tunable alternative, see questions.)*
 - After the last authored theme, stages loop as higher **cycles** with palette
   variants and harder enemies. Progress is endless.
 
@@ -186,25 +235,51 @@ If the squad wipes, the battle switches to **Training Mode**:
 
 - The squad spars against training dummies at the training grounds.
 - Rewards trickle in at a fraction of the last cleared wave's value
-  (default 20% gold/XP, 10% gear chance).
-- A **Retry Wave N** button is always available.
-- **Auto-retry** (toggle, on by default) pushes again once team power has grown
-  by a few percent since the wipe, or after a set number of training rounds,
-  so progress never needs babysitting.
+  (`BALANCE.training`: gold and XP rates; no boss drops).
+- A **Retry** button is always available.
+- **Auto-retry** (toggle, on by default) pushes again once squad power has
+  grown enough since the wipe. How much is enough depends on how close the lost
+  fight was: if the enemy was nearly dead a few percent will do, if the squad
+  barely scratched it the squad waits for much more (`retryPowerGain` in
+  `src/engine/progression.ts`, limits in `BALANCE.training.retryGain`). After a
+  set number of training rounds it retries regardless, so a lucky run can
+  happen. Progress never needs babysitting.
 
-### 4.10 Away and offline progress
+### 4.10 Away rewards
 
-Time with the game closed or the tab hidden pays out training-rate rewards on
-return, capped (default 8 h, extendable in the skill tree), with a
-"While you were away" summary.
+Only a **closed game** counts as time away. While the browser tab is merely
+hidden (another tab, another window) the battle keeps fighting on a background
+beat, exactly as if it were watched.
 
-### 4.11 Presentation rules (see `docs/ART_DIRECTION.md`)
+On return from a closed game the squad has earned a small share of what it was
+earning while played, for at most a capped time, shown in a "While you were
+away" report. Both grow in tiers (`BALANCE.away`):
 
-Champion sprites are single 32×32 stills, so all motion is code-driven:
+| Tier | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|---|
+| Time cap | 1 h | 4 h | 8 h | 12 h | 18 h | 24 h | 32 h | 48 h |
+| Share of active earnings | 1% | 2% | 5% | 7.5% | 10% | 20% | | |
+
+A new game starts at tier 0 of both. The upgrades are bought through the player
+progression systems that arrive in Milestone 4. Away rewards are gold and XP
+only; boss materials are never earned while away.
+
+### 4.11 Pause and speed
+
+- **Pause** does not freeze the picture. The move that is being played
+  finishes, then both sides hold their idle stance until the player resumes.
+- **Speed** ×2 and ×3 are earned: each unlocks when the player first reaches a
+  certain stage (`BALANCE.speeds`). Locked speed buttons say which stage
+  unlocks them.
+
+### 4.12 Presentation rules (see `docs/ART_DIRECTION.md`)
+
+Champion sprites are single stills (32×32, or 64×64 where supplied), so all
+motion is code-driven:
 anticipation, lunge with afterimages, hit-stop, white flash, knockback, squash
 and stretch, camera shake and punch-in, sprite-sheet VFX from the VFX library,
 arcing damage numbers, a trailing HP bar, loot that flies to the counters.
-Speed ×1/×2/×3.
+All of it honours the battle speed.
 
 ---
 
@@ -219,66 +294,96 @@ Speed ×1/×2/×3.
 | Epic | 3★ | Basic + Skill | 11 |
 | Legendary | 4★ | Basic + Skill + Passive | 15 |
 
-40 champions at 0.0.1. The 12 champions with art are legendary; the remaining
-28 use code-generated placeholder pixel heroes until art is supplied. Roster
-details are in `docs/CONTENT.md`.
+40 champions at 0.0.1. Twelve legendaries have their own supplied sprites. The
+other 28 (3 Legendary, 11 Epic, 8 Rare, 6 Common) share the supplied
+**Placeholder Champion** sprite, told apart by a per-champion tint, until their
+art arrives; swapping art in is a one-line change per champion. Roster details are in
+`docs/CONTENT.md`.
 
-Each champion also has an **element** and a **role** (Attacker, Defender,
-Support, Controller) used for filters and base-stat templates.
+Each champion also has an **affinity** (§4.5), a cosmetic **element** and a
+**role** (Attacker, Defender, Support, Controller) used for filters and
+base-stat templates. The player owns each champion once.
 
 ### 5.2 Level (1–100)
 
-XP comes from battling (all active champions share wave XP; training mode gives
-less). Level cap depends on stars:
+XP comes from battling: every champion in the squad earns the full wave XP,
+benched champions earn none, training mode gives less. Level cap depends on
+stars:
 
 | Stars | 1★ | 2★ | 3★ | 4★ | 5★ | 6★ |
 |---|---|---|---|---|---|---|
 | Max level | 10 | 25 | 40 | 65 | 80 | 100 |
 
-XP potions drop as a way to catch up benched champions.
+A champion swapped into the squad late catches up quickly, because XP per wave
+grows with the wave number.
 
 ### 5.3 Ascension (yellow stars, up to 6★)
 
-Costs **Starstones** (dropped by wave-50 and wave-100 bosses) plus gold. No
-duplicate champions and no fodder. Requires the champion to be at the level cap
-for its current star.
+Costs **Starstones** plus gold (`ASCEND` in `src/data/economy.ts`). Starstones
+drop **only** from the wave-50 and wave-100 bosses. No duplicate champions and
+no fodder. Requires the champion to be at the level cap for its current star.
 
 | To | 2★ | 3★ | 4★ | 5★ | 6★ |
 |---|---|---|---|---|---|
-| Starstones | 20 | 60 | 150 | 400 | 1000 |
+| Starstones | 10 | 30 | 80 | 200 | 500 |
 
 Each star multiplies base stats and raises the level cap.
 
 ### 5.4 Awakening (blue stars, 0–6)
 
-Costs **Soulfire**. Duplicate pulls convert to Soulfire automatically (by
-rarity); stage bosses and events also drop it. Each blue star gives a flat
-percentage to HP/ATK/DEF and a visible aura on the sprite.
+Costs **Soulfire**. A summon that calls a champion the player already owns pays
+Soulfire instead (more for higher rarities); the bosses of waves 50 and 100
+drop some too. Each blue star adds a flat percentage to HP/ATK/DEF. The cost of
+each blue star is the duplicate value of the champion's rarity times a rising
+factor (`AWAKEN`), so awakening a Common is cheap and a Legendary is not.
 
 ### 5.5 Skill upgrades
 
 Each skill has a fixed list of upgrade steps (for example +10% damage,
 +10% effect chance, −1 cooldown). Upgrades cost **Tomes** of the champion's
-rarity tier (Rare Tome for Common/Rare, Epic Tome, Legendary Tome). The player
-chooses which skill to upgrade; nothing is random.
+rarity tier (Rare Tome for Common/Rare, Epic Tome, Legendary Tome) plus a gold
+fee that rises per step (`SKILL_UP`). The player chooses which skill to
+upgrade; nothing is random. Passives are not upgraded.
+
+### 5.6 Heroes window
+
+Collection grid with filters (rarity, affinity, role) and sorting, champions
+not yet summoned shown as locked silhouettes with the shards that can call
+them; a detail panel with stats, skills, lore and the Ascend, Awaken and skill
+upgrade actions; and the squad strip, where up to five champions are placed
+and reordered (slot 1 stands in front).
 
 ---
 
 ## 6. Summoning
 
-| Shard | Common | Rare | Epic | Legendary | Pity |
+| Shard | Common | Rare | Epic | Legendary | Guarantee |
 |---|---|---|---|---|---|
-| **Stone Shard** | 62% | 33% | 5% | — | — |
-| **Arcane Shard** | — | 78% | 20% | 2% | Legendary within 60 |
-| **Astral Shard** | — | — | 85% | 15% | Legendary within 12 |
-| **Mythic Shard** | — | — | — | 100% | — |
+| **Stone Shard** | 62% | 33% | 5% | — | Epic within 40 |
+| **Arcane Shard** | — | 79% | 20% | 1% | Legendary within 120 |
+| **Astral Shard** | — | — | 95% | 5% | Legendary within 30 |
+| **Mythic Shard** | — | — | 90% | 10% | Legendary within 12 |
 
-Rates and pity counters are shown in the UI. Shards come from wave milestones,
-bosses, quests, challenges, events and player levels. Pull ×1 or ×10.
+Rates and guarantees are data (`src/data/summon.ts`) and are shown in the UI
+together with the saved counter for each shard. Within a rarity every champion
+is equally likely. A champion already owned comes back as Soulfire (§5.4).
+Summon ×1 or ×10.
 
-The summon is a set-piece: altar scene, shard cracks, the beam colour escalates
-with rarity (with fake-outs), flash, silhouette, reveal, stars slam in.
-Skippable; ×10 shows a results board with per-card reveals.
+**Where shards come from** (`src/data/economy.ts`):
+
+- the starter gift after the prologue;
+- every player level (a Stone Shard each, better shards on round levels);
+- elite waves (Stone);
+- the wave-50 boss (Stone and Arcane) and the stage boss (Arcane and Astral,
+  a Mythic on every fifth stage);
+- later: quests, challenges and events.
+
+The summon is a set-piece in the **Sanctum of Echoes**: the chosen shard floats
+in the gate ring, cracks, the runes light and a beam builds in the colour of
+the best champion in the pull, stepping up rarity by rarity, then the burst and
+the reveal. A single summon shows one large card; ×10 flips cards onto a results
+board with a summary of new champions and Soulfire. Click or Space skips to the
+result.
 
 ---
 
@@ -318,12 +423,20 @@ the supplied art). Fourteen sets at launch, using the supplied icons:
 
 | Track | Range | Cost | Effect |
 |---|---|---|---|
-| **Upgrade** | +0 … +20 | Gold | Main stat grows each level; at +5/+10/+15/+20 a substat is added or boosted. Always succeeds. |
+| **Upgrade** | +0 … +20 | Gold | Main stat grows each level; at +5/+10/+15/+20 a substat is added or boosted. Higher levels can fail (see below). |
 | **Enhance** | 1★ … 6★ | Star Ore + gold | Raises the item's star tier. |
 | **Awaken** | 0 … 6 blue ★ | Aether Crystals | Main-stat bonus per blue star; substat boosts at 3 and 6. |
 
+**Failures must not frustrate.** An upgrade may fail at higher levels, but a
+failure never destroys or downgrades the item, and every failure raises the
+chance of the next attempt until it succeeds.
+
 Unwanted gear is sold for gold or salvaged for Star Ore (and a chance of Aether
 Crystals from Epic+).
+
+The supplied gear icons are painted rather than pixel art. They are downscaled
+and may be lightly pixelated to sit with the rest of the game, as long as each
+still reads as the original.
 
 ---
 
@@ -332,8 +445,13 @@ Crystals from Epic+).
 - Player XP from every wave. Level cap **1000** in 0.0.1.
 - **Each player level grants 1 Skill Point** for the skill tree. This is what
   gives player level real weight.
-- Milestone levels grant shards and gems. Early levels gate features to pace
-  onboarding (Summon → Gear → Quests → Skill Tree → Events).
+- Every level grants a Stone Shard; round levels add better shards and tomes
+  (`PLAYER_LEVEL_GIFTS`). Early levels gate later features to pace onboarding
+  (Gear → Quests → Skill Tree → Events).
+- The Commander's name is entered at the starter choice.
+- **Merchant** (Milestone 4): sells for gems and gold, never for money. Two
+  rotating shelves: an **hourly** shop and a **daily** shop. The daily shop
+  turns over at 0:00 German time (Europe/Berlin).
 
 ---
 
@@ -368,12 +486,12 @@ Each shows a countdown and the next event in the schedule.
 A large constellation map (target: 250–300 nodes, ~1200 total ranks), pannable
 and zoomable. Branches:
 
-- **Might** — damage, crit, element mastery
+- **Might** — damage, crit, affinity mastery
 - **Aegis** — HP, DEF, shields, healing
 - **Tempo** — SPD, turn meter, cooldowns
 - **Fortune** — gold, XP, drop rates, boss loot
 - **Summoning** — shard find, pity, Soulfire from duplicates
-- **Vigil** — training-mode and offline gains
+- **Vigil** — training-mode gains and the away-reward tiers of §4.10
 
 Node types: minor (multi-rank), notable (one big rank), and **keystones** that
 change rules (for example "start each wave with 20% turn meter"). Refunding one
@@ -387,10 +505,10 @@ node costs gold; a full reset costs gems.
 |---|---|---|
 | Gold | Waves, selling gear, quests | Gear upgrades, ascension fee, node refunds |
 | Gems | Quests, challenges, events, levels | Merchant, full skill-tree reset |
-| Shards ×4 | Milestones, bosses, quests, events | Summoning |
-| Starstones | Bosses (waves 50/100) | Champion ascension |
-| Soulfire | Duplicates, stage bosses, events | Champion awakening |
-| Tomes ×3 | Bosses, challenges, events | Skill upgrades |
+| Shards ×4 | Starter gift, player levels, elite waves, bosses, quests, events | Summoning |
+| Starstones | Bosses (waves 50/100) only | Champion ascension |
+| Soulfire | Duplicate summons, bosses, events | Champion awakening |
+| Tomes ×3 | Bosses, player levels, challenges, events | Skill upgrades |
 | Star Ore | Salvage, bosses | Gear enhancement |
 | Aether Crystals | Stage bosses, events, salvage | Gear awakening |
 | Skill Points | Player levels, challenges | Skill tree |
@@ -401,18 +519,23 @@ There is no energy system.
 
 ## 13. Audio
 
-- Music: battle track on the battlefield, calm track in feature screens, with
-  crossfades. Boss sting on boss waves.
+- Music: six original tracks, written as code scores and rendered by the
+  project's own synthesiser (`npm run music`): main menu, prologue, battle,
+  boss waves, camp (training) and summoning, with crossfades between them. The
+  two tracks supplied with the repository are not cleared for commercial use
+  and are not shipped.
 - Ambience bed per stage theme (forest, cave, beach, sea …).
 - SFX from the supplied library for combat; UI, coins, level-ups and summon
   stingers are synthesised where no asset exists.
-- Separate volume sliders: master, music, SFX, ambience.
+- Separate volume sliders: music, SFX, ambience, and a mute.
 
 ---
 
 ## 14. Saving
 
 Local save, versioned with migrations. Autosave on a timer and on key events.
+The save holds the whole account: Commander, currencies, champions, squad,
+summon guarantee counters, run position, settings and tour progress.
 Export/import to a file. Storage sits behind an adapter so the Electron build
 can switch to a save file (and Steam Cloud) without touching game code.
 

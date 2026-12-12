@@ -17,10 +17,12 @@ npm run build        # typecheck + production build to dist/
 npm run preview      # serve dist/
 npm run typecheck    # tsc --noEmit
 npm run lint         # eslint
-npm test             # vitest (engine, save, data validation)
-npm run sim          # headless balance simulator
+npm test             # vitest (engine, account rules, save, data validation)
+npm run sim          # headless career simulator of a fresh account
+npm run tune         # fit the enemy curve to the pacing targets (prints a table)
 npm run assets       # rebuild public/assets from raw assets/ (needs ffmpeg)
-npm run art          # regenerate code-drawn pixel art (backdrops, UI kit, icons)
+npm run art          # regenerate code-drawn pixel art (backdrops, UI kit, title, summon)
+npm run music        # render the soundtrack from the code scores (needs ffmpeg)
 npm run shots        # headless screenshots of the running game into .shots/
 ```
 
@@ -30,13 +32,16 @@ npm run shots        # headless screenshots of the running game into .shots/
 assets/          raw source material (large; never imported by the game)
 public/assets/   optimised shipped assets (generated, committed)
 src/data/        ALL content and balance numbers (typed data, no logic)
-src/engine/      pure deterministic game rules (no DOM/Pixi/timers)
-src/game/        store, save, progression, battle director
+src/engine/      pure deterministic game rules (no DOM/Pixi/timers):
+                 battle, waves, stats, rewards, account (summon, ascend, ...)
+src/game/        store, save, battle director, prologue director
 src/render/      PixiJS battle scene
 src/audio/       audio manager
-src/ui/          React screens, widgets, styles
-tools/           asset pipeline, art generators, simulator, screenshots
-docs/            design and technical docs
+src/ui/          React screens, widgets, styles (title, intro, tutorial,
+                 heroes, summon, panels)
+tools/           asset pipeline, art and music generators, simulator,
+                 curve fitter, screenshots
+docs/            design and technical docs (docs/design: UI proposals)
 ```
 
 Import direction: `ui`, `render`, `audio` → `game` → `engine` → `data`.
@@ -58,7 +63,10 @@ Never the other way.
   record. Add an engine primitive only when a design cannot be expressed with
   the existing ones.
 - After a balance change run `npm test` and `npm run sim`, and log it under
-  **Balance** in `CHANGELOG.md`.
+  **Balance** in `CHANGELOG.md`. How the levers and tools work:
+  `docs/BALANCE.md`.
+- Rules about what the player owns (rewards, summoning, growth costs) go in
+  `src/engine/account.ts`, so the game and the simulator share them.
 
 ### Engine stays pure
 
@@ -81,6 +89,8 @@ Never the other way.
 - Generated art is reproducible: fixed seeds, committed outputs.
 - Third-party assets must be licensed for commercial use; note the licence in
   `docs/CREDITS.md`.
+- The music in `assets/music_and_sounds/background_music` is not cleared for
+  release and must never ship. The game's music comes from `npm run music`.
 
 ### Offline first
 

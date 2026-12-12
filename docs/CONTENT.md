@@ -1,8 +1,9 @@
 # Pixel Raiders — Content Plan (0.0.1)
 
 Names, kits and numbers are starting designs. The source of truth once
-implemented is `src/data/`. Champions marked **art** have sprites in
-`assets/Champions`; the rest use a code-generated placeholder hero.
+implemented is `src/data/`. Champions marked **art** have their own sprites in
+`assets/Champions`; the rest share the supplied Placeholder Champion sprite
+with a per-champion tint until their art arrives.
 
 ## 1. Champion roster (40)
 

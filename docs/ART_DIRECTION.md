@@ -6,10 +6,20 @@ These rules apply to everything drawn in code and every animation.
 ## 1. Look
 
 - **Dark fantasy storybook.** Deep navy and ink backgrounds, warm gold trim,
-  parchment text, saturated accents reserved for rarity, elements and damage.
+  parchment text, saturated accents reserved for rarity, affinities and damage.
 - **Chunky sprites over finer backdrops.** Champions are 32×32 sprites shown
   large (about 6× at 1080p). Backdrops use a finer pixel (about 3×) so they sit
   behind the action, as in the battle-screen reference.
+- **64×64 sprites stand the same height.** A 64px sprite (the Placeholder
+  Champion, to judge whether future art moves to 64px) is drawn at about 3×, so
+  it occupies the same space as a 32px champion with twice the detail. In
+  cards and portraits it is drawn at a whole-number scale, centred, and
+  cropped towards the head if it does not fit. Never scale a sprite by a
+  fraction.
+- **One placeholder, many champions.** The 28 champions without art share the
+  Placeholder Champion and are told apart by a per-champion tint (multiply),
+  light enough that the sprite's shading survives. Real art replaces the tint
+  one champion at a time.
 - **Supplied art is the star.** Champion sprites, gear icons and the VFX
   library carry the colour. UI chrome stays restrained so they pop.
 
@@ -33,6 +43,22 @@ These rules apply to everything drawn in code and every animation.
 | Legendary | `#ffc640` |
 | Awakened (blue star) | `#4fe0ff` |
 
+| Affinity | Colour | Icon |
+|---|---|---|
+| Might | `#e0503c` | `af_might` |
+| Guile | `#4cc46a` | `af_guile` |
+| Arcana | `#4c9cf0` | `af_arcana` |
+| Rift | `#a56cf0` | `af_rift` |
+
+Affinity is always shown as icon plus colour (a pip above units on the field,
+a badge on cards), never colour alone. Source: `src/data/affinities.ts`.
+
+| Shard | Colour |
+|---|---|
+| Stone `#b9c2cf` · Arcane `#4c9cf0` · Astral `#b46cff` · Mythic `#ffb52e` |
+
+Element colours remain for skill tiles and effects only (cosmetic):
+
 | Element | Colour |
 |---|---|
 | Fire `#ff6b3d` · Frost `#6fd3ff` · Nature `#6fd36f` · Storm `#ffe14f` · Light `#fff2b8` · Shadow `#a070ff` |
@@ -47,7 +73,33 @@ These rules apply to everything drawn in code and every animation.
 - No blur, no soft gradients, no anti-aliased edges on pixel art.
   `image-rendering: pixelated` everywhere.
 
+### Generated scenes
+
+- **Stage backdrops** (`tools/art/backdrops`): six parallax layers per theme.
+  The **Vault of Echoes** (prologue) joins the stage themes: cold stone
+  arches, torches and violet rift lightning, darker and more enclosed than any
+  open-air stage.
+- **Main menu** (`tools/art/title`): one dusk scene in many depth layers, the
+  Raider camp on a cliff in front, the rift valley below, the broken Gate of
+  Echoes on the horizon. The layers are separate so the screen can move them:
+  parallax on the mouse, drifting clouds and mist, a pulsing gate with
+  flickering rift light and floating shards, a campfire with embers, a waving
+  banner, a swinging lantern. The logo assembles in three parts (word, sword,
+  word). It must read as a place, not as a wallpaper behind a menu.
+- **Sanctum of Echoes** (`tools/art/summon`): the summon chamber at backdrop
+  density (640×360 at 3×). Static layers (hall, gate ring, dais) are full
+  colour. Everything that is light is drawn **white** on its own layer
+  (`tint: true` in `summon.json`: gate runes, floor runes, floor light, glow,
+  beam, portal veil, burst, sparks) and is coloured at runtime and blended
+  additively. That is what lets one set of art glow in the shard's colour
+  while idle and climb through the rarity colours during a summon. The brazier
+  flames are a full-colour strip and are always lit.
+
 ## 2. UI
+
+Three restyling proposals for the interface (Gilded Ledger, Glass & Ember,
+Parchment & Iron) are in `docs/design/ui-options/`, awaiting the owner's
+choice. Until one is chosen the rules below describe the current look.
 
 - Frames are 9-slice pixel panels: dark fill, gold bevel, cut corners, small
   rivet/ornament details on primary windows.
@@ -58,7 +110,7 @@ These rules apply to everything drawn in code and every animation.
   only used at whole multiples of their pixel grid (Jersey 10 at 20/30/40 px,
   Jacquard 24 at 48/72/96 px) so glyph edges stay sharp. Fonts are bundled
   (no CDN).
-- Every currency, stat, element, role and status has its own pixel icon.
+- Every currency, stat, affinity, role and status has its own pixel icon.
 - Rarity is always shown by frame colour *and* a second cue (stars, label).
 - No browser defaults visible anywhere: custom cursor, custom scrollbars,
   custom tooltips, no text selection, no context menu.
@@ -82,7 +134,8 @@ Sprites are stills, so character is conveyed through timing.
 Rules:
 
 - Nothing important happens without a visible and audible cue.
-- Every animation honours the ×1/×2/×3 speed setting.
+- Every battle animation honours the ×1/×2/×3 speed setting. Screens outside
+  the battle (main menu, summon, windows) run in real time.
 - Screen shake and flashes have an intensity setting (accessibility).
 - 60 fps on integrated graphics is the budget.
 
@@ -90,13 +143,23 @@ Rules:
 
 - **Boss intro:** music dips, warning banner, boss drops in, roar shockwave.
 - **Stage clear:** slow-motion final blow, banner, march into the next biome.
-- **Summon:** altar, shard crack, escalating beam, flash, silhouette, reveal,
-  stars. The colour can upgrade mid-animation.
+- **Summon:** the shard rises into the gate ring and cracks, the runes light,
+  the veil spins up and the beam builds. The light starts in a low rarity
+  colour and steps up, one beat and one shake per step, to the best rarity in
+  the pull, so a legendary is felt before it is seen. Then the burst and the
+  reveal: one large card, or cards flipping onto a results board. Skippable.
+- **Prologue finale (Riftbreak):** the field dims, the boss roars, a rift
+  opens, the squad is pulled in, white flash, black.
+- **Main menu opening:** fade from black with a slow camera tilt, the logo
+  assembles with a flash, then the menu slides in. Any key skips it.
 - **Level-up / ascension / awakening:** dedicated burst, never just a number
   change.
 
 ## 4. Sound
 
 - Layered: music bed, ambience bed, combat SFX, UI SFX.
+- Music is original and generated from code scores (`npm run music`): one
+  track each for the main menu, the prologue, battle, boss waves, camp and
+  summoning. Music sits a little under the sound effects.
 - Hits vary pitch slightly so repeats do not grate.
 - Loudness scales down at ×2/×3 so fast play is not noisy.
