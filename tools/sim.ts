@@ -333,11 +333,21 @@ function pacingTable(hours: number, seeds: number, gear: GearHabit) {
     const slowText = Number.isFinite(quantile(m, 0.75)) ? `${Math.round(quantile(m, 0.75))} min` : 'not reached';
     console.log(`| ${stage} | ${Math.round(mid)} min | ${slowText} | ${h(typical)} / ${h(slow)} |`);
   }
-  const fights = (kind: 'midboss' | 'boss') => runs.flatMap((r) => r.bosses.filter((b) => b.kind === kind && b.stage <= 10).map((b) => b.seconds / 60));
+  // The stages the curve fitter targets (TARGET_MINUTES in tools/tune.ts).
+  const fitted = 10;
+  const fights = (kind: 'midboss' | 'boss') => runs.flatMap((r) => r.bosses.filter((b) => b.kind === kind && b.stage <= fitted).map((b) => b.seconds / 60));
   const spread = (v: number[]) => `about ${quantile(v, 0.5).toFixed(1)} min (${quantile(v, 0.1).toFixed(1)}–${quantile(v, 0.9).toFixed(1)})`;
   const wave = runs.reduce((a, r) => a + r.normalWaveSeconds, 0) / runs.length;
-  console.log(`\n- Normal wave: about ${Math.round(wave)} s. Wave-50 boss: ${spread(fights('midboss'))}. Stage boss: ${spread(fights('boss'))} (stages 1–10, median and 10–90%).`);
-  console.log(`- Wipes per account: ${quantile(runs.map((r) => r.wipes), 0.5)} typical, ${quantile(runs.map((r) => r.wipes), 0.75)} slow; time spent training: ${Math.round(quantile(runs.map((r) => r.trainingShare * 100), 0.5))}% typical.`);
+  console.log(`\n- Normal wave: about ${Math.round(wave)} s. Wave-50 boss: ${spread(fights('midboss'))}. Stage boss: ${spread(fights('boss'))} (stages 1–${fitted}, median and 10–90%).`);
+  const wipesLine = (label: string, wipes: number[], training: number[]) =>
+    console.log(`- ${label}: wipes per account ${quantile(wipes, 0.5)} typical, ${quantile(wipes, 0.75)} slow; time spent training ${Math.round(quantile(training, 0.5))}% typical.`);
+  const early = runs.map((r) => r.stages.filter((s) => s.stage <= fitted));
+  wipesLine(
+    `Stages 1–${fitted}`,
+    early.map((st) => st.reduce((a, s) => a + s.wipes, 0)),
+    early.map((st) => (100 * st.reduce((a, s) => a + s.trainingShare * s.seconds, 0)) / Math.max(1, st.reduce((a, s) => a + s.seconds, 0))),
+  );
+  wipesLine(`Whole run (${hours} h)`, runs.map((r) => r.wipes), runs.map((r) => r.trainingShare * 100));
 }
 
 function main() {
