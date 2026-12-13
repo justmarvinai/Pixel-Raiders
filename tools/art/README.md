@@ -56,6 +56,11 @@ review images (start and end of the slide, 2x) go to `.shots/story/`.
   pixels.
 - Layers, back to front: `back.png` (factor 0.25, opaque), `mid.png` (0.5),
   `front.png` (1) and an optional `glow.png` (0.5) that is screen-blended on
-  top. A still panel (`skies`) has a back layer only and does not slide.
+  top. A still panel (`skies`) has a back layer only and does not slide
+  (factor 0); it is drawn for the window at x = 0.
+- Safe area: the top bar covers about the first 18 rows and the caption box
+  everything from y = 212 down, so subjects sit between y = 24 and y = 205,
+  centred mid-slide (`centreOn` in `story/kit.ts`). The game adds the moving
+  things (falling shards, snow, embers, motes, and the raiders on `skies`).
 - `story.json`: `{ size, view, scale, panels: { id: { layers: [{ file,
   factor, blend? }] } } }`.
