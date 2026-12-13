@@ -4,15 +4,52 @@ All notable changes to Pixel Raiders are recorded here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Sections used:
 **Added**, **Changed**, **Fixed**, **Balance**, **Removed**.
 
-## [Unreleased] — after the Milestone 4 test
+## [0.0.1-m5] — Milestone 5: The Skill Tree
 
-Feedback from the Milestone 4 test: faster battle speeds sooner, skills by
-hand, a gentler first boss, more at the Merchant, and the second art batch.
-Every open question took its default, with one rule for all of them: the way
-that is most fun while still offering a small challenge, never too hard.
-Saves carry over.
+Every Commander level now brings a Skill Point, and the **Skill Tree** is where
+they go: a constellation of 277 stars in six branches that strengthens every
+champion and changes the rules of the camp. It opens at Commander level 8. A
+save from an earlier milestone arrives with a point for every level it has
+gained and for the challenge tiers it has claimed. The tree is also the way
+through the late walls: more Starstones from bosses, and a Starstone from
+every training round. Saves carry over.
+
+This release also holds the changes made after the Milestone 4 test: faster
+battle speeds sooner, skills by hand, a gentler first boss, more at the
+Merchant and the second art batch. Every open question took its default, with
+one rule for all of them: the way that is most fun while still offering a
+small challenge, never too hard.
 
 ### Added
+
+- **The Skill Tree** (side menu, from Commander level 8). Six branches around
+  the Commander's Star: **Might** (damage, crits, affinity and boss damage),
+  **Aegis** (HP, defence, shields, healing), **Tempo** (speed, turn meter,
+  counterattacks), **Fortune** (Gold, XP, gear drops, Starstones),
+  **Summoning** (shards, better odds, earlier pity, Soulfire, newcomers at a
+  higher level) and **Vigil** (training, retries, time away). Minor stars
+  have five ranks and notables one big one; the 18 keystones change how the
+  game plays, some for a price: Executioner, Berserker's Oath, Titan Hunter,
+  Bulwark, Iron Will, Sanctuary, Ambush, Overdrive, Bloodrush, Treasure
+  Hunter, Midas Touch, Boss Hunter, Fated Call, Kindred Souls, Warm Welcome,
+  Iron Discipline, Veteran's Patience and Restless Camp.
+- **Skill Points:** one with every Commander level, and 80 more from 29
+  challenge tiers.
+- **The Skill Tree menu.** Drag the map, zoom with the wheel or + and − (0
+  shows the whole tree), or jump to a branch from the panel. Learned stars
+  light up in their branch's colour, stars that can be learned now pulse,
+  and hovering a far star marks the shortest way there and what it costs.
+  Click learns a rank, Shift+click every rank the points allow; right-click
+  takes one back for Gold, and **Reset tree** (click twice) returns every
+  point for 100 Gems. Each has its own sound and flash and the bonus rises
+  from the star; keystones ring out. The panel adds up everything the tree
+  gives, with caps and downsides marked.
+- Champion stats and squad power include the tree, and a stat's tooltip on
+  the champion page says how much of it the tree gives. In battle every
+  champion carries the tree's battle bonuses.
+- A badge in the side menu counts the Skill Points to spend, a tip explains
+  the tree when it opens (once, for saves already past level 8), and the
+  testing tools add 25 points.
 
 - **Skills by hand.** Turn **Auto skills** off (battle controls, Settings or
   the A key) and champions only basic-attack until you click a skill on their
@@ -43,6 +80,8 @@ Saves carry over.
 
 ### Changed
 
+- An event's changes and the tree's now go through the same rules, so they
+  add up: the Gold of Gold Rush and the tree's Gold bonus multiply.
 - **Battle speed ×2 unlocks once Stage 1 is cleared** (was: on reaching
   Stage 10) and **×3 once Stage 25 is cleared** (was: Stage 50). A toast
   announces each, and the locked buttons say which stage opens them.
@@ -68,6 +107,25 @@ Saves carry over.
 
 ### Balance
 
+- **The enemy curve prices in the Skill Tree.** Left alone, the tree made the
+  first ten stages a quarter faster and Stages 11–25 cost no wipe at all. The
+  bosses of Stages 2–10 were refitted (`npm run tune`) so that a player who
+  spends their points keeps the pace approved after Milestone 4: Stage 10
+  after about 3.4 hours of play at ×1 for a typical account and 3.9 for a
+  slow one (Milestone 4: 3.7 and 4.0). The bosses of Stages 6–10 are a fifth
+  to a half stronger; a player who never spends a point gets stuck around
+  Stage 8. Boss fights take about 1.9 minutes on wave 50 and 2.4 on wave 100
+  (were 2.0 and 2.7).
+- **The late walls.** Starstones no longer stop a squad between Stages 13 and
+  16: with Trophy Hunter, Boss Hunter and Iron Discipline accounts end with
+  thousands to spare. Stages 11–17 take 18–30 minutes, 18 and 19 are small
+  walls, and Stage 20 falls after about 7.8 hours at ×1 (10.5 in Milestone
+  4). The next wall is the end of growth: by about Stage 18 the squad is at
+  6★ level 100 with its gear at 6★ +20, and from Stage 21 a stage takes two
+  to three hours. Milestone 6 refits the curve past Stage 10 (question O2).
+- The simulator spends Skill Points: a fixed plan of notables and keystones
+  by the shortest way, then the minors it has, then every star it can reach,
+  the battle branches first (`--no-tree` to compare).
 - **Shorter first bosses.** In Stages 1, 2 and 3 the bosses of waves 50 and
   100 have 60%, 80% and 90% of their HP (`EARLY_BOSS_HP`); from Stage 4 on
   nothing changes. In the simulator the first boss (Stage 1, wave 50) now
@@ -82,14 +140,9 @@ Saves carry over.
   mender's); the Wretch, Marauder, Lurker and Archer are new variations
   around them. With the old shapes' numbers in their place the simulator
   measures the same pace.
-- **Pace.** The first ten stages take as long as before at ×1 (Stage 10
-  after about 3.7 hours for a typical account and 4.0 for a slow one; was
-  3.7 and 4.5), and with ×2 from Stage 2 that is now about 2 hours of real
-  time instead of 3.5. Past Stage 13 the walls are about where they were
-  (Stage 20 after about 10.5 hours at ×1; 9.5 in Milestone 4). They come from
-  Starstones, which only bosses drop: a squad at its level caps can get stuck
-  at a boss for hours. The skill tree (Milestone 5) is the planned way
-  through. Details under "Pacing" in `docs/BALANCE.md`.
+- **Pace in real time:** with ×2 from Stage 2, the first ten stages take
+  about 2 hours of real time instead of 3.5. Details under "Pacing" in
+  `docs/BALANCE.md`.
 - The simulator's player now keeps the gold for an ascension that is ready
   before it shops: with the wave shelf restocking every 20 waves it had been
   spending that gold first.

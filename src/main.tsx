@@ -11,6 +11,7 @@ import './ui/styles/gear.css';
 import './ui/styles/summon.css';
 import './ui/styles/quests.css';
 import './ui/styles/merchant.css';
+import './ui/styles/skilltree.css';
 import './ui/styles/intro.css';
 import './ui/styles/tutorial.css';
 import { useHud } from './game/hud';

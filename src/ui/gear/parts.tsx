@@ -4,11 +4,13 @@ import { CHAMPION_BY_ID } from '@/data/champions';
 import { GEAR, GEAR_SETS, GEAR_STATS, SLOT_NAMES } from '@/data/gear';
 import type { ChampionDef, GearSetId, GearSlot, GearStat } from '@/data/types';
 import { activeSets, mainValue, setCounts, subValue, type GearItem, type GearTotals } from '@/engine/gear';
+import type { TreeTotals } from '@/engine/skilltree';
 import { championPower, heroStats, type ChampionProgress } from '@/engine/stats';
 import { fmt } from '@/game/format';
 import { useGame } from '@/game/store';
 import { ChampionSprite, Icon, asset } from '../kit';
 import { Tip } from '../tooltip';
+import { useTreeTotals } from '../heroes/parts';
 import { RARITY_INFO, STAT_INFO, STAT_ORDER } from '../heroes/text';
 
 /** Gear art is 48px, shown at whole-pixel scales. */
@@ -244,8 +246,8 @@ export function Delta({ v, pct = false }: { v: number; pct?: boolean }) {
 }
 
 /** Power change of a champion when it puts on `item`. */
-export function powerDelta(def: ChampionDef, p: ChampionProgress, worn: readonly GearItem[], item: GearItem): number {
-  return championPower(def, p, withItem(worn, item)) - championPower(def, p, worn);
+export function powerDelta(def: ChampionDef, p: ChampionProgress, worn: readonly GearItem[], item: GearItem, tree?: TreeTotals): number {
+  return championPower(def, p, withItem(worn, item), tree) - championPower(def, p, worn, tree);
 }
 
 /** Set bonuses that start or stop working when `before` becomes `after`. */
@@ -260,9 +262,10 @@ export function setChanges(before: readonly GearItem[], after: readonly GearItem
 
 /** Every stat of a champion now and with other gear, and the sets that start or stop working. */
 export function Compare({ def, p, before, after, title }: { def: ChampionDef; p: ChampionProgress; before: readonly GearItem[]; after: readonly GearItem[]; title: string }) {
-  const a = heroStats(def, p, before);
-  const b = heroStats(def, p, after);
-  const power = championPower(def, p, after) - championPower(def, p, before);
+  const tree = useTreeTotals();
+  const a = heroStats(def, p, before, tree);
+  const b = heroStats(def, p, after, tree);
+  const power = championPower(def, p, after, tree) - championPower(def, p, before, tree);
   const { gained, lost } = setChanges(before, after);
   return (
     <div className="gc">

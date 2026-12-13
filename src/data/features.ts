@@ -7,7 +7,7 @@ export const STUDIO = { name: 'PALLY GAMES', year: 2026 } as const;
  * The side menu: each feature opens a full-screen menu over the battle. `milestone`
  * marks when a feature unlocks during development (see ROADMAP.md).
  */
-export const CURRENT_MILESTONE = 4;
+export const CURRENT_MILESTONE = 5;
 
 export interface FeatureDef {
   id: string;
@@ -29,7 +29,7 @@ export const FEATURES: FeatureDef[] = [
   { id: 'challenges', name: 'Challenges', icon: 'menu_challenges', milestone: 4, desc: 'Long-term goals in six chapters: each tier pays out and points at what to do next.' },
   { id: 'merchant', name: 'Merchant', icon: 'menu_merchant', milestone: 4, level: 10, desc: `Three rotating shelves (every ${MERCHANT.wave.everyWaves} waves, every hour, every day) and the camp upgrades. Paid with Gems and Gold.` },
   { id: 'events', name: 'Events', icon: 'menu_events', milestone: 4, level: 12, desc: 'Timed events on a fixed four-week calendar, with their own rules and reward tracks.' },
-  { id: 'skilltree', name: 'Skill Tree', icon: 'menu_skilltree', milestone: 5, level: 8, desc: 'A huge tree of account-wide bonuses. One point per player level.' },
+  { id: 'skilltree', name: 'Skill Tree', icon: 'menu_skilltree', milestone: 5, level: 8, desc: 'A constellation of bonuses for every champion and the whole camp. A Skill Point for every Commander level, more from challenges.' },
 ];
 
 /** Why a feature is closed, or null when it is open. */

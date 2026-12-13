@@ -26,6 +26,8 @@ export const BALANCE = {
      */
     enrageAfterTurns: 300,
     enragePerTurn: 0.015,
+    /** `executeDmgPct` (Skill Tree) applies to targets below this share of their HP. */
+    executeBelow: 0.3,
   },
 
   affinity: {
@@ -130,6 +132,10 @@ export const ZERO_MODS: Mods = {
   healReceivedPct: 0,
   lifesteal: 0,
   counter: 0,
+  bossDmgPct: 0,
+  advDmgPct: 0,
+  executeDmgPct: 0,
+  healDonePct: 0,
 };
 
 /** Single display rating for a stat block. */

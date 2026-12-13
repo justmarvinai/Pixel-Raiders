@@ -132,5 +132,10 @@ export const TIPS: Record<string, TipDef> = {
     title: 'Skills by hand',
     text: 'Auto skills are off. Click a skill on a raider card to arm it: it glows, and the raider casts it on their next turn it is ready. Save area skills for a full wave. Click it again to take it back; turn Auto skills on to let the squad decide again.',
   },
+  skilltree: {
+    id: 'skilltree',
+    title: 'The Skill Tree',
+    text: 'Every Commander level gives a Skill Point, and challenges give more; the levels you already have count too. Spend them in the Skill Tree: start next to the star in the middle and grow outwards into six branches of bonuses for battle, loot, summoning and the camp.',
+  },
   affinity: { id: 'affinity', title: 'Affinities', text: 'The enemies of this stage have an affinity. Might beats Guile, Guile beats Arcana, Arcana beats Might; Rift is neutral. The stronger side deals 25% more damage and crits more often.' },
 };

@@ -15,6 +15,7 @@ import { teamPower, useGame } from '@/game/store';
 import type { HudUnit } from '@/game/types';
 import { AffinityIcon, Bar, Button, ChampionSprite, Icon, SkillIcon, Stars, StatusTip } from './kit';
 import { useWorn, useWornBy } from './gear/parts';
+import { useTreeTotals } from './heroes/parts';
 import { Tip } from './tooltip';
 import { live, openWindow } from './uiStore';
 
@@ -26,7 +27,7 @@ function openRaiders() {
 }
 
 function ChampionTip({ def, p, worn }: { def: ChampionDef; p: ChampionProgress; worn: readonly GearItem[] }) {
-  const s = heroStats(def, p, worn);
+  const s = heroStats(def, p, worn, useTreeTotals());
   const max = levelCap(p.stars);
   return (
     <>
@@ -110,9 +111,10 @@ function HeroCard({ id }: { id: string }) {
   const armed = useHud((s) => s.armed[`h:${id}`]);
   const manual = useGame((s) => !s.settings.autoSkills);
   const worn = useWorn(id);
+  const tree = useTreeTotals();
   if (!def || !p) return null;
 
-  const stats = heroStats(def, p, worn);
+  const stats = heroStats(def, p, worn, tree);
   const hp = unit ? unit.hp : stats.hp;
   const maxHp = unit ? unit.maxHp : stats.hp;
   const dead = unit ? !unit.alive : false;
@@ -271,7 +273,8 @@ export function HeroBar() {
   const power = useGame((s) => teamPower(s));
   const heroes = useGame((s) => s.heroes);
   const worn = useWornBy();
-  const strongest = team.reduce((best, id) => Math.max(best, championPower(CHAMPION_BY_ID[id], heroes[id], worn[id])), 0);
+  const tree = useTreeTotals();
+  const strongest = team.reduce((best, id) => Math.max(best, championPower(CHAMPION_BY_ID[id], heroes[id], worn[id], tree)), 0);
   return (
     <footer className="herobar f-tray" data-tut="squad">
       <Tip

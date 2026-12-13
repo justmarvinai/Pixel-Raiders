@@ -5,6 +5,7 @@ import type { Affinity, EnemyRank, Rarity, StatusId } from '@/data/types';
 import type { QuestState, ShopState } from '@/engine/account';
 import type { BattleEvent, Side, UnitSpec } from '@/engine/battle';
 import type { GearItem } from '@/engine/gear';
+import type { TreeRanks } from '@/engine/skilltree';
 import type { ChampionProgress } from '@/engine/stats';
 import type { WaveKind } from '@/engine/waves';
 
@@ -66,6 +67,8 @@ export interface SaveData {
   quests: QuestState;
   /** What was bought from the Merchant's current shelves. */
   shop: ShopState;
+  /** Skill Tree ranks learned, by node id (src/data/skilltree.ts). */
+  tree: TreeRanks;
 }
 
 export interface Flags {

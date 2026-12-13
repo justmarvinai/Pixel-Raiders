@@ -19,12 +19,14 @@ export const ENEMY_BASE: Stats = { hp: 210, atk: 260, def: 60, spd: 92, critRate
 /**
  * Enemy HP/ATK/DEF multiplier at the first wave of each stage (index 0 = stage 1).
  * The last wave of a stage (its boss) sits just under the next entry.
- * Fitted with `npm run tune` to the pace approved after Milestone 2, for a
- * player who equips and upgrades gear (Milestone 3). Squads grow in steps
- * (gear star tiers, ascensions), so the table does too. Refit when the skill
- * tree adds growth.
+ * Fitted with `npm run tune` (Stages 2–10, Milestone 5) to the pace approved
+ * after Milestone 4, for a player who works their gear, claims the goals and
+ * spends Skill Points. Squads grow in steps (gear star tiers, ascensions, a
+ * Legendary at the end of Stage 3), so the table does too.
+ * Milestone 3's fit, before the goals and the tree: [0.55, 3.21, 5.69, 6.49,
+ * 8.01, 11.01, 11.53, 16.12, 16.5, 17.66, 21.39].
  */
-export const STAGE_START_MULT = [0.55, 3.21, 5.69, 6.49, 8.01, 11.01, 11.53, 16.12, 16.5, 17.66, 21.39];
+export const STAGE_START_MULT = [0.55, 3.21, 6.29, 6.29, 9.24, 11.41, 14.08, 20.68, 20.68, 27.47, 32.62];
 /** Growth per stage once the table runs out. */
 export const STAGE_MULT_BEYOND = 1.08;
 /**

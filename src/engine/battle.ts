@@ -443,7 +443,7 @@ export class Battle {
         for (const t of targets) {
           if (e.chance != null && !this.rng.chance(e.chance)) continue;
           const amount = (e.pctMaxHp ?? 0) * t.maxHp + (e.atkMult ?? 0) * this.stat(actor, 'atk') + ((e.ofDamage ?? 0) * ctx.totalDamage) / targets.length;
-          this.heal(actor, t, amount);
+          this.heal(actor, t, amount * Math.max(0, 1 + this.mods(actor).healDonePct));
         }
         break;
       }
@@ -458,7 +458,7 @@ export class Battle {
       case 'shield': {
         for (const t of this.resolve(e.target ?? 'self', ctx)) {
           if (!t.alive) continue;
-          const amount = Math.round(actor.maxHp * e.pctMaxHp);
+          const amount = Math.round(actor.maxHp * e.pctMaxHp * Math.max(0, 1 + this.mods(actor).healDonePct));
           const existing = t.statuses.find((s) => s.id === 'shield');
           if (existing) {
             existing.amount = Math.max(existing.amount ?? 0, amount);
@@ -597,7 +597,10 @@ export class Battle {
     let dmg = S * e.mult * (S / (S + def * C.defWeight));
     if (crit) dmg *= 1 + this.stat(actor, 'critDmg') / 100;
     dmg *= adv > 0 ? BALANCE.affinity.advantageDmg : adv < 0 ? BALANCE.affinity.disadvantageDmg : 1;
-    dmg *= Math.max(0.1, 1 + this.mods(actor).dmgDealtPct) * Math.max(0.1, 1 + this.mods(target).dmgTakenPct);
+    const am = this.mods(actor);
+    const big = target.rank === 'elite' || target.rank === 'midboss' || target.rank === 'boss';
+    const bonus = am.dmgDealtPct + (adv > 0 ? am.advDmgPct : 0) + (big ? am.bossDmgPct : 0) + (target.hp / target.maxHp < C.executeBelow ? am.executeDmgPct : 0);
+    dmg *= Math.max(0.1, 1 + bonus) * Math.max(0.1, 1 + this.mods(target).dmgTakenPct);
     for (const p of target.passives ?? []) if (p.guard && actor.statuses.some((s) => s.id === p.guard!.status)) dmg *= Math.max(0, 1 + p.guard.dmgTakenPct);
     if (e.execute && target.hp / target.maxHp < e.execute.below) dmg *= e.execute.mult;
     if (actor.rank === 'boss' || actor.rank === 'midboss') dmg *= 1 + Math.max(0, this.turnCount - C.enrageAfterTurns) * C.enragePerTurn;

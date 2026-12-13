@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { CURRENCIES } from '@/data/currencies';
-import { EVENTS, type EventDef, type EventMods } from '@/data/events';
+import { EVENTS, type EventDef } from '@/data/events';
+import type { RuleMods } from '@/data/rules';
 import { SHARDS } from '@/data/summon';
 import { dayStart, eventAt, eventSchedule, type Clock, type EventSlot } from '@/engine/calendar';
 import { accountEvent, eventPoints } from '@/engine/quests';
@@ -14,7 +15,7 @@ import { Reward, rewardFeedback, useClock } from '../rewards';
 import { Tip } from '../tooltip';
 
 /** What an event changes about the rules, in words, with an icon each. */
-export function modLines(mods: Partial<EventMods> | undefined): { icon: string; text: string }[] {
+export function modLines(mods: Partial<RuleMods> | undefined): { icon: string; text: string }[] {
   const out: { icon: string; text: string }[] = [];
   if (!mods) return out;
   if (mods.gold && mods.gold !== 1) out.push({ icon: 'gold', text: `Gold from waves and enemies ×${mods.gold}` });

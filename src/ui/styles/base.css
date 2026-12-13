@@ -148,6 +148,19 @@ b {
   color: var(--bad);
 }
 
+.good-text {
+  color: var(--good);
+}
+
+/* an atlas sprite used as a mask over a colour (Mask in kit.tsx) */
+.mask {
+  display: inline-block;
+  flex: none;
+  image-rendering: pixelated;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+}
+
 .rar-common {
   color: var(--common);
 }

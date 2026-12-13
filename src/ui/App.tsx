@@ -25,6 +25,7 @@ import { EventsMenu } from './quests/EventsMenu';
 import { JoinedPanel } from './quests/Joined';
 import { QuestsMenu } from './quests/QuestsMenu';
 import { RewardPops } from './rewards';
+import { SkillTreeMenu } from './skilltree/SkillTreeMenu';
 import { HeroesMenu } from './heroes/HeroesMenu';
 import { IntroScreen } from './intro/IntroScreen';
 import { startIntro } from './intro/introStore';
@@ -179,6 +180,7 @@ function GameScreen() {
       {win === 'challenges' && <ChallengesMenu />}
       {win === 'merchant' && <MerchantMenu />}
       {win === 'events' && <EventsMenu />}
+      {win === 'skilltree' && <SkillTreeMenu />}
       {modal?.kind === 'settings' && <SettingsPanel />}
       {modal?.kind === 'tools' && <ToolsPanel />}
       {modal?.kind === 'locked' && <LockedPanel feature={modal.feature} />}

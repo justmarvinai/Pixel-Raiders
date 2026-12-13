@@ -1,0 +1,326 @@
+/*
+ * The Skill Tree: a constellation map that fills the menu, panned and zoomed,
+ * and a pane of smoked glass on the right with the points, the branches and
+ * the sum of every bonus. Node art is tinted from white masks (see Mask).
+ */
+
+/* ================================================================ the map */
+.tm {
+  position: absolute;
+  left: 0;
+  top: 81px;
+  width: 1920px;
+  height: 999px;
+  overflow: hidden;
+  touch-action: none;
+  cursor: var(--cursor);
+}
+
+.tm.is-dragging {
+  cursor: grabbing;
+}
+
+.tm.is-dragging .tn {
+  pointer-events: none;
+}
+
+.tm-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.tm-links {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  shape-rendering: crispEdges;
+  pointer-events: none;
+}
+
+.tm-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 30px;
+  line-height: 30px;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0.8;
+  text-shadow:
+    3px 3px 0 var(--ink),
+    -3px 0 0 var(--ink),
+    0 -3px 0 var(--ink);
+}
+
+/* names of the branches to the left and right grow away from the tree */
+.tm-label.is-right {
+  transform: translate(0, -50%);
+}
+
+.tm-label.is-left {
+  transform: translate(-100%, -50%);
+}
+
+/* ------------------------------------------------------------- a node */
+.tn {
+  position: absolute;
+  display: block;
+}
+
+.tn-layer,
+.tn-icon,
+.tn-halo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+
+.tn:hover .tn-ring {
+  filter: brightness(1.6);
+}
+
+.tn:active .tn-layer,
+.tn:active .tn-icon {
+  transform: translateY(3px);
+}
+
+.tn.is-locked .tn-icon {
+  filter: grayscale(1) brightness(0.45);
+}
+
+.tn.is-open .tn-icon,
+.tn.is-ready .tn-icon {
+  filter: grayscale(0.55) brightness(0.8);
+}
+
+/* a star you can learn now pulses, two steps */
+.tn.is-ready .tn-ring {
+  animation: tn-ready 1.2s steps(1) infinite;
+}
+
+@keyframes tn-ready {
+  50% {
+    filter: brightness(1.7);
+  }
+}
+
+/* the way to a hovered star */
+.tn.is-path .tn-ring {
+  background: var(--accent4) !important;
+}
+
+.tn.is-path .tn-icon {
+  filter: none;
+}
+
+/* learned notables and keystones twinkle */
+.tn-halo {
+  animation: tn-twinkle 2.4s steps(1) infinite;
+}
+
+.is-keystone .tn-halo {
+  animation-duration: 1.8s;
+}
+
+@keyframes tn-twinkle {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.tn-rank {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 20px;
+  line-height: 20px;
+  color: var(--text);
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow:
+    3px 3px 0 var(--ink),
+    -3px 0 0 var(--ink),
+    0 -3px 0 var(--ink),
+    3px 0 0 var(--ink);
+}
+
+.tn.is-full .tn-rank {
+  color: var(--accent3);
+}
+
+/* --------------------------------------------------- zoom and help row */
+.tm-controls {
+  position: absolute;
+  left: 48px;
+  bottom: 30px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px;
+  background: rgb(9, 12, 20);
+  box-shadow: inset 0 0 0 3px rgba(42, 50, 69, 0.6);
+}
+
+.tm-controls .icon-btn:disabled {
+  opacity: 0.4;
+}
+
+.tm-zoom {
+  width: 66px;
+  text-align: center;
+  font-size: 20px;
+  color: var(--muted);
+}
+
+
+/* ============================================================ the panel */
+.tp {
+  position: absolute;
+  right: 48px;
+  top: 102px;
+  bottom: 33px;
+  width: 456px;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 21px 21px;
+}
+
+/* stars and names behind the panel would show through the usual pane */
+.tp.mn-pane {
+  background: rgb(9, 12, 20);
+}
+
+.tp-points {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding-bottom: 6px;
+}
+
+.tp-points-n {
+  font-size: 60px;
+  line-height: 48px;
+  color: var(--accent4);
+}
+
+.tp-points-spent {
+  margin-left: auto;
+  text-align: right;
+  font-size: 20px;
+  color: var(--muted);
+}
+
+.tp-points-spent b {
+  display: block;
+  font-size: 30px;
+  font-weight: normal;
+  color: var(--text);
+}
+
+.tp-title {
+  margin: 18px 0 9px;
+}
+
+.tp-branches {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.tp-branch {
+  width: 100%;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px 3px 12px;
+  background: rgba(5, 7, 12, 0.6);
+  box-shadow: inset 6px 0 0 var(--c);
+}
+
+.tp-branch:hover {
+  background: rgba(18, 56, 74, 0.5);
+}
+
+.tp-branch-name {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tp-branch-n {
+  color: var(--c);
+}
+
+.tp-sum {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+.tp-empty {
+  font-size: 20px;
+  line-height: 24px;
+}
+
+.tp-group + .tp-group {
+  margin-top: 12px;
+}
+
+.tp-group-name {
+  font-size: 20px;
+  line-height: 24px;
+  color: var(--accent3);
+}
+
+.tp-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 20px;
+  line-height: 24px;
+  padding: 3px 0;
+}
+
+.tp-line .icon {
+  margin-top: -3px;
+}
+
+.tp-line.is-bad {
+  color: var(--bad);
+}
+
+.tp-foot {
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.tp-foot p {
+  margin: 0;
+  font-size: 20px;
+  line-height: 24px;
+}
+
+.tp-reset {
+  width: 100%;
+}
+
+.tp-reset .cost {
+  margin-left: 9px;
+}
+
+/* a Skill Tree bonus rising from a star */
+.rw-pop-line.is-text {
+  font-size: 30px;
+  color: var(--accent4);
+}

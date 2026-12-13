@@ -1,6 +1,7 @@
 import { AWAKEN_STAT, LEVEL_ACC_RES, LEVEL_CAP, LEVEL_GROWTH, RARITY_STAT, ROLE_BASE, STAR_STAT, powerOf } from '@/data/balance';
 import type { ChampionDef, SkillDef, Stats } from '@/data/types';
-import { applyGear, gearPowerBonus, gearTotals, type GearItem } from './gear';
+import { applyGear, gearPowerBonus, gearTotals, zeroTotals, type GearItem } from './gear';
+import { treePowerBonus, treeStats, type TreeTotals } from './skilltree';
 
 /** A champion as the player owns it. */
 export interface ChampionProgress {
@@ -13,7 +14,7 @@ export interface ChampionProgress {
   skillLv: number[];
 }
 
-/** Stats of a champion before gear and skill-tree bonuses. */
+/** Stats of a champion before gear and Skill Tree bonuses. */
 export function championStats(def: ChampionDef, p: Pick<ChampionProgress, 'level' | 'stars' | 'awaken'>): Stats {
   const base = ROLE_BASE[def.role];
   const bias = def.statBias ?? {};
@@ -31,18 +32,24 @@ export function championStats(def: ChampionDef, p: Pick<ChampionProgress, 'level
   };
 }
 
-/** Stats with the champion's gear (`gear` = the items it wears). */
-export function heroStats(def: ChampionDef, p: Pick<ChampionProgress, 'level' | 'stars' | 'awaken'>, gear: readonly GearItem[] = []): Stats {
+/**
+ * Stats with the champion's gear (`gear` = the items it wears) and the Skill
+ * Tree, which adds to them as gear does.
+ */
+export function heroStats(def: ChampionDef, p: Pick<ChampionProgress, 'level' | 'stars' | 'awaken'>, gear: readonly GearItem[] = [], tree?: TreeTotals): Stats {
   const base = championStats(def, p);
-  return gear.length ? applyGear(base, gearTotals(gear)) : base;
+  if (!gear.length && !tree) return base;
+  const totals = gear.length ? gearTotals(gear) : zeroTotals();
+  if (tree) for (const [k, v] of Object.entries(treeStats(tree)) as [keyof ReturnType<typeof treeStats>, number][]) totals[k] += v;
+  return applyGear(base, totals);
 }
 
 export const levelCap = (stars: number) => LEVEL_CAP[stars];
 
-/** One rating for a champion: stats with gear, plus skill upgrades and set effects. */
-export function championPower(def: ChampionDef, p: ChampionProgress, gear: readonly GearItem[] = []): number {
+/** One rating for a champion: stats with gear and the Skill Tree, plus skill upgrades, set effects and the tree's battle bonuses. */
+export function championPower(def: ChampionDef, p: ChampionProgress, gear: readonly GearItem[] = [], tree?: TreeTotals): number {
   const skillBonus = 1 + 0.02 * p.skillLv.reduce((a, b) => a + b, 0);
-  return Math.round(powerOf(heroStats(def, p, gear)) * skillBonus * (1 + gearPowerBonus(gear)));
+  return Math.round(powerOf(heroStats(def, p, gear, tree)) * skillBonus * (1 + gearPowerBonus(gear) + (tree ? treePowerBonus(tree) : 0)));
 }
 
 /** Bake bought upgrade steps into a skill. Returns a new SkillDef. */

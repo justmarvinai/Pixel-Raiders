@@ -27,10 +27,13 @@ const arg = (name: string, fallback: string) => {
 
 /**
  * Minutes of play (at x1) a stage should take the slower fresh accounts. Index 0 = stage 1.
- * The pace approved after the Milestone 2 test: a stage in about 25–35 minutes,
- * ×2 speed (stage 10) after about 4–5 hours, stages slowly getting longer.
+ * The pace approved after the Milestone 4 test, smoothed: what the slower
+ * accounts needed in that build (Stage 10 after about 4 hours), Milestone 4's
+ * rewards included, which the owner kept (question N1). Since Milestone 5 the
+ * accounts also spend Skill Points, so the curve prices the tree in.
+ * (Milestone 3 fitted [32, 30, 32, 33, 34, 35, 36, 37, 38, 40] without them.)
  */
-const TARGET_MINUTES = [32, 30, 32, 33, 34, 35, 36, 37, 38, 40];
+const TARGET_MINUTES = [27, 23, 23, 23, 23, 23, 24, 25, 26, 27];
 const stages = Math.min(Number(arg('stages', '10')), TARGET_MINUTES.length);
 const seeds = Number(arg('seeds', '2'));
 const from = Number(arg('from', '1'));

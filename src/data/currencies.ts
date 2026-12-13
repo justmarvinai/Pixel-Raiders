@@ -12,7 +12,8 @@ export type CurrencyId =
   | 'tome_epic'
   | 'tome_legendary'
   | 'star_ore'
-  | 'aether';
+  | 'aether'
+  | 'skill_point';
 
 export interface CurrencyDef {
   id: CurrencyId;
@@ -38,6 +39,7 @@ export const CURRENCIES: Record<CurrencyId, CurrencyDef> = {
   tome_legendary: { id: 'tome_legendary', name: 'Legendary Tome', icon: 'tome_legendary', desc: 'Upgrades a skill of a Legendary champion.' },
   star_ore: { id: 'star_ore', name: 'Star Ore', plural: 'Star Ore', icon: 'star_ore', desc: 'Salvaged from gear, and dropped by elites and bosses. Enhances gear to more stars.' },
   aether: { id: 'aether', name: 'Aether Crystal', icon: 'aether', desc: 'Bosses carry a few, and salvaged Epic and Legendary gear sometimes leaves one. Awakens gear.' },
+  skill_point: { id: 'skill_point', name: 'Skill Point', icon: 'skill_point', desc: 'One for every Commander level, more from challenges. Learns a rank in the Skill Tree.' },
 };
 
 /** Shown in the top bar. */

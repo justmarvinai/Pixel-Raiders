@@ -224,3 +224,34 @@ The source of truth is `src/data/quests.ts`, `src/data/events.ts` and
 A new goal, step or event is a data record; a goal can read any lifetime
 counter (`TALLY_IDS`) or account measure (`StateMeasure`). A new kind of goal
 needs a counter or a measure in the engine first.
+
+## 7. Skill Tree
+
+The source of truth is `src/data/skilltree.ts`; the rules are in
+`src/engine/skilltree.ts`. 277 stars and 1212 ranks: the Commander's Star in
+the middle and six branches of 46 stars, two of which bridge to the next
+branch. In all 24 notables and 18 keystones of one rank and 234 minors of
+five.
+
+| Branch | Notables | Keystones |
+|---|---|---|
+| Might | Warrior's Heart, Deadly Precision, Overwhelm, Elemental Mastery | Executioner (+35% damage below 30% HP), Berserker's Oath (+20% damage dealt, +10% taken), Titan Hunter (+25% against elites and bosses) |
+| Aegis | Thick Skin, Stone Wall, Lifeblood, Warden's Grace | Bulwark (+15% HP and DEF, −10% SPD), Iron Will (immune to Stun and Freeze, −8% ATK), Sanctuary (a 12% shield at the start of each wave) |
+| Tempo | Fleet Foot, Head Start, Riposte, Chain Reaction | Ambush (+30% turn meter at each wave's start), Overdrive (skills ready every wave, +4% SPD), Bloodrush (+20% turn meter per kill, −5% DEF) |
+| Fortune | Lucky Coin, Keen Eye, Quick Study, Trophy Hunter | Treasure Hunter (a piece of gear from every elite and boss wave), Midas Touch (+40% Gold, −15% champion XP), Boss Hunter (+40% Starstones from bosses) |
+| Summoning | Gatekeeper, Fated, Star-Touched, Open Arms | Fated Call (pity 25% sooner), Kindred Souls (double Soulfire from duplicates), Warm Welcome (new champions join at 30% of your best one's level) |
+| Vigil | Drillmaster, Sparring Partners, Patient Mind, Night Watch | Iron Discipline (a Starstone every training round), Veteran's Patience (retries need half the power gain), Restless Camp (+50% away rewards, 4 hours longer) |
+
+Every branch has the same shape (see the comment at the top of the file), so
+a branch is a record: the bonus of its trunk, of the ring around its inner
+notable and of its three arms, four notables and three keystones. The map is
+built from that record. Node ids are saved: keep them when the layout changes,
+and a node that disappears is refunded on load (`cleanTree`).
+
+- **New bonus:** add it to `TreeBonusId` and `TREE_BONUS` (how it reads, its
+  icon, its group in the summary, the name of a minor that gives it, its
+  weight in squad power if it acts in battle), then make the engine read it:
+  a stat in `treeStats`, an in-battle effect in `treePassive`, an account
+  rule in `treeRules` and `RuleMods`. Tests cover each.
+- **New notable or keystone:** change the branch record. A keystone should
+  change how the game plays, or pay for a big bonus with a downside.
