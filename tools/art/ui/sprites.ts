@@ -1,7 +1,8 @@
-/** Loose sprites: training dummy, cursor, coin, xp orb, ground shadow and the title logo. */
+/** Loose sprites: training dummy, cursor, coin, xp orb, ground shadow, the title logo and the raid chests. */
 import { Canvas, hex, bayer, type RGBA } from '../lib/canvas.ts';
 import type { AtlasEntry } from './atlas.ts';
 import { art, render, PAL } from './palette.ts';
+import { RAID_CHESTS, HORN_SHEEN, type ChestLook } from './icons-raids.ts';
 
 const K = hex(PAL.K);
 
@@ -339,6 +340,156 @@ function logo(): Canvas {
   return out;
 }
 
+// ---------------------------------------------------------------- raid chests
+
+const CHEST_HASP = ['K32K', 'K21K', 'K21K'];
+const CHEST_KEYHOLE = ['KK', 'KK', 'K.'];
+const CHEST_JEWEL = ['21', '10'];
+const CHEST_CREST = ['..KK..', '.K21K.', 'K2101K', '.K10K.', '..KK..'];
+const CHEST_CORE = ['K11K', '1321', '1221', 'K00K'];
+const CHEST_HORN = ['6......', '54.....', '.43....', '.432...', '..3221.', '...2211', '....111'];
+const CHEST_COINS = ['#a8691e', '#f2c14e', '#fff0b0'].map((h) => hex(h));
+/** Light fanning up from an open chest: [x offset, lean per row, length]. */
+const CHEST_RAYS: [number, number, number][] = [
+  [-4, -0.45, 9],
+  [-2, -0.2, 13],
+  [0, 0, 16],
+  [1, 0.2, 12],
+  [3, 0.45, 9],
+];
+
+function glint(c: Canvas, x: number, y: number, arm: RGBA) {
+  c.set(x, y, hex('#ffffff'));
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) c.set(x + dx, y + dy, arm);
+}
+
+/**
+ * A raid chest, 32x32, standing on y = 30, closed or open. The box (front wall, straps,
+ * corners, lock plate) is the same pixels in both frames, so the results screen can swap
+ * them mid-bounce: only the lid, the hoard and the light change. The light is drawn after
+ * the outline so it stays clean.
+ */
+function raidChest(l: ChestLook, open: boolean): Canvas {
+  const c = new Canvas(32, 32);
+  const x0 = 16 - l.w / 2; // the outline columns are x0 and x1
+  const x1 = x0 + l.w - 1;
+  const rim = 31 - l.box; // the front wall's top edge
+  const iw = l.w - 2;
+  const X = (i: number) => x0 + 1 + i;
+  const isStrap = (i: number) => i === l.strap || i === l.strap + 1 || i === iw - 2 - l.strap || i === iw - 1 - l.strap;
+  const strapLit = (i: number) => i === l.strap || i === iw - 2 - l.strap;
+  const trim = { K, '1': hex(l.trim[1]), '2': hex(l.trim[2]), '3': hex(l.trim[3]) };
+  const gem = l.gem ?? l.trim;
+  const jewel = { K, '0': hex(gem[0]), '1': hex(gem[1]), '2': hex(gem[2]), '3': hex('#ffffff') };
+  const horn = { '1': hex(l.body[1]), '2': hex(l.body[2]), '3': hex(l.body[3]), '4': hex(HORN_SHEEN), '5': hex(l.trim[2]), '6': hex(l.trim[3]) };
+  const horns = (y: number) => {
+    c.stamp(CHEST_HORN, horn, x0 - 1, y);
+    c.stamp(CHEST_HORN, horn, x1 - 5, y, true);
+  };
+
+  // ---- the box
+  const ih = l.box - 2;
+  for (let j = 0; j < ih; j++)
+    for (let i = 0; i < iw; i++) {
+      let s = l.body[2];
+      if (l.planks && j % 3 === 2) s = l.body[1];
+      if (j === 0 || i === 0) s = l.body[3];
+      if (i === iw - 1) s = l.body[1];
+      if (isStrap(i)) s = !strapLit(i) ? l.trim[1] : j % 3 === 1 ? l.trim[3] : l.trim[2];
+      if (j >= ih - 2) s = j === ih - 2 ? l.trim[2] : l.trim[1];
+      if (l.corners && (i < 3 || i > iw - 4) && j >= ih - 5 && (i === 0 || i === iw - 1 || j >= ih - 2)) s = i < 3 ? l.trim[3] : l.trim[2];
+      c.set(X(i), rim + 1 + j, hex(s));
+    }
+  for (let x = x0 + 1; x < x1; x++) c.set(x, rim, l.molten ? hex(l.trim[1]) : K);
+  const pw = l.plate;
+  const ph = pw >= 6 ? 6 : 5;
+  const px = 16 - pw / 2;
+  const plate = l.molten ? l.body : l.trim;
+  for (let j = 0; j < ph; j++)
+    for (let i = -1; i <= pw; i++) {
+      const edge = i === -1 || i === pw || j === ph - 1 || (j === ph - 2 && (i === 0 || i === pw - 1));
+      c.set(px + i, rim + 1 + j, edge ? K : hex(i === 0 || j === 0 ? plate[3] : i === pw - 1 || j === ph - 3 ? plate[1] : plate[2]));
+    }
+  if (!l.gem) c.stamp(CHEST_KEYHOLE, { K }, 15, rim + 2);
+  else if (l.molten) c.stamp(CHEST_CORE, jewel, 14, rim + 1);
+  else c.stamp(CHEST_JEWEL, jewel, 15, rim + 2);
+
+  const top = rim - l.lid; // closed: the lid's outline row
+  const back = rim - 3; // open: the box's back edge
+  if (!open) {
+    // ---- the lid, rounded on top
+    const rows = l.lid - 1;
+    for (let j = 0; j < rows; j++) {
+      const cut = Math.max(0, l.dome - j);
+      const f = j / Math.max(1, rows - 3);
+      for (let i = cut; i < iw - cut; i++) {
+        let s = f < 0.3 ? l.body[3] : f < 0.8 ? l.body[2] : l.body[1];
+        if (i === cut && f >= 0.3) s = l.body[3];
+        if (i === iw - 1 - cut) s = f < 0.3 ? l.body[2] : l.body[0];
+        if (isStrap(i)) s = j === 0 ? l.trim[3] : strapLit(i) ? l.trim[2] : l.trim[1];
+        if (j >= rows - 2) s = j === rows - 2 ? l.trim[2] : l.trim[1];
+        c.set(X(i), top + 1 + j, hex(s));
+      }
+    }
+    c.stamp(CHEST_HASP, trim, 14, rim - 3);
+    if (l.crest) c.stamp(CHEST_CREST, jewel, 13, top - 3);
+    if (l.molten) horns(top - 4);
+  } else {
+    // ---- the lid tipped back: its lining, narrower at the far edge
+    const lining = back - l.lid + 1;
+    for (let j = 0; j < l.lid; j++) {
+      const cut = Math.max(0, l.dome - j) + (j < 3 ? 1 : 0);
+      for (let i = cut; i < iw - cut; i++) {
+        const edge = j === 0 || i === cut || i === iw - 1 - cut;
+        let s = edge ? (j === 0 ? l.trim[3] : i === iw - 1 - cut ? l.trim[1] : l.trim[2]) : j >= l.lid - 2 ? l.lining[1] : l.lining[0];
+        if (j === 1 && !edge) s = l.trim[1];
+        c.set(X(i), lining + j, hex(s));
+      }
+    }
+    c.stamp(CHEST_HASP, trim, 14, lining - 3);
+    if (l.molten) horns(lining - 5);
+    for (let i = 0; i < iw; i++) {
+      c.set(X(i), back, hex(i === 0 ? l.trim[3] : i === iw - 1 ? l.trim[1] : l.trim[2]));
+      c.set(X(i), back + 1, hex(l.lining[0]));
+      c.set(X(i), back + 2, hex(l.lining[1]));
+    }
+    // the hoard: a mound of coins with jewels on top
+    const mid = (iw - 1) / 2;
+    const half = iw / 2 - 1.5;
+    for (let i = 1; i < iw - 1; i++) {
+      const d = Math.abs(i - mid) / half;
+      const h = Math.round(1 + 4 * Math.max(0, 1 - d * d));
+      for (let k = 0; k < h; k++) c.set(X(i), rim - 1 - k, k === h - 1 ? CHEST_COINS[2] : CHEST_COINS[(i + k) % 3 === 0 ? 0 : 1]);
+    }
+    if (l.gem) {
+      const m = Math.round(mid);
+      for (const [i, k] of [[m - 4, 2], [m + 3, 2], [m, 4]]) c.stamp(CHEST_JEWEL, jewel, X(i), rim - 1 - k);
+    }
+  }
+  c.outline(K);
+
+  if (open) {
+    const deep = hex(l.glow[0]);
+    const bright = hex(l.glow[1]);
+    for (const [ox, lean, len] of CHEST_RAYS)
+      for (let k = 0; k < len && back - 2 - k >= 0; k++) {
+        if (k > len * 0.65 && k % 2) continue; // the tips break up
+        c.set(15 + ox + Math.round(lean * k), back - 2 - k, k < len * 0.4 ? bright : deep);
+      }
+    glint(c, x0 + 2, back - 5, deep);
+    glint(c, x1 - 3, back - 8, deep);
+    glint(c, 20, Math.max(1, back - 15), deep);
+    c.set(x0 + 5, back - 11, hex('#ffffff'));
+    c.set(x1 - 6, back - 3, hex('#ffffff'));
+  } else if (l.molten) {
+    // embers rising off the lid
+    for (const [x, y, k] of [[x0 + 7, top - 3, 3], [x1 - 6, top - 5, 2], [x1 - 10, top - 2, 2]]) c.set(x, y, hex(l.trim[k]));
+  } else if (l.crest) {
+    glint(c, x0 + 5, top + 2, hex(PAL.e));
+  }
+  return c;
+}
+
 export function buildSprites(): AtlasEntry[] {
   return [
     { name: 'dummy', canvas: dummy() },
@@ -347,5 +498,9 @@ export function buildSprites(): AtlasEntry[] {
     { name: 'xp_orb', canvas: render(art('xp_orb', 8, 8, XP_ORB, { '1': '#0f5068' })) },
     { name: 'shadow', canvas: shadow() },
     { name: 'logo', canvas: logo() },
+    ...RAID_CHESTS.flatMap((l, i) => [
+      { name: `raid_chest_${i + 1}`, canvas: raidChest(l, false) },
+      { name: `raid_chest_${i + 1}_open`, canvas: raidChest(l, true) },
+    ]),
   ];
 }

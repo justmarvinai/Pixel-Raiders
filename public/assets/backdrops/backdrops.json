@@ -460,5 +460,71 @@
     "ambient": "#e4e8f6",
     "shadow": "#1a1d2e",
     "particles": "ambient/snowfall"
+  },
+  "raid_forge": {
+    "name": "The Worldforge",
+    "layers": [
+      {
+        "file": "raid_forge/sky.png",
+        "factor": 0
+      },
+      {
+        "file": "raid_forge/far.png",
+        "factor": 0.1
+      },
+      {
+        "file": "raid_forge/mid.png",
+        "factor": 0.3
+      },
+      {
+        "file": "raid_forge/near.png",
+        "factor": 0.6
+      },
+      {
+        "file": "raid_forge/ground.png",
+        "factor": 1
+      },
+      {
+        "file": "raid_forge/fore.png",
+        "factor": 1.4
+      }
+    ],
+    "horizon": 170,
+    "ambient": "#ffe6d6",
+    "shadow": "#1e1114",
+    "particles": "ambient/rising-embers"
+  },
+  "raid_soul": {
+    "name": "The Soulthrone",
+    "layers": [
+      {
+        "file": "raid_soul/sky.png",
+        "factor": 0
+      },
+      {
+        "file": "raid_soul/far.png",
+        "factor": 0.1
+      },
+      {
+        "file": "raid_soul/mid.png",
+        "factor": 0.3
+      },
+      {
+        "file": "raid_soul/near.png",
+        "factor": 0.6
+      },
+      {
+        "file": "raid_soul/ground.png",
+        "factor": 1
+      },
+      {
+        "file": "raid_soul/fore.png",
+        "factor": 1.4
+      }
+    ],
+    "horizon": 170,
+    "ambient": "#e4ecf6",
+    "shadow": "#120d1c",
+    "particles": "ambient/magic-motes@spirit"
   }
 }

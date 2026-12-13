@@ -212,6 +212,36 @@ const skillPoint = art('skill_point', 16, 16, `
 .....KKKKKK.....
 ................`);
 
+/** A heavy iron key with a lobed bow, an ember jewel burning in it. Drawn bare, outlined in code. */
+const raidKey = art('raid_key', 16, 16, `
+................
+.....445433.....
+....4KKKKKK3....
+..444K7788K221..
+.443K778998K221.
+.443K789W98K211.
+.432K677886K211.
+..322KK66KK111..
+....3222211.....
+......4332......
+.......43.......
+.......4332.....
+.......43.......
+.......4332.....
+.......321......
+................`, {
+  '1': '#181624',
+  '2': '#2c2a41',
+  '3': '#474864',
+  '4': '#7b80a0',
+  '5': '#bfc4da',
+  '6': '#7e1608',
+  '7': '#d93a14',
+  '8': '#ff7a2a',
+  '9': '#ffd27a',
+  W: '#fff6dc',
+});
+
 const xp = art('xp', 16, 16, `
 ................
 ................
@@ -803,6 +833,7 @@ export function buildItemIcons(): AtlasEntry[] {
     out(starOre),
     out(aether),
     out(skillPoint),
+    { name: 'raid_key', canvas: render(raidKey).outline(hex(PAL.K)) },
     out(xp),
     out(potionXp),
     out(hp),
