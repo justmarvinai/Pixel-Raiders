@@ -6,7 +6,14 @@ Style rules: `docs/ART_DIRECTION.md`.
 
 ## backdrops/ -> public/assets/backdrops/
 
-One folder per theme id (`plains`, `forest`, `desert`, `cave`, `swamp`, ...).
+One folder per theme id: the ten stage themes (`plains`, `forest`, `desert`,
+`cave`, `swamp`, `tundra`, `volcano`, `coast`, `graveyard`, `citadel`), the
+training ground (`training`) and the Path of the Raider's vault (`vault`).
+`BACKDROP=id npm run art -- backdrops` renders a single theme.
+
+From Cycle II on the renderer multiplies the sky layer and the land layers by
+the cycle's light (`CYCLE_LOOKS` in `src/data/stages.ts`: Dusk, Night, Blood
+Moon), so a theme is drawn once, in daylight colours.
 
 - Every layer is a **960x320** transparent PNG, **seamlessly tileable in x**.
 - The walkable ground plane starts at **y = 170** (the horizon) and runs to the

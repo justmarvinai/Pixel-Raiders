@@ -13,10 +13,15 @@ import { forest } from './themes/forest.ts';
 import { desert } from './themes/desert.ts';
 import { cave } from './themes/cave.ts';
 import { swamp } from './themes/swamp.ts';
+import { tundra } from './themes/tundra.ts';
+import { volcano } from './themes/volcano.ts';
+import { coast } from './themes/coast.ts';
+import { graveyard } from './themes/graveyard.ts';
+import { citadel } from './themes/citadel.ts';
 import { training } from './themes/training.ts';
 import { vault } from './themes/vault.ts';
 
-export const THEMES: Theme[] = [plains, forest, desert, cave, swamp, training, vault];
+export const THEMES: Theme[] = [plains, forest, desert, cave, swamp, tundra, volcano, coast, graveyard, citadel, training, vault];
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 const OUT = path.join(ROOT, 'public/assets/backdrops');

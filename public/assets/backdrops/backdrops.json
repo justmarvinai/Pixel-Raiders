@@ -164,6 +164,171 @@
     "shadow": "#353c2a",
     "particles": "ambient/fireflies"
   },
+  "tundra": {
+    "name": "Frostspire Tundra",
+    "layers": [
+      {
+        "file": "tundra/sky.png",
+        "factor": 0
+      },
+      {
+        "file": "tundra/far.png",
+        "factor": 0.1
+      },
+      {
+        "file": "tundra/mid.png",
+        "factor": 0.3
+      },
+      {
+        "file": "tundra/near.png",
+        "factor": 0.6
+      },
+      {
+        "file": "tundra/ground.png",
+        "factor": 1
+      },
+      {
+        "file": "tundra/fore.png",
+        "factor": 1.4
+      }
+    ],
+    "horizon": 170,
+    "ambient": "#eef4ff",
+    "shadow": "#4a5486",
+    "particles": "ambient/snowfall"
+  },
+  "volcano": {
+    "name": "Emberfall",
+    "layers": [
+      {
+        "file": "volcano/sky.png",
+        "factor": 0
+      },
+      {
+        "file": "volcano/far.png",
+        "factor": 0.1
+      },
+      {
+        "file": "volcano/mid.png",
+        "factor": 0.3
+      },
+      {
+        "file": "volcano/near.png",
+        "factor": 0.6
+      },
+      {
+        "file": "volcano/ground.png",
+        "factor": 1
+      },
+      {
+        "file": "volcano/fore.png",
+        "factor": 1.4
+      }
+    ],
+    "horizon": 170,
+    "ambient": "#ffe8dc",
+    "shadow": "#24161a",
+    "particles": "ambient/rising-embers"
+  },
+  "coast": {
+    "name": "Sunken Coast",
+    "layers": [
+      {
+        "file": "coast/sky.png",
+        "factor": 0
+      },
+      {
+        "file": "coast/far.png",
+        "factor": 0.1
+      },
+      {
+        "file": "coast/mid.png",
+        "factor": 0.3
+      },
+      {
+        "file": "coast/near.png",
+        "factor": 0.6
+      },
+      {
+        "file": "coast/ground.png",
+        "factor": 1
+      },
+      {
+        "file": "coast/fore.png",
+        "factor": 1.4
+      }
+    ],
+    "horizon": 170,
+    "ambient": "#e8f2f0",
+    "shadow": "#3f4a47",
+    "particles": "ambient/fog-bank"
+  },
+  "graveyard": {
+    "name": "Gravemoor",
+    "layers": [
+      {
+        "file": "graveyard/sky.png",
+        "factor": 0
+      },
+      {
+        "file": "graveyard/far.png",
+        "factor": 0.1
+      },
+      {
+        "file": "graveyard/mid.png",
+        "factor": 0.3
+      },
+      {
+        "file": "graveyard/near.png",
+        "factor": 0.6
+      },
+      {
+        "file": "graveyard/ground.png",
+        "factor": 1
+      },
+      {
+        "file": "graveyard/fore.png",
+        "factor": 1.4
+      }
+    ],
+    "horizon": 170,
+    "ambient": "#e4e6ff",
+    "shadow": "#232438",
+    "particles": "ambient/fog-bank"
+  },
+  "citadel": {
+    "name": "Skyreach Citadel",
+    "layers": [
+      {
+        "file": "citadel/sky.png",
+        "factor": 0
+      },
+      {
+        "file": "citadel/far.png",
+        "factor": 0.1
+      },
+      {
+        "file": "citadel/mid.png",
+        "factor": 0.3
+      },
+      {
+        "file": "citadel/near.png",
+        "factor": 0.6
+      },
+      {
+        "file": "citadel/ground.png",
+        "factor": 1
+      },
+      {
+        "file": "citadel/fore.png",
+        "factor": 1.4
+      }
+    ],
+    "horizon": 170,
+    "ambient": "#fff4e0",
+    "shadow": "#6e5060",
+    "particles": "ambient/sunbeams"
+  },
   "training": {
     "name": "Training Grounds",
     "layers": [
