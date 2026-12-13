@@ -7,8 +7,10 @@ it blank to accept the **Default**. Development continues on the defaults in
 the meantime, and I fold your answers in at the start of the next milestone.
 
 **Status:** sections A–J were answered after Milestone 1, section L after
-Milestone 2; all answers are recorded below. Section M has the questions after
-Milestone 3 (M4 is answered), section N those after Milestone 4.
+Milestone 2, sections M and N before Milestone 5; all answers are recorded
+below. For sections M and N you chose every default, with one rule for all
+open choices: take the way that is **most fun while still offering a small
+challenge, but never too hard** (now pillar 6 in `docs/GDD.md`).
 
 ---
 
@@ -458,6 +460,7 @@ Is that the feel you want, or should ×2 come earlier (for example Stage 5,
 about 2 hours)?
 Default: keep ×2 at Stage 10 and ×3 at Stage 50.
 Answer: Fine as it is. ×2 stays at Stage 10, ×3 at Stage 50.
+Changed before Milestone 5, at your request: ×2 unlocks once Stage 1 is cleared, ×3 once Stage 25 is cleared.
 
 **L2. Away rate.** You wrote "5–20% of normal earnings" and also the upgrade
 ladder 1% → 2% → 5% → 7.5% → 10% → 20%. I built the ladder, so a new player
@@ -519,7 +522,7 @@ the middle of Stage 4 if they never touch gear, with walls arriving early. The
 Training Grounds point at Auto-equip when the squad is beaten with empty slots.
 Is that the weight you want for gear, or should it matter less?
 Default: keep gear this central.
-Answer:
+Answer: Default. Gear stays this central.
 
 **M2. Drop amounts.** One normal wave in eight drops an item, every elite wave
 one, the wave-50 boss two and the stage boss three, a star higher; bosses roll
@@ -529,14 +532,14 @@ bosses) and Gold; awakening costs Aether Crystals (bosses, and salvaged Epic
 and Legendary items). The numbers are in `src/data/gear.ts` and
 `src/data/economy.ts`. Too many drops, too few, or right?
 Default: keep until quests, events and the Merchant add their rewards.
-Answer:
+Answer: Default. The drop amounts stay; the full balance pass (Milestone 6) looks at them again.
 
 **M3. Champions still without art.** Eleven champions still borrow Flint's
 sprite with a tint: the Legendaries Orvane, Ysolde and Pyrrhax; the Epics
 Cindra, Mirelle, Thornwick, Voltrik, Auriel and Malrek; the Rares Rilka and
 Vex. Keep them summonable until their art arrives, or hold them back?
 Default: keep them; each takes its art when you send it.
-Answer:
+Answer: Settled by the second art batch (before Milestone 5): all eleven were replaced by the new champions, so every champion now has art of its own. Flint keeps the stone sprite as his own.
 
 **M4. Windows over the battle.** The Heroes and Inventory windows sit on the
 battlefield while the fight goes on; with the glass style you can see the
@@ -551,7 +554,7 @@ tinted placeholder. When you send it: one folder per enemy or boss,
 champions (enemies face `south-west`), but without a rarity in the name. Which
 ones become bosses is decided in the data. Is that convenient?
 Default: yes.
-Answer:
+Answer: Default. The first nine enemies arrived as `assets/Enemies/<Name>` and are in the game (before Milestone 5); elites, mid-bosses and bosses still use the placeholder until their art arrives.
 
 **M6. Past Stage 10.** The fitted pace ends at Stage 10. After it, enemies grow
 8% a stage and squads still climb, but walls arrive: a stage takes 30 minutes
@@ -562,7 +565,7 @@ The Merchant (Milestone 4) and the skill tree (Milestone 5) add growth and
 something to spend gold on, and the curve is refitted with them. Fine to leave
 it until then?
 Default: leave it until the skill tree.
-Answer:
+Answer: Default. The curve past Stage 10 is refitted with the skill tree.
 
 ---
 
@@ -578,7 +581,7 @@ and take about 2 and 2.7 minutes again, within the 2–5 minutes you asked for.
 Is that boost for playing the goals right, or should the enemy curve be refitted
 so the pace stays exactly where Milestone 3 had it?
 Default: keep the boost.
-Answer:
+Answer: Default. The boost stays. Separately, the first boss fights were too long for you, so the bosses of Stages 1–3 now have 60%, 80% and 90% of their HP (before Milestone 5).
 
 **N2 ⭐ "Champions" inside the menus.** The side menu, the menu title, the
 tooltips and the tour now say **Raiders**. One fighter is still called a
@@ -586,14 +589,14 @@ tooltips and the tour now say **Raiders**. One fighter is still called a
 "Add to squad"). Should every "champion" become "raider" as well, or is
 "Raiders" the name of your band and its menu, and a champion one of them?
 Default: Raiders for the band and the menu, champion for one fighter.
-Answer:
+Answer: Default. Raiders for the band and the menu, champion for one fighter.
 
 **N3. Raijaku's timing.** He joins at the end of Stage 3, after about
 1.2–1.4 hours of play for the simulated player (a real player takes a little
 longer). The plan said 1.5–2 hours. Keep him at Stage 3, or move him to the end
 of Stage 4 (about 1.6 hours)?
 Default: Stage 3.
-Answer:
+Answer: Default. Raijaku stays at the end of Stage 3.
 
 **N4. Gems or shards.** Quests, challenges, the Path and events pay mostly
 Gems; shards from them are few and come at milestones, because more early
@@ -601,12 +604,12 @@ shards made the first hours much faster (each one is a chance at an Epic).
 Gems buy shards and materials at the Merchant and the camp upgrades for time
 away (12,000 Gems for every tier). Should goals hand out more shards directly?
 Default: keep Gems as the main reward.
-Answer:
+Answer: Default. Gems stay the main reward.
 
 **N5. Merchant unlock.** Your list of unlock levels did not name the Merchant;
 it opens at Commander level 10, around the end of Stage 1. Fine?
 Default: level 10.
-Answer:
+Answer: Default. The Merchant opens at level 10.
 
 **N6. One calendar for everyone.** Every player sees the same event on the
 same day: the rotation started on Monday 5 January 2026 (Gold Rush 4 days,
@@ -614,7 +617,7 @@ Summoner's Tide 3, then Champion Trials, Forge Festival and Boss Hunt a week
 each), so on 12 December 2026 Summoner's Tide is running. Fine, or should a
 new game always start with a particular event?
 Default: one calendar for everyone.
-Answer:
+Answer: Default. One calendar for everyone.
 
 **N7. Quests while stuck at a wall.** When a squad wipes, it trains against
 dummies until the next push. Training rounds count neither as waves nor as
@@ -624,4 +627,4 @@ stages this almost never happens; past Stage 18 it can last a day. Should
 training rounds and dummies count for the daily and weekly quests (not for the
 challenges), so the dailies keep paying while a player builds up?
 Default: count them for the daily and weekly quests only.
-Answer:
+Answer: Default → done before Milestone 5: a training round won counts as a wave and a dummy as an enemy for the daily and weekly quests (the quest rows say so); challenges, the Path and events count only the march.

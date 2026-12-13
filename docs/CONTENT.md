@@ -219,7 +219,7 @@ The source of truth is `src/data/quests.ts`, `src/data/events.ts` and
 | Challenges | 6 chapters, 68 tiers: Campaign (11), Collection (12), Power (9), Forge (12), Summoning (11), Mastery (13) |
 | Path of the Raider | 3 chapters, 30 steps: The Broken Banner (14, ends with Stage 3 and Raijaku), Storm over the Wilds (9, ends with Stage 7 and a Mythic Shard), The Echo of the Gate (7, ends with Stage 10 and two Mythic Shards) |
 | Events | Gold Rush (4 days), Summoner's Tide (3), Champion Trials (7), Forge Festival (7), Boss Hunt (7): a four-week rotation, eight reward tiers each |
-| Merchant | Hourly shelf: 4 of 7 offers. Daily shelf: 4 of 8 offers. Two camp upgrades with 7 and 5 tiers |
+| Merchant | Wave shelf: 5 of 7 offers, restocked every 20 waves cleared. Hourly shelf: 5 of 9 offers. Daily shelf: 10 of 14 offers. Two camp upgrades with 7 and 5 tiers |
 
 A new goal, step or event is a data record; a goal can read any lifetime
 counter (`TALLY_IDS`) or account measure (`StateMeasure`). A new kind of goal

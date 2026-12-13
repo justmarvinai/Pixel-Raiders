@@ -11,7 +11,7 @@ Everything tunable is in `src/data/`. Nothing in `src/engine`, `src/game`,
 | File | Contents |
 |---|---|
 | `balance.ts` | Global knobs: damage formula constants, affinity multipliers, resist curve, wave structure, boss enrage, training rates and retry rule, away tiers, speed unlocks, level caps, role templates, rarity/star/level/awakening multipliers |
-| `scaling.ts` | Enemy base stats and the enemy curve per stage, wave sizes, gold and XP per wave, XP needed per level |
+| `scaling.ts` | Enemy base stats and the enemy curve per stage, the gentler first bosses (`EARLY_BOSS_HP`), wave sizes, gold and XP per wave, XP needed per level |
 | `enemies.ts` | Enemy archetypes, elites and bosses: stat multipliers on the enemy base, kits |
 | `stages.ts` | Themes: enemy pool, affinity, signature debuff, boss names |
 | `champions/` | Per champion: rarity, affinity, role, stat bias, skills with multipliers, cooldowns, chances and upgrade steps |
@@ -42,7 +42,9 @@ Rule of thumb: a balance change is a data-only diff.
    `enemies.ts` (HP sets the length of the fight, ATK how dangerous it is),
    and the enrage in `BALANCE.combat` (`enrageAfterTurns`, `enragePerTurn`),
    which decides when a fight that is going nowhere ends. One turn is about
-   0.6 s at ×1.
+   0.6 s at ×1. `EARLY_BOSS_HP` in `scaling.ts` gives the bosses of the first
+   stages a share of their HP (60%, 80%, 90% for Stages 1–3), so the first
+   boss fights are short lessons rather than walls.
 4. **How fast champions grow:** `heroXpPerWave` and `heroXpToNext` in
    `scaling.ts`. Level caps by stars (`LEVEL_CAP`) and Starstone income
    (`WAVE_DROPS`, `ASCEND`) decide where growth stops until the next boss.
@@ -126,8 +128,11 @@ and plays `--day-hours` (3) hours a day in one sitting, so daily and weekly
 quests, events and the Merchant's shelves turn over as they would for such a
 player. At the Merchant it buys the camp upgrades first, the cheaper one as
 soon as it can (the simulator does not play time away, but the Gems are
-spent), then shards, tomes and materials from both shelves (gold offers only
-with three times their price in the purse, so ascensions come first).
+spent), then shards, tomes and materials from the three shelves. Gold offers
+only with three times their price in the purse and never with the gold an
+ascension that is ready needs, so ascensions come first: the wave shelf
+restocks every 20 waves, and without that rule it spent the gold before the
+squad's turn came.
 
 It reports when each boss fell and with which squad, how long each boss
 fight took, the play time per stage (as if played at ×1), the share of time
@@ -164,70 +169,85 @@ keeps the values before stage N.
 ### Pacing
 
 The target is the pace approved after the Milestone 2 test: a stage in about
-half an hour at ×1, ×2 speed (Stage 10) after about 4–5 hours, stages slowly
-getting longer. Since Milestone 3 the curve is fitted to a player who equips
-and upgrades gear. Milestone 4's rewards (quests, challenges, the Path,
-events, the Merchant) were added on top without refitting it, so an engaged
-player is now about 8% ahead of those targets (question N1 in
-`USER_QUESTIONS.md`). The curve stays **provisional**: the skill tree (M5)
-and the full balance pass (M6) add growth and refit it. The earlier long-term targets
-(Stage 1 in 45–90 min, Stage 3 in 8–12 h, all ten themes in 80–120 h) stay
-withdrawn until then.
+half an hour at ×1, stages slowly getting longer. Battle speed ×2 unlocks once
+Stage 1 is cleared and ×3 once Stage 25 is (`BALANCE.speeds`); the simulator
+plays at the speed the account has, but reports play time as if at ×1. Since
+Milestone 3 the curve is fitted to a player who equips and upgrades gear.
+Milestone 4's rewards (quests, challenges, the Path, events, the Merchant)
+were added on top without refitting it, so an engaged player is now about 8%
+ahead of those targets (question N1 in `USER_QUESTIONS.md`). The curve stays
+**provisional**: the skill tree (M5) and the full balance pass (M6) add
+growth and refit it. The earlier long-term targets (Stage 1 in 45–90 min,
+Stage 3 in 8–12 h, all ten themes in 80–120 h) stay withdrawn until then.
 
 Intended feel right now: a normal wave takes 10–20 s at ×1, the wave-50 boss
 about 2 minutes, a stage boss 2–4 minutes, and a boss fight that cannot be won
-ends at about 5 minutes.
+ends at about 5 minutes. The first bosses are shorter (`EARLY_BOSS_HP`): about
+1.5 minutes for the very first, on wave 50 of Stage 1, growing to the full
+length by Stage 4.
+
+The owner's rule for every tuning choice: the way that is most fun while
+still offering a small challenge, never one that makes the game too hard. A
+wall should ask for an upgrade or a better squad, not for hours of waiting.
 
 <!-- PACING-TABLE -->
 Measured with `npm run sim -- --table --hours 14`: 16 fresh accounts (four
-starters × four seeds) that work their gear and, since Milestone 4, claim
-every reward and shop at the Merchant; play time at ×1. "Typical" is the
-median account, "slow" the one three quarters are faster than. The first ten
-stages, the ones the curve is fitted to:
+starters × four seeds) that work their gear, claim every reward and shop at
+the Merchant; play time at ×1. "Typical" is the median account, "slow" the
+one three quarters are faster than. The first ten stages, the ones the curve
+is fitted to:
 
 | Stage | Typical | Slow | Total so far (typical / slow) |
 |---|---|---|---|
-| 1 | 24 min | 29 min | 0.4 h / 0.5 h |
-| 2 | 22 min | 27 min | 0.8 h / 0.9 h |
-| 3 | 24 min | 26 min | 1.2 h / 1.4 h |
-| 4 | 20 min | 23 min | 1.5 h / 1.8 h |
-| 5 | 20 min | 26 min | 1.8 h / 2.2 h |
-| 6 | 21 min | 26 min | 2.2 h / 2.6 h |
-| 7 | 21 min | 25 min | 2.5 h / 3.0 h |
-| 8 | 26 min | 30 min | 3.0 h / 3.5 h |
-| 9 | 21 min | 26 min | 3.3 h / 4.0 h |
-| 10 | 22 min | 29 min | 3.7 h / 4.5 h |
+| 1 | 22 min | 27 min | 0.4 h / 0.4 h |
+| 2 | 21 min | 23 min | 0.7 h / 0.8 h |
+| 3 | 22 min | 23 min | 1.1 h / 1.2 h |
+| 4 | 21 min | 21 min | 1.4 h / 1.6 h |
+| 5 | 22 min | 23 min | 1.8 h / 2.0 h |
+| 6 | 21 min | 22 min | 2.1 h / 2.3 h |
+| 7 | 21 min | 22 min | 2.5 h / 2.7 h |
+| 8 | 26 min | 27 min | 2.9 h / 3.2 h |
+| 9 | 23 min | 25 min | 3.3 h / 3.6 h |
+| 10 | 25 min | 27 min | 3.7 h / 4.0 h |
 
-- Normal wave: about 11 s. Wave-50 boss: about 1.9 min (1.1–2.7). Stage boss:
-  about 2.6 min (1.3–3.6).
-- ×2 speed (reaching Stage 10) arrives after about 3.3 hours, 4 for the
-  slower accounts. Without the Milestone 4 rewards (`--no-rewards`) accounts
-  clear Stage 10 after about 4 hours, the pace the curve was fitted to.
+- Normal wave: about 11 s. Wave-50 boss: about 2.0 min (1.0–2.7). Stage boss:
+  about 2.7 min (1.3–3.6). The first boss, on wave 50 of Stage 1, takes about
+  1.4 min (`EARLY_BOSS_HP`; 2.2 before).
+- ×2 speed unlocks after Stage 1, about 25 minutes in, so these ten stages
+  take about 2 hours of real time (3.5 with Milestone 4's unlock at Stage
+  10). ×3 comes after Stage 25.
 - Stages 1–10 cost an account no wipe and no time in training. The simulated
   player spends everything at once, claims every reward the moment it is
   ready and always fields its best squad, so real players will meet walls
   earlier.
-- Gear habits (`--gear`), where the typical account stands after 3 hours:
-  the start of Stage 9 when it upgrades, enhances and awakens its gear,
-  early Stage 7 with Auto-equip only, and Stage 5 without gear, after about
-  five wipes instead of none.
+- Gear habits (`--gear`), where an account stands after 3 hours of real play
+  (seed 1, the four starters): Stages 10–18, typically 13–14, when it
+  upgrades, enhances and awakens its gear; Stages 7–11 with Auto-equip only;
+  and stuck at the Stage 5 or 6 boss without gear, after about 20 wipes with
+  40% of the time spent training.
 - Past Stage 10 the fitted table ends and enemies grow 8% a stage
-  (`STAGE_MULT_BEYOND`). Stages 11–17 still take the typical account 20–35
-  minutes at ×1 (half that at ×2); it clears Stage 15 after about 6 hours of
-  play time at ×1 and Stage 20 after about 9.5. Then walls arrive: over the
-  whole 14 hours an account wipes about 70 times and spends about half its
-  time training.
-- Within one to two days of play (eight 48-hour runs, three hours a day on
-  the calendar) squads top out between Stage 19 and Stage 24, at a squad
-  power of about 80,000 to 100,000: gear is close to 6★ +20, gold piles up
-  with nothing left to buy, and the 7,000–8,000 Gems the goals pay in that
-  time all go to the Merchant and the camp. Five of the eight runs sat at a
-  stage boss (Stage 19, 22, 23 or 24) for most of the second day; in the
-  Milestone 3 runs the ceiling was Stage 20–26, before the bosses got 35%
-  more HP. While a squad is stuck it trains against dummies, which count
-  neither as waves nor as kills, so the daily quests for waves and enemies
-  stall as well (question N7). The skill tree (M5) and the full pass (M6)
-  lift the plateau.
+  (`STAGE_MULT_BEYOND`). Stages 11–17 take the typical account 25–35 minutes
+  at ×1; it clears Stage 15 after about 6 hours of play time at ×1 and Stage
+  20 after about 10.5 (9.5 in Milestone 4). Over the whole 14 hours an
+  account wipes about 85 times and spends about half its time training.
+- The late walls are Starstones. They drop only from bosses, so a squad at
+  its level caps stops growing at a boss it cannot beat: training still pays
+  gold and Commander XP, but its champions cannot ascend. Most accounts break
+  through, but in these runs two to four in sixteen reached a boss between
+  Stages 13 and 16 after 4 to 10 hours at ×1 and did not get past it in the
+  rest of the 14 hours (Milestone 4: one, which had first spent seven hours
+  at Stage 13). Which accounts stall changes with any change to the rules, so
+  the count is noisy. After 14 hours the typical account stands at Stage
+  21–22 either way. A stalled account gains about 40 Commander levels in five
+  hours, so the skill tree (M5), one point a level, is the planned way
+  through; the full pass (M6) refits the late curve.
+- Training now counts for the daily and weekly quests (question N7), so the
+  dailies keep paying while a squad trains for a wall.
+- Comparing these times with Milestone 4's: the simulator plays at the speed
+  the account has unlocked and its calendar (`--day-hours`) runs on real
+  time. With ×2 from Stage 2 an hour at ×1 is half an hour of real time, so
+  fewer calendar days (dailies, events, Merchant days) pass per hour in the
+  table than before.
 <!-- /PACING-TABLE -->
 
 ## 4. Guard rails

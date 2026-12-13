@@ -115,7 +115,7 @@ Feedback from the Milestone 3 test: Heroes and Inventory felt overwhelming.
 - After the UI test: Heroes renamed **Raiders**, affinity and role on every
   roster card, the squad arranged by drag and drop
 
-## M4 — Player, Quests, Challenges, Events 🧪
+## M4 — Player, Quests, Challenges, Events ✅
 
 - Player level rewards (Gems every fifth level) and feature unlock pacing:
   Challenges from the start, Quests at Commander level 5, the Merchant at 10,
@@ -139,17 +139,40 @@ Feedback from the Milestone 3 test: Heroes and Inventory felt overwhelming.
   after about 3.7 hours instead of 4); warlord and stage boss HP +35% so boss
   fights stay at 2–3 minutes
 
+## Between M4 and M5 🧪
+
+Feedback from the Milestone 4 test, and every open question answered with its
+default (the rule: most fun with a small challenge, never too hard).
+
+- Battle speed ×2 once Stage 1 is cleared, ×3 once Stage 25 is cleared
+- Optional manual skills: Auto skills off (controls, Settings, key A) lets
+  the player arm each skill on the raider cards
+- Shorter first bosses: the bosses of Stages 1–3 have 60%, 80% and 90% HP
+- Merchant: a wave shelf of 5 offers restocked every 20 waves, an hourly
+  shelf of 5 and a daily shelf of 10
+- Second art batch: the last 11 placeholder champions replaced; every
+  champion has art. First nine enemies with kits of their own
+- Training counts for the daily and weekly quests (N7)
+- Fixes: training dummies in the menu top bar, tooltips that outlived their
+  element
+
 ## M5 — Skill Tree ⬜
 
 - 250–300 node constellation map, pan and zoom
 - Minor, notable and keystone nodes wired into the engine
 - Node refund and full reset costs
+- A way through the late walls: from about Stage 13 a squad at its level
+  caps needs Starstones, which only bosses drop, so it stops growing at a
+  boss it cannot beat. Commander levels keep coming while it trains (about
+  40 in five hours of a stall in the simulator), so the tree's points must
+  be able to carry it through (see "Pacing" in `docs/BALANCE.md`)
 
 ## M6 — World and Balance ⬜
 
 - All ten stage themes, cycles beyond stage 10
-- Full enemy and boss roster (using supplied enemy and champion art as it
-  arrives; the 28 placeholder champions get their real sprites)
+- Full enemy and boss roster (using supplied enemy art as it arrives; the
+  first nine enemies are in, elites, mid-bosses and bosses still use the
+  placeholder)
 - Per-stage music/ambience
 - Balance pass with the simulator against the playtime targets
 

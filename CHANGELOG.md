@@ -4,6 +4,96 @@ All notable changes to Pixel Raiders are recorded here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Sections used:
 **Added**, **Changed**, **Fixed**, **Balance**, **Removed**.
 
+## [Unreleased] — after the Milestone 4 test
+
+Feedback from the Milestone 4 test: faster battle speeds sooner, skills by
+hand, a gentler first boss, more at the Merchant, and the second art batch.
+Every open question took its default, with one rule for all of them: the way
+that is most fun while still offering a small challenge, never too hard.
+Saves carry over.
+
+### Added
+
+- **Skills by hand.** Turn **Auto skills** off (battle controls, Settings or
+  the A key) and champions only basic-attack until you click a skill on their
+  raider card. A ready skill blinks; an armed one is raised and burns, and is
+  cast on that champion's next turn it is ready, in this wave or a later one,
+  so an area skill can wait for a full wave. Click it again to take it back.
+  The skill's tooltip says what a click does. Auto skills stay on by default,
+  and enemies always decide for themselves.
+- **Eleven new champions** with art of their own replace the last
+  placeholders. Legendary: Ilyr, the Cathedral Colossus; Morpheth, the
+  Dreaming Dread; Vhaless, the Silk Queen. Epic: Malviora, the Puppet
+  Mistress; Lyrabelle, the Last Sonata; Inkara, the Ink Sorceress; Rhaegor,
+  the Bone Executioner; Garron, the Gravity Warden; Kheprakk, the Sun Scarab.
+  Rare: Corvin, the Gravekeeper; Sashira, the Dune Dancer. Their kits were
+  reworked to fit the art (Vhaless poisons where Pyrrhax burned, Rhaegor
+  executes, Sashira throws chakrams). Every champion now has art; saves keep
+  the progress of the champions they replace.
+- **The first enemies with art of their own**, each with its own attack:
+  Forsaken Footsoldier, Chain Wretch (its hook can Slow), Ironbound Thrall,
+  Bloodfang Marauder, Skitterfang (two quick claws), Mire Lurker (Poison),
+  Bonebound Archer (shoots from afar), Ashen Cultist (casts the stage's
+  debuff) and Rotten Husk (heals its pack). Each stage fields its own mix,
+  and boss waves bring escorts from the stage. Elites, mid-bosses and bosses
+  keep the placeholder until their art arrives.
+- **The Merchant's wave shelf:** five offers that restock every 20 waves
+  cleared (Stone Shards, Star Ore, Soulfire, tomes and Aether for Gold, an
+  Arcane Shard for Gems); its tab counts the waves to go.
+
+### Changed
+
+- **Battle speed ×2 unlocks once Stage 1 is cleared** (was: on reaching
+  Stage 10) and **×3 once Stage 25 is cleared** (was: Stage 50). A toast
+  announces each, and the locked buttons say which stage opens them.
+- **Merchant:** the hourly shelf has five offers (was four) and the daily
+  shelf ten (was four), from larger pools: Aether for Gold, Soulfire for
+  Gems, and ten Stone Shards, three Rare Tomes, Soulfire, an Epic Tome, an
+  Arcane Shard and a Legendary Tome for Gold. The menu has a tab per shelf
+  with what is left and when it turns over.
+- **Training counts for the daily and weekly quests:** a training round won
+  counts as a wave and a dummy as an enemy, so the dailies keep paying while
+  the squad builds up for a wall. Challenges, the Path and events still count
+  only the march; the quest rows say what counts.
+- The number on a skill icon of a raider card counts the turns until the
+  skill is ready.
+- An open tooltip follows what it describes (an armed skill, a cooldown).
+
+### Fixed
+
+- In training, the top bar of the full-screen menus showed broken images
+  where the dummies should be.
+- A tooltip could stay on screen after the element under it went away (a
+  bought Merchant offer, a closed menu).
+
+### Balance
+
+- **Shorter first bosses.** In Stages 1, 2 and 3 the bosses of waves 50 and
+  100 have 60%, 80% and 90% of their HP (`EARLY_BOSS_HP`); from Stage 4 on
+  nothing changes. In the simulator the first boss (Stage 1, wave 50) now
+  takes about 1.4 minutes at ×1 instead of 2.2, and the Stage 1 boss 1.8
+  instead of 3.2. A player who never touches gear no longer gets stuck at
+  the end of Stage 1: one in ten such accounts needed an hour or more for
+  Stage 1, now none needs more than about 35 minutes. The prologue plays
+  exactly as before.
+- **The new enemies** keep the strength of the old shapes where they take
+  their place (the Footsoldier the grunt's, the Thrall the brute's, the
+  Skitterfang the stalker's, the Cultist the hexer's, the Husk the
+  mender's); the Wretch, Marauder, Lurker and Archer are new variations
+  around them. With the old shapes' numbers in their place the simulator
+  measures the same pace.
+- **Pace.** The first ten stages take as long as before at ×1 (Stage 10
+  after about 3.7 hours for a typical account and 4.0 for a slow one; was
+  3.7 and 4.5), and with ×2 from Stage 2 that is now about 2 hours of real
+  time instead of 3.5. Past Stage 13 the walls are about where they were
+  (Stage 20 after about 10.5 hours at ×1; 9.5 in Milestone 4). They come from
+  Starstones, which only bosses drop: a squad at its level caps can get stuck
+  at a boss for hours. The skill tree (Milestone 5) is the planned way
+  through. Details under "Pacing" in `docs/BALANCE.md`.
+- The simulator's player now keeps the gold for an ascension that is ready
+  before it shops: with the wave shelf restocking every 20 waves it had been
+  spending that gold first.
+
 ## [0.0.1-m4] — Milestone 4: Quests, Challenges, Events and the Merchant
 
 The march now has goals and a calendar. The **Path of the Raider** leads a
