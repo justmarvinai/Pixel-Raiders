@@ -4,12 +4,13 @@ import { CURRENCIES, GEAR_MATERIALS } from '@/data/currencies';
 import { GEAR_SFX } from '@/data/fx';
 import { BALANCE } from '@/data/balance';
 import { GEAR, GEAR_DROPS, GEAR_SETS, GEAR_SLOTS, SET_ORDER, SLOT_NAMES } from '@/data/gear';
-import type { GearSetId, GearSlot, Rarity } from '@/data/types';
-import { bagCount } from '@/engine/account';
+import type { GearFilter, GearSetId, GearSlot, Rarity } from '@/data/types';
+import { bagCount, massPick } from '@/engine/account';
 import { salvageOre, sellValue, type GearItem } from '@/engine/gear';
 import { fmt, pct } from '@/game/format';
 import { useGame } from '@/game/store';
 import { Button, Icon } from '../kit';
+import { popRewards } from '../rewards';
 import { Tip } from '../tooltip';
 import { useUi } from '../uiStore';
 import { Purse, refuse, toggle } from '../heroes/parts';
@@ -17,6 +18,7 @@ import { RARITY_INFO, RARITY_ORDER } from '../heroes/text';
 import { MenuScreen, useEscapeBack } from '../menu/Menu';
 import { Select, Toggle, type Option } from '../menu/Select';
 import { ItemPanel, precious, type Notice } from './ItemPanel';
+import { MassPanel, type MassKind } from './MassPanel';
 import { GearTile, emblemArt } from './parts';
 
 type SortKey = 'newest' | 'rarity' | 'stars' | 'level' | 'set' | 'slot';
@@ -87,9 +89,11 @@ export function InventoryMenu() {
   const [setFilter, setSetFilter] = useState<GearSetId | 'all'>('all');
   const [sort, setSort] = useState<SortKey>('newest');
   const [hideWorn, setHideWorn] = useState(false);
-  const [picking, setPicking] = useState(false);
+  const [mass, setMass] = useState<MassKind | null>(null);
+  const picking = mass !== null;
+  const massFilters = useGame((s) => s.massFilters);
   const [checked, setChecked] = useState<Set<number>>(new Set());
-  const [armed, setArmed] = useState<'sell' | 'salvage' | null>(null);
+  const [armed, setArmed] = useState<MassKind | null>(null);
   const [notice, setNotice] = useState<(Notice & { n: number }) | null>(null);
 
   // Asked for another item while open (a champion's gear).
@@ -113,9 +117,19 @@ export function InventoryMenu() {
   }, [armed]);
 
   const endBulk = () => {
-    setPicking(false);
+    setMass(null);
     setChecked(new Set());
     setArmed(null);
+  };
+  /** Tick what a Mass Sell or Mass Salvage filter takes. */
+  const pickBy = (filter: GearFilter) => {
+    setChecked(new Set(massPick({ gear: useGame.getState().gear }, filter).map((g) => g.id)));
+    setArmed(null);
+  };
+  const startMass = (kind: MassKind) => {
+    audio.ui('open');
+    setMass(kind);
+    pickBy(useGame.getState().massFilters[kind]);
   };
   useEscapeBack(picking ? endBulk : null);
 
@@ -153,7 +167,7 @@ export function InventoryMenu() {
     setChecked(toggle(checked, g.id));
     setArmed(null);
   };
-  const bulk = (kind: 'sell' | 'salvage', el: HTMLElement) => {
+  const bulk = (kind: MassKind, el: HTMLElement) => {
     if (chosen.length === 0) return refuse(el);
     if (chosen.some(precious) && armed !== kind) {
       audio.ui('mark');
@@ -166,11 +180,13 @@ export function InventoryMenu() {
       const gold = g.sellGear(ids);
       audio.sfx(GEAR_SFX.sell, { volume: 0.8 });
       audio.ui('coin');
+      popRewards(el, { gold });
       show({ icon: 'gold', text: `Sold ${ids.length} item${ids.length > 1 ? 's' : ''} for ${fmt(gold)} Gold` });
     } else {
       const got = g.salvageGear(ids);
       audio.sfx(GEAR_SFX.salvage, { volume: 0.8 });
       audio.ui('coin');
+      popRewards(el, got);
       show({ icon: 'star_ore', text: `Salvaged ${ids.length} item${ids.length > 1 ? 's' : ''}: +${fmt(got.star_ore ?? 0)} Star Ore${got.aether ? `, +${got.aether} Aether` : ''}` });
     }
     setChecked(new Set());
@@ -262,12 +278,7 @@ export function InventoryMenu() {
                   None
                 </button>
                 <span className="mn-gap" />
-                <Button small silent kind={armed === 'sell' ? 'red' : 'ember'} className={chosen.length ? '' : 'is-off'} onClick={(e) => bulk('sell', e.currentTarget)}>
-                  {armed === 'sell' ? 'Sure? Sell' : 'Sell'} <Icon name="gold" scale={2} /> {fmt(chosenGold)}
-                </Button>
-                <Button small silent kind={armed === 'salvage' ? 'red' : 'blue'} className={chosen.length ? '' : 'is-off'} onClick={(e) => bulk('salvage', e.currentTarget)}>
-                  {armed === 'salvage' ? 'Sure? Salvage' : 'Salvage'} <Icon name="star_ore" scale={2} /> {fmt(chosenOre)}
-                </Button>
+                <span className="dim">{mass === 'sell' ? `Worth ${fmt(chosenGold)} Gold` : `Worth ${fmt(chosenOre)} Star Ore`}</span>
                 <Button small kind="blue" onClick={endBulk}>
                   Done
                 </Button>
@@ -305,23 +316,26 @@ export function InventoryMenu() {
                 <Tip
                   tip={
                     <>
-                      <b>Sell or salvage many</b>
-                      <p>Tick items, then sell them for gold or salvage them for Star Ore. Worn and locked items cannot be picked.</p>
+                      <b>Mass Sell</b>
+                      <p>Sell many items for gold at once: choose them by rarity, stars, level, slot, set and stats, or tick them by hand. Worn and locked items are never touched.</p>
                     </>
                   }
                 >
-                  <button
-                    type="button"
-                    className="mn-link"
-                    onMouseEnter={() => audio.ui('hover')}
-                    onClick={() => {
-                      audio.ui('click');
-                      setPicking(true);
-                      setChecked(new Set());
-                    }}
-                  >
-                    Sell or salvage many
-                  </button>
+                  <Button small silent onClick={() => startMass('sell')}>
+                    Mass Sell
+                  </Button>
+                </Tip>
+                <Tip
+                  tip={
+                    <>
+                      <b>Mass Salvage</b>
+                      <p>Salvage many items for Star Ore at once, chosen the same way. Your Mass Sell and Mass Salvage filters are kept apart and remembered.</p>
+                    </>
+                  }
+                >
+                  <Button small silent kind="blue" onClick={() => startMass('salvage')}>
+                    Mass Salvage
+                  </Button>
                 </Tip>
                 <Tip
                   tip={
@@ -340,7 +354,25 @@ export function InventoryMenu() {
           </div>
         </div>
 
-        <div className="inv-side">{item ? <ItemPanel item={item} onNotice={show} /> : <Guide />}</div>
+        <div className="inv-side">
+          {mass ? (
+            <MassPanel
+              kind={mass}
+              filter={massFilters[mass]}
+              onFilter={(f) => {
+                useGame.getState().setMassFilter(mass, f);
+                pickBy(f);
+              }}
+              chosen={chosen}
+              armed={armed === mass}
+              onRun={(el) => bulk(mass, el)}
+            />
+          ) : item ? (
+            <ItemPanel item={item} onNotice={show} />
+          ) : (
+            <Guide />
+          )}
+        </div>
       </div>
 
       {notice && (

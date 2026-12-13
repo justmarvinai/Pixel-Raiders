@@ -1,7 +1,7 @@
 import type { CurrencyId } from '@/data/currencies';
 import type { Tally } from '@/data/quests';
 import type { ShardId } from '@/data/summon';
-import type { Affinity, EnemyRank, Rarity, StatusId } from '@/data/types';
+import type { Affinity, EnemyRank, GearFilter, Rarity, StatusId } from '@/data/types';
 import type { QuestState, ShopState } from '@/engine/account';
 import type { BattleEvent, Side, UnitSpec } from '@/engine/battle';
 import type { GearItem } from '@/engine/gear';
@@ -54,6 +54,8 @@ export interface SaveData {
   gearSeq: number;
   /** Gear drops sold on the spot: 0 = none, 1 = Common, 2 = up to Rare, 3 = up to Epic. */
   autoSell: number;
+  /** What Mass Sell and Mass Salvage take, as the player last set it. */
+  massFilters: { sell: GearFilter; salvage: GearFilter };
   /** Champion ids in formation order, 1..5. */
   team: string[];
   run: RunState;

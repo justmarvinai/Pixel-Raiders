@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GEAR, GEAR_DROPS, GEAR_SETS, GEAR_SLOTS, GEAR_STATS, MAIN_STATS, SET_ORDER } from '@/data/gear';
+import { GEAR, GEAR_DROPS, GEAR_SETS, GEAR_SLOTS, GEAR_STATS, MAIN_STATS, MASS_FILTER, SET_ORDER } from '@/data/gear';
 import { STAGES } from '@/data/stages';
 import type { GearSetId, GearSlot } from '@/data/types';
 import {
@@ -18,6 +18,7 @@ import {
   gearOf,
   heroPower,
   lockGear,
+  massPick,
   salvageGear,
   sellGear,
   unequip,
@@ -316,6 +317,33 @@ describe('owning gear', () => {
     for (const it of items) for (const [k, v] of Object.entries(itemStats(it)) as [keyof GearTotals, number][]) t[k] += v;
     return powerScore(applyGear(championStats(CHAMPION_BY_ID[id], acc.heroes[id]), t));
   };
+
+  it('Mass Sell and Mass Salvage pick bag items by filter, never worn or locked ones', () => {
+    const acc = account();
+    const common = item({ rarity: 'common', stars: 2, slot: 'helmet', main: 'hp' });
+    const rare = item({ rarity: 'rare', stars: 3 });
+    const fast = item({ rarity: 'rare', stars: 1, slot: 'boots', main: 'spd', set: 'bulwark', subs: [{ stat: 'spd', rolls: [5] }] });
+    const epic = item({ rarity: 'epic', stars: 2 });
+    const tall = item({ rarity: 'rare', stars: 4 });
+    const upgraded = item({ rarity: 'rare', stars: 2, level: 5 });
+    const locked = item({ rarity: 'common', stars: 1, locked: true });
+    const worn = item({ rarity: 'common', stars: 1, owner: 'bronzebark' });
+    acc.gear.push(common, rare, fast, epic, tall, upgraded, locked, worn);
+    const ids = (f = MASS_FILTER) => massPick(acc, f).map((g) => g.id);
+
+    // The default: Common and Rare, up to 3 stars, never upgraded.
+    expect(ids()).toEqual([common.id, rare.id, fast.id]);
+    expect(ids({ ...MASS_FILTER, keepSubs: ['spd'] })).toEqual([common.id, rare.id]);
+    expect(ids({ ...MASS_FILTER, slots: ['helmet'] })).toEqual([common.id]);
+    expect(ids({ ...MASS_FILTER, sets: ['bulwark'] })).toEqual([fast.id]);
+    expect(ids({ ...MASS_FILTER, mains: ['atk'] })).toEqual([rare.id]);
+    expect(ids({ ...MASS_FILTER, rarities: ['rare', 'epic'], maxStars: 6, maxLevel: 5 })).toEqual([rare.id, fast.id, epic.id, tall.id, upgraded.id]);
+    expect(ids({ ...MASS_FILTER, rarities: [] })).toEqual([]);
+
+    // What it picks sells as a batch; the locked and worn items stay.
+    expect(sellGear(acc, ids())).toBeGreaterThan(0);
+    expect(acc.gear.map((g) => g.id)).toEqual([epic.id, tall.id, upgraded.id, locked.id, worn.id]);
+  });
 
   it('Auto Equip all goes by raw stats and ignores set effects', () => {
     const acc = account();

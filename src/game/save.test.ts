@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from '@/data/balance';
 import { CHAMPION_BY_ID } from '@/data/champions';
+import { MASS_FILTER } from '@/data/gear';
 import { awakenCost } from '@/data/economy';
 import { heroXpToNext } from '@/data/scaling';
 import { freshHero } from '@/engine/account';
@@ -200,6 +201,21 @@ describe('save', () => {
     const s = migrate(JSON.parse(JSON.stringify(raw)), 6);
     expect(s.tree).toEqual({ 'might.t1': 2, 'might.t2': 5 });
     expect(s.currencies.skill_point).toBe(4 + 4 + 3 + 1);
+  });
+
+  it('keeps the Mass Sell and Mass Salvage filters, without values the game does not know', () => {
+    expect(newSave(1).massFilters).toEqual({ sell: MASS_FILTER, salvage: MASS_FILTER });
+    const raw = {
+      ...newSave(1),
+      massFilters: { sell: { rarities: ['rare', 'mythic'], maxStars: 9, maxLevel: -3, slots: 'boots', sets: ['warcry', 'nope'], mains: ['atk'], keepSubs: ['spd', 'luck'] } },
+    };
+    const s = migrate(raw, 2);
+    // Unknown values go; a value that is not a list takes the default.
+    expect(s.massFilters.sell).toEqual({ rarities: ['rare'], maxStars: 6, maxLevel: 0, slots: MASS_FILTER.slots, sets: ['warcry'], mains: ['atk'], keepSubs: ['spd'] });
+    expect(s.massFilters.salvage).toEqual(MASS_FILTER);
+    // A save from before the filters gets the defaults.
+    const { massFilters: _, ...older } = newSave(1);
+    expect(migrate({ ...older, v: 7 }, 2).massFilters).toEqual({ sell: MASS_FILTER, salvage: MASS_FILTER });
   });
 
   it('moves champions past their first star to the level that is as strong as before, and returns extra blue stars', () => {

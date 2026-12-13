@@ -6,7 +6,7 @@
 import { GEAR, GEAR_DROPS, GEAR_SETS, GEAR_SLOTS, GEAR_STATS, MAIN_STATS, SET_ORDER, SUB_STATS } from '@/data/gear';
 import { NO_MODS, type RuleMods } from '@/data/rules';
 import { stageAt } from '@/data/stages';
-import type { GearSetId, GearSlot, GearStat, PassiveDef, Rarity, Stats } from '@/data/types';
+import type { GearFilter, GearSetId, GearSlot, GearStat, PassiveDef, Rarity, Stats } from '@/data/types';
 import type { Rng } from './rng';
 
 export interface GearSub {
@@ -107,6 +107,19 @@ export function gearPassives(items: readonly GearItem[]): PassiveDef[] {
 /** Power bonus (fraction) for the completed sets' effects. */
 export function gearPowerBonus(items: readonly GearItem[]): number {
   return activeSets(items).reduce((sum, { set }) => sum + (GEAR_SETS[set].power ?? 0), 0);
+}
+
+/** Whether Mass Sell or Mass Salvage would take the item by its looks (worn and locked items are the caller's check). */
+export function matchesFilter(item: GearItem, f: GearFilter): boolean {
+  return (
+    f.rarities.includes(item.rarity) &&
+    item.stars <= f.maxStars &&
+    item.level <= f.maxLevel &&
+    f.slots.includes(item.slot) &&
+    f.sets.includes(item.set) &&
+    f.mains.includes(item.main) &&
+    !item.subs.some((s) => f.keepSubs.includes(s.stat))
+  );
 }
 
 // ------------------------------------------------------------- prices

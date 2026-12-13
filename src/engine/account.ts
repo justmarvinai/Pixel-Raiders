@@ -13,8 +13,8 @@ import { NO_MODS, type RuleMods } from '@/data/rules';
 import { GEAR, GEAR_SLOTS } from '@/data/gear';
 import { TALLY_IDS, type Tally, type TallyId } from '@/data/quests';
 import { SHARDS, SHARD_ORDER, SUMMON, type ShardId } from '@/data/summon';
-import type { ChampionDef, GearSlot, Rarity } from '@/data/types';
-import { applyGear, itemStats, levelUp, rollDrops, salvageOre, sellValue, upgradeChance, upgradeGold, zeroTotals, type GearItem, type GearTotals } from './gear';
+import type { ChampionDef, GearFilter, GearSlot, Rarity } from '@/data/types';
+import { applyGear, itemStats, levelUp, matchesFilter, rollDrops, salvageOre, sellValue, upgradeChance, upgradeGold, zeroTotals, type GearItem, type GearTotals } from './gear';
 import { addHeroXp, addPlayerXp, type WaveRewards } from './progression';
 import type { Rng } from './rng';
 import { treeStats, treeTotals, type TreeRanks } from './skilltree';
@@ -676,7 +676,10 @@ export function awakenGear(acc: Account, itemId: number): boolean {
 }
 
 /** Locked and worn items cannot be sold or salvaged. */
-const disposable = (acc: Account, ids: number[]) => acc.gear.filter((g) => ids.includes(g.id) && !g.locked && !g.owner);
+const disposable = (acc: Pick<Account, 'gear'>, ids: number[]) => acc.gear.filter((g) => ids.includes(g.id) && !g.locked && !g.owner);
+
+/** What Mass Sell or Mass Salvage takes: the bag items the filter matches, never worn or locked ones. */
+export const massPick = (acc: Pick<Account, 'gear'>, f: GearFilter): GearItem[] => acc.gear.filter((g) => !g.locked && !g.owner && matchesFilter(g, f));
 
 export function sellGear(acc: Account, ids: number[]): number {
   const items = disposable(acc, ids);
