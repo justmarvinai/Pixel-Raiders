@@ -120,7 +120,7 @@ export interface TipDef {
 }
 
 export const TIPS: Record<string, TipDef> = {
-  training: { id: 'training', title: 'Back at camp', text: 'The squad was beaten, so it trains here for a trickle of gold and XP. It heads out again by itself once it is stronger, or press Retry. Summon, level, ascend and gear up to break through.' },
+  training: { id: 'training', title: 'Back at camp', text: 'The squad was beaten, so it trains here for a trickle of gold and XP. It heads out again by itself once it is stronger, or press Retry. Summon, level, ascend, gear up and spend Skill Points to break through.' },
   starstones: { id: 'starstones', title: 'Starstones', text: 'The bosses of waves 50 and 100 drop Starstones, many more than the few from every 10th wave. A champion at its level cap can ascend in the Raiders menu: one more star, better stats and a higher cap, starting again at level 1.' },
   gear: { id: 'gear', title: 'Gear', text: 'Your first piece of gear dropped. Each champion wears six pieces; matching pieces of a set add a bonus. Open the Inventory to look after it, or open a champion in Raiders and their Gear tab to dress them (Auto-equip picks the strongest).' },
   quests: { id: 'quests', title: 'Quests', text: 'Five daily quests reset at midnight and five weekly ones on Monday. Each pays Gems and materials; claim all of a day or a week to open its chest. The Path of the Raider is in the Quests menu too.' },

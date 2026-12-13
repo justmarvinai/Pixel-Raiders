@@ -36,9 +36,10 @@ export const STAGE_MULT_BEYOND = 1.08;
  * enemies no longer grow by a share of their strength but by a fixed step:
  * each stage adds `step` times the strength of stage `from`, and `accRes` ACC
  * and RES instead of ENEMY_ACC_RES_PER_STAGE. A finished squad keeps
- * marching, each stage a little longer than the last, never hours.
+ * marching: stages slowly grow longer (about 20 minutes at ×1, 30 by Stage
+ * 80), never hours.
  */
-export const LATE_GROWTH = { from: 19, step: 0.015, accRes: 4 };
+export const LATE_GROWTH = { from: 19, step: 0.01, accRes: 3 };
 /**
  * HP of the bosses (waves 50 and 100) in the first stages, as a share of the
  * usual (index 0 = stage 1; later stages 1). The first boss fights introduce
