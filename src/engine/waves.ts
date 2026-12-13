@@ -2,7 +2,7 @@
 import { BALANCE } from '@/data/balance';
 import { CHAMPION_BY_ID } from '@/data/champions';
 import { ENEMIES, PLACEHOLDER_ENEMY_SPRITE } from '@/data/enemies';
-import { ENEMY_ACC_RES_PER_STAGE, ENEMY_BASE, enemyMult, waveSize } from '@/data/scaling';
+import { ENEMY_ACC_RES_PER_STAGE, ENEMY_BASE, earlyBossHp, enemyMult, waveSize } from '@/data/scaling';
 import { stageAt } from '@/data/stages';
 import type { EnemyDef, StageDef } from '@/data/types';
 import type { UnitSpec } from './battle';
@@ -41,7 +41,8 @@ export function heroSpec(id: string, progress: ChampionProgress, slot: number, c
   };
 }
 
-function enemySpec(def: EnemyDef, stage: StageDef, stageNumber: number, mult: number, slot: number, index: number, name?: string): UnitSpec {
+/** `hp` scales HP on top of the wave's multiplier (the early bosses). */
+function enemySpec(def: EnemyDef, stage: StageDef, stageNumber: number, mult: number, slot: number, index: number, name?: string, hp = 1): UnitSpec {
   const accRes = ENEMY_ACC_RES_PER_STAGE * (stageNumber - 1);
   return {
     uid: `e:${index}:${def.id}`,
@@ -52,7 +53,7 @@ function enemySpec(def: EnemyDef, stage: StageDef, stageNumber: number, mult: nu
     affinity: def.affinity ?? stage.affinity,
     rank: def.rank,
     stats: {
-      hp: Math.round(ENEMY_BASE.hp * def.stat.hp * mult),
+      hp: Math.round(ENEMY_BASE.hp * def.stat.hp * mult * hp),
       atk: Math.round(ENEMY_BASE.atk * def.stat.atk * mult),
       def: Math.round(ENEMY_BASE.def * def.stat.def * mult),
       spd: Math.round(ENEMY_BASE.spd * def.stat.spd),
@@ -89,12 +90,12 @@ export function buildWave(stageNumber: number, wave: number): WavePlan {
   const rng = new Rng(seed);
   const mult = enemyMult(stageNumber, wave);
   const kind = waveKind(wave);
-  const ids: { id: string; name?: string }[] = [];
+  const ids: { id: string; name?: string; hp?: number }[] = [];
 
   if (kind === 'boss') {
-    ids.push({ id: stage.escort }, { id: stage.boss, name: stage.bossName }, { id: stage.escort });
+    ids.push({ id: stage.escort }, { id: stage.boss, name: stage.bossName, hp: earlyBossHp(stageNumber) }, { id: stage.escort });
   } else if (kind === 'midboss') {
-    ids.push({ id: stage.escort }, { id: stage.midboss, name: stage.midbossName }, { id: stage.escort });
+    ids.push({ id: stage.escort }, { id: stage.midboss, name: stage.midbossName, hp: earlyBossHp(stageNumber) }, { id: stage.escort });
   } else if (kind === 'elite') {
     const adds = rng.int(2, 3);
     ids.push({ id: stage.elite });
@@ -105,7 +106,7 @@ export function buildWave(stageNumber: number, wave: number): WavePlan {
     for (let i = 0; i < n; i++) ids.push({ id: rng.pick(stage.pool) });
   }
 
-  const enemies = ids.map((e, i) => enemySpec(ENEMIES[e.id], stage, stageNumber, mult, i, i, e.name));
+  const enemies = ids.map((e, i) => enemySpec(ENEMIES[e.id], stage, stageNumber, mult, i, i, e.name, e.hp));
   const boss = enemies.find((e) => e.rank === 'boss' || e.rank === 'midboss');
   return { kind, enemies, seed, bossName: boss?.name };
 }

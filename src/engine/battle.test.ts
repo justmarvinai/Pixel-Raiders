@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { CHAMPION_BY_ID, CHAMPIONS } from '@/data/champions';
 import { BASE_STARS } from '@/data/balance';
+import { ENEMIES } from '@/data/enemies';
+import { EARLY_BOSS_HP, ENEMY_BASE, enemyMult } from '@/data/scaling';
+import { stageAt } from '@/data/stages';
 import { STATUSES } from '@/data/statuses';
 import type { Affinity, PassiveDef, SkillDef, Stats } from '@/data/types';
 import { Battle, turnsToReady, type BattleEvent, type UnitSpec } from './battle';
-import { buildTraining, buildWave, heroSpec } from './waves';
+import { buildScripted, buildTraining, buildWave, heroSpec } from './waves';
 import { addHeroXp, advance } from './progression';
 import { championStats, upgradedSkill } from './stats';
 
@@ -233,6 +236,22 @@ describe('Battle', () => {
     const b = new Battle({ heroes: [unit('h', 'hero', { skills: [stun], stats: stats({ spd: 500, acc: 9999 }) })], enemies: wave, seed: 1 });
     const events = play(b, 1);
     expect(events.find((e) => e.t === 'status')).toMatchObject({ result: 'immune' });
+  });
+
+  it('the bosses of the first stages have less HP, and only on stage waves', () => {
+    const bossHp = (stage: number, wave: number) => buildWave(stage, wave).enemies.find((e) => e.rank === 'boss' || e.rank === 'midboss')!.stats.hp;
+    const full = (stage: number, wave: number, id: string) => Math.round(ENEMY_BASE.hp * ENEMIES[id].stat.hp * enemyMult(stage, wave));
+    for (const [stage, share] of [[1, EARLY_BOSS_HP[0]], [2, EARLY_BOSS_HP[1]], [EARLY_BOSS_HP.length + 1, 1]]) {
+      const def = stageAt(stage).def;
+      expect(bossHp(stage, 50)).toBe(Math.round(full(stage, 50, def.midboss) * share));
+      expect(bossHp(stage, 100)).toBe(Math.round(full(stage, 100, def.boss) * share));
+    }
+    expect(EARLY_BOSS_HP.every((share, i) => share > 0 && share <= 1 && share >= (EARLY_BOSS_HP[i - 1] ?? 0))).toBe(true);
+    // Escorts and scripted fights (the prologue) are untouched.
+    const escort = buildWave(1, 50).enemies.find((e) => e.rank !== 'midboss')!;
+    expect(escort.stats.hp).toBe(full(1, 50, escort.defId));
+    const scripted = buildScripted(stageAt(1).def, [{ id: 'boss' }], 1, 1).enemies[0];
+    expect(scripted.stats.hp).toBe(Math.round(ENEMY_BASE.hp * ENEMIES.boss.stat.hp));
   });
 
   it('training dummies never act and always lose', () => {
