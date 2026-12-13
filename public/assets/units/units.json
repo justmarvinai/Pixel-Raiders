@@ -294,5 +294,15 @@
     "name": "Placeholder Enemie",
     "kind": "enemy",
     "size": 32
+  },
+  "ghormalag": {
+    "name": "Ghor'Malag",
+    "kind": "raid",
+    "size": 32
+  },
+  "xalveryth": {
+    "name": "Xal'Veryth",
+    "kind": "raid",
+    "size": 32
   }
 }
