@@ -64,7 +64,7 @@ import { buyCamp, buyCheck, buyOffer, campCheck, rollShop, shelf, shelfKey } fro
 import { advance, applyRules, killGold, retryPowerGain, trainingRewards, waveRewards } from '../src/engine/progression';
 import { CHALLENGE_TIERS, challengeReady, claimChallenge, claimEvent, claimPath, claimPeriod, rollPeriods, ruleMods, squadPower } from '../src/engine/quests';
 import { Rng, hashSeed } from '../src/engine/rng';
-import { learn, pathTo, pointsSpent, ranksOf, treeTotals } from '../src/engine/skilltree';
+import { isReachable, learn, pathTo, pointsSpent, ranksOf, treeTotals } from '../src/engine/skilltree';
 import { championPower, levelCap } from '../src/engine/stats';
 import { buildTraining, buildWave, heroSpec, waveKind } from '../src/engine/waves';
 
@@ -242,7 +242,10 @@ function manage(acc: Account, rng: Rng, log: { summons: number; gearSeen: number
 /**
  * Skill Tree habits: head for the nodes of TREE_PLAN in order, learning one rank
  * of each node on the shortest way there (saving up until the whole way is
- * affordable), then fill the learned minors, those of TREE_FILL first.
+ * affordable), then fill the learned minors, those of TREE_FILL first. With the
+ * plan done and the minors full, grow outwards a whole star at a time: the
+ * TREE_FILL branches first, the one with the fewest ranks first, never the
+ * stars of TREE_SKIP.
  */
 const TREE_PLAN = [
   'might.warriors_heart',
@@ -258,6 +261,8 @@ const TREE_PLAN = [
   'might.titan_hunter',
 ];
 const TREE_FILL: BranchId[] = ['might', 'aegis', 'tempo'];
+/** Keystones whose price a squad that only fights would not pay. */
+const TREE_SKIP = new Set(['aegis.iron_will', 'fortune.midas_touch']);
 
 function spendPoints(acc: Account) {
   if (!featureOpen('skilltree', acc.player.level)) return;
@@ -270,6 +275,15 @@ function spendPoints(acc: Account) {
     (a, b) => Number(!TREE_FILL.includes(a.branch!)) - Number(!TREE_FILL.includes(b.branch!)) || ranksOf(acc.tree, a.id) - ranksOf(acc.tree, b.id),
   );
   for (const n of fill) learn(acc, n.id, n.ranks);
+  while (acc.currencies.skill_point >= TREE.pointsPerRank) {
+    const ranks: Partial<Record<BranchId, number>> = {};
+    for (const n of TREE_NODES) if (n.branch) ranks[n.branch] = (ranks[n.branch] ?? 0) + ranksOf(acc.tree, n.id);
+    const order = (b: BranchId) => (TREE_FILL.includes(b) ? 0 : 1e6) + (ranks[b] ?? 0);
+    const open = TREE_NODES.filter((n) => n.branch && !TREE_SKIP.has(n.id) && ranksOf(acc.tree, n.id) < n.ranks && isReachable(acc.tree, n.id));
+    if (open.length === 0) return;
+    const next = open.reduce((best, n) => (order(n.branch!) < order(best.branch!) ? n : best));
+    if (learn(acc, next.id, next.ranks) === 0) return;
+  }
 }
 
 function fight(acc: Account, team: string[], stage: number, wave: number, training: boolean, attempt: number) {
