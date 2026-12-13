@@ -945,6 +945,10 @@ body.is-carrying .tooltip {
   line-height: 30px;
 }
 
+.hc-grow-note {
+  color: var(--muted);
+}
+
 .hc-grow-foot {
   margin-top: auto;
   display: flex;

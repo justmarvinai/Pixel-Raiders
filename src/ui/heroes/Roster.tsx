@@ -56,7 +56,7 @@ export function useRosterList(view: RosterView): ChampionDef[] {
     const power = (c: ChampionDef) => championPower(c, heroes[c.id] ?? freshProgress(c), worn[c.id], tree);
     const by: Record<SortKey, (a: ChampionDef, b: ChampionDef) => number> = {
       power: (a, b) => power(b) - power(a),
-      level: (a, b) => (heroes[b.id]?.level ?? 0) - (heroes[a.id]?.level ?? 0) || power(b) - power(a),
+      level: (a, b) => (heroes[b.id]?.stars ?? 0) - (heroes[a.id]?.stars ?? 0) || (heroes[b.id]?.level ?? 0) - (heroes[a.id]?.level ?? 0) || power(b) - power(a),
       rarity: (a, b) => rank(a.rarity) - rank(b.rarity) || power(b) - power(a),
       name: (a, b) => a.name.localeCompare(b.name),
     };

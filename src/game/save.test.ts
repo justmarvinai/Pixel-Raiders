@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from '@/data/balance';
+import { CHAMPION_BY_ID } from '@/data/champions';
+import { awakenCost } from '@/data/economy';
+import { heroXpToNext } from '@/data/scaling';
 import { freshHero } from '@/engine/account';
 import { CHALLENGE_TIERS } from '@/engine/quests';
+import { growthLevel, heroXpNeed } from '@/engine/stats';
 import { SAVE_VERSION, maxSpeed, migrate, newSave } from './save';
 
 describe('save', () => {
@@ -64,7 +68,7 @@ describe('save', () => {
       v: 2,
       flags: { ...base.flags, started: true },
       heroes: {
-        brakka: { ...freshHero('bronzebark'), level: 37, stars: 4 },
+        brakka: { ...freshHero('bronzebark'), level: 52, stars: 4 },
         elowen: { ...freshHero('isolde'), level: 20 },
         pim: { ...freshHero('elowen'), level: 9 },
       },
@@ -72,7 +76,8 @@ describe('save', () => {
     };
     const s = migrate(JSON.parse(JSON.stringify(raw)), 2);
     expect(Object.keys(s.heroes).sort()).toEqual(['bronzebark', 'elowen', 'isolde']);
-    expect(s.heroes.bronzebark).toMatchObject({ level: 37, stars: 4 });
+    // Old level 52 at 4 stars (levels then ran on from the 3-star cap of 40) is level 31 now.
+    expect(s.heroes.bronzebark).toMatchObject({ level: 31, stars: 4 });
     expect(s.heroes.isolde.level).toBe(20);
     expect(s.heroes.elowen.level).toBe(9);
     expect(s.team).toEqual(['isolde', 'bronzebark', 'elowen']);
@@ -195,5 +200,40 @@ describe('save', () => {
     const s = migrate(JSON.parse(JSON.stringify(raw)), 6);
     expect(s.tree).toEqual({ 'might.t1': 2, 'might.t2': 5 });
     expect(s.currencies.skill_point).toBe(4 + 4 + 3 + 1);
+  });
+
+  it('moves champions past their first star to the level that is as strong as before, and returns extra blue stars', () => {
+    const base = newSave(1);
+    const hero = (id: string, p: object) => ({ ...freshHero(id), ...p });
+    const raw = {
+      ...base,
+      v: 7,
+      flags: { ...base.flags, started: true },
+      team: ['bronzebark'],
+      currencies: { ...base.currencies, soulfire: 10 },
+      heroes: {
+        // Epic (first star 3): at 4 stars the old levels 40..65 are the new 1..65.
+        bronzebark: hero('bronzebark', { stars: 4, level: 50, xp: Math.floor(heroXpToNext(50) / 2), awaken: 6 }),
+        seraphine: hero('seraphine', { stars: 6, level: 100, xp: 0, awaken: 2 }),
+        // On its first star a champion keeps its level.
+        nyxara: hero('nyxara', { level: 30, xp: 77, awaken: 3 }),
+      },
+    };
+    const s = migrate(JSON.parse(JSON.stringify(raw)), 9);
+    const b = s.heroes.bronzebark;
+    expect(b.stars).toBe(4);
+    // 50.5 on the old curve: 1 + 10.5 * 64 / 25 = 27.88
+    expect(b.level).toBe(27);
+    expect(b.xp).toBeGreaterThan(0);
+    // It stands where it stood on the curves: level 27 is 50.16, its XP brings it to 50.5.
+    const def = CHAMPION_BY_ID.bronzebark;
+    expect(growthLevel(def, b) + (b.xp / heroXpNeed(def, b)) * (25 / 64)).toBeCloseTo(50.5, 2);
+    expect(b.awaken).toBe(4);
+    expect(s.heroes.seraphine).toMatchObject({ stars: 6, level: 100, xp: 0, awaken: 2 });
+    expect(s.heroes.nyxara).toMatchObject({ level: 30, xp: 77, awaken: 3 });
+    expect(s.currencies.soulfire).toBe(10 + awakenCost('epic', 5) + awakenCost('epic', 6));
+    // A current save is left as it is.
+    expect(migrate(JSON.parse(JSON.stringify(s)), 9).heroes).toEqual(s.heroes);
+    expect(migrate(JSON.parse(JSON.stringify(s)), 9).currencies.soulfire).toBe(s.currencies.soulfire);
   });
 });

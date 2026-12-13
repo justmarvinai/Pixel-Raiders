@@ -125,7 +125,7 @@ export const TREE_BONUS: Record<TreeBonusId, TreeBonusDef> = {
   soulfire: { text: '# Soulfire from duplicates', fmt: 'pct', icon: 'soulfire', group: 'summon', minor: 'Soul Binding' },
   pityCut: { text: 'Pity guarantees come # sooner', fmt: 'pct', unsigned: true, icon: 'gl_hourglass', group: 'summon', minor: 'Fate' },
   topRate: { text: 'A shard’s top rarity is # more likely', fmt: 'pct', unsigned: true, icon: 'shard_astral', group: 'summon', minor: 'Fortune’s Favour' },
-  newcomer: { text: 'New champions join at # of your best champion’s level', fmt: 'pct', unsigned: true, icon: 'gl_wing', group: 'summon', minor: 'Kinship' },
+  newcomer: { text: 'New champions join at # of your best champion’s level (on an ascended star, level 1 counts as the old cap)', fmt: 'pct', unsigned: true, icon: 'gl_wing', group: 'summon', minor: 'Kinship' },
 
   trainingGold: { text: '# Gold from training', fmt: 'pct', icon: 'target', group: 'camp', minor: 'Drill Pay' },
   trainingXp: { text: '# XP from training', fmt: 'pct', icon: 'potion_xp', group: 'camp', minor: 'Drills' },

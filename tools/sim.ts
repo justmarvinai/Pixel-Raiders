@@ -65,7 +65,7 @@ import { advance, applyRules, killGold, retryPowerGain, trainingRewards, waveRew
 import { CHALLENGE_TIERS, challengeReady, claimChallenge, claimEvent, claimPath, claimPeriod, rollPeriods, ruleMods, squadPower } from '../src/engine/quests';
 import { Rng, hashSeed } from '../src/engine/rng';
 import { isReachable, learn, pathTo, pointsSpent, ranksOf, treeTotals } from '../src/engine/skilltree';
-import { championPower, levelCap } from '../src/engine/stats';
+import { championPower, growthLevel, levelForGrowth } from '../src/engine/stats';
 import { buildTraining, buildWave, heroSpec, waveKind } from '../src/engine/waves';
 
 /** Rough seconds per action at x1 and per wave change. Matches the presentation pacing. */
@@ -159,19 +159,20 @@ function newAccount(starter: string): Account {
 const power = (acc: Account, id: string) => heroPower(acc, id);
 
 /**
- * Field the five with the highest potential: power at the level the squad
- * leader has, within each one's star cap, leaning towards champions whose
- * affinity beats the stage and away from those it beats.
+ * Field the five with the highest potential: power where the squad leader
+ * stands on the level curves, within each one's star cap, leaning towards
+ * champions whose affinity beats the stage and away from those it beats.
  */
 function bestTeam(acc: Account, stage: number): string[] {
-  const top = Math.max(...Object.values(acc.heroes).map((h) => h.level));
+  const top = Math.max(...Object.entries(acc.heroes).map(([id, h]) => growthLevel(CHAMPION_BY_ID[id], h)));
   const foe = stageAt(stage).def.affinity;
   const beats = BALANCE.affinity.beats;
   const potential = (id: string) => {
     const h = acc.heroes[id];
     const def = CHAMPION_BY_ID[id];
     const edge = beats[def.affinity] === foe ? AFFINITY_LEAN : beats[foe] === def.affinity ? 1 / AFFINITY_LEAN : 1;
-    return championPower(def, { ...h, level: Math.max(h.level, Math.min(top, levelCap(h.stars))) }, gearOf(acc, id), treeTotals(acc.tree)) * edge;
+    const level = Math.max(h.level, Math.floor(levelForGrowth(def, h.stars, top)));
+    return championPower(def, { ...h, level }, gearOf(acc, id), treeTotals(acc.tree)) * edge;
   };
   return Object.keys(acc.heroes)
     .sort((a, b) => potential(b) - potential(a))

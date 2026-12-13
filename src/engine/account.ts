@@ -18,7 +18,7 @@ import { levelUp, rollDrops, salvageOre, sellValue, upgradeChance, upgradeGold, 
 import { addHeroXp, addPlayerXp, type WaveRewards } from './progression';
 import type { Rng } from './rng';
 import { treeTotals, type TreeRanks } from './skilltree';
-import { championPower, levelCap, type ChampionProgress } from './stats';
+import { championPower, growthLevel, levelCap, type ChampionProgress } from './stats';
 import { waveKind, type WaveKind } from './waves';
 
 export interface Account {
@@ -156,8 +156,9 @@ export function grantRewards(acc: Account, rewards: WaveRewards, team: string[])
   const heroLevels: Record<string, number> = {};
   for (const id of team) {
     const p = acc.heroes[id];
-    if (!p) continue;
-    const gained = addHeroXp(p, rewards.heroXp);
+    const def = CHAMPION_BY_ID[id];
+    if (!p || !def) continue;
+    const gained = addHeroXp(def, p, rewards.heroXp);
     if (gained > 0) {
       heroLevels[id] = gained;
       tally(acc, 'levels', gained);
@@ -228,14 +229,15 @@ export function pityAfter(shard: ShardId, mods: RuleMods = NO_MODS): number {
 
 /**
  * A champion joins the banner (at a share of the best champion's level, with the
- * Skill Tree's Kinship); one already owned leaves Soulfire instead, as a
- * duplicate summon does.
+ * Skill Tree's Kinship: the level it would have if ascending did not start it
+ * again at 1, see `growthLevel`); one already owned leaves Soulfire instead, as
+ * a duplicate summon does.
  */
 export function joinChampion(acc: Account, id: string, mods: RuleMods = NO_MODS): { isNew: boolean; soulfire: number } {
   if (!acc.heroes[id]) {
     const hero = freshHero(id);
     if (mods.newcomer > 0) {
-      const best = Math.max(1, ...Object.values(acc.heroes).map((h) => h.level));
+      const best = Math.max(1, ...Object.entries(acc.heroes).map(([hid, h]) => (CHAMPION_BY_ID[hid] ? growthLevel(CHAMPION_BY_ID[hid], h) : h.level)));
       hero.level = Math.max(1, Math.min(levelCap(hero.stars), Math.floor(best * mods.newcomer)));
     }
     acc.heroes[id] = hero;
@@ -287,20 +289,31 @@ export function ascendCheck(acc: Account, id: string): Check {
   return { ok: true, cost };
 }
 
+/**
+ * One more gold star. The champion starts again at level 1 of the new star,
+ * which is still stronger than the old star's cap (see `growthLevel`).
+ */
 export function ascend(acc: Account, id: string): boolean {
   const c = ascendCheck(acc, id);
   if (!c.ok) return false;
   pay(acc, c.cost);
-  acc.heroes[id].stars += 1;
+  const p = acc.heroes[id];
+  p.stars += 1;
+  p.level = 1;
+  p.xp = 0;
   tally(acc, 'ascends');
   return true;
 }
+
+/** Blue stars a champion can hold: one per gold star, up to the maximum. */
+export const awakenCap = (p: Pick<ChampionProgress, 'stars'>) => Math.min(AWAKEN.max, p.stars);
 
 export function awakenCheck(acc: Account, id: string): Check {
   const p = acc.heroes[id];
   const def = CHAMPION_BY_ID[id];
   if (!p || !def) return { ok: false, reason: 'Not owned', cost: {} };
   if (p.awaken >= AWAKEN.max) return { ok: false, reason: 'Fully awakened', cost: {} };
+  if (p.awaken >= awakenCap(p)) return { ok: false, reason: `Ascend to ${p.stars + 1} stars to awaken further`, cost: { soulfire: awakenCost(def.rarity, p.awaken + 1) } };
   const cost: Drops = { soulfire: awakenCost(def.rarity, p.awaken + 1) };
   if (!affordable(acc, cost)) return { ok: false, reason: 'Not enough Soulfire', cost };
   return { ok: true, cost };

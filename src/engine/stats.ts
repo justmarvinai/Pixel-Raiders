@@ -1,4 +1,5 @@
-import { AWAKEN_STAT, LEVEL_ACC_RES, LEVEL_CAP, LEVEL_GROWTH, RARITY_STAT, ROLE_BASE, STAR_STAT, powerOf } from '@/data/balance';
+import { AWAKEN_STAT, BASE_STARS, LEVEL_ACC_RES, LEVEL_CAP, LEVEL_GROWTH, RARITY_STAT, ROLE_BASE, STAR_STAT, powerOf } from '@/data/balance';
+import { heroXpToNext } from '@/data/scaling';
 import type { ChampionDef, SkillDef, Stats } from '@/data/types';
 import { applyGear, gearPowerBonus, gearTotals, zeroTotals, type GearItem } from './gear';
 import { treePowerBonus, treeStats, type TreeTotals } from './skilltree';
@@ -14,12 +15,48 @@ export interface ChampionProgress {
   skillLv: number[];
 }
 
+export const levelCap = (stars: number) => LEVEL_CAP[stars];
+
+/**
+ * The stretch of the level curves a star covers, from `from` (at level 1) to
+ * `to` (at its cap). Ascending starts a champion again at level 1 without
+ * making it weaker: on the first star of its rarity it climbs the curves from
+ * level 1, and every star it ascends to after that covers the stretch from the
+ * last star's cap to its own. A champion that ascended from 3 to 4 stars is
+ * at 40 on the curves at level 1 and at 65 at its cap.
+ */
+export function starStretch(def: Pick<ChampionDef, 'rarity'>, stars: number): { from: number; to: number } {
+  const to = LEVEL_CAP[stars];
+  return stars <= BASE_STARS[def.rarity] ? { from: 1, to } : { from: LEVEL_CAP[stars - 1], to };
+}
+
+/** Where a champion stands on the level curves (see `starStretch`): its level on its first star, more after ascending. */
+export function growthLevel(def: Pick<ChampionDef, 'rarity'>, p: Pick<ChampionProgress, 'level' | 'stars'>): number {
+  const { from, to } = starStretch(def, p.stars);
+  return to > 1 ? from + ((p.level - 1) * (to - from)) / (to - 1) : p.level;
+}
+
+/** The level on a star that stands where `growth` does on the curves (with a fraction; between 1 and the cap). */
+export function levelForGrowth(def: Pick<ChampionDef, 'rarity'>, stars: number, growth: number): number {
+  const { from, to } = starStretch(def, stars);
+  const level = to > from ? 1 + ((growth - from) * (to - 1)) / (to - from) : 1;
+  return Math.max(1, Math.min(to, level));
+}
+
+/** XP from a champion's level to the next: what the curve asks for the stretch that level covers. */
+export function heroXpNeed(def: Pick<ChampionDef, 'rarity'>, p: Pick<ChampionProgress, 'level' | 'stars'>): number {
+  const { from, to } = starStretch(def, p.stars);
+  const step = to > 1 ? (to - from) / (to - 1) : 1;
+  return Math.max(1, Math.round(heroXpToNext(growthLevel(def, p)) * step));
+}
+
 /** Stats of a champion before gear and Skill Tree bonuses. */
 export function championStats(def: ChampionDef, p: Pick<ChampionProgress, 'level' | 'stars' | 'awaken'>): Stats {
   const base = ROLE_BASE[def.role];
   const bias = def.statBias ?? {};
-  const scale = RARITY_STAT[def.rarity] * (1 + LEVEL_GROWTH * (p.level - 1)) * STAR_STAT[p.stars] * (1 + AWAKEN_STAT * p.awaken);
-  const flat = LEVEL_ACC_RES * (p.level - 1);
+  const grown = growthLevel(def, p) - 1;
+  const scale = RARITY_STAT[def.rarity] * (1 + LEVEL_GROWTH * grown) * STAR_STAT[p.stars] * (1 + AWAKEN_STAT * p.awaken);
+  const flat = LEVEL_ACC_RES * grown;
   return {
     hp: Math.round(base.hp * (bias.hp ?? 1) * scale),
     atk: Math.round(base.atk * (bias.atk ?? 1) * scale),
@@ -43,8 +80,6 @@ export function heroStats(def: ChampionDef, p: Pick<ChampionProgress, 'level' | 
   if (tree) for (const [k, v] of Object.entries(treeStats(tree)) as [keyof ReturnType<typeof treeStats>, number][]) totals[k] += v;
   return applyGear(base, totals);
 }
-
-export const levelCap = (stars: number) => LEVEL_CAP[stars];
 
 /** One rating for a champion: stats with gear and the Skill Tree, plus skill upgrades, set effects and the tree's battle bonuses. */
 export function championPower(def: ChampionDef, p: ChampionProgress, gear: readonly GearItem[] = [], tree?: TreeTotals): number {

@@ -7,7 +7,6 @@ import {
   goldPerKill,
   goldPerWave,
   heroXpPerWave,
-  heroXpToNext,
   playerXpPerWave,
   playerXpToNext,
   waveRewardMult,
@@ -16,9 +15,9 @@ import {
 import type { CurrencyId, Drops } from '@/data/currencies';
 import { waveDrops } from '@/data/economy';
 import { NO_MODS, type RuleMods } from '@/data/rules';
-import type { EnemyRank } from '@/data/types';
+import type { ChampionDef, EnemyRank } from '@/data/types';
 import type { Rng } from './rng';
-import { levelCap, type ChampionProgress } from './stats';
+import { heroXpNeed, levelCap, type ChampionProgress } from './stats';
 
 export interface WaveRewards {
   gold: number;
@@ -120,12 +119,12 @@ export function awayRewards(
 }
 
 /** Adds XP in place. Returns how many levels were gained. XP stops at the star cap. */
-export function addHeroXp(p: ChampionProgress, xp: number): number {
+export function addHeroXp(def: Pick<ChampionDef, 'rarity'>, p: ChampionProgress, xp: number): number {
   const cap = levelCap(p.stars);
   let gained = 0;
   p.xp += xp;
-  while (p.level < cap && p.xp >= heroXpToNext(p.level)) {
-    p.xp -= heroXpToNext(p.level);
+  while (p.level < cap && p.xp >= heroXpNeed(def, p)) {
+    p.xp -= heroXpNeed(def, p);
     p.level++;
     gained++;
   }

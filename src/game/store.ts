@@ -13,6 +13,7 @@ import {
   ascend,
   autoEquip,
   awaken,
+  awakenCap,
   awakenGear,
   dropGear,
   enhanceGear,
@@ -440,6 +441,7 @@ export const useGame = create<GameState>()((set, get) => ({
       const p = { ...s.heroes[id], ...patch };
       p.stars = Math.max(1, Math.min(MAX_STARS, p.stars));
       p.level = Math.max(1, Math.min(levelCap(p.stars), p.level));
+      p.awaken = Math.min(p.awaken, awakenCap(p));
       p.xp = 0;
       return { heroes: { ...s.heroes, [id]: p } };
     }),

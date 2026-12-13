@@ -35,7 +35,7 @@ export const STAT_INFO: Record<StatKey, { name: string; icon: string; desc: stri
 export type SortKey = 'power' | 'level' | 'rarity' | 'name';
 export const SORTS: { id: SortKey; name: string }[] = [
   { id: 'power', name: 'Power' },
-  { id: 'level', name: 'Level' },
+  { id: 'level', name: 'Stars & level' },
   { id: 'rarity', name: 'Rarity' },
   { id: 'name', name: 'Name' },
 ];

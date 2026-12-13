@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { BALANCE, BASE_STARS, LEVEL_CAP } from '@/data/balance';
-import { CHAMPION_BY_ID } from '@/data/champions';
+import { BALANCE, BASE_STARS, LEVEL_CAP, MAX_STARS, STAR_STAT } from '@/data/balance';
+import { CHAMPIONS, CHAMPION_BY_ID } from '@/data/champions';
 import { ASCEND, AWAKEN, SKILL_UP, awakenCost, playerLevelGifts, waveDrops } from '@/data/economy';
-import { playerXpToNext } from '@/data/scaling';
+import { heroXpToNext, playerXpToNext } from '@/data/scaling';
+import type { Rarity } from '@/data/types';
 import { SHARD_ORDER, SHARDS, SUMMON } from '@/data/summon';
-import { arrangeSquad, ascend, ascendCheck, awaken, awakenCheck, freshAccount, freshHero, grantRewards, rollRarity, skillUpCheck, summonOnce, upgradeSkill, type Account } from './account';
-import { awayRewards, retryPowerGain, waveRewards } from './progression';
+import { arrangeSquad, ascend, ascendCheck, awaken, awakenCap, awakenCheck, freshAccount, freshHero, grantRewards, heroPower, rollRarity, skillUpCheck, summonOnce, upgradeSkill, type Account } from './account';
+import { addHeroXp, awayRewards, retryPowerGain, waveRewards } from './progression';
 import { Rng } from './rng';
+import { championStats, growthLevel, heroXpNeed } from './stats';
 
 function account(heroes: string[] = []): Account {
   return { ...freshAccount(), heroes: Object.fromEntries(heroes.map((id) => [id, freshHero(id)])) };
@@ -112,23 +114,34 @@ describe('champion growth', () => {
     acc.currencies.gold -= 1;
     expect(ascend(acc, 'bronzebark')).toBe(false);
     acc.currencies.gold += 1;
+    hero.xp = 123;
+    const before = heroPower(acc, 'bronzebark');
     expect(ascend(acc, 'bronzebark')).toBe(true);
-    expect(hero.stars).toBe(to);
+    expect(acc.heroes.bronzebark).toMatchObject({ stars: to, level: 1, xp: 0 });
+    expect(heroPower(acc, 'bronzebark')).toBeGreaterThan(before);
     expect(acc.currencies.starstones).toBe(0);
     expect(acc.currencies.gold).toBe(0);
   });
 
-  it('awakens with Soulfire up to the maximum', () => {
+  it('awakens with Soulfire, one blue star per gold star', () => {
     const acc = account(['bronzebark']);
+    const hero = acc.heroes.bronzebark;
     for (let star = 1; star <= AWAKEN.max; star++) {
       expect(awakenCheck(acc, 'bronzebark').ok).toBe(false);
       acc.currencies.soulfire = awakenCost('epic', star);
+      if (star > hero.stars) {
+        expect(awakenCheck(acc, 'bronzebark').reason).toMatch(/Ascend/);
+        expect(awaken(acc, 'bronzebark')).toBe(false);
+        hero.stars = star;
+      }
       expect(awaken(acc, 'bronzebark')).toBe(true);
       expect(acc.currencies.soulfire).toBe(0);
     }
     acc.currencies.soulfire = 99999;
     expect(awaken(acc, 'bronzebark')).toBe(false);
-    expect(acc.heroes.bronzebark.awaken).toBe(AWAKEN.max);
+    expect(hero.awaken).toBe(AWAKEN.max);
+    expect(awakenCap({ stars: 1 })).toBe(1);
+    expect(awakenCap({ stars: MAX_STARS })).toBe(AWAKEN.max);
   });
 
   it('upgrades skills with a tome of the right tier and stops at the last step', () => {
@@ -142,6 +155,61 @@ describe('champion growth', () => {
     expect(acc.currencies[SKILL_UP.tome.epic]).toBe(1);
     // Commons have no second skill.
     expect(skillUpCheck(acc, 'flint', 1).ok).toBe(false);
+  });
+});
+
+describe('levels and ascension', () => {
+  const ofRarity = (r: Rarity) => CHAMPIONS.find((c) => c.rarity === r)!;
+  /** The curves before ascending reset levels: one level from 1 to 100 over all stars. */
+  const oldScale = (stars: number, level: number) => (1 + 0.07 * (level - 1)) * STAR_STAT[stars];
+
+  it('keeps a champion on its first star on the plain curve', () => {
+    for (const r of ['common', 'rare', 'epic', 'legendary'] as Rarity[]) {
+      const def = ofRarity(r);
+      const stars = BASE_STARS[r];
+      for (const level of [1, 7, LEVEL_CAP[stars]]) {
+        expect(growthLevel(def, { stars, level })).toBe(level);
+        expect(heroXpNeed(def, { stars, level })).toBe(heroXpToNext(level));
+      }
+    }
+  });
+
+  it('makes level 1 of a new star stronger than the cap of the old one, and the cap as strong as before', () => {
+    for (const r of ['common', 'rare', 'epic', 'legendary'] as Rarity[]) {
+      const def = ofRarity(r);
+      for (let stars = BASE_STARS[r]; stars < MAX_STARS; stars++) {
+        const top = championStats(def, { stars, level: LEVEL_CAP[stars], awaken: 0 });
+        const next = championStats(def, { stars: stars + 1, level: 1, awaken: 0 });
+        expect(next.hp).toBeGreaterThan(top.hp);
+        expect(next.atk).toBeGreaterThan(top.atk);
+        expect(next.acc).toBe(top.acc);
+        // Each star ends where it ended before levels started again at 1.
+        const end = championStats(def, { stars: stars + 1, level: LEVEL_CAP[stars + 1], awaken: 0 });
+        const start = championStats(def, { stars: BASE_STARS[r], level: 1, awaken: 0 });
+        expect(end.hp / start.hp).toBeCloseTo(oldScale(stars + 1, LEVEL_CAP[stars + 1]) / oldScale(BASE_STARS[r], 1), 1);
+      }
+    }
+  });
+
+  it('asks about the same XP for a star as the old curve did for the same stretch', () => {
+    const def = ofRarity('common');
+    for (let stars = 2; stars <= MAX_STARS; stars++) {
+      let now = 0;
+      for (let level = 1; level < LEVEL_CAP[stars]; level++) now += heroXpNeed(def, { stars, level });
+      let before = 0;
+      for (let level = LEVEL_CAP[stars - 1]; level < LEVEL_CAP[stars]; level++) before += heroXpToNext(level);
+      expect(Math.abs(now / before - 1)).toBeLessThan(0.03);
+    }
+  });
+
+  it('climbs an ascended star with the new prices and stops at its cap', () => {
+    const def = ofRarity('epic');
+    const p = { ...freshHero(def.id), stars: 4 };
+    let total = 0;
+    for (let level = 1; level < LEVEL_CAP[4]; level++) total += heroXpNeed(def, { stars: 4, level });
+    expect(addHeroXp(def, p, total - 1)).toBe(LEVEL_CAP[4] - 2);
+    expect(addHeroXp(def, p, 1)).toBe(1);
+    expect(p).toMatchObject({ level: LEVEL_CAP[4], xp: 0 });
   });
 });
 

@@ -2,12 +2,11 @@ import { audio } from '@/audio/audio';
 import { AFFINITIES } from '@/data/affinities';
 import { BALANCE } from '@/data/balance';
 import { CHAMPION_BY_ID } from '@/data/champions';
-import { heroXpToNext } from '@/data/scaling';
 import { STATUSES } from '@/data/statuses';
 import type { ChampionDef, PassiveDef, SkillDef } from '@/data/types';
 import { turnsToReady } from '@/engine/battle';
 import type { GearItem } from '@/engine/gear';
-import { championPower, heroStats, levelCap, upgradedSkill, type ChampionProgress } from '@/engine/stats';
+import { championPower, heroStats, heroXpNeed, levelCap, upgradedSkill, type ChampionProgress } from '@/engine/stats';
 import { fmt } from '@/game/format';
 import { useHud } from '@/game/hud';
 import { maxSpeed } from '@/game/save';
@@ -69,7 +68,7 @@ function ChampionTip({ def, p, worn }: { def: ChampionDef; p: ChampionProgress; 
       </div>
       <p className="dim">
         Level {p.level} / {max}
-        {p.level < max ? ` · ${fmt(p.xp)} / ${fmt(heroXpToNext(p.level))} XP` : ' · level cap for these stars'}
+        {p.level < max ? ` · ${fmt(p.xp)} / ${fmt(heroXpNeed(def, p))} XP` : ' · level cap for these stars'}
       </p>
     </>
   );
@@ -141,7 +140,7 @@ function HeroCard({ id }: { id: string }) {
         <div className="hero-info">
           <div className={`hero-name rar-${def.rarity}`}>{def.name}</div>
           <div className="hero-level">Lv {p.level}</div>
-          <Bar value={p.level >= max ? 1 : p.xp / heroXpToNext(p.level)} color="#4fb8ff" height={6} className="hero-xp" />
+          <Bar value={p.level >= max ? 1 : p.xp / heroXpNeed(def, p)} color="#4fb8ff" height={6} className="hero-xp" />
         </div>
       </div>
 
