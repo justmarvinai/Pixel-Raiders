@@ -9,8 +9,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Sections used:
 Every Commander level now brings a Skill Point, and the **Skill Tree** is where
 they go: a constellation of 277 stars in six branches that strengthens every
 champion and changes the rules of the camp. It opens at Commander level 8. A
-save from an earlier milestone arrives with a point for every level it already
-has and for the challenge tiers it has claimed. The tree is also the way
+save from an earlier milestone arrives with a point for every level it has
+gained and for the challenge tiers it has claimed. The tree is also the way
 through the late walls: more Starstones from bosses, and a Starstone from
 every training round. Saves carry over.
 
