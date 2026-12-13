@@ -310,7 +310,7 @@ function shop(acc: Account, clock: Clock, seed: number, ledger: Ledger) {
   }
 }
 
-const speedAt = (bestStage: number) => Math.max(...BALANCE.speeds.filter((s) => bestStage >= s.stage).map((s) => s.speed));
+const speedAt = (bestStage: number) => Math.max(...BALANCE.speeds.filter((s) => bestStage > s.after).map((s) => s.speed));
 export const fmtT = (s: number) => (s >= 3600 ? `${(s / 3600).toFixed(2)} h` : `${(s / 60).toFixed(1)} min`);
 
 export function simulate(o: SimOptions): SimReport {

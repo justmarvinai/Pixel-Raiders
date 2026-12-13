@@ -98,7 +98,7 @@ function withDefaults<T>(base: T, data: unknown): T {
 /** The fastest battle speed a save may use. */
 export function maxSpeed(save: Pick<SaveData, 'run' | 'flags'>): number {
   let best = 1;
-  for (const s of BALANCE.speeds) if (save.flags.allSpeeds || save.run.bestStage >= s.stage) best = Math.max(best, s.speed);
+  for (const s of BALANCE.speeds) if (save.flags.allSpeeds || save.run.bestStage > s.after) best = Math.max(best, s.speed);
   return best;
 }
 

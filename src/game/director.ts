@@ -10,6 +10,7 @@ import { advance, killGold, retryPowerGain, trainingRewards, waveRewards } from 
 import { buildTraining, buildWave, heroSpec, type WavePlan } from '@/engine/waves';
 import { fmt } from './format';
 import { hud, useHud } from './hud';
+import { maxSpeed } from './save';
 import { saveNow, teamPower, useGame, type GrantResult } from './store';
 import type { LevelUp, SceneApi } from './types';
 
@@ -216,7 +217,10 @@ export class BattleDirector {
     const next = advance(stage, wave);
     const run = useGame.getState().run;
     const better = next.stage > run.bestStage || (next.stage === run.bestStage && next.wave > run.bestWave);
+    const fastest = maxSpeed(useGame.getState());
     useGame.getState().patchRun({ ...next, ...(better ? { bestStage: next.stage, bestWave: next.wave } : {}) });
+    const faster = maxSpeed(useGame.getState());
+    if (faster > fastest) hud.toast('speed', `Speed x${faster} unlocked`, 'level');
   }
 
   /** Gear from a cleared wave, once the Inventory is open. Returns the rarities kept, for the scene. */

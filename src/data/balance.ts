@@ -80,11 +80,11 @@ export const BALANCE = {
     waveSeconds: 14,
   },
 
-  /** Battle speeds and the stage the player must have reached to use each. */
+  /** Battle speeds and the stage the player must have cleared to use each (0: from the start). */
   speeds: [
-    { speed: 1, stage: 1 },
-    { speed: 2, stage: 10 },
-    { speed: 3, stage: 50 },
+    { speed: 1, after: 0 },
+    { speed: 2, after: 1 },
+    { speed: 3, after: 25 },
   ],
   /** Speed of the battle while its tab is hidden: faster speeds are for watched play. */
   hiddenSpeed: 1,

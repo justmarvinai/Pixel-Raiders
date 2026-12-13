@@ -6,7 +6,7 @@
  * the target is not on screen (one level up in a menu, say). `screen` says where
  * the step makes sense; it waits quietly while the player is somewhere else. A step
  * with `wait` moves on by itself when the player has done the thing; the others
- * show a Next button. Text may use {name}, {x2} and {x3} (stages that unlock the speeds).
+ * show a Next button. Text may use {name}, {x2} and {x3} (the stages to clear for the speeds).
  */
 export type TutorialScreen = 'battle' | 'summon' | 'heroes';
 export type TutorialWait = 'summonOpen' | 'summoned' | 'heroesOpen' | 'squadGrown';
@@ -53,7 +53,7 @@ export const TUTORIAL: TutorialStep[] = [
     target: 'controls',
     place: 'above',
     title: 'Pause, speed and focus',
-    text: 'Pause lets the current move finish, then holds. Speed x2 unlocks at Stage {x2} and x3 at Stage {x3}. Click an enemy on the field to make the squad attack it first.',
+    text: 'Pause lets the current move finish, then holds. Speed x2 unlocks when you clear Stage {x2}, x3 when you clear Stage {x3}. Click an enemy on the field to make the squad attack it first.',
   },
   {
     id: 'summon',

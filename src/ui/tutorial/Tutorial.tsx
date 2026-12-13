@@ -15,7 +15,7 @@ interface Box {
   h: number;
 }
 
-const speedStage = (speed: number) => BALANCE.speeds.find((s) => s.speed === speed)?.stage ?? 1;
+const speedStage = (speed: number) => BALANCE.speeds.find((s) => s.speed === speed)?.after ?? 0;
 const fill = (text: string, name: string) => text.replaceAll('{name}', name).replaceAll('{x2}', String(speedStage(2))).replaceAll('{x3}', String(speedStage(3)));
 
 /**

@@ -188,10 +188,10 @@ function Controls() {
   return (
     <div className="controls f-well" data-tut="controls">
       <div className="speed-row">
-        {BALANCE.speeds.map(({ speed: sp, stage }) => {
+        {BALANCE.speeds.map(({ speed: sp, after }) => {
           const locked = sp > fastest;
           return (
-            <Tip key={sp} tip={locked ? `Speed x${sp} unlocks when you reach Stage ${stage}.` : `Game speed x${sp} (key ${sp})`}>
+            <Tip key={sp} tip={locked ? `Speed x${sp} unlocks when you clear Stage ${after}.` : `Game speed x${sp} (key ${sp})`}>
               <Button small disabled={locked} className={speed === sp ? 'is-down is-selected' : ''} onClick={() => setSetting('speed', sp)}>
                 {locked ? <Icon name="lock" scale={2} /> : `x${sp}`}
               </Button>
