@@ -3,7 +3,7 @@ import type { Drops } from '@/data/currencies';
 import { CURRENT_MILESTONE, FEATURES, featureOpen } from '@/data/features';
 import { TRAINING_BACKDROP, cycleLook, stageAt } from '@/data/stages';
 import { TIPS } from '@/data/tutorial';
-import type { Rarity } from '@/data/types';
+import type { GearRarity } from '@/data/types';
 import { Battle, type BattleEvent } from '@/engine/battle';
 import { gearOf } from '@/engine/account';
 import { advance, applyRules, killGold, retryPowerGain, trainingRewards, waveRewards } from '@/engine/progression';
@@ -258,7 +258,7 @@ export class BattleDirector {
   }
 
   /** Gear from a cleared wave, once the Inventory is open. Returns the rarities kept, for the scene. */
-  private dropGear(stage: number, plan: WavePlan): Rarity[] {
+  private dropGear(stage: number, plan: WavePlan): GearRarity[] {
     const g = useGame.getState();
     if (plan.kind === 'training' || !featureOpen('inventory', g.player.level)) return [];
     const drop = g.dropGear(stage, plan.kind);

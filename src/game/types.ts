@@ -2,10 +2,11 @@ import type { CurrencyId } from '@/data/currencies';
 import type { Tally } from '@/data/quests';
 import type { CycleLook } from '@/data/stages';
 import type { ShardId } from '@/data/summon';
-import type { Affinity, EnemyRank, GearFilter, Rarity, StatusId } from '@/data/types';
+import type { Affinity, EnemyRank, GearFilter, GearRarity, StatusId } from '@/data/types';
 import type { QuestState, ShopState } from '@/engine/account';
 import type { BattleEvent, Side, UnitSpec } from '@/engine/battle';
 import type { GearItem } from '@/engine/gear';
+import type { RaidState } from '@/engine/raids';
 import type { TreeRanks } from '@/engine/skilltree';
 import type { ChampionProgress } from '@/engine/stats';
 import type { WaveKind } from '@/engine/waves';
@@ -72,6 +73,8 @@ export interface SaveData {
   shop: ShopState;
   /** Skill Tree ranks learned, by node id (src/data/skilltree.ts). */
   tree: TreeRanks;
+  /** Raid Keys, records, the daily kill locks and the formations (src/engine/raids.ts). */
+  raids: RaidState;
 }
 
 export interface Flags {
@@ -123,8 +126,11 @@ export interface WaveIntro {
   backdrop: string;
   /** The light the backdrop is seen in (the stage's cycle); none = as drawn. */
   look?: CycleLook;
-  kind: WaveKind;
+  /** A raid is fought in an arena: champions stand in their rows and nobody travels. */
+  kind: WaveKind | 'raid';
   bossName?: string;
+  /** Small line over a boss's name in its entrance banner (default: Stage Boss or Warlord). */
+  bossTitle?: string;
   /** Heroes must (re)enter: first wave, after a wipe, or after a squad change. */
   fresh: boolean;
 }
@@ -147,9 +153,9 @@ export interface SceneApi {
    */
   play(events: BattleEvent[], onShow: (ev: BattleEvent) => { gold: number } | undefined): Promise<void>;
   /** Wave cleared: celebration, XP and level-up feedback, and a pillar of light for each gear drop (by rarity). */
-  victory(info: { heroXp: number; levelUps: LevelUp[]; boss: boolean; gear?: Rarity[] }): Promise<void>;
-  /** Squad wiped. */
-  defeat(): Promise<void>;
+  victory(info: { heroXp: number; levelUps: LevelUp[]; boss: boolean; gear?: GearRarity[] }): Promise<void>;
+  /** Squad wiped. `sub` replaces the line under the banner. */
+  defeat(sub?: string): Promise<void>;
   setMarked(uid: string | null): void;
   /** Called with an enemy uid when the player clicks one. */
   onPick: ((uid: string) => void) | null;
