@@ -130,31 +130,43 @@ has a reason to exist early without needing a skill.
 
 ## 2. Stages (10 themes, then endless cycles)
 
-| # | Stage | Theme | Enemy element | Ambience |
-|---|---|---|---|---|
-| 1 | Greenreach Plains | Plains, day | Storm | Forest Day |
-| 2 | Whisperwood | Forest | Nature | Forest Day |
-| 3 | Scorched Dunes | Desert | Fire | Beach (wind) |
-| 4 | Hollowdeep Caverns | Crystal cave | Shadow | Cave |
-| 5 | Mirefen | Swamp | Nature | Forest Night |
-| 6 | Frostspire Tundra | Snow | Frost | Cave Storm (wind) |
-| 7 | Emberfall | Volcano | Fire | Cave |
-| 8 | Sunken Coast | Shore ruins | Frost | Sea |
-| 9 | Gravemoor | Graveyard, night | Shadow | Forest Night |
-| 10 | Skyreach Citadel | Sky ruins | Light | Beach |
+| # | Stage | Theme | Enemy affinity | Stage debuff | Ambience | Music |
+|---|---|---|---|---|---|---|
+| 1 | Greenreach Plains | Plains, day | Rift | Shock | Forest Day | *Into the Depths* (`battle`) |
+| 2 | Whisperwood | Old forest | Guile | Poison | Forest Day, rain | *The Listening Trees* (`forest`) |
+| 3 | Scorched Dunes | Desert | Might | Burn | Beach (wind) | *The Buried Crown* (`desert`) |
+| 4 | Hollowdeep Caverns | Crystal cave | Arcana | Weaken | Cave | *The Glittering Dark* (`cave`) |
+| 5 | Mirefen | Swamp | Guile | Slow | Forest Night, rain | *Where the Lanterns Drown* (`swamp`) |
+| 6 | Frostspire Tundra | Snow and ice peaks | Arcana | Freeze (one turn) | Cave Storm (wind) | *Glass Wind* (`tundra`) |
+| 7 | Emberfall | Volcano | Might | Armor Break | Cave with lava crackle (`volcano` mix) | *The Mountain Bleeds* (`volcano`) |
+| 8 | Sunken Coast | Shore ruins and wrecks | Guile | Bleed | Sea | *Wreckers' Tide* (`coast`) |
+| 9 | Gravemoor | Graveyard, night | Arcana | Curse | Forest Night | *Waltz of the Restless Dead* (`graveyard`) |
+| 10 | Skyreach Citadel | Sky ruins, golden hour | Rift | Mark | Beach Storm (wind) | *Crown of the Sky* (`citadel`) |
 
-Stage 11+ repeats the themes as **Cycle II, III …** with palette/time-of-day
-variants and stronger enemies. Each backdrop is a set of code-generated,
-horizontally tileable parallax layers.
+The stage debuff is what the stage's Hexers (Ashen Cultist) and the sweeps of
+its elite, mid-boss and boss inflict. Freeze skips a turn, so on Frostspire
+it lasts one turn instead of the skill's two (`signatureTurns`). Every theme
+has its own battle music; the wave-50 and wave-100 bosses share the boss
+theme, and training plays the camp theme.
+
+Stage 11+ repeats the themes as **Cycle II, III …** (`stageAt` in
+`src/data/stages.ts`): "Greenreach Plains II" follows "Skyreach Citadel".
+Each cycle has its own light (`CYCLE_LOOKS`): Day, Dusk, Night and Blood
+Moon, then Day again. The backdrop multiplies its sky layer and its land
+layers by the light's two colours. Enemies keep growing (the curve in
+`src/data/scaling.ts`), and a toast names each new stage, with its light from
+Cycle II on. Each backdrop is a set of code-generated, horizontally
+tileable parallax layers.
 
 ## 3. Enemies
 
 Normal enemies have the owner's art (`assets/Enemies/<Name>`, first batch
 before Milestone 5). Elites, mid-bosses and stage bosses still use the
-placeholder sprite, told apart by tint, scale, name and kit, and only the
-placeholder takes the stage's `enemyTint`. Enemy definitions map to a sprite
-key, so new art drops in without engine changes: `npm run assets -- sprites`,
-then point the record's `sprite` at the new id.
+placeholder sprite (`placeholderenemie`), each in its own colour (`tint`
+multiplies the sprite) and size, with its own name and kit. Enemy
+definitions map to a sprite key, so new art drops in without engine changes:
+`npm run assets -- sprites`, then point the record's `sprite` at the new id
+and drop its `tint`.
 
 Every stage mixes five roles; each role has one or more enemies, so a stage's
 pool keeps the same make-up when its enemies change. Variants stay close to
@@ -165,12 +177,29 @@ their role's numbers and add at most one small rider.
 | Baseline melee | **Forsaken Footsoldier**; **Chain Wretch** (15% Slow) | Steady damage. One escorts each boss |
 | Heavy | **Ironbound Thrall**; **Bloodfang Marauder** (hits harder, less armour) | Slow, high HP, hits hard |
 | Critter | **Skitterfang** (two claws); **Mire Lurker** (25% Poison); **Bonebound Archer** (ranged) | Fast, low HP, crits |
-| Hexer | **Ashen Cultist** | Applies the stage's signature debuff |
+| Hexer | **Ashen Cultist** | Applies the stage debuff |
 | Mender | **Rotten Husk** (*Grave Bloom* heals the most wounded ally) | Priority target |
-| Elite *(placeholder art)* | Warleader | Stronger variant with a skill; leads every 10th wave |
-| Mid-boss (wave 50) *(placeholder art)* | One per stage, named | Large, one boss skill |
-| Stage boss (wave 100) *(placeholder art)* | One per stage, named | Larger, two skills and a passive |
+| Elite *(placeholder art)* | One per stage, named | Leads every 10th wave: a basic attack and a sweep of the whole squad with a 35% chance of the stage debuff |
+| Mid-boss (wave 50) *(placeholder art)* | One per stage, named | Large: a basic attack, a sweep (45% stage debuff) and *Unshakable* (immune to Stun, Freeze and Provoke) |
+| Stage boss (wave 100) *(placeholder art)* | One per stage, named | Larger: a basic attack, a sweep (50% stage debuff), a heavy blow on the squad's strongest attacker with a twist of its own, and *Tyrant* (immune to Stun, Freeze and Provoke, enrages below half HP) |
 | Training Dummy | Code-drawn | Training mode only; does not fight back |
+
+A rank's numbers are the same on every stage, so how hard a stage is lives in
+the stage curve alone; the specials differ in name, colour and kit.
+
+| Stage | Elite | Mid-boss (wave 50) | Stage boss (wave 100) and its blow |
+|---|---|---|---|
+| Greenreach Plains | Warleader | Garrow the Reaver | Stormcaller Varn: *Skyfall Strike*, 70% Armor Break |
+| Whisperwood | Thornback Stalker (two claws) | Thornhide Alpha (20% chance to strike back) | The Rootmother: *Thorn Lance*, 70% two Poison stacks |
+| Scorched Dunes | Dune Reaver | Sandscour Khet | Ashen Pharaoh Sutekh: *Curse of the Sands*, 60% Silence |
+| Hollowdeep Caverns | Gloomcaller (ranged) | The Gloom Warden | Umbral Devourer: *Devour*, heals half the damage |
+| Mirefen | Bog Brute | Bogfather Murl | The Drowned Matron: *Undertow*, turn meter −50% |
+| Frostspire Tundra | Rimeguard Captain | Hrothgar Icebreaker | Ysvara, the Rime Queen (ranged): *Glacial Spear*, 70% Slow |
+| Emberfall | Ashbound Ravager | Cinderjaw Gorrak | Magmaros, the Molten Heart: *Lava Lance*, 70% Burn |
+| Sunken Coast | Tidebound Corsair | Captain Saltgrave | Kraag, Tyrant of the Tides: *Crushing Depths*, 35% Stun |
+| Gravemoor | Bone Knight | Sexton Morrow | Mortheon the Unburied: *Soul Harvest*, 70% Mark |
+| Skyreach Citadel | Sunsworn Templar | Aurel, the Gilded Sentinel | Ithriel, the Last Ascendant: *Divine Lance*, 70% Weaken |
+| *Prologue* | Warleader | Garrow the Reaver | The Echo Warden: *Skullsplitter*, 70% Armor Break |
 
 | Stage | Pool | Escort |
 |---|---|---|
@@ -179,6 +208,11 @@ their role's numbers and add at most one small rider.
 | Scorched Dunes | Footsoldier, Thrall, Marauder, Cultist, Archer, Husk | Footsoldier |
 | Hollowdeep Caverns | Wretch, Cultist ×2, Skitterfang, Thrall, Husk | Wretch |
 | Mirefen | Footsoldier, Thrall, Cultist, Husk ×2, Lurker | Footsoldier |
+| Frostspire Tundra | Footsoldier, Wretch, Thrall, Archer, Cultist, Husk | Wretch |
+| Emberfall | Footsoldier, Marauder, Thrall, Skitterfang, Cultist, Husk | Footsoldier |
+| Sunken Coast | Wretch, Marauder, Lurker, Archer, Cultist, Husk | Wretch |
+| Gravemoor | Footsoldier, Archer, Thrall, Cultist, Husk ×2 | Footsoldier |
+| Skyreach Citadel | Footsoldier, Wretch, Marauder, Skitterfang, Archer, Cultist, Husk | Footsoldier |
 
 ## 4. Gear sets
 
@@ -187,8 +221,7 @@ icons are supplied in `assets/gear_sets`.
 
 Every set can drop on every stage; each stage features three that drop three
 times as often (`gearSets` in `src/data/stages.ts`), so every stage leans
-towards its own sets. The five themes built so far (stages 6–10 repeat them
-until their own themes arrive):
+towards its own sets:
 
 | Stage | Featured sets |
 |---|---|
@@ -197,9 +230,13 @@ until their own themes arrive):
 | Scorched Dunes | Ember Guard, Executioner, Relentless |
 | Hollowdeep Caverns | Ironhide, Warding, Stunlock |
 | Mirefen | Immortal, Retaliation, Warcry |
+| Frostspire Tundra | Warding, Ironhide, Swiftfoot |
+| Emberfall | Ember Guard, Stunlock, Executioner |
+| Sunken Coast | Lifedrinker, Retaliation, Swiftfoot |
+| Gravemoor | Immortal, Truesight, Keen Eye |
+| Skyreach Citadel | Bulwark, Relentless, Warcry |
 
-Every set is featured at least once; the themes still to come pick their own
-three.
+Every set is featured at least twice.
 
 ## 5. Status effects
 

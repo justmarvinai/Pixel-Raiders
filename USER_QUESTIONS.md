@@ -8,10 +8,11 @@ the meantime, and I fold your answers in at the start of the next milestone.
 
 **Status:** sections A–J were answered after Milestone 1, section L after
 Milestone 2, sections M and N before Milestone 5; all answers are recorded
-below. Section O holds the open questions after Milestone 5, section P
-those from the changes before Milestone 6. For sections M and N you chose every default, with one rule for all
+below. For sections M and N you chose every default, with one rule for all
 open choices: take the way that is **most fun while still offering a small
-challenge, but never too hard** (now pillar 6 in `docs/GDD.md`).
+challenge, but never too hard** (now pillar 6 in `docs/GDD.md`). Under that
+rule the defaults of sections O and P were taken when Milestone 6 started.
+Section Q is open: the questions after Milestone 6.
 
 ---
 
@@ -643,7 +644,7 @@ of play at ×1), and one who never spends a point gets stuck around Stage 8.
 Keep it that way, or should the tree make the game faster (part of the way,
 or all of it)?
 Default: keep the approved pace; the tree is priced in.
-Answer:
+Answer: Default (taken at the start of Milestone 6, under your rule for open choices). The tree is priced in: a player who spends their points keeps the approved pace.
 
 **O2 ⭐ The end of growth.** With the tree, Starstones no longer stop a squad.
 The next wall is the end of growth: by about Stage 18 (some 7 hours of play
@@ -656,13 +657,13 @@ than the last; or (b) the march stays steep and the end of growth is a real
 wall that new Legendaries, awakening and the tree have to break?
 Default: (a), stages getting slowly longer (about 30–60 minutes each at ×1),
 never hours.
-Answer:
+Answer: Default (a), taken at the start of Milestone 6. From Stage 19 enemies grow by a fixed step, so a finished squad keeps marching on its Skill Points: stages slowly grow longer, about 20 minutes at ×1 at first and 30 by Stage 80, never hours (see `docs/BALANCE.md` and question Q1).
 
 **O3. Refund and reset prices.** Taking one rank back costs 40 Gold per
 Commander level (2,000 Gold at level 50, 8,000 at level 200), and the whole
 tree back costs 100 Gems. Fine?
 Default: yes.
-Answer:
+Answer: Default (taken at the start of Milestone 6). 40 Gold per Commander level for one rank, 100 Gems for the whole tree.
 
 **O4. Keystones with a price.** Five keystones pay for a big bonus with a
 downside: Berserker's Oath (+20% damage dealt, +10% taken), Bulwark (+15% HP
@@ -671,7 +672,7 @@ and DEF, −10% SPD), Iron Will (immune to Stun and Freeze, −8% ATK), Bloodrus
 XP). The other thirteen are pure gains. Keep the trade-offs, or make every
 keystone a pure gain?
 Default: keep the trade-offs; taking a rank back is cheap.
-Answer:
+Answer: Default (taken at the start of Milestone 6). The five keystones keep their trade-offs.
 
 ---
 
@@ -685,7 +686,7 @@ ascending never makes the squad weaker. The other way is a real step back:
 level 1 stats of the new star and full XP per level, which would make every
 ascension cost hours of weaker fights. Keep it as built?
 Default: keep it; ascending is always an upgrade.
-Answer:
+Answer: Default (taken at the start of Milestone 6). Ascending is always an upgrade: level 1 of the new star is a little stronger than the old cap.
 
 **P2. Two auto-equip buttons.** The Inventory keeps its **Auto-equip squad**
 (the strongest gear for each squad champion in squad order, set bonuses
@@ -693,7 +694,7 @@ included), and the Raiders menu has the new **Auto Equip all** (raw stats
 only, the biggest gain first, sets may break). Keep both, or remove the one in
 the Inventory?
 Default: keep both; one completes sets, the other goes by raw numbers.
-Answer:
+Answer: Default (taken at the start of Milestone 6). Both buttons stay: Auto-equip squad completes sets, Auto Equip all goes by raw numbers.
 
 **P3. Champion Trials and the level reset.** The event pays a point per
 champion level gained. A higher star now has more levels, each cheaper, so
@@ -701,4 +702,38 @@ late in the game a champion earns those points two to five times as fast and
 the event's track is easier to finish. Keep it, or pay level points by
 strength gained so the track stays as it was?
 Default: keep it; an event that gets easier late is fine.
-Answer:
+Answer: Default (taken at the start of Milestone 6). Champion Trials keeps paying a point per level gained.
+
+---
+
+## Q. Open questions after Milestone 6
+
+**Q1 ⭐ The endless march.** Past Stage 18 enemies now grow by a fixed step
+instead of 8% a stage, so a squad that has run out of gear stars and
+ascensions keeps going on its Skill Points. In the simulator a stage takes
+the typical account about 20 minutes at ×1 up to Stage 40, 23 around Stage
+55 and about 30 by Stage 80 (a third of that in real time at ×3); the slower
+accounts need up to an hour and a half for a hard one, never hours. Walls
+are rare and come mostly on the Might themes (Scorched Dunes and Emberfall
+in the later cycles), where Arcana champions have the edge. Is that the
+right feel for the endless part, or would you like it steeper (more
+training, more need to rebuild the squad) or gentler?
+Default: keep it as built until your test.
+
+**Q2. Art for the elites, mid-bosses and bosses.** The thirty specials still
+use the placeholder knight, each in its own colour. When their art comes,
+the pipeline of the normal enemies takes it: a folder `assets/Enemies/<Name>`
+named as in `docs/CONTENT.md` §3 (for example `assets/Enemies/Stormcaller
+Varn`) with the 8-direction stills, and the record drops its colour.
+Default: yes; until then they keep their colours on the placeholder.
+
+**Q3. Boss music.** Every stage theme now has its own battle music, and the
+waves 50 and 100 share one boss theme. Should each theme's bosses get a
+variation of their stage's music instead?
+Default: keep the one boss theme: an instant "boss!" signal, and the
+download stays small.
+
+**Q4. Cycle lights.** From Stage 11 the themes come round in another light:
+Day, Dusk, Night, Blood Moon, then Day again. Is the light enough variety, or
+should later cycles also bring weather (rain, snow, fog)?
+Default: the four lights; weather can come later.

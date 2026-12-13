@@ -120,7 +120,8 @@ src/ui/
 tools/
   assets.ts         raw assets/ -> public/assets/
   art/              code-drawn art: backdrops, ui, title, summon
-  audio/            the synthesiser, the scores of the six music tracks and the stings
+  audio/            the synthesiser, the scores of the fifteen music tracks, the
+                    stings and the loudness check (`check.ts`)
   sim.ts            career simulator of a fresh account
   tune.ts           fits the enemy curve to pacing targets
   shots.mjs         headless screenshots
@@ -282,9 +283,17 @@ public/assets/    Optimised, shipped assets. Generated, but committed so the
   (frame size, count, timing, pivot, loop). Loaded lazily.
 - Audio: WAV sources (ambience, SFX) encoded to OGG + MP3; ambience beds can
   be mixed from several recordings (`AMBIENCE_MIXES`). Music is not taken from
-  `assets/`: `tools/audio` renders six original tracks from code scores and a
-  few one-off stings (`npm run music`), and the pipeline keeps those entries in
-  `audio.json`. `ONLY=id,id npm run assets -- audio` re-encodes single sounds.
+  `assets/`: `tools/audio` renders fifteen original tracks from code scores
+  (one per stage theme, the Plains using `battle`) and a few one-off stings
+  (`npm run music [-- id id]`), and the pipeline keeps those entries in
+  `audio.json`. `npx tsx tools/audio/check.ts [id id]` measures the shipped
+  tracks (loudness, true peak, loop seam, brightness, total size).
+  `ONLY=id,id npm run assets -- audio` re-encodes single sounds.
+- Stages (`src/data/stages.ts`): each theme names its backdrop, ambience,
+  music, enemy pool and specials. `stageAt(n)` maps any stage number to a
+  theme and a cycle, `cycleLook(cycle)` to the cycle's light, which the
+  battle director hands the scene with each wave (`WaveIntro.look`); the
+  backdrop tints its sky and land layers with it.
 - Sound unlock: browsers keep audio locked until the first click or key. The
   start-up ident (`src/ui/title/Ident.tsx`) waits for that input while
   `audio.locked`, and `src/audio/audio.ts` restarts music or ambience that the
