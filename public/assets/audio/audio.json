@@ -647,6 +647,24 @@
   ],
   "dur": 64
  },
+ "music_raid_forge": {
+  "kind": "music",
+  "file": "music/raid_forge",
+  "ext": [
+   "ogg",
+   "mp3"
+  ],
+  "dur": 105
+ },
+ "music_raid_soul": {
+  "kind": "music",
+  "file": "music/raid_soul",
+  "ext": [
+   "ogg",
+   "mp3"
+  ],
+  "dur": 106.667
+ },
  "music_summon": {
   "kind": "music",
   "file": "music/summon",
