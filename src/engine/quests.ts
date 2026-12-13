@@ -8,7 +8,7 @@ import type { Drops } from '@/data/currencies';
 import { CHAMPION_BY_ID } from '@/data/champions';
 import { addDrops } from '@/data/economy';
 import { EVENTS, NO_MODS, type EventDef, type EventId, type EventMods } from '@/data/events';
-import { CHALLENGES, DAILY, PATH_STEPS, WEEKLY, type ChallengeTier, type Goal, type MeasureId, type PathStep, type QuestDef, type QuestSet, type Tally } from '@/data/quests';
+import { CHALLENGES, DAILY, PATH_STEPS, QUEST_TRAINING_TALLY, WEEKLY, type ChallengeTier, type Goal, type MeasureId, type PathStep, type QuestDef, type QuestSet, type Tally, type TallyId } from '@/data/quests';
 import type { Rarity } from '@/data/types';
 import { addCurrencies, heroPower, joinChampion, tally, type Account } from './account';
 export { zeroTally } from './account';
@@ -64,8 +64,14 @@ export const goalMet = (acc: Account, goal: Goal) => measure(acc, goal.measure) 
 export type Period = 'day' | 'week';
 export const QUEST_SETS: Record<Period, QuestSet> = { day: DAILY, week: WEEKLY };
 
-/** How far a daily or weekly quest is: what was counted since its day or week began. */
-export const questValue = (acc: Account, period: Period, q: QuestDef) => Math.max(0, (acc.stats[q.tally] ?? 0) - (acc.quests[period].base[q.tally] ?? 0));
+/** What a tally counted since the account's day or week began. */
+const sincePeriod = (acc: Account, period: Period, id: TallyId) => Math.max(0, (acc.stats[id] ?? 0) - (acc.quests[period].base[id] ?? 0));
+
+/** How far a daily or weekly quest is: what was counted since its day or week began, training included. */
+export function questValue(acc: Account, period: Period, q: QuestDef): number {
+  const training = QUEST_TRAINING_TALLY[q.tally];
+  return sincePeriod(acc, period, q.tally) + (training ? sincePeriod(acc, period, training) : 0);
+}
 export const questClaimed = (acc: Account, period: Period, id: string) => acc.quests[period].done.includes(id);
 export const questReady = (acc: Account, period: Period, q: QuestDef) => !questClaimed(acc, period, q.id) && questValue(acc, period, q) >= q.target;
 

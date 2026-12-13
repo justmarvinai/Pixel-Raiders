@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CHAMPIONS } from '@/data/champions';
 import { EVENTS, EVENT_EPOCH_DAY, EVENT_ROTATION } from '@/data/events';
 import { CAMP, MERCHANT } from '@/data/merchant';
-import { CHALLENGES, DAILY, PATH, PATH_STEPS, TALLY_IDS, WEEKLY } from '@/data/quests';
+import { CHALLENGES, DAILY, PATH, PATH_STEPS, QUEST_TRAINING_TALLY, TALLY_IDS, WEEKLY, type TallyId } from '@/data/quests';
 import { SHARD_ORDER } from '@/data/summon';
 import { freshAccount, freshHero, summonOnce, summonRates, type Account } from './account';
 import { DAY, HOUR, berlinOffset, clockAt, eventAt, eventSchedule, msUntil, weekOf } from './calendar';
@@ -138,6 +138,27 @@ describe('daily and weekly quests', () => {
     const res = rollPeriods(acc, clock, true);
     expect(res.drops).toEqual({});
     expect(eventPoints(acc)).toBe(0);
+  });
+
+  it('count training (rounds won, dummies beaten), which challenges, the Path and events do not', () => {
+    const acc = account();
+    rollPeriods(acc, clock, true);
+    const waves = DAILY.quests.find((x) => x.tally === 'waves')!;
+    const kills = DAILY.quests.find((x) => x.tally === 'kills')!;
+    const weekWaves = WEEKLY.quests.find((x) => x.tally === 'waves')!;
+    acc.stats.waves += 10;
+    acc.stats.trainingRounds += 5;
+    acc.stats.kills += 20;
+    acc.stats.dummies += 15;
+    expect(questValue(acc, 'day', waves)).toBe(15);
+    expect(questValue(acc, 'day', kills)).toBe(35);
+    expect(questValue(acc, 'week', weekWaves)).toBe(15);
+    expect(measure(acc, 'waves')).toBe(10);
+    expect(measure(acc, 'kills')).toBe(20);
+    const training = new Set(Object.values(QUEST_TRAINING_TALLY));
+    const goals = [...CHALLENGES.flatMap((c) => c.tiers.map((t) => t.goal)), ...PATH_STEPS.map((p) => p.step.goal)];
+    expect(goals.some((g) => training.has(g.measure as TallyId))).toBe(false);
+    expect(Object.values(EVENTS).some((e) => Object.keys(e.points).some((id) => training.has(id as TallyId)))).toBe(false);
   });
 
   it('roll the week over on Monday', () => {

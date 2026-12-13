@@ -196,7 +196,7 @@ export class BattleDirector {
       const g = useGame.getState();
       const gold = Math.round(killGold(stage, wave, u.rank) * g.mods().gold);
       if (gold > 0) g.addCurrency('gold', gold);
-      if (u.rank !== 'dummy') g.bump('kills');
+      g.bump(u.rank === 'dummy' ? 'dummies' : 'kills');
       return { gold };
     });
     if (!this.replace) hud.sync(battle);
@@ -266,6 +266,7 @@ export class BattleDirector {
     const rewards = trainingRewards(stage, wave);
     const res = g.grant(rewards, team);
     this.announce({}, res);
+    g.bump('trainingRounds');
     const round = g.run.trainingRound + 1;
 
     hud.phase('victory');

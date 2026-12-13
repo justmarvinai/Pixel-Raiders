@@ -243,9 +243,10 @@ function fight(acc: Account, team: string[], stage: number, wave: number, traini
     actions++;
   }
   // Enemies that fell, and the gold they dropped (training dummies drop none).
-  const fallen = b.units.filter((u) => u.side === 'enemy' && !u.alive && u.rank !== 'dummy');
+  const down = b.units.filter((u) => u.side === 'enemy' && !u.alive);
+  const fallen = down.filter((u) => u.rank !== 'dummy');
   const gold = fallen.reduce((n, u) => n + killGold(stage, wave, u.rank), 0);
-  return { win: b.outcome === 'win', seconds: actions * SECONDS_PER_ACTION + SECONDS_BETWEEN_WAVES, actions, hpLeft: b.enemyHpLeft(), kills: fallen.length, gold };
+  return { win: b.outcome === 'win', seconds: actions * SECONDS_PER_ACTION + SECONDS_BETWEEN_WAVES, actions, hpLeft: b.enemyHpLeft(), kills: fallen.length, dummies: down.length - fallen.length, gold };
 }
 
 /** The calendar at a moment of play: `dayHours` of play a day, starting on a Monday evening. */
@@ -407,6 +408,9 @@ export function simulate(o: SimOptions): SimReport {
         t1 += tr.seconds;
         training1 += tr.seconds;
         grantRewards(acc, trainingRewards(stage, wave), team);
+        // Training counts for the daily and weekly quests, as in the game.
+        tally(acc, 'dummies', tr.dummies);
+        if (tr.win) tally(acc, 'trainingRounds');
         team = manage(acc, rng, log, stage, o.gear ?? 'full', mods);
         acc.team = team;
         const now = team.reduce((a, id) => a + power(acc, id), 0);

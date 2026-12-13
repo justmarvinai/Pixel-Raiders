@@ -13,6 +13,9 @@ export const TALLY_IDS = [
   'elites',
   'bosses',
   'wipes',
+  /** Training rounds won and training dummies beaten (after a wipe). */
+  'trainingRounds',
+  'dummies',
   'playSeconds',
   'summons',
   'summonStone',
@@ -67,10 +70,17 @@ export interface Goal {
 
 // ----------------------------------------------------------- daily, weekly
 
+/**
+ * Training counts for the daily and weekly quests (not for challenges, the
+ * Path or events): a round won counts as a wave cleared, a dummy as an enemy
+ * defeated, so the dailies keep paying while a squad builds up for a wall.
+ */
+export const QUEST_TRAINING_TALLY: Partial<Record<TallyId, TallyId>> = { waves: 'trainingRounds', kills: 'dummies' };
+
 export interface QuestDef {
   id: string;
   name: string;
-  /** Counted from the start of the day or week. */
+  /** Counted from the start of the day or week (plus its training share, `QUEST_TRAINING_TALLY`). */
   tally: TallyId;
   target: number;
   reward: Drops;
