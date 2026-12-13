@@ -27,8 +27,18 @@ export const ENEMY_BASE: Stats = { hp: 210, atk: 260, def: 60, spd: 92, critRate
  * 8.01, 11.01, 11.53, 16.12, 16.5, 17.66, 21.39].
  */
 export const STAGE_START_MULT = [0.55, 3.21, 6.29, 6.29, 9.24, 11.41, 14.08, 20.68, 20.68, 27.47, 32.62];
-/** Growth per stage once the table runs out. */
+/** Growth per stage once the table runs out, while squads still grow fast. */
 export const STAGE_MULT_BEYOND = 1.08;
+/**
+ * The end of growth (question O2). Around Stage 18 a squad stands at 6★ level
+ * 100 with its gear at 6★ +20; from then on mostly Skill Points add power, a
+ * fixed bonus per point and a few points an hour. So from stage `from` on
+ * enemies no longer grow by a share of their strength but by a fixed step:
+ * each stage adds `step` times the strength of stage `from`, and `accRes` ACC
+ * and RES instead of ENEMY_ACC_RES_PER_STAGE. A finished squad keeps
+ * marching, each stage a little longer than the last, never hours.
+ */
+export const LATE_GROWTH = { from: 19, step: 0.015, accRes: 4 };
 /**
  * HP of the bosses (waves 50 and 100) in the first stages, as a share of the
  * usual (index 0 = stage 1; later stages 1). The first boss fights introduce
@@ -36,14 +46,22 @@ export const STAGE_MULT_BEYOND = 1.08;
  */
 export const EARLY_BOSS_HP = [0.6, 0.8, 0.9];
 export const earlyBossHp = (stage: number) => EARLY_BOSS_HP[stage - 1] ?? 1;
-/** ACC and RES enemies gain per stage. */
+/** ACC and RES enemies gain per stage (until LATE_GROWTH.from). */
 export const ENEMY_ACC_RES_PER_STAGE = 12;
+
+/** Late stages finished before `stage` begins (0 up to LATE_GROWTH.from). */
+const lateStages = (stage: number) => Math.max(0, stage - LATE_GROWTH.from);
 
 function stageStart(stage: number): number {
   const t = STAGE_START_MULT;
   if (stage <= t.length) return t[stage - 1];
-  return t[t.length - 1] * STAGE_MULT_BEYOND ** (stage - t.length);
+  const late = Math.min(lateStages(stage), stage - t.length);
+  return t[t.length - 1] * STAGE_MULT_BEYOND ** (stage - t.length - late) * (1 + LATE_GROWTH.step * late);
 }
+
+/** ACC and RES enemies have on a stage, on top of their own. */
+export const enemyAccRes = (stage: number) =>
+  ENEMY_ACC_RES_PER_STAGE * (Math.min(stage, LATE_GROWTH.from) - 1) + LATE_GROWTH.accRes * lateStages(stage);
 
 /** Enemy stat multiplier for a stage (1-based) and wave (1..100). Linear within a stage. */
 export function enemyMult(stage: number, wave: number): number {

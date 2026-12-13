@@ -1,3 +1,4 @@
+import { MUSIC } from './fx';
 import { STARTERS } from './starter';
 import type { StageDef } from './types';
 
@@ -21,7 +22,7 @@ export type IntroBeat =
   /** The boss breaks the vault; the squad is thrown into the rift. */
   | { kind: 'cataclysm'; title: string; sub: string };
 
-/** The vault as a pseudo-stage: enemy affinity, signature debuff and tint. */
+/** The vault as a pseudo-stage: enemy affinity and signature debuff (its fights are scripted, see the beats). */
 export const INTRO_STAGE: StageDef = {
   id: 'vault',
   name: 'The Vault of Echoes',
@@ -29,14 +30,12 @@ export const INTRO_STAGE: StageDef = {
   affinity: 'rift',
   signature: 'weaken',
   ambience: 'cave',
-  enemyTint: 0x9fc8ff,
+  music: MUSIC.intro,
   pool: ['footsoldier', 'skitterfang', 'cultist', 'husk'],
   escort: 'footsoldier',
-  elite: 'elite',
-  midboss: 'midboss',
-  boss: 'boss',
-  midbossName: 'Vault Sentinel',
-  bossName: 'The Echo Warden',
+  elite: 'warleader',
+  midboss: 'garrow',
+  boss: 'echo_warden',
   gearSets: [],
 };
 
@@ -93,7 +92,7 @@ export const INTRO = {
     {
       kind: 'fight',
       mult: 13,
-      enemies: [{ id: 'boss', name: 'The Echo Warden' }],
+      enemies: [{ id: 'echo_warden' }],
       tip: 'Skills fire as soon as they are ready. Buffs and debuffs appear above each fighter: hover them to read what they do.',
       until: { turns: 16, bossHpBelow: 0.6 },
     },

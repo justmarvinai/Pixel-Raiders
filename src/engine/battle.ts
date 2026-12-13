@@ -32,6 +32,8 @@ export interface UnitSpec {
   passives?: PassiveDef[];
   /** Resolves '$signature' statuses (enemies). */
   signature?: StatusId;
+  /** How long '$signature' statuses last, when not what the skill says. */
+  signatureTurns?: number;
   /** Cooldowns carried over from the previous wave, per skill index. */
   cooldowns?: number[];
   /** Passed through for the renderer. */
@@ -450,8 +452,9 @@ export class Battle {
       case 'status': {
         const id = e.status === '$signature' ? actor.signature : e.status;
         if (!id) break;
+        const turns = (e.status === '$signature' && actor.signatureTurns) || e.turns;
         for (const t of this.resolve(e.target ?? (ctx.usedDamage ? 'hitTargets' : 'self'), ctx)) {
-          if (t.alive) this.applyStatus(actor, t, id, e.turns, e.stacks ?? 1, e.chance ?? 1);
+          if (t.alive) this.applyStatus(actor, t, id, turns, e.stacks ?? 1, e.chance ?? 1);
         }
         break;
       }

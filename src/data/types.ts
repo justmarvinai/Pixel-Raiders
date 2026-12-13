@@ -318,17 +318,20 @@ export interface StageDef {
   affinity: Affinity;
   /** Debuff used by this stage's Hexers and bosses. */
   signature: StatusId;
+  /** How long the stage debuff lasts, when not what the skill says (Freeze lasts one turn). */
+  signatureTurns?: number;
   ambience: string;
-  /** Tint for enemies that still use the placeholder sprite, so they read differently per biome. */
-  enemyTint: number;
+  /** Audio id of the stage's battle music (the bosses share one theme). */
+  music: string;
   pool: string[];
   /** The enemy at the boss's side in the wave-50 and wave-100 fights. */
   escort: string;
+  /** Leads every 10th wave. */
   elite: string;
+  /** Wave 50. */
   midboss: string;
+  /** Wave 100. */
   boss: string;
-  bossName: string;
-  midbossName: string;
   /** Gear sets that drop more often on this stage (three). */
   gearSets: GearSetId[];
 }

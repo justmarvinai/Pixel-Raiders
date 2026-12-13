@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { BALANCE, MAX_STARS } from '@/data/balance';
 import { CHAMPIONS } from '@/data/champions';
-import { stageAt } from '@/data/stages';
 import { DAY, HOUR } from '@/engine/calendar';
 import { levelCap } from '@/engine/stats';
-import { fmt, fmtUntil } from '@/game/format';
+import { fmt, fmtUntil, stageTitle } from '@/game/format';
 import { teamPower, useGame } from '@/game/store';
 import { tickOnce } from '@/game/ticker';
 import { CURRENCIES } from '@/data/currencies';
@@ -127,7 +126,7 @@ export function ToolsPanel() {
             ))}
           </div>
           <h3>
-            Progress <small>{stageAt(run.stage).def.name}</small>
+            Progress <small>{stageTitle(run.stage)}</small>
           </h3>
           <div className="tools-box f-inset">
             <div className="tools-line">

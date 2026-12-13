@@ -1,4 +1,5 @@
 import { Container, TilingSprite, type Texture } from 'pixi.js';
+import type { CycleLook } from '@/data/stages';
 import { backdropMeta, loadBackdrop } from './assets';
 import { ART, HORIZON_Y, VIEW } from './config';
 
@@ -12,6 +13,8 @@ export class Backdrop {
   /** The foreground strip drawn over the units. */
   readonly fore = new Container();
   id = '';
+  /** The light it is seen in (a stage cycle); null = as drawn. */
+  look: CycleLook | null = null;
   scroll = 0;
 
   private layers: { sprite: TilingSprite; factor: number; fore: boolean }[] = [];
@@ -19,8 +22,8 @@ export class Backdrop {
   private horizon = 170;
   private height = 320;
 
-  async set(id: string) {
-    if (id === this.id) return;
+  async set(id: string, look: CycleLook | null = null) {
+    if (id === this.id) return this.light(look);
     const meta = backdropMeta(id);
     const textures: Texture[] = await loadBackdrop(id);
     for (const l of this.layers) l.sprite.destroy();
@@ -36,7 +39,14 @@ export class Backdrop {
       (fore ? this.fore : this.back).addChild(sprite);
       this.layers.push({ sprite, factor: layer.factor, fore });
     });
+    this.light(look);
     this.layout(this.k);
+  }
+
+  /** Tints the sky and the land for the cycle's time of day. */
+  private light(look: CycleLook | null) {
+    this.look = look;
+    for (const l of this.layers) l.sprite.tint = look ? (l.factor === 0 ? look.sky : look.land) : 0xffffff;
   }
 
   /** `k` = device pixels per logical pixel. */

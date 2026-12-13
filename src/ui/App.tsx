@@ -63,7 +63,7 @@ function useSoundscape() {
       audio.ambience(MENU_SOUND.ambience);
     } else {
       const training = mode === 'training';
-      audio.music(training ? MUSIC.camp : bossWave ? MUSIC.boss : MUSIC.battle);
+      audio.music(training ? MUSIC.camp : bossWave ? MUSIC.boss : stageAt(stage).def.music);
       audio.ambience(training ? TRAINING_AMBIENCE : stageAt(stage).def.ambience);
     }
   }, [screen, stage, mode, bossWave, menu]);

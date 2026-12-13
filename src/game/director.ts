@@ -1,7 +1,7 @@
 import { BALANCE } from '@/data/balance';
 import type { Drops } from '@/data/currencies';
 import { CURRENT_MILESTONE, FEATURES, featureOpen } from '@/data/features';
-import { TRAINING_BACKDROP, stageAt } from '@/data/stages';
+import { TRAINING_BACKDROP, cycleLook, stageAt } from '@/data/stages';
 import { TIPS } from '@/data/tutorial';
 import type { Rarity } from '@/data/types';
 import { Battle, type BattleEvent } from '@/engine/battle';
@@ -10,7 +10,7 @@ import { advance, applyRules, killGold, retryPowerGain, trainingRewards, waveRew
 import { Rng, hashSeed } from '@/engine/rng';
 import { treeTotals } from '@/engine/skilltree';
 import { buildTraining, buildWave, heroSpec, type WavePlan } from '@/engine/waves';
-import { fmt } from './format';
+import { fmt, stageTitle } from './format';
 import { hud, useHud } from './hud';
 import { maxSpeed } from './save';
 import { saveNow, teamPower, useGame, type GrantResult } from './store';
@@ -160,6 +160,7 @@ export class BattleDirector {
       heroes,
       enemies: plan.enemies,
       backdrop: training ? TRAINING_BACKDROP : stageAt(stage).def.backdrop,
+      look: training ? undefined : cycleLook(stageAt(stage).cycle),
       kind: plan.kind,
       bossName: plan.bossName,
       fresh: this.fresh,
@@ -250,6 +251,10 @@ export class BattleDirector {
     useGame.getState().patchRun({ ...next, ...(better ? { bestStage: next.stage, bestWave: next.wave } : {}) });
     const faster = maxSpeed(useGame.getState());
     if (faster > fastest) hud.toast('speed', `Speed x${faster} unlocked`, 'level');
+    if (next.stage > stage) {
+      const { cycle } = stageAt(next.stage);
+      hud.toast('menu_battle', `Stage ${next.stage}: ${stageTitle(next.stage)}${cycle > 1 ? `, ${cycleLook(cycle).name}` : ''}`, 'level');
+    }
   }
 
   /** Gear from a cleared wave, once the Inventory is open. Returns the rarities kept, for the scene. */

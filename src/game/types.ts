@@ -1,5 +1,6 @@
 import type { CurrencyId } from '@/data/currencies';
 import type { Tally } from '@/data/quests';
+import type { CycleLook } from '@/data/stages';
 import type { ShardId } from '@/data/summon';
 import type { Affinity, EnemyRank, GearFilter, Rarity, StatusId } from '@/data/types';
 import type { QuestState, ShopState } from '@/engine/account';
@@ -120,6 +121,8 @@ export interface WaveIntro {
   enemies: UnitSpec[];
   /** Backdrop theme id. */
   backdrop: string;
+  /** The light the backdrop is seen in (the stage's cycle); none = as drawn. */
+  look?: CycleLook;
   kind: WaveKind;
   bossName?: string;
   /** Heroes must (re)enter: first wave, after a wipe, or after a squad change. */

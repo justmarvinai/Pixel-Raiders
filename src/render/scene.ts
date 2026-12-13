@@ -162,13 +162,13 @@ export class BattleScene implements SceneApi {
     await this.preload(intro);
     if (this.destroyed) return;
 
-    const themeChanged = intro.backdrop !== this.backdrop.id;
+    const themeChanged = intro.backdrop !== this.backdrop.id || (intro.look?.name ?? null) !== (this.backdrop.look?.name ?? null);
     const heroViews = [...this.views.values()].filter((v) => v.spec.side === 'hero');
     const fresh = intro.fresh || themeChanged || heroViews.length !== intro.heroes.length || intro.heroes.some((h) => !this.views.has(h.uid));
 
     if (themeChanged && this.backdrop.id) await this.fade(1, 240);
     if (themeChanged) {
-      await this.backdrop.set(intro.backdrop);
+      await this.backdrop.set(intro.backdrop, intro.look);
       this.spawnAmbient(intro.backdrop);
     }
 
