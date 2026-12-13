@@ -132,8 +132,10 @@ export function ToolsPanel() {
             <div className="tools-line">
               <span>Stage {run.stage}</span>
               <span className="tools-btns">
+                <Button small onClick={() => jump(run.stage - 10, 1)}>-10</Button>
                 <Button small onClick={() => jump(run.stage - 1, 1)}>-1</Button>
                 <Button small onClick={() => jump(run.stage + 1, 1)}>+1</Button>
+                <Button small onClick={() => jump(run.stage + 10, 1)}>+10</Button>
               </span>
             </div>
             <div className="tools-line">

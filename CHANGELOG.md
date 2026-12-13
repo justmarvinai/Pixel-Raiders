@@ -116,6 +116,8 @@ fun with a small challenge, never too hard).
   tracker.
 - At most six toasts show at once, the oldest making way, so the newest one
   (the new stage after a boss's big drop) is never pushed below the field.
+- The testing tools jump ten stages at a time too, to reach the later cycles
+  quickly.
 - The tip shown when the squad first trains names the Skill Points among the
   ways to break through: an account that never spends them now slows down
   at Emberfall.
