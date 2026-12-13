@@ -76,7 +76,7 @@ const GEAR_EVERY = 10;
 const RARITY_RANK = { common: 0, rare: 1, epic: 2, legendary: 3 } as const;
 /** What the simulated player buys from the Merchant, most wanted first (anything else stays on the shelf). */
 const SHOP_WANT: CurrencyId[] = ['shard_mythic', 'shard_astral', 'shard_arcane', 'tome_legendary', 'tome_epic', 'aether', 'shard_stone', 'tome_rare', 'star_ore', 'soulfire'];
-/** Gold offers are bought only with this many times their price in the purse (ascensions come first). */
+/** Gold offers are bought only with this many times their price in the purse, and never with the gold a ready ascension needs. */
 const SHOP_GOLD_SLACK = 3;
 /** The simulated calendar starts on a Monday evening: 5 January 2026, 18:00 UTC. */
 const SIM_START = Date.UTC(2026, 0, 5, 18);
@@ -286,10 +286,16 @@ function collect(acc: Account, clock: Clock, t: number, ledger: Ledger) {
 /**
  * The camp upgrades first, the cheaper of the two as soon as it is affordable
  * (away rewards are not simulated, but the gems they cost are). Then what the
- * player wants from the three shelves, most wanted first, while the purse allows.
+ * player wants from the three shelves, most wanted first, while the purse allows
+ * and leaves the gold for the ascensions that are ready.
  */
-function shop(acc: Account, clock: Clock, seed: number, ledger: Ledger) {
+function shop(acc: Account, team: string[], clock: Clock, seed: number, ledger: Ledger) {
   if (!featureOpen('merchant', acc.player.level)) return;
+  // Gold for the ascensions that are ready now (the squad's turn comes right after the shop).
+  const reserve = team.reduce((a, id) => {
+    const c = ascendCheck(acc, id);
+    return a + (c.ok ? (c.cost.gold ?? 0) : 0);
+  }, 0);
   for (;;) {
     const next = (['awayCap', 'awayRate'] as const).map((which) => ({ which, check: campCheck(acc, which) })).filter((c) => !c.check.max);
     const cheapest = next.sort((a, b) => (a.check.cost.gems ?? 0) - (b.check.cost.gems ?? 0))[0];
@@ -303,7 +309,8 @@ function shop(acc: Account, clock: Clock, seed: number, ledger: Ledger) {
       .sort((a, b) => SHOP_WANT.indexOf(a.item) - SHOP_WANT.indexOf(b.item));
     for (const o of offers) {
       const check = buyCheck(acc, id, o);
-      if (!check.ok || acc.currencies.gold < (check.cost.gold ?? 0) * SHOP_GOLD_SLACK) continue;
+      const gold = check.cost.gold ?? 0;
+      if (!check.ok || (gold > 0 && (acc.currencies.gold < gold * SHOP_GOLD_SLACK || acc.currencies.gold - gold < reserve))) continue;
       if (!buyOffer(acc, id, o.id, clock, seed)) continue;
       ledger.gemsSpent += check.cost.gems ?? 0;
       ledger.bought[o.item] = (ledger.bought[o.item] ?? 0) + o.amount;
@@ -359,7 +366,7 @@ export function simulate(o: SimOptions): SimReport {
     const clock = playClock(t, dayHours);
     if (o.rewards ?? true) {
       collect(acc, clock, t, ledger);
-      shop(acc, clock, shopSeed, ledger);
+      shop(acc, team, clock, shopSeed, ledger);
     }
     const mods = eventMods(acc);
     if (stage > 1 || wave > soloWaves) team = manage(acc, rng, log, stage, o.gear ?? 'full', mods);
