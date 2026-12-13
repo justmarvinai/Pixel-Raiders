@@ -3,14 +3,16 @@ import { CHAMPION_BY_ID, currentChampionId } from '@/data/champions';
 import { CURRENCIES, type CurrencyId } from '@/data/currencies';
 import { AWAKEN, awakenCost } from '@/data/economy';
 import { featureOpen } from '@/data/features';
-import { ALL_MAINS, GEAR, GEAR_SETS, GEAR_SLOTS, GEAR_STATS, MAIN_STATS, MASS_FILTER, SET_ORDER, SUB_STATS } from '@/data/gear';
+import { ALL_MAINS, GEAR, GEAR_RARITIES, GEAR_SETS, GEAR_SLOTS, GEAR_STATS, MAIN_STATS, MASS_FILTER, SET_ORDER, SUB_STATS } from '@/data/gear';
 import { DEFAULT_COMMANDER_NAME } from '@/data/starter';
 import { PATH_STEPS } from '@/data/quests';
+import { RAID_KEYS, RAIDS, type RaidId } from '@/data/raids';
 import { PLAYER_LEVEL_CAP, heroXpToNext } from '@/data/scaling';
 import { SHARD_ORDER } from '@/data/summon';
-import type { GearFilter, GearSlot, GearStat, Rarity } from '@/data/types';
+import type { GearFilter, GearRarity, GearSlot, GearStat } from '@/data/types';
 import { awakenCap, backfillGear, freshHero, freshQuests, freshShop, zeroTally } from '@/engine/account';
 import { CHALLENGE_TIERS } from '@/engine/quests';
+import { cleanLineup, freshRaids, type RaidState } from '@/engine/raids';
 import { cleanTree } from '@/engine/skilltree';
 import type { GearItem, GearSub } from '@/engine/gear';
 import { Rng, hashSeed } from '@/engine/rng';
@@ -31,7 +33,7 @@ import type { SaveData } from './types';
  * Version 3: the first champion art replaced placeholders (Milestone 3; see RENAMED_CHAMPIONS).
  * Version 2: champions are collected (Milestone 2). Version 1 was the Milestone 1 test build with every legendary unlocked.
  */
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 const KEY = 'pixel-raiders/save';
 
 /** Where the save lives. The Electron build swaps this for a file on disk. */
@@ -94,6 +96,7 @@ export function newSave(now: number): SaveData {
     quests: freshQuests(),
     shop: freshShop(),
     tree: {},
+    raids: freshRaids(now),
   };
 }
 
@@ -177,6 +180,7 @@ export function migrate(raw: unknown, now: number): SaveData {
   save.gearSeq = Math.max(Math.floor(Number(save.gearSeq)) || 0, ...save.gear.map((g) => g.id));
   save.autoSell = Math.max(0, Math.min(3, Math.floor(Number(save.autoSell)) || 0));
   save.massFilters = { sell: cleanFilter(save.massFilters.sell), salvage: cleanFilter(save.massFilters.salvage) };
+  save.raids = cleanRaids(save.raids, heroes, now);
   // The enemy curve counts on gear: a save from before gear gets what its cleared waves would have dropped.
   if (savedVersion < 4 && save.flags.started && featureOpen('inventory', save.player.level))
     backfillGear(save, save.run.bestStage, save.run.bestWave, new Rng(hashSeed('gear', save.createdAt, 'backfill')));
@@ -203,14 +207,36 @@ function cleanHero(id: string, p: ChampionProgress, savedVersion: number): Champ
   return { level, xp, stars, awaken: int(p.awaken, 0, AWAKEN.max), skillLv };
 }
 
+/** Raid progress within what the rules allow: keys up to the cap, known raids only, formations of owned champions. */
+function cleanRaids(raw: unknown, heroes: Record<string, ChampionProgress>, now: number): RaidState {
+  if (!isObj(raw)) return freshRaids(now);
+  const ids = RAIDS.map((r) => r.id);
+  const perRaid = <T>(x: unknown, keep: (v: unknown) => T | null): Partial<Record<RaidId, T>> => {
+    const out: Partial<Record<RaidId, T>> = {};
+    if (isObj(x)) for (const id of ids) {
+      const v = keep(x[id]);
+      if (v !== null) out[id] = v;
+    }
+    return out;
+  };
+  const count = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : null);
+  return {
+    keys: int(raw.keys, 0, RAID_KEYS.max, RAID_KEYS.max),
+    keyAt: typeof raw.keyAt === 'number' && Number.isFinite(raw.keyAt) && raw.keyAt <= now ? raw.keyAt : now,
+    best: perRaid(raw.best, count),
+    killed: perRaid(raw.killed, count),
+    lineups: perRaid(raw.lineups, (v) => (Array.isArray(v) ? cleanLineup(heroes, v) : null)),
+    tries: int(raw.tries, 0, Number.MAX_SAFE_INTEGER),
+    active: isObj(raw.active) && ids.includes(raw.active.id as RaidId) && Number.isFinite(raw.active.seed) ? { id: raw.active.id as RaidId, seed: Number(raw.active.seed) } : null,
+  };
+}
+
 /** Take back blue stars above a champion's gold ones. Returns the Soulfire they cost. */
 function returnBlueStars(id: string, p: ChampionProgress): number {
   let soulfire = 0;
   for (; p.awaken > awakenCap(p); p.awaken--) soulfire += awakenCost(CHAMPION_BY_ID[id].rarity, p.awaken);
   return soulfire;
 }
-
-const RARITIES: Rarity[] = ['common', 'rare', 'epic', 'legendary'];
 
 const freshFilter = (): GearFilter => ({ ...MASS_FILTER, rarities: [...MASS_FILTER.rarities], slots: [...MASS_FILTER.slots], sets: [...MASS_FILTER.sets], mains: [...MASS_FILTER.mains], keepSubs: [...MASS_FILTER.keepSubs] });
 
@@ -219,7 +245,7 @@ function cleanFilter(raw: unknown): GearFilter {
   if (!isObj(raw)) return freshFilter();
   const only = <T extends string>(x: unknown, known: readonly T[]): T[] => (Array.isArray(x) ? known.filter((k) => x.includes(k)) : []);
   return {
-    rarities: only(raw.rarities, RARITIES),
+    rarities: only(raw.rarities, GEAR_RARITIES),
     maxStars: int(raw.maxStars, 1, GEAR.maxStars, MASS_FILTER.maxStars),
     maxLevel: int(raw.maxLevel, 0, GEAR.maxLevel, MASS_FILTER.maxLevel),
     slots: only(raw.slots, GEAR_SLOTS),
@@ -242,7 +268,7 @@ function cleanGear(raw: unknown, renamed: (id: string) => string, heroes: Record
     const id = int(x.id, 1, Number.MAX_SAFE_INTEGER, 0);
     const slot = x.slot as GearSlot;
     const main = x.main as GearStat;
-    if (!id || ids.has(id) || !(slot in MAIN_STATS) || !(String(x.set) in GEAR_SETS) || !RARITIES.includes(x.rarity as Rarity) || !MAIN_STATS[slot].includes(main)) continue;
+    if (!id || ids.has(id) || !(slot in MAIN_STATS) || !(String(x.set) in GEAR_SETS) || !GEAR_RARITIES.includes(x.rarity as GearRarity) || !MAIN_STATS[slot].includes(main)) continue;
     const subs: GearSub[] = (Array.isArray(x.subs) ? x.subs : [])
       .filter((sub): sub is Json => isObj(sub) && SUB_STATS.includes(sub.stat as GearStat) && sub.stat !== main && Array.isArray(sub.rolls))
       .map((sub) => ({ stat: sub.stat as GearStat, rolls: (sub.rolls as unknown[]).map((r) => int(r, GEAR.rollQuality[0], GEAR.rollQuality[1], 100)).slice(0, 1 + GEAR.subLevels.length) }))
@@ -252,7 +278,7 @@ function cleanGear(raw: unknown, renamed: (id: string) => string, heroes: Record
       id,
       slot,
       set: x.set as GearItem['set'],
-      rarity: x.rarity as Rarity,
+      rarity: x.rarity as GearRarity,
       stars: int(x.stars, 1, GEAR.maxStars),
       level: int(x.level, 0, GEAR.maxLevel),
       awaken: int(x.awaken, 0, GEAR.maxAwaken),

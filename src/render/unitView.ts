@@ -77,7 +77,7 @@ export class UnitView {
     this.hp = this.maxHp = this.trail = spec.stats.hp;
     this.art = unitArt(spec.view.sprite, facingOf(spec));
     this.density = unitSize(spec.view.sprite) / UNIT_BASE;
-    this.barWidth = spec.rank === 'boss' ? 46 : spec.rank === 'midboss' ? 40 : spec.rank === 'elite' ? 34 : 28;
+    this.barWidth = spec.rank === 'raid' ? 64 : spec.rank === 'boss' ? 46 : spec.rank === 'midboss' ? 40 : spec.rank === 'elite' ? 34 : 28;
 
     this.shadow = new Sprite(miscTexture('shadow'));
     this.shadow.anchor.set(0.5);
@@ -305,6 +305,11 @@ export class UnitView {
     this.dirty = true;
   }
 
+  /** Not there yet (only the shadow shows): `appear` brings the body in. */
+  hide() {
+    this.body.alpha = 0;
+  }
+
   /** Fade and slide in (enemies arriving, heroes regrouping). */
   appear(ms = 260): Promise<void> {
     this.body.alpha = 0;
@@ -470,7 +475,7 @@ export class UnitView {
     const hpW = this.hp > 0 ? Math.max(1, frac(this.hp)) : 0;
     const trailW = frac(this.trail);
     if (trailW > hpW) g.rect(x0 + hpW, 1, trailW - hpW, 3).fill(COLORS.hpTrail);
-    const color = this.spec.side === 'hero' ? COLORS.heroHp : this.spec.rank === 'boss' || this.spec.rank === 'midboss' ? COLORS.bossHp : COLORS.enemyHp;
+    const color = this.spec.side === 'hero' ? COLORS.heroHp : this.spec.rank === 'boss' || this.spec.rank === 'midboss' || this.spec.rank === 'raid' ? COLORS.bossHp : COLORS.enemyHp;
     if (hpW > 0) {
       g.rect(x0, 1, hpW, 3).fill(color);
       g.rect(x0, 1, hpW, 1).fill({ color: 0xffffff, alpha: 0.35 });

@@ -1,4 +1,5 @@
 import { MERCHANT } from './merchant';
+import { RAID_ENRAGE_EVERY, RAID_KEYS, RAID_SQUAD } from './raids';
 
 /**
  * The guided tour after the prologue. Steps run in order; the id of the current
@@ -136,6 +137,11 @@ export const TIPS: Record<string, TipDef> = {
     id: 'skilltree',
     title: 'The Skill Tree',
     text: 'Every Commander level gives a Skill Point, and challenges give more; the levels you already have count too. Spend them in the Skill Tree: start next to the star in the middle and grow outwards into six branches of bonuses for battle, loot, summoning and the camp.',
+  },
+  raids: {
+    id: 'raids',
+    title: 'Raids',
+    text: `The Raids are open. A raid boss is fought by a formation of up to ${RAID_SQUAD} champions in three rows, and it grows angrier every ${RAID_ENRAGE_EVERY} of its turns until the squad falls. Every try pays a chest for the damage it did, and only that try counts. Raid Keys come back over time: ${RAID_KEYS.max} every ${(RAID_KEYS.max * RAID_KEYS.everyMs) / 3_600_000} hours.`,
   },
   affinity: { id: 'affinity', title: 'Affinities', text: 'The enemies of this stage have an affinity. Might beats Guile, Guile beats Arcana, Arcana beats Might; Rift is neutral. The stronger side deals 25% more damage and crits more often.' },
 };

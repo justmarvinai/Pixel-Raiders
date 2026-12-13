@@ -6,7 +6,7 @@
 import { GEAR, GEAR_DROPS, GEAR_SETS, GEAR_SLOTS, GEAR_STATS, MAIN_STATS, SET_ORDER, SUB_STATS } from '@/data/gear';
 import { NO_MODS, type RuleMods } from '@/data/rules';
 import { stageAt } from '@/data/stages';
-import type { GearFilter, GearSetId, GearSlot, GearStat, PassiveDef, Rarity, Stats } from '@/data/types';
+import type { GearFilter, GearRarity, GearSetId, GearSlot, GearStat, PassiveDef, Stats } from '@/data/types';
 import type { Rng } from './rng';
 
 export interface GearSub {
@@ -19,7 +19,7 @@ export interface GearItem {
   id: number;
   slot: GearSlot;
   set: GearSetId;
-  rarity: Rarity;
+  rarity: GearRarity;
   /** 1..6. */
   stars: number;
   /** Upgrade level, 0..20. */
@@ -46,15 +46,18 @@ const starScale = (stat: GearStat, stars: number) => GEAR.starScale[GEAR_STATS[s
 /** Percentages keep one decimal (0.1%), everything else whole numbers. */
 const tidy = (stat: GearStat, v: number) => (GEAR_STATS[stat].pct ? Math.round(v * 1000) / 1000 : Math.round(v));
 
-export function mainValue(item: Pick<GearItem, 'main' | 'stars' | 'level' | 'awaken'>): number {
+/** Rarity's share of an item's values (1 below Mythical). */
+const rarityPower = (rarity: GearRarity | undefined) => GEAR.rarityPower[rarity ?? 'common'];
+
+export function mainValue(item: Pick<GearItem, 'main' | 'stars' | 'level' | 'awaken'> & { rarity?: GearRarity }): number {
   const lv = GEAR.levelBase + (1 - GEAR.levelBase) * (item.level / GEAR.maxLevel);
-  return tidy(item.main, (GEAR_STATS[item.main].main ?? 0) * starScale(item.main, item.stars) * lv * (1 + GEAR.awaken.mainPct * item.awaken));
+  return tidy(item.main, (GEAR_STATS[item.main].main ?? 0) * starScale(item.main, item.stars) * lv * (1 + GEAR.awaken.mainPct * item.awaken) * rarityPower(item.rarity));
 }
 
-export function subValue(item: Pick<GearItem, 'stars' | 'awaken'>, sub: GearSub): number {
+export function subValue(item: Pick<GearItem, 'stars' | 'awaken'> & { rarity?: GearRarity }, sub: GearSub): number {
   const quality = sub.rolls.reduce((a, b) => a + b, 0) / 100;
   const boost = 1 + GEAR.awaken.subPct * GEAR.awaken.subAt.filter((at) => item.awaken >= at).length;
-  return tidy(sub.stat, (GEAR_STATS[sub.stat].sub ?? 0) * starScale(sub.stat, item.stars) * quality * boost);
+  return tidy(sub.stat, (GEAR_STATS[sub.stat].sub ?? 0) * starScale(sub.stat, item.stars) * quality * boost * rarityPower(item.rarity));
 }
 
 /** Main stat and substats of one item. */
@@ -165,14 +168,14 @@ export function levelUp(item: GearItem, rng: Rng) {
   else rng.pick(item.subs).rolls.push(rollQuality(rng));
 }
 
-export function rollItem(rng: Rng, id: number, o: { rarity: Rarity; stars: number; set?: GearSetId; slot?: GearSlot }): GearItem {
+export function rollItem(rng: Rng, id: number, o: { rarity: GearRarity; stars: number; set?: GearSetId; slot?: GearSlot }): GearItem {
   const slot = o.slot ?? rng.pick(GEAR_SLOTS);
   const set = o.set ?? rng.pick(SET_ORDER);
   const main = rng.pick(MAIN_STATS[slot]);
   return { id, slot, set, rarity: o.rarity, stars: o.stars, level: 0, awaken: 0, main, subs: rollSubs(rng, main, GEAR.startSubs[o.rarity]), fails: 0, fresh: true };
 }
 
-function weighted<T extends string>(rng: Rng, weights: Partial<Record<T, number>>): T {
+export function weighted<T extends string>(rng: Rng, weights: Partial<Record<T, number>>): T {
   const entries = Object.entries(weights) as [T, number][];
   let roll = rng.next() * entries.reduce((a, [, w]) => a + w, 0);
   for (const [k, w] of entries) {

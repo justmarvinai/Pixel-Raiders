@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { BALANCE } from '@/data/balance';
 import { CHAMPION_BY_ID } from '@/data/champions';
 import { MASS_FILTER } from '@/data/gear';
+import { RAID_KEYS } from '@/data/raids';
 import { awakenCost } from '@/data/economy';
 import { heroXpToNext } from '@/data/scaling';
 import { freshHero } from '@/engine/account';
 import { CHALLENGE_TIERS } from '@/engine/quests';
+import { freshRaids } from '@/engine/raids';
 import { growthLevel, heroXpNeed } from '@/engine/stats';
 import { SAVE_VERSION, maxSpeed, migrate, newSave } from './save';
 
@@ -251,5 +253,39 @@ describe('save', () => {
     // A current save is left as it is.
     expect(migrate(JSON.parse(JSON.stringify(s)), 9).heroes).toEqual(s.heroes);
     expect(migrate(JSON.parse(JSON.stringify(s)), 9).currencies.soulfire).toBe(s.currencies.soulfire);
+  });
+
+  it('gives a save from before the raids full Raid Keys, and keeps a saved raid state within the rules', () => {
+    const base = newSave(1);
+    const before = JSON.parse(JSON.stringify({ ...base, v: 8 }));
+    delete before.raids;
+    expect(migrate(before, 5000).raids).toEqual(freshRaids(5000));
+    for (const junk of [null, 7, 'raids', []]) expect(migrate(JSON.parse(JSON.stringify({ ...base, raids: junk })), 5000).raids).toEqual(freshRaids(5000));
+
+    const raw = {
+      ...base,
+      heroes: { bronzebark: freshHero('bronzebark'), seraphine: freshHero('seraphine') },
+      raids: {
+        keys: 9,
+        keyAt: 99_999,
+        best: { worldbreaker: 1234.7, devourer: -3, nowhere: 5 },
+        killed: { worldbreaker: 20_000 },
+        lineups: { worldbreaker: ['bronzebark', 'ghost', 'bronzebark', null, 'seraphine'], nowhere: ['bronzebark'] },
+        tries: 4,
+        active: { id: 'devourer', seed: 77 },
+      },
+    };
+    const s = migrate(JSON.parse(JSON.stringify(raw)), 5000);
+    expect(s.raids.keys).toBe(RAID_KEYS.max);
+    // A key clock in the future starts again now.
+    expect(s.raids.keyAt).toBe(5000);
+    expect(s.raids.best).toEqual({ worldbreaker: 1234 });
+    expect(s.raids.killed).toEqual({ worldbreaker: 20_000 });
+    expect(s.raids.lineups).toEqual({ worldbreaker: ['bronzebark', null, null, null, 'seraphine', null, null, null] });
+    expect(s.raids.tries).toBe(4);
+    // The try the game closed on is kept, to be fought out on the next start.
+    expect(s.raids.active).toEqual({ id: 'devourer', seed: 77 });
+    const unknown = { ...raw, raids: { ...raw.raids, active: { id: 'nowhere', seed: 1 } } };
+    expect(migrate(JSON.parse(JSON.stringify(unknown)), 5000).raids.active).toBeNull();
   });
 });

@@ -77,7 +77,7 @@ const AFFINITY_LEAN = 1.15;
 const SIM_BAG = 40;
 /** Waves between gear sessions when nothing new dropped (spending saved-up gold). */
 const GEAR_EVERY = 10;
-const RARITY_RANK = { common: 0, rare: 1, epic: 2, legendary: 3 } as const;
+const RARITY_RANK = { common: 0, rare: 1, epic: 2, legendary: 3, mythical: 4 } as const;
 /** What the simulated player buys from the Merchant, most wanted first (anything else stays on the shelf). */
 const SHOP_WANT: CurrencyId[] = ['shard_mythic', 'shard_astral', 'shard_arcane', 'tome_legendary', 'tome_epic', 'aether', 'shard_stone', 'tome_rare', 'star_ore', 'soulfire'];
 /** Gold offers are bought only with this many times their price in the purse, and never with the gold a ready ascension needs. */
@@ -95,6 +95,8 @@ export interface SimOptions {
   soloWaves?: number;
   /** Stop as soon as this stage's boss is beaten. */
   untilStage?: number;
+  /** Stop as soon as the Commander reaches this level (raid tuning). */
+  untilLevel?: number;
   /**
    * How the player treats gear: `full` equips and spends on it (the default),
    * `auto` only presses Auto-equip, `none` never touches it.
@@ -416,7 +418,7 @@ export function simulate(o: SimOptions): SimReport {
     tally(acc, 'kills', r.kills);
     if (o.killGold ?? true) addCurrencies(acc, { gold: Math.round(r.gold * mods.gold) });
   };
-  while (t < limit && !(o.untilStage && stage > o.untilStage)) {
+  while (t < limit && !(o.untilStage && stage > o.untilStage) && !(o.untilLevel && acc.player.level >= o.untilLevel)) {
     const clock = playClock(t, dayHours);
     if (o.rewards ?? true) {
       collect(acc, clock, t, ledger);

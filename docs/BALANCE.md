@@ -26,6 +26,7 @@ Everything tunable is in `src/data/`. Nothing in `src/engine`, `src/game`,
 | `merchant.ts` | Shelf offers, amounts, prices (Gems, or Gold counted in waves) and weights; camp upgrade prices |
 | `skilltree.ts` | What every rank of the Skill Tree gives (per branch: trunk, ring, arms, notables, keystones, bridges), ranks of a minor, refund and reset prices, caps, the power weight of each battle bonus |
 | `rules.ts` | The account rules events and the tree change (`RuleMods`) and their neutral values |
+| `raids.ts` | Raid Keys, the rows and their bonuses, Fury, each raid boss (stats, kit, passive), chest thresholds, chests and their gear odds |
 
 Rule of thumb: a balance change is a data-only diff.
 
@@ -97,6 +98,9 @@ Rule of thumb: a balance change is a data-only diff.
     multiply with events; the pity cut, the retry ease and the newcomer level
     have caps (`TREE.caps`). Measure a change with `npm run sim -- --no-tree`
     against the default.
+12. **Raids:** apart from the march: a raid changes nothing in the pace of
+    the stages. Fury, the boss and the thresholds decide which chest a try
+    earns; measure with `npm run raids` (below).
 
 Things to know before pulling a lever:
 
@@ -317,6 +321,69 @@ real play in Stage 69, the typical one in Stage 93:
   fewer calendar days (dailies, events, Merchant days) pass per hour in the
   table than before.
 <!-- /PACING-TABLE -->
+
+### Raids
+
+```
+npm run raids                                 # Commander levels 50, 100, 150, 200
+npm run raids -- --levels 50,100,300 --seeds 3 --starters 2
+```
+
+`tools/raids.ts` plays fresh accounts with the career simulator until they
+reach each Commander level, puts the eight strongest champions into the
+suggested formation (`suggestLineup`: defenders in front, supports and
+controllers at the back), auto-equips each from the bag and fights every open
+raid with a few seeds. It prints the damage of one try against the chest
+thresholds, the chest it earns, the kills, how many boss turns the squad
+lasted (a Fury every 20) and how long the try takes to watch at ×1.
+
+The levers, all in `src/data/raids.ts`:
+
+- **How long a try lasts:** `RAID_ENRAGE_EVERY` (20 boss turns) and the
+  strength of a Fury stack (`raidEnrage` in `statuses.ts`: damage ×1.5, the
+  stacks multiply, and +10% SPD). Fury is the clock: every stack makes the
+  next 20 turns much deadlier, so a squad lasts one stack more only by being
+  a lot sturdier.
+- **What a try earns:** the boss's HP (the kill) and its four `thresholds`.
+  The damage of a try is about the squad's damage per boss turn times the
+  turns it lasts, so a threshold is reached by more damage or by more
+  survival; both count.
+- **How dangerous the boss is:** its ATK, SPD and kit (cooldowns, `opening`:
+  the turns before each skill is first ready).
+- **The rows:** `RAID_ROWS` (front DEF +25%, middle damage +10%, back heals
+  and shields +20%).
+- **The chests:** `CHEST_GEAR` (pieces and rarity odds, shared by every raid)
+  and each raid's currencies and stars. Mythical gear is `rarityPower` and
+  `startSubs` in `gear.ts`.
+
+The target (question R1 in `USER_QUESTIONS.md`): a raid's first chest when
+it opens, then a chest more every 50 to 100 levels for an account that keeps
+growing, and the kill only for a squad built for the boss (sets, rows,
+affinity, debuffs it does not resist). The automatic formation of the tool
+never kills either boss; a player who plans should. Measured after the
+tuning (`--seeds 2 --starters 2`, Bronzebark / Seraphine):
+
+| Commander level | Ghor’Malag (8M HP; 250k / 1M / 3M / 5M) | Xal’Veryth (15M HP; 500k / 1.8M / 4.5M / 9M) |
+|---|---|---|
+| 50 (Stage 7) | 315k / 388k: Iron | |
+| 100 (Stage 16) | 2.5M / 3.9M: Silver / Royal | 0.84M / 1.34M: Iron |
+| 150 (Stages 23–25) | 4.0M / 5.3M: Royal / Golden | 1.5M / 2.5M: Iron / Silver |
+| 200 (Stages 30–34) | 4.6M / 6.4M: Royal / Golden | 2.2M / 3.4M: Silver |
+| 300 (Stages 43–54) | 4.9M / 7.0M: Royal / Golden | 2.1M / 3.4M: Silver |
+
+- The squad lasts 21 to 120 boss turns (one to five Fury stacks): a try takes
+  1.5 to 9 minutes at ×1, the longer ones against Ghor’Malag.
+- Past level 200 the damage grows slowly: squads are at their caps by then
+  ("The end of growth" under Pacing) and Skill Points add a few percent. The
+  rest is the player's planning, which the tool does not do: the formation is
+  chosen by power, the sets by Auto-equip.
+- The career simulator does not raid, so the pacing tables leave out what
+  the chests pay. From level 50 they add Gold and Soulfire (Ghor’Malag), from
+  level 100 Starstones and Tomes (Xal’Veryth), and gear of Epic rarity and up:
+  a raiding player will be somewhat faster than the tables.
+- Roster luck matters more than in the march, because eight champions fight
+  and the boss's affinity favours some of them: Seraphine's accounts did 30
+  to 60% more damage than Bronzebark's.
 
 ## 4. Guard rails
 

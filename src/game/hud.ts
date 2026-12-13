@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { CURRENCIES, type CurrencyId, type Drops } from '@/data/currencies';
 import { GEAR_SETS, SLOT_NAMES } from '@/data/gear';
-import type { GearSetId, GearSlot, Rarity } from '@/data/types';
+import type { GearRarity, GearSetId, GearSlot } from '@/data/types';
 import type { Battle, BattleEvent, Unit, UnitSpec } from '@/engine/battle';
 import type { GearItem } from '@/engine/gear';
 import type { WaveKind } from '@/engine/waves';
@@ -10,7 +10,7 @@ import type { HudUnit, Phase } from './types';
 /** Live battle readout for the UI. Updated as events are shown, so it never runs ahead of the animation. */
 export interface HudState {
   phase: Phase;
-  kind: WaveKind;
+  kind: WaveKind | 'raid';
   bossName: string | null;
   units: Record<string, HudUnit>;
   heroes: string[];
@@ -33,7 +33,7 @@ export interface Toast {
   text: string;
   tone?: 'loot' | 'level' | 'gear';
   /** A gear drop: shown with the item's art and rarity colour. */
-  gear?: { set: GearSetId; slot: GearSlot; rarity: Rarity; stars: number };
+  gear?: { set: GearSetId; slot: GearSlot; rarity: GearRarity; stars: number };
 }
 
 let toastKey = 0;
@@ -91,7 +91,7 @@ const patch = (uid: string, p: Partial<HudUnit>) =>
   useHud.setState((s) => (s.units[uid] ? { units: { ...s.units, [uid]: { ...s.units[uid], ...p } } } : s));
 
 export const hud = {
-  begin(heroes: UnitSpec[], enemies: UnitSpec[], kind: WaveKind, bossName?: string) {
+  begin(heroes: UnitSpec[], enemies: UnitSpec[], kind: WaveKind | 'raid', bossName?: string) {
     useHud.setState({
       phase: 'travel',
       kind,

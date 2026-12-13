@@ -13,6 +13,7 @@ import { buildStatusIcons } from './icons-status.ts';
 import { buildMiscIcons } from './icons-misc.ts';
 import { buildMenuIcons } from './icons-menu.ts';
 import { buildTreeIcons } from './icons-tree.ts';
+import { buildRaidIcons } from './icons-raids.ts';
 import { buildSprites } from './sprites.ts';
 import { buildGlyphIcons, buildSkillTiles, composedPreview } from './icons-glyphs.ts';
 
@@ -69,6 +70,7 @@ export default function ui() {
     glyphs: buildGlyphIcons(),
     tiles: buildSkillTiles(),
     tree: buildTreeIcons(),
+    raids: buildRaidIcons(),
   };
   const icons = Object.values(groups).flat();
   const { atlas, index } = pack(icons);
@@ -85,11 +87,15 @@ export default function ui() {
   fs.mkdirSync(path.join(OUT, 'sprites'), { recursive: true });
   const sprites = buildSprites();
   for (const s of sprites) s.canvas.save(path.join(OUT, 'sprites', `${s.name}.png`));
+  const chests = sprites.filter((s) => s.name.startsWith('raid_chest'));
   spriteSheet(
     'sprites.png',
-    sprites.filter((s) => s.name !== 'logo'),
+    sprites.filter((s) => s.name !== 'logo' && !chests.includes(s)),
     8,
   );
+  // closed and open side by side, tier by tier; then at the real 3x
+  spriteSheet('raid_chests.png', chests, 6);
+  spriteSheet('raid_chests_3x.png', chests, 3);
   spriteSheet(
     'logo.png',
     sprites.filter((s) => s.name === 'logo'),

@@ -54,21 +54,23 @@ type UnitRarity = 'common' | 'rare' | 'epic' | 'legendary';
 /**
  * Champion folders are "<Rarity> <Name>": "Epic Azhara" -> azhara (epic), "Legendary Zero-IX" -> zeroix.
  * Enemy folders are "<Name>", optionally numbered: "X. Placeholder Enemie" -> placeholderenemie.
+ * Raid boss folders are "<Name>, <title>": "Ghor'Malag, the Worldbreaker" -> ghormalag.
  */
 function unitFolder(folder: string): { id: string; name: string; rarity?: UnitRarity } {
   const tagged = /^(common|rare|epic|legendary)\s+(.+)$/i.exec(folder.trim());
-  const name = tagged ? tagged[2].trim() : folder.replace(/^(?:\d+\.?|[a-z]\.)\s+/i, '').trim();
+  const name = tagged ? tagged[2].trim() : folder.replace(/^(?:\d+\.?|[a-z]\.)\s+/i, '').split(',')[0].trim();
   const rarity = tagged ? (tagged[1].toLowerCase() as UnitRarity) : undefined;
   return { id: slug(name).replace(/_/g, ''), name, rarity };
 }
 
 async function sprites() {
-  const index: Record<string, { name: string; kind: 'champion' | 'enemy'; size: number; rarity?: string }> = {};
+  const index: Record<string, { name: string; kind: 'champion' | 'enemy' | 'raid'; size: number; rarity?: string }> = {};
   // Units whose folder is gone (renamed or replaced) must not linger in the build.
   await fs.rm(path.join(OUT, 'units'), { recursive: true, force: true });
   for (const [kind, sub] of [
     ['champion', 'Champions'],
     ['enemy', 'Enemies'],
+    ['raid', 'Raids'],
   ] as const) {
     for (const folder of await listDirs(path.join(RAW, sub))) {
       const { id, name, rarity } = unitFolder(folder);

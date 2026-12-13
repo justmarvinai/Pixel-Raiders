@@ -315,5 +315,30 @@ export function buildStatusIcons(): AtlasEntry[] {
       wwwwKKwwww
       wwwwwwwwww
       pwwwwwwwwp`),
+    // ---------------------------------------------------- raid bosses
+    // Fury: a horned demon's face, white-hot eyes and fangs
+    status('st_enrage', 'buff', `
+      4........4
+      44......43
+      .43333332.
+      .3K3333K2.
+      .3KK33KK2.
+      .35K33K52.
+      .33333322.
+      .3WKKKKW2.
+      .32WKKW22.
+      ..322221..`, { '1': '#5a0f1c', '2': '#b3121f', '3': '#ff3b3b', '4': '#ff9c7a', '5': '#ffe0a0' }),
+    // Devoured Souls: a wailing turquoise soul trailing its wisp
+    status('st_souls', 'buff', `
+      .......4..
+      ......43..
+      .....443..
+      ...44443..
+      ..4WWW443.
+      .4W1WW1W43
+      .4WWWWWW43
+      .34WW1WW43
+      ..344WW43.
+      ...3333...`, { '1': '#0d5c5e', '3': '#2ee6c8', '4': '#b8fff0' }),
   ];
 }

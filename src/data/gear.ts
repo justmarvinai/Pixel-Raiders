@@ -1,4 +1,4 @@
-import type { GearFilter, GearSetDef, GearSetId, GearSlot, GearStat, GearStatDef, Rarity } from './types';
+import type { GearFilter, GearRarity, GearSetDef, GearSetId, GearSlot, GearStat, GearStatDef } from './types';
 
 /**
  * Gear: slots, stats, the fourteen sets and every number of the three upgrade
@@ -7,6 +7,9 @@ import type { GearFilter, GearSetDef, GearSetId, GearSlot, GearStat, GearStatDef
  */
 
 export const GEAR_SLOTS: GearSlot[] = ['weapon', 'helmet', 'chestplate', 'gauntlets', 'boots', 'shield'];
+
+/** Gear rarities, commonest first. Mythical (red) drops only from Raids (src/data/raids.ts). */
+export const GEAR_RARITIES: GearRarity[] = ['common', 'rare', 'epic', 'legendary', 'mythical'];
 
 export const SLOT_NAMES: Record<GearSlot, string> = {
   weapon: 'Weapon',
@@ -66,8 +69,10 @@ export const GEAR = {
   },
   /** Main stat at +L = full value x (levelBase + (1 - levelBase) x L / 20). */
   levelBase: 0.25,
-  /** Substats an item starts with, by rarity. */
-  startSubs: { common: 0, rare: 1, epic: 2, legendary: 3 } as Record<Rarity, number>,
+  /** Substats an item starts with, by rarity. Mythical items come with all four. */
+  startSubs: { common: 0, rare: 1, epic: 2, legendary: 3, mythical: 4 } as Record<GearRarity, number>,
+  /** The main stat and every substat of an item, x this by rarity: Mythical gear has the best base stats. */
+  rarityPower: { common: 1, rare: 1, epic: 1, legendary: 1, mythical: 1.25 } as Record<GearRarity, number>,
   /** At these levels a substat is added, or a random one boosted once there are four. */
   subLevels: [5, 10, 15, 20],
   /** Quality of one substat roll, in percent of the average value. */
@@ -102,9 +107,9 @@ export const GEAR = {
   /** Gold for selling = stars[stars] x rarity x (1 + perLevel x L). */
   sell: { stars: [0, 20, 50, 120, 300, 700, 1500], perLevel: 0.1 },
   /** Star Ore for salvaging = stars[stars] x rarity, plus a chance of one Aether Crystal. */
-  salvage: { stars: [0, 1, 2, 4, 7, 11, 16], aether: { common: 0, rare: 0, epic: 0.15, legendary: 0.4 } as Record<Rarity, number> },
+  salvage: { stars: [0, 1, 2, 4, 7, 11, 16], aether: { common: 0, rare: 0, epic: 0.15, legendary: 0.4, mythical: 1 } as Record<GearRarity, number> },
   /** Shared by selling and salvaging. */
-  rarityValue: { common: 1, rare: 1.5, epic: 2.5, legendary: 4 } as Record<Rarity, number>,
+  rarityValue: { common: 1, rare: 1.5, epic: 2.5, legendary: 4, mythical: 8 } as Record<GearRarity, number>,
 
   /** Unequipped items the bag holds. A drop that does not fit is sold on the spot. */
   bagSize: 300,
@@ -116,7 +121,7 @@ export interface GearDropRule {
   chance: number;
   count: number;
   /** Rarity weights. */
-  rarity: Partial<Record<Rarity, number>>;
+  rarity: Partial<Record<GearRarity, number>>;
   /** Extra stars on top of the stage's usual tier. */
   starBonus: number;
 }

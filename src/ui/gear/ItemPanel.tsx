@@ -12,7 +12,7 @@ import { useGame } from '@/game/store';
 import { Bar, Button, ChampionSprite, Icon, Stars } from '../kit';
 import { Tip } from '../tooltip';
 import { Price, Purse, refuse, useAccount, useTreeTotals } from '../heroes/parts';
-import { RARITY_INFO } from '../heroes/text';
+import { GEAR_RARITY_NAME } from '../heroes/text';
 import { BackLink } from '../menu/Menu';
 import { LinkButton } from './HeroGear';
 import { Compare, Delta, GEAR_PX, ItemStats, SetLine, gearArt, itemName, statParts, useWornBy, withItem } from './parts';
@@ -23,7 +23,7 @@ export type Notice = { icon: string; text: string };
 type Fx = { kind: 'up' | 'fail' | 'enhance' | 'awaken'; text: string; n: number };
 
 /** Items worth a second click before they are sold or salvaged. */
-export const precious = (g: GearItem) => g.rarity === 'epic' || g.rarity === 'legendary' || g.level >= 10 || g.stars >= 5 || g.awaken > 0;
+export const precious = (g: GearItem) => g.rarity === 'epic' || g.rarity === 'legendary' || g.rarity === 'mythical' || g.level >= 10 || g.stars >= 5 || g.awaken > 0;
 
 /** The next level that adds or boosts a substat. */
 const nextMilestone = (level: number) => GEAR.subLevels.find((l) => l > level) ?? GEAR.maxLevel;
@@ -224,7 +224,7 @@ export function ItemPanel({ item, onNotice }: { item: GearItem; onNotice: (n: No
         <div className="ip-id">
           <div className={`ip-name rar-${item.rarity}`}>{itemName(item)}</div>
           <div className="ip-kind">
-            {RARITY_INFO[item.rarity].name} {SLOT_NAMES[item.slot].toLowerCase()} · {GEAR_SETS[item.set].name} set
+            {GEAR_RARITY_NAME[item.rarity]} {SLOT_NAMES[item.slot].toLowerCase()} · {GEAR_SETS[item.set].name} set
           </div>
           <Tip
             tip={

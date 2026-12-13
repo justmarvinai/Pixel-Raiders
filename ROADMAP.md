@@ -218,8 +218,12 @@ New content before the polish milestone, one feature per pull request.
   with their own backdrops and title cards, dialogue with emotes and a voice
   per raider, battle barks, a hands-on focus lesson, the Warden's voice out
   of the dark, boss music for the Warden
-- **Raids** ⬜: two raid bosses outside the endless march, with Raid Keys,
-  damage chests and Mythical gear
+- **Raids** 🧪: a Raids menu from Commander level 50 that pauses the march;
+  Ghor'Malag, the Worldbreaker (level 50, Gold and Soulfire) and Xal'Veryth,
+  the Devourer of Souls (level 100, Starstones and Tomes) in arenas of their
+  own, with their own music. Raid Keys (3 every 6 hours), an eight-champion
+  formation in three rows, Fury every 20 boss turns, damage chests per try,
+  a daily lock after a kill, and the new red Mythical gear
 
 ## M7 — Polish and 0.0.1 ⬜
 

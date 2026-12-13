@@ -22,8 +22,10 @@ import { training } from './themes/training.ts';
 import { vault } from './themes/vault.ts';
 import { vaultGate } from './themes/vault_gate.ts';
 import { vaultDeep } from './themes/vault_deep.ts';
+import { raidForge } from './themes/raid_forge.ts';
+import { raidSoul } from './themes/raid_soul.ts';
 
-export const THEMES: Theme[] = [plains, forest, desert, cave, swamp, tundra, volcano, coast, graveyard, citadel, training, vault, vaultGate, vaultDeep];
+export const THEMES: Theme[] = [plains, forest, desert, cave, swamp, tundra, volcano, coast, graveyard, citadel, training, vault, vaultGate, vaultDeep, raidForge, raidSoul];
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 const OUT = path.join(ROOT, 'public/assets/backdrops');

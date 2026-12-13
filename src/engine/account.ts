@@ -10,7 +10,7 @@ import { CHAMPIONS, CHAMPION_BY_ID } from '@/data/champions';
 import { CURRENCIES, type CurrencyId, type Drops } from '@/data/currencies';
 import { ASCEND, AWAKEN, SKILL_UP, addDrops, awakenCost, playerLevelGifts } from '@/data/economy';
 import { NO_MODS, type RuleMods } from '@/data/rules';
-import { GEAR, GEAR_SLOTS } from '@/data/gear';
+import { GEAR, GEAR_RARITIES, GEAR_SLOTS } from '@/data/gear';
 import { TALLY_IDS, type Tally, type TallyId } from '@/data/quests';
 import { SHARDS, SHARD_ORDER, SUMMON, type ShardId } from '@/data/summon';
 import type { ChampionDef, GearFilter, GearSlot, Rarity } from '@/data/types';
@@ -355,7 +355,6 @@ export function upgradeSkill(acc: Account, id: string, index: number): boolean {
 
 // --------------------------------------------------------------------- gear
 
-const RARITIES: Rarity[] = ['common', 'rare', 'epic', 'legendary'];
 
 /** Items a champion wears. */
 export const gearOf = (acc: Pick<Account, 'gear'>, heroId: string) => acc.gear.filter((g) => g.owner === heroId);
@@ -396,7 +395,7 @@ export function dropGear(acc: GearPurse, stage: number, kind: Exclude<WaveKind, 
   const res: GearDropResult = { kept: [], sold: [], gold: 0 };
   let room = GEAR.bagSize - bagCount(acc);
   for (const item of items) {
-    if (RARITIES.indexOf(item.rarity) < autoSell || room <= 0) {
+    if (GEAR_RARITIES.indexOf(item.rarity) < autoSell || room <= 0) {
       res.sold.push(item);
       res.gold += sellValue(item);
     } else {

@@ -12,7 +12,8 @@ below. For sections M and N you chose every default, with one rule for all
 open choices: take the way that is **most fun while still offering a small
 challenge, but never too hard** (now pillar 6 in `docs/GDD.md`). Under that
 rule the defaults of sections O and P were taken when Milestone 6 started.
-Section Q is open: the questions after Milestone 6.
+Section Q is open: the questions after Milestone 6, and section R about
+the Raids.
 
 ---
 
@@ -737,3 +738,64 @@ download stays small.
 Day, Dusk, Night, Blood Moon, then Day again. Is the light enough variety, or
 should later cycles also bring weather (rain, snow, fog)?
 Default: the four lights; weather can come later.
+
+---
+
+## R. Open questions about the Raids
+
+Raids were built on your description; where it left a choice open, I took the
+default below. Each can change with a data edit after your test.
+
+**R1 ⭐ How hard the raids are.** Measured with `npm run raids` (a formation
+picked by power, gear by Auto-equip, no planning): Ghor’Malag pays its first
+chest at level 50, the Silver or Royal Chest at 100 and the Royal or Golden
+Chest by 150 to 200; Xal’Veryth pays the Iron Chest at 100 and the Silver
+Chest by 150 to 200. Neither boss falls to that formation at any level: the
+kill (the Mythic Hoard) is meant for a squad built for the boss. A try lasts
+1.5 to 9 minutes at ×1. Too hard, too easy, or right?
+Default: keep it as built until your test (`docs/BALANCE.md`, Raids).
+
+**R2. One set of keys for all raids.** The 3 keys every 6 hours are shared:
+a key can go to either raid. Or should each raid have its own keys?
+Default: shared. One clock to watch, and a player picks the raid that pays
+what they need.
+
+**R3. What counts as damage.** The HP the boss loses in the try: hits,
+reflected damage and damage over time. What its own shields absorb does not
+count.
+Default: as described.
+
+**R4. Auto skills in raids.** In a raid the champions always use their skills
+as soon as they are ready, even with Auto skills off in the march, so a try
+is decided by the formation, the gear and the sets, and Skip gives the same
+result as watching. Should raids allow casting by hand?
+Default: always auto. A raid is theorycrafting before the fight, not clicking
+during it.
+
+**R5. The rows.** Front Row (2): takes the basic attack and the sweeps aimed
+at the front, DEF +25%. Middle Row (3): out of reach of the attacks aimed at
+the front and the back row, damage +10%. Back Row (3): out of reach of the
+basic attack, heals and shields +20%, but some skills strike it. When a row
+has fallen, the next one is the front.
+Default: as described.
+
+**R6. Fury.** Every 20 of its turns the boss gains a stack: its damage ×1.5
+per stack (the stacks multiply) and +10% SPD. Most tries end at the second to
+fifth stack.
+Default: as described.
+
+**R7. Mythical gear.** Main stat and substats ×1.25 and all four substats
+from the start; 1% to 12% of the pieces in the Iron to Golden Chest are
+Mythical, 25% in the Mythic Hoard. Selling or salvaging one asks twice; it is
+not locked by itself.
+Default: as described.
+
+**R8. What the raids pay.** You chose Gold and Soulfire for the first raid.
+For Xal’Veryth I picked Starstones and Skill Tomes (Rare, Epic, Legendary),
+the materials a late squad runs short of.
+Default: Starstones and Tomes.
+
+**R9. Quests and challenges for raids.** The game already counts raid tries
+and kills, but no quest or challenge asks for them yet.
+Default: add a daily quest ("Use a Raid Key") and a challenge chapter with
+the polish milestone, not now.

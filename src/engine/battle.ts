@@ -23,6 +23,8 @@ export interface UnitSpec {
   side: Side;
   /** Formation slot, 0-based. */
   slot: number;
+  /** Raids: 0 front, 1 middle, 2 back. Row-aware attacks (frontRow, backRow...) read it; unset counts as the front. */
+  row?: number;
   affinity: Affinity;
   rank: EnemyRank | 'hero';
   stats: Stats;
@@ -62,6 +64,8 @@ export interface Unit extends UnitSpec {
   statuses: StatusInst[];
   alive: boolean;
   triggerCounts: Record<string, number>;
+  /** Turns the unit has taken (passives that fire every n-th turn). */
+  turns: number;
 }
 
 export type BattleEvent =
@@ -85,7 +89,7 @@ export type BattleEvent =
       hits: number;
       reflected?: boolean;
     }
-  | { t: 'dot'; uid: string; status: StatusId; amount: number; hpAfter: number }
+  | { t: 'dot'; uid: string; status: StatusId; amount: number; hpAfter: number; /** Who laid the status. */ source: string }
   | { t: 'heal'; source: string; target: string; amount: number; hpAfter: number }
   | { t: 'shield'; source: string; target: string; amount: number; shieldAfter: number }
   | { t: 'status'; source: string; target: string; status: StatusId; result: 'applied' | 'resisted' | 'immune'; stacks: number; turns: number }
@@ -120,6 +124,17 @@ interface ActionCtx {
 
 const C = BALANCE.combat;
 
+/** Elites, bosses and raid bosses: boss-damage bonuses apply, damage over time is capped. */
+export const isBig = (rank: EnemyRank | 'hero') => rank === 'elite' || rank === 'midboss' || rank === 'boss' || rank === 'raid';
+
+/** The foremost (lowest row number) or rearmost row among `units`; units without a row stand in front. */
+function inRow(units: Unit[], which: 'front' | 'back'): Unit[] {
+  if (units.length === 0) return units;
+  const rows = units.map((u) => u.row ?? 0);
+  const row = which === 'front' ? Math.min(...rows) : Math.max(...rows);
+  return units.filter((u) => (u.row ?? 0) === row);
+}
+
 /**
  * Own turns a skill still has to wait. Cooldowns count down at the start of the
  * unit's turn, so a skill with 1 left is cast on the next one: it is ready.
@@ -142,9 +157,12 @@ export class Battle {
   private extraTurn: Unit | null = null;
   private extraChain = 0;
   private started = false;
+  /** The fight is lost once this many turns have passed. */
+  private maxTurns: number;
 
-  constructor(opts: { heroes: UnitSpec[]; enemies: UnitSpec[]; seed: number; marked?: string | null; autoSkills?: boolean; armed?: Record<string, number> }) {
+  constructor(opts: { heroes: UnitSpec[]; enemies: UnitSpec[]; seed: number; marked?: string | null; autoSkills?: boolean; armed?: Record<string, number>; maxTurns?: number }) {
     this.rng = new Rng(opts.seed);
+    this.maxTurns = opts.maxTurns ?? C.maxTurns;
     this.marked = opts.marked ?? null;
     this.autoSkills = opts.autoSkills ?? true;
     this.armed = { ...opts.armed };
@@ -157,6 +175,7 @@ export class Battle {
       statuses: [],
       alive: true,
       triggerCounts: {},
+      turns: 0,
     }));
     // Auras that change max HP apply once, at spawn.
     for (const u of this.units) {
@@ -230,6 +249,7 @@ export class Battle {
     }
 
     this.turnCount++;
+    actor.turns++;
     this.events.push({ t: 'turn', uid: actor.uid, meters: Object.fromEntries(this.units.map((u) => [u.uid, Math.round(u.tm)])) });
 
     this.fire(actor, 'turnStart');
@@ -246,7 +266,7 @@ export class Battle {
     }
 
     this.checkEnd();
-    if (this.outcome === 'ongoing' && this.turnCount >= C.maxTurns) this.finish('lose');
+    if (this.outcome === 'ongoing' && this.turnCount >= this.maxTurns) this.finish('lose');
     return this.events;
   }
 
@@ -327,12 +347,12 @@ export class Battle {
         let dmg = 0;
         if (def.dot.pctMaxHp) {
           dmg = u.maxHp * def.dot.pctMaxHp * s.stacks;
-          if (u.rank === 'elite' || u.rank === 'midboss' || u.rank === 'boss') dmg = Math.min(dmg, s.sourceAtk * C.dotCapAtkMult * s.stacks);
+          if (isBig(u.rank)) dmg = Math.min(dmg, s.sourceAtk * C.dotCapAtkMult * s.stacks);
         }
         if (def.dot.atkMult) dmg += s.sourceAtk * def.dot.atkMult * s.stacks;
         dmg = Math.max(1, Math.round(dmg * (1 + this.mods(u).dmgTakenPct)));
         const { dealt } = this.loseHp(u, dmg);
-        this.events.push({ t: 'dot', uid: u.uid, status: s.id, amount: dealt, hpAfter: u.hp });
+        this.events.push({ t: 'dot', uid: u.uid, status: s.id, amount: dealt, hpAfter: u.hp, source: s.sourceUid });
         if (u.hp <= 0) this.die(u, this.units.find((x) => x.uid === s.sourceUid));
         else this.checkHpTriggers(u);
       }
@@ -476,6 +496,7 @@ export class Battle {
       case 'turnMeter': {
         for (const t of this.resolve(e.target ?? 'self', ctx)) {
           if (!t.alive) continue;
+          if (e.amount < 0 && t.passives?.some((p) => p.immuneTm)) continue;
           const before = t.tm;
           t.tm = Math.max(0, Math.min(100, t.tm + e.amount));
           if (t.tm !== before) this.events.push({ t: 'tm', uid: t.uid, delta: Math.round(t.tm - before) });
@@ -539,6 +560,11 @@ export class Battle {
       if (m) return m;
     }
     switch (rule) {
+      case 'enemyFront':
+      case 'frontRow':
+        return this.rng.pick(inRow(foes, 'front'));
+      case 'backRow':
+        return this.rng.pick(inRow(foes, 'back'));
       case 'enemyLowestHp':
         return foes.reduce((a, b) => (b.hp / b.maxHp < a.hp / a.maxHp ? b : a));
       case 'enemyHighestAtk':
@@ -556,9 +582,14 @@ export class Battle {
       case 'enemy':
       case 'enemyLowestHp':
       case 'enemyHighestAtk':
+      case 'enemyFront':
         return ctx.primary ? [ctx.primary] : [];
       case 'allEnemies':
         return foes;
+      case 'frontRow':
+        return inRow(foes, 'front');
+      case 'backRow':
+        return inRow(foes, 'back');
       case 'randomEnemies':
         return forAim ? foes : [...new Set(ctx.hitTargets)];
       case 'otherEnemy': {
@@ -601,11 +632,15 @@ export class Battle {
     if (crit) dmg *= 1 + this.stat(actor, 'critDmg') / 100;
     dmg *= adv > 0 ? BALANCE.affinity.advantageDmg : adv < 0 ? BALANCE.affinity.disadvantageDmg : 1;
     const am = this.mods(actor);
-    const big = target.rank === 'elite' || target.rank === 'midboss' || target.rank === 'boss';
+    const big = isBig(target.rank);
     const bonus = am.dmgDealtPct + (adv > 0 ? am.advDmgPct : 0) + (big ? am.bossDmgPct : 0) + (target.hp / target.maxHp < C.executeBelow ? am.executeDmgPct : 0);
     dmg *= Math.max(0.1, 1 + bonus) * Math.max(0.1, 1 + this.mods(target).dmgTakenPct);
     for (const p of target.passives ?? []) if (p.guard && actor.statuses.some((s) => s.id === p.guard!.status)) dmg *= Math.max(0, 1 + p.guard.dmgTakenPct);
     if (e.execute && target.hp / target.maxHp < e.execute.below) dmg *= e.execute.mult;
+    for (const s of actor.statuses) {
+      const m = STATUSES[s.id].dmgMult;
+      if (m) dmg *= m ** s.stacks;
+    }
     if (actor.rank === 'boss' || actor.rank === 'midboss') dmg *= 1 + Math.max(0, this.turnCount - C.enrageAfterTurns) * C.enragePerTurn;
     dmg *= ctx.scale * this.rng.range(1 - C.variance, 1 + C.variance);
     const amount = Math.max(1, Math.round(dmg));
@@ -734,6 +769,7 @@ export class Battle {
         if (trig.on !== on || !owner.alive) return;
         if (trig.deadHad && !deadHad?.includes(trig.deadHad)) return;
         if (on === 'onHpBelow' && !(trig.hpBelow != null && owner.hp / owner.maxHp < trig.hpBelow)) return;
+        if (trig.every && owner.turns % trig.every !== 0) return;
         const key = `${passive.id}:${i}`;
         const limit = trig.perWave ?? (on === 'onHpBelow' ? 1 : Infinity);
         if ((owner.triggerCounts[key] ?? 0) >= limit) return;

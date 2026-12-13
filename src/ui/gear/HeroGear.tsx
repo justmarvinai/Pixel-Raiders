@@ -12,7 +12,7 @@ import { Button, Icon } from '../kit';
 import { Tip } from '../tooltip';
 import { openInventory } from '../uiStore';
 import { refuse, useTreeTotals } from '../heroes/parts';
-import { RARITY_ORDER } from '../heroes/text';
+import { GEAR_RARITY_ORDER } from '../heroes/text';
 import { BackLink } from '../menu/Menu';
 import { Select, Toggle } from '../menu/Select';
 import { Compare, Delta, EmptySlot, GearTile, ItemStats, SetList, TotalsList, itemName, powerDelta, setChanges, useWorn, withItem } from './parts';
@@ -131,7 +131,7 @@ const PICK_SORTS: { id: PickSort; name: string }[] = [
   { id: 'stars', name: 'Stars' },
   { id: 'level', name: 'Level' },
 ];
-const rank = (g: GearItem) => RARITY_ORDER.length - RARITY_ORDER.indexOf(g.rarity);
+const rank = (g: GearItem) => GEAR_RARITY_ORDER.length - GEAR_RARITY_ORDER.indexOf(g.rarity);
 
 /** Everything that fits one slot of a champion, best first, with what it would change. */
 export function GearPicker({ heroId, slot, onClose }: { heroId: string; slot: GearSlot; onClose: () => void }) {

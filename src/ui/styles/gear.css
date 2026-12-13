@@ -33,6 +33,10 @@
   --rar: var(--legendary);
   background: linear-gradient(#3a2d1c 50%, #2a2014 50%);
 }
+.gt.is-mythical {
+  --rar: var(--mythical);
+  background: linear-gradient(#3e1a1f 50%, #2b1115 50%);
+}
 
 .gt:hover {
   filter: brightness(1.18);
@@ -414,6 +418,10 @@
 .ip-art.is-legendary {
   --rar: var(--legendary);
   background: linear-gradient(#3a2d1c 50%, #2a2014 50%);
+}
+.ip-art.is-mythical {
+  --rar: var(--mythical);
+  background: linear-gradient(#3e1a1f 50%, #2b1115 50%);
 }
 
 .ip-fx {

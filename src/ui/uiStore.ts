@@ -1,6 +1,9 @@
 import { create } from 'zustand';
+import type { RaidId } from '@/data/raids';
 import type { BattleDirector } from '@/game/director';
-import { useGame } from '@/game/store';
+import { useHud } from '@/game/hud';
+import type { RaidDirector } from '@/game/raid';
+import { useGame, type RaidResult } from '@/game/store';
 import type { BattleScene } from '@/render/scene';
 
 export type Modal =
@@ -10,11 +13,15 @@ export type Modal =
   | { kind: 'locked'; feature: string }
   /** A champion joined from the Path of the Raider (`soulfire` > 0: a duplicate, turned into Soulfire). */
   | { kind: 'joined'; id: string; soulfire: number }
+  /** The Raids pause the march: asked before entering while it runs. */
+  | { kind: 'raidPause' }
+  /** A try cut short when the game closed, fought to its end on this start. */
+  | { kind: 'raidReport'; result: RaidResult }
   | null;
-/** title -> (first time: intro -> starter) -> game */
-export type Screen = 'title' | 'intro' | 'starter' | 'game';
-/** Feature screens opened from the side menu while the battle keeps running. */
-export type WindowId = 'heroes' | 'summon' | 'inventory' | 'quests' | 'challenges' | 'merchant' | 'events' | 'skilltree';
+/** title -> (first time: intro -> starter) -> game, and game <-> raid for a raid try. */
+export type Screen = 'title' | 'intro' | 'starter' | 'game' | 'raid';
+/** Feature screens opened from the side menu while the battle keeps running (the Raids pause it). */
+export type WindowId = 'heroes' | 'summon' | 'inventory' | 'quests' | 'challenges' | 'merchant' | 'events' | 'skilltree' | 'raids';
 /** The tabs of the Quests menu. */
 export type QuestTab = 'path' | 'day' | 'week';
 
@@ -28,9 +35,11 @@ interface UiState {
   itemFocus: number | null;
   /** Tab the Quests menu should show when it opens (null: the first with something to claim). */
   questFocus: QuestTab | null;
+  /** The raid picked in the Raids menu, kept while a try is fought. */
+  raidFocus: RaidId | null;
 }
 
-export const useUi = create<UiState>()(() => ({ screen: 'title', modal: null, window: null, heroFocus: null, itemFocus: null, questFocus: null }));
+export const useUi = create<UiState>()(() => ({ screen: 'title', modal: null, window: null, heroFocus: null, itemFocus: null, questFocus: null, raidFocus: null }));
 export const openModal = (modal: Modal) => useUi.setState({ modal });
 export const closeModal = () => useUi.setState({ modal: null });
 export const openWindow = (window: WindowId, heroFocus: string | null = null) => useUi.setState({ window, heroFocus, itemFocus: null, questFocus: null, modal: null });
@@ -38,8 +47,42 @@ export const openInventory = (itemFocus: number | null = null) => useUi.setState
 export const openQuests = (questFocus: QuestTab | null = null) => useUi.setState({ window: 'quests', questFocus, heroFocus: null, itemFocus: null, modal: null });
 export const closeWindow = () => useUi.setState({ window: null, heroFocus: null, itemFocus: null, questFocus: null });
 
-/** Leave the title screen: a new game starts with the intro, a started one goes straight to the battle. */
-export const enterGame = () => useUi.setState({ screen: useGame.getState().flags.started ? 'game' : 'intro', modal: null, window: null });
+/**
+ * Leave the title screen: a new game starts with the intro, a started one goes straight to the battle.
+ * A raid try the game closed on is fought to its end first, and its chest shown.
+ */
+export function enterGame() {
+  const g = useGame.getState();
+  const report = g.flags.started ? g.settleRaid() : null;
+  useUi.setState({ screen: g.flags.started ? 'game' : 'intro', modal: report ? { kind: 'raidReport', result: report } : null, window: null });
+}
 
-/** The live battle, for UI controls. Null until the scene has loaded. */
-export const live: { director: BattleDirector | null; scene: BattleScene | null } = { director: null, scene: null };
+/** The live battle (or raid try), for UI controls. Null until the scene has loaded. */
+export const live: { director: BattleDirector | null; raid: RaidDirector | null; scene: BattleScene | null } = { director: null, raid: null, scene: null };
+
+// ------------------------------------------------------------------ raids
+
+/** The march was paused by going into the Raids: coming out of them starts it again. */
+let marchHeld = false;
+
+/** Open the Raids. The march pauses while you are there (asked first in the side menu). */
+export function enterRaids() {
+  if (!useHud.getState().paused) {
+    live.director?.setPaused(true);
+    marchHeld = true;
+  }
+  openWindow('raids');
+}
+
+/** A Raid Key was spent on `id`: the raid screen takes over from the march. */
+export const fightRaid = (id: RaidId) => useUi.setState({ screen: 'raid', raidFocus: id, window: null, modal: null });
+
+/** Back from a try to the Raids menu, where the march waits. */
+export const leaveRaid = () => useUi.setState({ screen: 'game', window: 'raids', modal: null });
+
+useUi.subscribe((s, prev) => {
+  if (marchHeld && prev.window === 'raids' && s.window !== 'raids' && s.screen === 'game') {
+    marchHeld = false;
+    live.director?.setPaused(false);
+  }
+});

@@ -8,8 +8,9 @@ Style rules: `docs/ART_DIRECTION.md`.
 
 One folder per theme id: the ten stage themes (`plains`, `forest`, `desert`,
 `cave`, `swamp`, `tundra`, `volcano`, `coast`, `graveyard`, `citadel`), the
-training ground (`training`) and the three chambers of the prologue's Vault
-of Echoes (`vault_gate`, `vault_deep` and `vault`, the Warden's hall).
+training ground (`training`), the three chambers of the prologue's Vault
+of Echoes (`vault_gate`, `vault_deep` and `vault`, the Warden's hall) and the
+two raid arenas (`raid_forge`, The Worldforge; `raid_soul`, The Soulthrone).
 `BACKDROP=id npm run art -- backdrops` renders a single theme.
 
 From Cycle II on the renderer multiplies the sky layer and the land layers by
@@ -37,12 +38,22 @@ Moon), so a theme is drawn once, in its own base light.
 The renderer shows the image at about 3x, anchored to the bottom, so roughly
 the lower 260 rows are visible.
 
+A raid arena has the same layers but is never scrolled: the renderer shows it
+at scroll 0, so its composition only has to work for layer x 0..568, and
+the focal point (the furnace, the throne) frames the boss's head near x 440.
+
 ## ui/ -> public/assets/ui/
 
 - `icons.png` + `icons.json`: one atlas, `{ name: {x, y, w, h} }`.
 - `frames/*.png` + `frames.json`: 9-slice frames, `{ name: {w, h, slice} }`
   drawn at 1x. The UI shows them at 3x with `border-image`.
-- `sprites/*.png`: loose sprites (training dummy, cursor, ...).
+- `sprites/*.png`: loose sprites (training dummy, cursor, ...) and the five
+  raid chests, closed and open (`raid_chest_<tier>`, `raid_chest_<tier>_open`,
+  32x32). Review sheets of the chests go to `.shots/ui/`.
+- Raid icons in the same atlas: the chests' 16x16 icons (`ui/icons-raids.ts`,
+  which also holds the chest looks the sprites are drawn from), the Raid Key
+  (`ui/icons-items.ts`) and the menu entry (`ui/icons-menu.ts`). The rows use
+  the existing glyphs.
 
 ## story/ -> public/assets/story/
 

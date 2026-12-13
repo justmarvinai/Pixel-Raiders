@@ -57,6 +57,31 @@ export const BOSS_SLOTS: readonly Pt[] = [
   [1094, 720],
 ];
 
+/**
+ * Raid arena: feet positions of the eight champions by row (front, middle, back)
+ * and place in the row, and where the raid boss stands. Nobody travels in a raid.
+ */
+export const RAID_SLOTS: readonly (readonly Pt[])[] = [
+  [
+    [820, 515],
+    [790, 690],
+  ],
+  [
+    [590, 425],
+    [560, 590],
+    [590, 755],
+  ],
+  [
+    [360, 425],
+    [330, 590],
+    [360, 755],
+  ],
+];
+export const RAID_BOSS_SLOT: Pt = [1290, 690];
+
+/** Champions in the raid arena are drawn a size smaller (5 screen pixels to the art pixel, not 6): eight fit in three rows and the boss towers over them. */
+export const RAID_HERO_SCALE = 5 / 6;
+
 /** Loot flies here (towards the gold counter in the top bar). */
 export const GOLD_TARGET: Pt = [330, -30];
 
@@ -111,7 +136,7 @@ export const COLORS = {
 };
 
 /** Rarity colours, as in the UI (base.css). */
-export const RARITY_COLORS = { common: 0xc9d0dc, rare: 0x6bb8ff, epic: 0xc79bff, legendary: 0xffc857 } as const;
+export const RARITY_COLORS = { common: 0xc9d0dc, rare: 0x6bb8ff, epic: 0xc79bff, legendary: 0xffc857, mythical: 0xff4b4b } as const;
 
 /** The pillar of light that marks a gear drop. */
 export const GEAR_BEAM = { height: 300, width: 10, ms: 1100, stagger: 160 };

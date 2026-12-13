@@ -1,4 +1,5 @@
 import { MERCHANT } from './merchant';
+import { RAID_KEYS, RAID_SQUAD, RAIDS } from './raids';
 
 /** Who makes the game: shown in the start-up ident, on the title screen and in the credits. */
 export const STUDIO = { name: 'PALLY GAMES', year: 2026 } as const;
@@ -30,6 +31,14 @@ export const FEATURES: FeatureDef[] = [
   { id: 'merchant', name: 'Merchant', icon: 'menu_merchant', milestone: 4, level: 10, desc: `Three rotating shelves (every ${MERCHANT.wave.everyWaves} waves, every hour, every day) and the camp upgrades. Paid with Gems and Gold.` },
   { id: 'events', name: 'Events', icon: 'menu_events', milestone: 4, level: 12, desc: 'Timed events on a fixed four-week calendar, with their own rules and reward tracks.' },
   { id: 'skilltree', name: 'Skill Tree', icon: 'menu_skilltree', milestone: 5, level: 8, desc: 'A constellation of bonuses for every champion and the whole camp. A Skill Point for every Commander level, more from challenges.' },
+  {
+    id: 'raids',
+    name: 'Raids',
+    icon: 'menu_raids',
+    milestone: 6,
+    level: RAIDS[0].level,
+    desc: `Giant bosses for a formation of up to ${RAID_SQUAD} champions. Each try costs a Raid Key (one every ${RAID_KEYS.everyMs / 3_600_000} hours, up to ${RAID_KEYS.max}); the more damage it does, the better its chest. Mythical gear drops here. Entering pauses the march.`,
+  },
 ];
 
 /** Why a feature is closed, or null when it is open. */

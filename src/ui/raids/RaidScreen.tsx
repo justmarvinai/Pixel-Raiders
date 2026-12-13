@@ -1,0 +1,332 @@
+import { useEffect, useRef } from 'react';
+import { audio } from '@/audio/audio';
+import { BALANCE } from '@/data/balance';
+import { CHAMPION_BY_ID } from '@/data/champions';
+import { RAID_BY_ID, RAID_ENRAGE_EVERY, RAID_PLACES, RAID_ROWS, type RaidDef } from '@/data/raids';
+import { STATUSES } from '@/data/statuses';
+import { chestTier, turnsToFury } from '@/engine/raids';
+import { fmt } from '@/game/format';
+import { useHud } from '@/game/hud';
+import { RaidDirector, useRaid } from '@/game/raid';
+import { maxSpeed } from '@/game/save';
+import { useGame } from '@/game/store';
+import type { HudStatus } from '@/game/types';
+import type { BattleScene } from '@/render/scene';
+import { FIELD, type SceneDriver } from '../BattleCanvas';
+import { AffinityIcon, AffinityTip, Bar, Button, ChampionSprite, Icon, StatusTip } from '../kit';
+import { Tip } from '../tooltip';
+import { leaveRaid, live, useUi } from '../uiStore';
+import { ChestArt, ChestTip, RaidResults, chestNeed } from './parts';
+
+/** The raid screen's scene driver: plays the active try (see RaidDirector). */
+export function startRaid(scene: BattleScene): SceneDriver {
+  const director = new RaidDirector(scene);
+  live.raid = director;
+  void director.run().catch((err: unknown) => {
+    // Never strand the player in the arena: fight the try out at once and pay it.
+    console.error('[raid]', err);
+    const result = useGame.getState().settleRaid();
+    useRaid.setState({ phase: 'end', result, damage: result?.damage ?? 0 });
+  });
+  return {
+    dispose() {
+      director.dispose();
+      live.raid = null;
+    },
+  };
+}
+
+function useRaidDef(): RaidDef | null {
+  const id = useRaid((s) => s.id) ?? useUi.getState().raidFocus;
+  return id ? RAID_BY_ID[id] : null;
+}
+
+function Statuses({ list, max = 6 }: { list: HudStatus[]; max?: number }) {
+  return (
+    <>
+      {list.slice(0, max).map((s) => (
+        <Tip key={s.id} tip={<StatusTip id={s.id} stacks={s.stacks} turns={s.turns} />}>
+          <span className="status-chip">
+            <Icon name={STATUSES[s.id].icon} scale={2} />
+            {s.stacks > 1 && <span className="status-stacks">{s.stacks}</span>}
+          </span>
+        </Tip>
+      ))}
+    </>
+  );
+}
+
+/** Speed, pause and Skip. */
+function TopBar({ raid }: { raid: RaidDef }) {
+  const speed = useGame((s) => s.settings.speed);
+  const fastest = useGame((s) => maxSpeed(s));
+  const setSetting = useGame((s) => s.setSetting);
+  const paused = useRaid((s) => s.paused);
+  const phase = useRaid((s) => s.phase);
+  const skipping = useRaid((s) => s.skipping);
+  const over = phase === 'end' || skipping;
+  return (
+    <header className="rs-top">
+      <div className="rs-tag f-banner">Raid</div>
+      <div className="rs-where">
+        <span className="rs-where-name">{raid.name}</span>
+        <span className="rs-where-place">{raid.place}</span>
+      </div>
+      <span className="mn-gap" />
+      <div className="rs-controls">
+        {BALANCE.speeds.map(({ speed: sp, after }) => {
+          const locked = sp > fastest;
+          return (
+            <Tip key={sp} tip={locked ? `Speed x${sp} unlocks when you clear Stage ${after}.` : `Game speed x${sp} (key ${sp})`}>
+              <Button
+                small
+                silent
+                className={`${speed === sp ? 'is-down' : ''} ${locked ? 'is-off' : ''}`}
+                onClick={() => {
+                  if (locked) return audio.ui('error');
+                  audio.ui('click');
+                  setSetting('speed', sp);
+                }}
+              >
+                x{sp}
+              </Button>
+            </Tip>
+          );
+        })}
+        <Tip tip={paused ? 'Resume (Space)' : 'Pause (Space)'}>
+          <Button
+            small
+            silent
+            className={paused ? 'is-down' : ''}
+            onClick={() => {
+              if (over) return audio.ui('error');
+              audio.ui('click');
+              live.raid?.setPaused(!paused);
+            }}
+          >
+            <Icon name={paused ? 'play' : 'pause'} scale={2} />
+          </Button>
+        </Tip>
+        <Tip
+          tip={
+            <>
+              <b>Skip to the end</b>
+              <p>Fights the rest of the try at once. The result is the same as watching it: the try is already decided by your formation.</p>
+            </>
+          }
+        >
+          <Button
+            small
+            kind="blue"
+            silent
+            className={over ? 'is-off' : ''}
+            onClick={() => {
+              if (over) return audio.ui('error');
+              audio.ui('click');
+              live.raid?.skip();
+            }}
+          >
+            Skip
+          </Button>
+        </Tip>
+      </div>
+    </header>
+  );
+}
+
+/** The chests down the left side, the kill at the top: which ones this try has earned so far. */
+function Ladder({ raid }: { raid: RaidDef }) {
+  const damage = useRaid((s) => s.damage);
+  const tier = chestTier(raid, damage, false);
+  const last = useRef(tier);
+  const flash = tier > last.current;
+  useEffect(() => {
+    if (tier > last.current) audio.ui('levelUp', 0.7);
+    last.current = tier;
+  }, [tier]);
+  return (
+    <aside className="rs-ladder">
+      <div className="rs-dmg">
+        <span className="mn-label">Damage</span>
+        <b>{fmt(damage)}</b>
+      </div>
+      {[...raid.chests].reverse().map((chest) => {
+        const got = chest.tier <= tier;
+        const next = chest.tier === tier + 1 && chest.tier <= raid.thresholds.length;
+        const from = chest.tier > 1 ? raid.thresholds[chest.tier - 2] : 0;
+        const to = raid.thresholds[chest.tier - 1] ?? raid.boss.stats.hp;
+        return (
+          <Tip key={chest.tier} block tip={<ChestTip raid={raid} chest={chest} />}>
+            <div className={`rs-rung ${got ? 'is-got' : ''} ${next ? 'is-next' : ''} ${got && flash && chest.tier === tier ? 'is-new' : ''}`}>
+              <ChestArt tier={chest.tier} open={got} scale={2} className="rs-rung-art" />
+              <span className="rs-rung-text">
+                <span className="rs-rung-name">{chest.name}</span>
+                <span className="rs-rung-need">{chestNeed(raid, chest.tier)}</span>
+              </span>
+              {next && <Bar value={Math.max(0, Math.min(1, (damage - from) / (to - from)))} color="var(--ember3)" height={6} className="rs-rung-bar" />}
+            </div>
+          </Tip>
+        );
+      })}
+    </aside>
+  );
+}
+
+/** The boss: its health, its Fury and how soon the next stack comes. */
+function BossBar() {
+  const boss = useHud((s) => s.units[s.enemies[0] ?? '']);
+  const fury = useRaid((s) => s.fury);
+  const bossTurns = useRaid((s) => s.bossTurns);
+  if (!boss) return null;
+  const toFury = turnsToFury(bossTurns, RAID_ENRAGE_EVERY);
+  const def = STATUSES.raidEnrage;
+  const others = boss.statuses.filter((s) => s.id !== 'raidEnrage');
+  return (
+    <div className="rs-boss">
+      <div className="rs-boss-name">
+        <Icon name="skull" scale={3} />
+        <span>{boss.name}</span>
+        <Tip tip={<AffinityTip affinity={boss.affinity} />}>
+          <AffinityIcon affinity={boss.affinity} />
+        </Tip>
+        <Tip
+          tip={
+            <>
+              <b>Fury {fury > 0 ? `x${fury}` : ''}</b>
+              <p>{def.desc}</p>
+              <p className="dim">
+                Next stack in {toFury} boss turn{toFury === 1 ? '' : 's'}.
+              </p>
+            </>
+          }
+        >
+          <span className={`rs-fury ${fury > 0 ? 'is-on' : ''}`}>
+            <Icon name={def.icon} scale={2} />
+            Fury {fury}
+            <small>next in {toFury}</small>
+          </span>
+        </Tip>
+      </div>
+      <Bar value={boss.hp / boss.maxHp} color="linear-gradient(#ffb04a, #e2531f)" height={30} className="rs-boss-hp f-bar">
+        {fmt(boss.hp)} / {fmt(boss.maxHp)}
+        {boss.shield > 0 ? <span className="shield-text"> +{fmt(boss.shield)}</span> : null}
+      </Bar>
+      <div className="rs-boss-statuses">
+        <Statuses list={others} max={10} />
+      </div>
+    </div>
+  );
+}
+
+/** What one champion has dealt to the boss this try, and their share of it. */
+function Dealt({ uid, name }: { uid: string; name: string }) {
+  const dealt = useRaid((s) => s.dealt[uid] ?? 0);
+  const total = useRaid((s) => s.damage);
+  const top = useRaid((s) => Math.max(0, ...Object.values(s.dealt)));
+  const share = total > 0 ? Math.round((dealt / total) * 100) : 0;
+  return (
+    <Tip
+      block
+      tip={
+        <>
+          <b>Damage to the boss</b>
+          <p>
+            {name} has dealt {fmt(dealt)} this try: {share}% of the squad’s. Hits and reflected hits count, and so does the damage over time of every Burn, Poison or Bleed they laid.
+          </p>
+          <p className="dim">The best dealer’s bar is full.</p>
+        </>
+      }
+    >
+      <div className="rs-card-dmg">
+        <Icon name="atk" scale={2} />
+        <b>{fmt(dealt)}</b>
+        <span className="dim">{share}%</span>
+      </div>
+      <Bar value={top > 0 ? dealt / top : 0} color="linear-gradient(#ffb04a, #e2531f)" height={6} className="rs-card-dmgbar" />
+    </Tip>
+  );
+}
+
+function SquadCard({ uid, row }: { uid: string; row: number }) {
+  const u = useHud((s) => s.units[uid]);
+  const active = useHud((s) => s.active === uid);
+  const def = u ? CHAMPION_BY_ID[u.defId] : undefined;
+  if (!u || !def) return null;
+  return (
+    <div className={`rs-card f-card_${def.rarity} ${u.alive ? '' : 'is-dead'} ${active ? 'is-active' : ''}`}>
+      <div className="rs-card-top">
+        <span className="rs-card-art">
+          <ChampionSprite def={def} dir="south-east" scale={2} />
+          {!u.alive && <Icon name="skull" scale={2} className="rs-card-skull" />}
+        </span>
+        <span className="rs-card-info">
+          <span className={`rs-card-name rar-${def.rarity}`}>{def.name}</span>
+          <span className="rs-card-row">{RAID_ROWS[row]?.name}</span>
+        </span>
+      </div>
+      <Bar value={u.hp / u.maxHp} color="linear-gradient(#7af05c, #3fae36)" height={18} className="rs-card-hp">
+        {fmt(u.hp)}
+        {u.shield > 0 ? <span className="shield-text"> +{fmt(u.shield)}</span> : null}
+      </Bar>
+      <Bar value={u.tm / 100} color="#f2c14e" height={6} className="rs-card-tm" />
+      <div className="rs-card-statuses">
+        <Statuses list={u.statuses} max={5} />
+      </div>
+      <Dealt uid={uid} name={def.name} />
+    </div>
+  );
+}
+
+/** The formation along the bottom, in arena order: back row on the left, front row nearest the boss. */
+function Squad({ raid }: { raid: RaidDef }) {
+  const heroes = useHud((s) => s.heroes);
+  const lineup = useGame((s) => s.raids.lineups[raid.id]);
+  const rowOf = (uid: string) => RAID_PLACES[lineup?.indexOf(uid.slice(2)) ?? -1] ?? 1;
+  const ordered = [...heroes].sort((a, b) => rowOf(b) - rowOf(a));
+  return (
+    <div className="rs-squad">
+      {ordered.map((uid) => (
+        <SquadCard key={uid} uid={uid} row={rowOf(uid)} />
+      ))}
+    </div>
+  );
+}
+
+/** Everything over and around the raid arena while a try is fought, and its chest when it ends. */
+export function RaidScreen() {
+  const raid = useRaidDef();
+  const phase = useRaid((s) => s.phase);
+  const result = useRaid((s) => s.result);
+  const paused = useRaid((s) => s.paused);
+  const skipping = useRaid((s) => s.skipping);
+  if (!raid) return null;
+  return (
+    <div className="rs">
+      <TopBar raid={raid} />
+      <Ladder raid={raid} />
+      <div className="field rs-field" style={{ left: FIELD.x, top: FIELD.y, width: FIELD.w, height: FIELD.h }}>
+        <BossBar />
+        {paused && phase !== 'end' && <div className="paused-tag">Paused</div>}
+        {skipping && phase !== 'end' && <div className="rs-skipping f-banner">Fighting to the end…</div>}
+        <div className="field-frame" />
+      </div>
+      <Squad raid={raid} />
+      {phase === 'end' && (
+        <div className="rs-end">
+          {result ? (
+            <RaidResults result={result} onDone={leaveRaid} />
+          ) : (
+            <div className="rr">
+              <div className="rr-title f-banner">No try in progress</div>
+              <div className="rr-actions">
+                <Button kind="blue" onClick={leaveRaid}>
+                  Back to the Raids
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

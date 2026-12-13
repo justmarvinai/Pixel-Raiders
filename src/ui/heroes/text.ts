@@ -1,4 +1,4 @@
-import type { Rarity, Role, StatKey } from '@/data/types';
+import type { GearRarity, Rarity, Role, StatKey } from '@/data/types';
 
 /** Labels and one-line explanations used by the Raiders menu. Wording only; every number comes from src/data. */
 
@@ -11,6 +11,10 @@ export const RARITY_INFO: Record<Rarity, { name: string; kit: string }> = {
   epic: { name: 'Epic', kit: 'Basic attack and one skill.' },
   legendary: { name: 'Legendary', kit: 'Basic attack, a skill and a passive.' },
 };
+
+/** Gear goes one rarity further than champions: Mythical, from Raids. Rarest first. */
+export const GEAR_RARITY_ORDER: GearRarity[] = ['mythical', ...RARITY_ORDER];
+export const GEAR_RARITY_NAME: Record<GearRarity, string> = { mythical: 'Mythical', legendary: 'Legendary', epic: 'Epic', rare: 'Rare', common: 'Common' };
 
 export const ROLE_INFO: Record<Role, { name: string; desc: string }> = {
   attacker: { name: 'Attacker', desc: 'Built to deal damage.' },

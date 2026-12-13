@@ -8,6 +8,7 @@ import type { CampUpgrade, OfferDef } from '@/data/merchant';
 import { COMMANDER_NAME_MAX, DEFAULT_COMMANDER_NAME, STARTERS, STARTER_GIFT } from '@/data/starter';
 import type { ShardId } from '@/data/summon';
 import type { GearFilter } from '@/data/types';
+import { RAID_BY_ID, type RaidId } from '@/data/raids';
 import {
   addCurrencies,
   arrangeSquad,
@@ -41,6 +42,7 @@ import type { Clock } from '@/engine/calendar';
 import { buyCamp, buyOffer, rollShop, type ShelfId } from '@/engine/merchant';
 import { awayRewards, type WaveRewards } from '@/engine/progression';
 import { claimChallenge, claimChest, claimEvent, claimPath, claimQuest, rollPeriods, ruleMods, type PathClaim, type Period, type Rollover } from '@/engine/quests';
+import { cleanLineup, finishRaid, settleRaid, startRaid, suggestLineup, type Lineup, type RaidResult, type RaidState } from '@/engine/raids';
 import { learn, resetTree, treeTotals, unlearn } from '@/engine/skilltree';
 import { Rng, hashSeed } from '@/engine/rng';
 import { championPower, levelCap, type ChampionProgress } from '@/engine/stats';
@@ -49,7 +51,7 @@ import { clockNow, setClockShift } from './clock';
 import { clearSave, loadSave, maxSpeed, newSave, writeSave } from './save';
 import type { Flags, RunState, SaveData, Settings } from './types';
 
-export type { GearDropResult, GrantResult, PathClaim, Rollover, SummonResult };
+export type { GearDropResult, GrantResult, PathClaim, RaidResult, Rollover, SummonResult };
 
 export interface AwayReport {
   seconds: number;
@@ -129,6 +131,15 @@ interface Actions {
   seeGear(ids: number[]): void;
   setAutoSell(level: number): void;
   setMassFilter(kind: 'sell' | 'salvage', filter: GearFilter): void;
+
+  /** Raids: keep the formation the player set for a raid. */
+  setRaidLineup(id: RaidId, lineup: Lineup): void;
+  /** Spend a Raid Key on a try with the raid's formation. False when it cannot start. */
+  beginRaid(id: RaidId): boolean;
+  /** Pay out a finished try: its chest, the record, the daily lock on a kill. */
+  endRaid(id: RaidId, damage: number, killed: boolean): RaidResult;
+  /** A try cut short when the game closed: fought to its end at once and paid. Null when there was none. */
+  settleRaid(): RaidResult | null;
 
   /** Rewards for time spent away (game closed or tab hidden). */
   applyAway(seconds: number): void;
@@ -470,6 +481,39 @@ export const useGame = create<GameState>()((set, get) => ({
     });
     saveNow();
   },
+  setRaidLineup: (id, lineup) => {
+    set((s) => ({ raids: { ...s.raids, lineups: { ...s.raids.lineups, [id]: cleanLineup(s.heroes, lineup) } } }));
+    saveNow();
+  },
+  beginRaid: (id) => {
+    const s = get();
+    const acc = draft(s);
+    const raids = copyRaids(s.raids);
+    if (!startRaid(acc, raids, RAID_BY_ID[id], raidLineup(s, id), clockNow(), hashSeed('raidfight', s.createdAt, raids.tries + 1))) return false;
+    set({ ...commit(s, acc), raids });
+    saveNow();
+    return true;
+  },
+  endRaid: (id, damage, killed) => {
+    const s = get();
+    const acc = draft(s);
+    const raids = copyRaids(s.raids);
+    const res = finishRaid(acc, raids, RAID_BY_ID[id], damage, killed, clockNow(), new Rng(hashSeed('raid', s.createdAt, raids.tries)));
+    set({ ...commit(s, acc), raids });
+    saveNow();
+    return res;
+  },
+  settleRaid: () => {
+    const s = get();
+    if (!s.raids.active) return null;
+    const acc = draft(s);
+    const raids = copyRaids(s.raids);
+    const res = settleRaid(acc, raids, clockNow(), new Rng(hashSeed('raid', s.createdAt, raids.tries)));
+    set({ ...commit(s, acc), raids });
+    saveNow();
+    return res;
+  },
+
   devShiftClock: (ms) => {
     set((s) => ({ flags: { ...s.flags, clockShift: ms === null ? 0 : Math.max(0, s.flags.clockShift + ms) } }));
     saveNow();
@@ -492,8 +536,16 @@ function change(set: Set, get: () => GameState, rule: (acc: Account) => boolean)
 
 /** The persistent part of the state. */
 export function saveOf(s: GameState): SaveData {
-  const { v, createdAt, lastSeen, player, currencies, pity, heroes, gear, gearSeq, autoSell, massFilters, team, run, settings, stats, flags, upgrades, quests, shop, tree } = s;
-  return { v, createdAt, lastSeen, player, currencies, pity, heroes, gear, gearSeq, autoSell, massFilters, team, run, settings, stats, flags, upgrades, quests, shop, tree };
+  const { v, createdAt, lastSeen, player, currencies, pity, heroes, gear, gearSeq, autoSell, massFilters, team, run, settings, stats, flags, upgrades, quests, shop, tree, raids } = s;
+  return { v, createdAt, lastSeen, player, currencies, pity, heroes, gear, gearSeq, autoSell, massFilters, team, run, settings, stats, flags, upgrades, quests, shop, tree, raids };
+}
+
+const copyRaids = (r: RaidState): RaidState => ({ ...r, best: { ...r.best }, killed: { ...r.killed }, lineups: { ...r.lineups } });
+
+/** The formation for a raid: the one the player set, or a suggestion to start from. */
+export function raidLineup(s: Pick<SaveData, 'heroes' | 'gear' | 'tree' | 'raids'>, id: RaidId): Lineup {
+  const set = s.raids.lineups[id];
+  return set ? cleanLineup(s.heroes, set) : suggestLineup(s);
 }
 
 /** The squad's power, gear and Skill Tree included. */

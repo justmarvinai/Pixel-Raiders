@@ -1,15 +1,16 @@
 import { Application, Container, Graphics, Rectangle, Sprite } from 'pixi.js';
 import { audio, type UiSound } from '@/audio/audio';
 import { FX, GEAR_SFX, SFX } from '@/data/fx';
+import { GEAR_RARITIES } from '@/data/gear';
 import { STATUSES } from '@/data/statuses';
-import type { Rarity, SkillDef, SkillFx, StatusId } from '@/data/types';
+import type { GearRarity, SkillDef, SkillFx, StatusId } from '@/data/types';
 import type { BattleEvent, UnitSpec } from '@/engine/battle';
 import { fmt } from '@/game/format';
 import type { LevelUp, SceneApi, WaveIntro } from '@/game/types';
 import { backdropMeta, loadCore, loadUnit, miscTexture, stripFrames } from './assets';
 import { Backdrop } from './backdrop';
 import { Clock, ease, lerp } from './clock';
-import { ART, BANNER_MAX_W, BOSS_SLOTS, COLORS, ENEMY_SLOTS, FLOAT, GEAR_BEAM, GOLD_TARGET, HERO_SLOTS, RARITY_COLORS, TIME, VIEW } from './config';
+import { ART, BANNER_MAX_W, BOSS_SLOTS, COLORS, ENEMY_SLOTS, FLOAT, GEAR_BEAM, GOLD_TARGET, HERO_SLOTS, RAID_BOSS_SLOT, RAID_HERO_SCALE, RAID_SLOTS, RARITY_COLORS, TIME, VIEW } from './config';
 import { FxPlayer, type FxHandle } from './fx';
 import { loadFonts, textSprite, type TextStyle } from './pixelText';
 import { UnitView, facingOf } from './unitView';
@@ -39,6 +40,8 @@ interface ActionCtx {
 }
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
+/** Bosses get an entrance, a heavier death and a boss-coloured bar. */
+const isBoss = (rank: UnitSpec['rank']) => rank === 'boss' || rank === 'midboss' || rank === 'raid';
 
 /**
  * The battle presentation. It knows nothing about rules: it receives engine
@@ -138,6 +141,7 @@ export class BattleScene implements SceneApi {
   destroy() {
     this.destroyed = true;
     this.clock.skipping = true;
+    this.clock.stopped = true;
     this.app.destroy({ removeView: true }, { children: true });
   }
 
@@ -175,6 +179,8 @@ export class BattleScene implements SceneApi {
       await this.backdrop.set(intro.backdrop, intro.look);
       this.spawnAmbient(intro.backdrop);
     }
+    // A raid arena is composed for one view: its layers line up only unscrolled.
+    if (intro.kind === 'raid') this.backdrop.setScroll(0);
 
     this.setMarked(null);
     this.dim.alpha = 0;
@@ -185,10 +191,18 @@ export class BattleScene implements SceneApi {
       }
     }
 
+    // A raid is an arena: champions stand in their rows, the boss waits, nothing scrolls.
+    const arena = intro.kind === 'raid';
     const heroSlots = HERO_SLOTS[Math.min(5, Math.max(1, intro.heroes.length))];
-    const heroes = intro.heroes.map((spec, i) => {
+    const inRow = [0, 0, 0];
+    const raidSlot = (row = 1) => {
+      const slots = RAID_SLOTS[Math.min(2, Math.max(0, row))];
+      return slots[Math.min(slots.length - 1, inRow[row]++)];
+    };
+    const heroes = intro.heroes.map((given, i) => {
+      const spec = arena ? { ...given, view: { ...given.view, scale: given.view.scale * RAID_HERO_SCALE } } : given;
       let v = this.views.get(spec.uid);
-      const [hx, hy] = heroSlots[i] ?? heroSlots[heroSlots.length - 1];
+      const [hx, hy] = arena ? raidSlot(spec.row) : (heroSlots[i] ?? heroSlots[heroSlots.length - 1]);
       const rejoin = !!v && !v.alive;
       if (v) v.reset(spec);
       else v = this.addView(spec);
@@ -202,14 +216,16 @@ export class BattleScene implements SceneApi {
       return v;
     });
 
-    const big = intro.enemies.some((e) => e.rank === 'boss' || e.rank === 'midboss');
+    const big = intro.enemies.some((e) => isBoss(e.rank));
     const enemySlots = big && intro.enemies.length === BOSS_SLOTS.length ? BOSS_SLOTS : ENEMY_SLOTS[Math.min(5, Math.max(1, intro.enemies.length))];
-    const distance = TIME.travelDistance;
+    const distance = arena ? 0 : TIME.travelDistance;
     const enemies = intro.enemies.map((spec, i) => {
       const v = this.addView(spec);
-      const [ex, ey] = enemySlots[i] ?? enemySlots[enemySlots.length - 1];
+      const [ex, ey] = arena ? RAID_BOSS_SLOT : (enemySlots[i] ?? enemySlots[enemySlots.length - 1]);
       v.setHome(ex, ey);
       v.place(ex + distance, ey);
+      // The raid boss is not there until the squad has taken its place.
+      if (arena) v.hide();
       v.setOverheadVisible(false);
       v.root.eventMode = 'static';
       v.root.cursor = 'pointer';
@@ -252,26 +268,32 @@ export class BattleScene implements SceneApi {
     }
     for (const v of enemies) v.setOverheadVisible(true);
 
-    if (big) await this.bossIntro(enemies.find((v) => v.spec.rank === 'boss' || v.spec.rank === 'midboss'), intro);
+    if (big) await this.bossIntro(enemies.find((v) => isBoss(v.spec.rank)), intro);
   }
 
   async play(events: BattleEvent[], onShow: Show): Promise<void> {
     let i = 0;
-    while (i < events.length) {
-      const ev = events[i];
-      if (ev.t === 'actionStart') {
-        const end = matchEnd(events, i);
-        await this.playAction(planAction(events.slice(i, end + 1)), onShow);
-        i = end + 1;
-      } else {
-        await this.showLoose(ev, onShow);
-        i++;
+    try {
+      // A director can still be mid-turn when its canvas goes away (the march, when a raid opens).
+      while (i < events.length && !this.destroyed) {
+        const ev = events[i];
+        if (ev.t === 'actionStart') {
+          const end = matchEnd(events, i);
+          await this.playAction(planAction(events.slice(i, end + 1)), onShow);
+          i = end + 1;
+        } else {
+          await this.showLoose(ev, onShow);
+          i++;
+        }
       }
+    } catch (err) {
+      // Views torn down under a running animation: nothing left to show.
+      if (!this.destroyed) throw err;
     }
     await this.clock.wait(TIME.turnGap);
   }
 
-  async victory(info: { heroXp: number; levelUps: LevelUp[]; boss: boolean; gear?: Rarity[] }): Promise<void> {
+  async victory(info: { heroXp: number; levelUps: LevelUp[]; boss: boolean; gear?: GearRarity[] }): Promise<void> {
     const heroes = [...this.views.values()].filter((v) => v.spec.side === 'hero' && v.alive);
     if (info.gear?.length) this.gearBeams(info.gear);
     heroes.forEach((v, i) => {
@@ -303,12 +325,12 @@ export class BattleScene implements SceneApi {
     await this.clock.wait(TIME.victory);
   }
 
-  async defeat(): Promise<void> {
+  async defeat(sub = 'The squad falls back to the training grounds'): Promise<void> {
     this.ui('defeat');
     void this.clock.tween(300, (t) => {
       this.dim.alpha = 0.6 * t;
     });
-    void this.banner('Defeated', { fill: 0xff5a4a }, TIME.defeat - 300, VIEW.h * 0.36, 4, 'The squad falls back to the training grounds');
+    void this.banner('Defeated', { fill: 0xff5a4a }, TIME.defeat - 300, VIEW.h * 0.36, 4, sub);
     await this.clock.wait(TIME.defeat);
     await this.fade(1, 320);
     this.dim.alpha = 0;
@@ -498,17 +520,43 @@ export class BattleScene implements SceneApi {
     }
   }
 
+  /** A raid boss gains a stack of Fury: it roars, the field flashes red and a banner says how angry it is now. */
+  private async fury(boss: UnitView, stacks: number) {
+    const def = STATUSES.raidEnrage;
+    this.sfx(SFX.bossIntro, { volume: 0.9 });
+    this.ui('boss');
+    this.fx.spawn(FX.enrage, this.fxLayer, boss.chest.x, boss.chest.y, { scale: Math.max(1.6, boss.spec.view.scale) });
+    boss.flashColor(0xff3b3b, 1, 600);
+    void boss.hop(18, 380);
+    this.flash(0.35, 380);
+    this.shake(0.9);
+    void this.punch(0.03, 600);
+    const mult = (def.dmgMult ?? 1) ** stacks;
+    const spd = Math.round((def.mods?.spdPct ?? 0) * stacks * 100);
+    await this.banner(`Fury ${stacks}`, { fill: 0xff4b3b }, 1400, VIEW.h * 0.3, 4, `${boss.spec.name} deals x${mult.toFixed(mult < 10 ? 2 : 1)} damage, +${spd}% speed`);
+  }
+
   private async bossIntro(boss: UnitView | undefined, intro: WaveIntro) {
     if (!boss) return;
+    if (intro.kind === 'raid') {
+      // The raid boss lands: dust, a flash and the ground shaking.
+      this.sfx(SFX.bossIntro, { volume: 0.9 });
+      void boss.appear(220);
+      this.fx.spawn(FX.dashDust, this.ground, boss.x - 80, boss.y, { scale: 2.5, flipX: true });
+      this.fx.spawn(FX.dashDust, this.ground, boss.x + 80, boss.y, { scale: 2.5 });
+      this.flash(0.55, 420);
+      this.shake(1);
+      await this.clock.wait(380);
+    }
     this.ui('boss');
     this.sfx(SFX.bossIntro, { volume: 0.8 });
     void this.clock.tween(250, (t) => {
       this.dim.alpha = 0.45 * t;
     });
     this.shake(0.7);
-    this.fx.spawn(FX.bossRoar, this.fxLayer, boss.chest.x, boss.chest.y, { scale: 1.6, flipX: true });
+    this.fx.spawn(FX.bossRoar, this.fxLayer, boss.chest.x, boss.chest.y, { scale: Math.max(1.6, boss.spec.view.scale), flipX: true });
     void boss.hop(26, 420);
-    const title = intro.kind === 'boss' ? 'Stage Boss' : 'Warlord';
+    const title = intro.bossTitle ?? (intro.kind === 'boss' ? 'Stage Boss' : 'Warlord');
     void this.punch(0.035, 700);
     await this.banner(intro.bossName ?? boss.spec.name, { fill: 0xff8a2a }, TIME.bossIntro, VIEW.h * 0.3, 4, title);
     await this.clock.tween(200, (t) => {
@@ -519,7 +567,7 @@ export class BattleScene implements SceneApi {
   // -------------------------------------------------------- choreography
 
   private view(uid: string): UnitView | undefined {
-    return this.views.get(uid);
+    return this.destroyed ? undefined : this.views.get(uid);
   }
 
   private sfx(family: string | undefined, opts?: { volume?: number; rate?: number; throttleMs?: number }) {
@@ -616,7 +664,8 @@ export class BattleScene implements SceneApi {
   private async melee(actor: UnitView, foes: UnitView[], plan: ActionPlan, ctx: ActionCtx, onShow: Show) {
     const cx = foes.reduce((a, v) => a + v.x, 0) / foes.length;
     const cy = foes.reduce((a, v) => a + v.y, 0) / foes.length;
-    const reach = foes.length === 1 ? foes[0].width * 0.5 + actor.width * 0.42 : 190;
+    // A giant stops short of a group instead of standing in it.
+    const reach = foes.length === 1 ? foes[0].width * 0.5 + actor.width * 0.42 : Math.max(190, actor.width * 0.42 + 70);
     const tx = cx - actor.dir * reach;
     const ty = cy + 4;
 
@@ -754,6 +803,7 @@ export class BattleScene implements SceneApi {
         if (ev.result === 'applied') {
           v.addStatus(ev.status, ev.stacks);
           const color = Number.parseInt(def.color.slice(1), 16);
+          if (ev.status === 'raidEnrage') return this.fury(v, ev.stacks);
           this.label(v, def.name.toUpperCase(), color);
           const quiet = def.kind === 'buff' && ctx.allyShown.has(ev.target);
           if (!quiet) {
@@ -814,7 +864,7 @@ export class BattleScene implements SceneApi {
         if (!v) break;
         this.label(v, ev.name, 0xffe08a, 3, true);
         v.flashColor(0xffe08a, 0.5, 300);
-        if (ev.fx) this.fx.spawn(ev.fx, this.fxLayer, v.chest.x, v.chest.y, {});
+        if (ev.fx) this.fx.spawn(ev.fx, this.fxLayer, v.chest.x, v.chest.y, { scale: Math.max(1, v.spec.view.scale * 0.6) });
         break;
       }
       case 'extraTurn': {
@@ -841,7 +891,7 @@ export class BattleScene implements SceneApi {
         if (this.marked === ev.uid) this.setMarked(null);
         this.fx.spawn(FX.death, this.fxLayer, v.chest.x, v.chest.y, { scale: Math.max(1, v.spec.view.scale) });
         this.sfx(SFX.death, { volume: 0.5 });
-        const big = v.spec.rank === 'boss' || v.spec.rank === 'midboss';
+        const big = isBoss(v.spec.rank);
         if (big) {
           this.clock.hitStop(420);
           this.flash(0.6, 500);
@@ -918,7 +968,7 @@ export class BattleScene implements SceneApi {
   }
 
   private number(v: UnitView, text: string, color: number, size: number, crit = false) {
-    if (!this.numbersEnabled) return;
+    if (!this.numbersEnabled || this.destroyed) return;
     const ms = crit ? TIME.floater + 200 : TIME.floater;
     const off = this.stack(v.lastNumber, crit ? FLOAT.popRise : FLOAT.rise, ms);
     this.floatText(text, v.x + rand(-22, 22), v.head.y + 20 + off, { fill: color, shadow: true }, size, ms, crit);
@@ -936,6 +986,7 @@ export class BattleScene implements SceneApi {
 
   /** Small word over a unit (status names, RESIST, passive names). */
   private label(v: UnitView, text: string, color: number, size = 3, keepCase = false) {
+    if (this.destroyed) return;
     const off = this.stack(v.lastLabel, FLOAT.rise, TIME.floater);
     this.floatText(keepCase ? text : text.toUpperCase(), v.x, v.head.y - 14 + off, { fill: color }, size, TIME.floater, false, true);
   }
@@ -988,12 +1039,11 @@ export class BattleScene implements SceneApi {
   }
 
   /** Pillars of light in the rarity colours where the enemies fell: gear dropped. */
-  private gearBeams(rarities: Rarity[]) {
+  private gearBeams(rarities: GearRarity[]) {
     if (this.clock.skipping) return;
-    const order: Rarity[] = ['common', 'rare', 'epic', 'legendary'];
-    const best = rarities.reduce((a, b) => (order.indexOf(b) > order.indexOf(a) ? b : a));
+    const best = rarities.reduce((a, b) => (GEAR_RARITIES.indexOf(b) > GEAR_RARITIES.indexOf(a) ? b : a));
     this.sfx(GEAR_SFX.drop[best], { volume: 0.8 });
-    if (best === 'legendary') this.ui('victory', 0.6);
+    if (best === 'legendary' || best === 'mythical') this.ui('victory', 0.6);
     const spots = ENEMY_SLOTS[Math.min(4, rarities.length)] ?? ENEMY_SLOTS[1];
     const p = this.snap(ART.ui);
     rarities.forEach((rarity, i) => {
