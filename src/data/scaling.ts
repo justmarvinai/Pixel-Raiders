@@ -81,7 +81,7 @@ export function waveSize(wave: number): { min: number; max: number } {
   return { min: 3, max: 5 };
 }
 
-export const REWARD_RANK_MULT = { normal: 1, elite: 2.5, midboss: 8, boss: 20, dummy: 0 } as const;
+export const REWARD_RANK_MULT = { normal: 1, elite: 2.5, midboss: 8, boss: 20, dummy: 0, raid: 0 } as const;
 
 /** Gold dropped by one normal enemy. */
 export const goldPerKill = (gw: number) => Math.round(6 + gw * 0.9 + gw ** 1.35 * 0.02);

@@ -8,6 +8,8 @@ export type Element = 'fire' | 'frost' | 'nature' | 'storm' | 'light' | 'shadow'
 /** Combat alignment. Might beats Guile, Guile beats Arcana, Arcana beats Might; Rift is neutral. */
 export type Affinity = 'might' | 'guile' | 'arcana' | 'rift';
 export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
+/** Gear goes one step further than champions: Mythical (red) drops only from Raids. */
+export type GearRarity = Rarity | 'mythical';
 export type Role = 'attacker' | 'defender' | 'support' | 'controller';
 
 export type StatKey = 'hp' | 'atk' | 'def' | 'spd' | 'critRate' | 'critDmg' | 'acc' | 'res';
@@ -74,7 +76,10 @@ export type StatusId =
   // champion-specific stacking buffs
   | 'crystalMight'
   | 'plating'
-  | 'enrage';
+  | 'enrage'
+  // raid bosses
+  | 'raidEnrage'
+  | 'souls';
 
 export interface StatusDef {
   id: StatusId;
@@ -110,6 +115,8 @@ export interface StatusDef {
   counterChance?: number;
   /** Fraction of damage taken returned to the attacker. */
   reflectPct?: number;
+  /** Damage dealt x this for every stack, multiplying (a raid boss's Fury grows faster and faster). */
+  dmgMult?: number;
   /** Cannot be cleansed or dispelled, and does not expire (stacking passives). */
   permanent?: boolean;
   /** Looping VFX on the bearer. */
@@ -135,7 +142,16 @@ export type TargetRule =
   /** The units hit by this action's damage so far. Default for riders. */
   | 'hitTargets'
   /** Passive context: the unit that caused the trigger (attacker, dead ally, crit ally...). */
-  | 'source';
+  | 'source'
+  /**
+   * Raid formations stand in rows (front, middle, back). A single enemy from the
+   * foremost row that still stands; without rows, like 'enemy'.
+   */
+  | 'enemyFront'
+  /** Every enemy in the foremost row that still stands; without rows, all enemies. */
+  | 'frontRow'
+  /** Every enemy in the rearmost row that still stands; without rows, all enemies. */
+  | 'backRow';
 
 export type EffectCondition =
   /** This action killed at least one target. */
@@ -259,10 +275,14 @@ export interface PassiveDef {
     fx?: string;
     /** No name banner when it fires (frequent, small effects such as a heal every turn). */
     quiet?: boolean;
+    /** For 'turnStart': only on every n-th turn of the owner (raid enrage). */
+    every?: number;
   }[];
   /** Always-on modifiers while the owner is alive. */
   aura?: { scope: 'self' | 'allies'; mods: Partial<Mods> };
   immune?: StatusId[];
+  /** Turn meter cannot be pushed back (raid bosses). */
+  immuneTm?: boolean;
   /** Damage taken from enemies that carry `status` changes by `dmgTakenPct` (-0.15 = 15% less). */
   guard?: { status: StatusId; dmgTakenPct: number };
 }
@@ -289,7 +309,7 @@ export interface ChampionDef {
   passive?: PassiveDef;
 }
 
-export type EnemyRank = 'normal' | 'elite' | 'midboss' | 'boss' | 'dummy';
+export type EnemyRank = 'normal' | 'elite' | 'midboss' | 'boss' | 'dummy' | 'raid';
 
 export interface EnemyDef {
   id: string;
@@ -348,7 +368,7 @@ export type GearStat = 'hp' | 'atk' | 'def' | 'hpPct' | 'atkPct' | 'defPct' | 's
 
 /** Which bag items Mass Sell or Mass Salvage takes. Worn and locked items are never taken. */
 export interface GearFilter {
-  rarities: Rarity[];
+  rarities: GearRarity[];
   /** Items with at most this many stars. */
   maxStars: number;
   /** Items upgraded at most this far (+0..+20). */

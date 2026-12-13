@@ -60,7 +60,7 @@ export const GEAR_SFX = {
   sell: 'chest_close',
   salvage: 'rock_wall',
   /** A drop, by its best rarity. */
-  drop: { common: 'bow_put_away', rare: 'bow_take_out', epic: 'spell_impact', legendary: 'chest_open' },
+  drop: { common: 'bow_put_away', rare: 'bow_take_out', epic: 'spell_impact', legendary: 'chest_open', mythical: 'chest_open' },
 } as const;
 
 /** The sounds of the title screen. Stings are rendered by `npm run music` (tools/audio/stings.ts). */
@@ -86,6 +86,9 @@ export const MUSIC = {
   camp: 'music_camp',
   intro: 'music_intro',
   summon: 'music_summon',
+  /** The two raid themes (src/data/raids.ts). */
+  raidForge: 'music_raid_forge',
+  raidSoul: 'music_raid_soul',
 } as const;
 
 /**

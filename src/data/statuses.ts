@@ -268,6 +268,31 @@ const list: StatusDef[] = [
     permanent: true,
     aura: 'telegraphs/enrage-flare',
   },
+  // Raid bosses (src/data/raids.ts).
+  {
+    id: 'raidEnrage',
+    name: 'Fury',
+    kind: 'buff',
+    desc: 'A raid boss grows angrier every 20 of its turns: damage x1.5 per stack (it multiplies) and +10% SPD per stack.',
+    icon: 'st_enrage',
+    color: '#ff3b3b',
+    maxStacks: 99,
+    dmgMult: 1.5,
+    mods: { spdPct: 0.1 },
+    permanent: true,
+    aura: 'telegraphs/enrage-flare',
+  },
+  {
+    id: 'souls',
+    name: 'Devoured Souls',
+    kind: 'buff',
+    desc: 'ATK +10% per soul. Xal’Veryth takes one from every champion that falls.',
+    icon: 'st_souls',
+    color: '#2ee6c8',
+    maxStacks: 8,
+    mods: { atkPct: 0.1 },
+    permanent: true,
+  },
 ];
 
 export const STATUSES = Object.fromEntries(list.map((s) => [s.id, s])) as Record<StatusId, StatusDef>;

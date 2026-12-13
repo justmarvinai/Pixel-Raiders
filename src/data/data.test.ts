@@ -13,6 +13,7 @@ import { GEAR, GEAR_SETS, GEAR_SLOTS, GEAR_STATS, MAIN_STATS, SET_ORDER, SUB_STA
 import { MERCHANT } from './merchant';
 import { BRANCHES, TREE, TREE_BONUS, TREE_BY_ID, TREE_LINKS, TREE_NEIGHBOURS, TREE_NODES, TREE_RANKS, TREE_ROOT } from './skilltree';
 import { CHALLENGES, DAILY, PATH, PATH_STEPS, WEEKLY, type Goal } from './quests';
+import { RAIDS, RAID_ENRAGE_EVERY, RAID_FURY, RAID_ROWS } from './raids';
 import { CYCLE_LOOKS, STAGES, cycleLook } from './stages';
 import { STARTERS } from './starter';
 import { STATUSES } from './statuses';
@@ -35,8 +36,13 @@ const sfxExists = (family: string) => audio.some((a) => a === family || a.starts
 const skills: SkillDef[] = [
   ...CHAMPIONS.flatMap((c) => [c.basic, ...(c.skill ? [c.skill] : [])]),
   ...Object.values(ENEMIES).flatMap((e) => [e.basic, ...(e.skills ?? [])]),
+  ...RAIDS.flatMap((r) => [r.boss.basic, ...r.boss.skills]),
 ];
-const passives: PassiveDef[] = [...CHAMPIONS, ...Object.values(ENEMIES), ...Object.values(GEAR_SETS)].flatMap((c) => (c.passive ? [c.passive] : []));
+const passives: PassiveDef[] = [
+  ...[...CHAMPIONS, ...Object.values(ENEMIES), ...Object.values(GEAR_SETS)].flatMap((c) => (c.passive ? [c.passive] : [])),
+  ...RAIDS.map((r) => r.boss.passive),
+  RAID_FURY,
+];
 const gearArt = JSON.parse(fs.readFileSync('public/assets/gear/gear.json', 'utf8')) as Record<string, string[]>;
 
 describe('content data', () => {
@@ -181,6 +187,23 @@ describe('content data', () => {
     }
     // The first chamber opens before any talk, so the squad always walks into a named room.
     expect(INTRO.beats.find((b) => b.kind !== 'story')?.kind).toBe('chamber');
+  });
+
+  it('raids point at real art, sound and icons, and say when Fury comes', () => {
+    for (const raid of RAIDS) {
+      expect(units, raid.id).toContain(raid.boss.sprite);
+      expect(backdrops, raid.id).toContain(raid.backdrop);
+      expect(audio, raid.id).toContain(raid.music);
+      expect(audio, raid.id).toContain(raid.ambience);
+      expect(raid.pays.filter((c) => !CURRENCIES[c]), raid.id).toEqual([]);
+      for (const chest of raid.chests) {
+        for (const open of ['', '_open']) expect(fs.existsSync(`public/assets/ui/sprites/raid_chest_${chest.tier}${open}.png`), `chest ${chest.tier}${open}`).toBe(true);
+      }
+    }
+    expect(RAID_ROWS.map((r) => r.icon).filter((id) => !icons.includes(id))).toEqual([]);
+    expect(icons).toContain('raid_key');
+    // The status text names the interval the raid data sets.
+    expect(STATUSES.raidEnrage.desc).toContain(`every ${RAID_ENRAGE_EVERY} `);
   });
 
   it('ten stage themes, each with its own specials, all of a rank equally strong', () => {

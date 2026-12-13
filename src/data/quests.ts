@@ -37,6 +37,9 @@ export const TALLY_IDS = [
   'purchases',
   'dailyChests',
   'weeklyChests',
+  /** Raid Keys used, and raid bosses killed. */
+  'raids',
+  'raidKills',
 ] as const;
 export type TallyId = (typeof TALLY_IDS)[number];
 export type Tally = Record<TallyId, number>;
