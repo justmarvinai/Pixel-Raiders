@@ -89,17 +89,19 @@ interface Pop {
   x: number;
   y: number;
   drops: Drops;
+  /** Lines of text with an icon, for what is not a currency (a Skill Tree bonus). */
+  lines?: { icon: string; text: string }[];
 }
 let popKey = 0;
 const usePops = create<{ pops: Pop[] }>()(() => ({ pops: [] }));
 
-/** Show rewards rising from an element (positions are in stage pixels). */
-export function popRewards(el: HTMLElement, drops: Drops) {
+/** Show rewards (or lines of text) rising from an element (positions are in stage pixels). */
+export function popRewards(el: HTMLElement, drops: Drops, lines?: Pop['lines']) {
   const stage = document.getElementById('stage')?.getBoundingClientRect();
-  if (!stage || Object.keys(drops).length === 0) return;
+  if (!stage || (Object.keys(drops).length === 0 && !lines?.length)) return;
   const k = stage.width / STAGE.w;
   const r = el.getBoundingClientRect();
-  const pop = { key: ++popKey, x: (r.left + r.width / 2 - stage.left) / k, y: (r.top - stage.top) / k, drops };
+  const pop = { key: ++popKey, x: (r.left + r.width / 2 - stage.left) / k, y: (r.top - stage.top) / k, drops, lines };
   usePops.setState((s) => ({ pops: [...s.pops.slice(-5), pop] }));
 }
 
@@ -118,6 +120,12 @@ export function RewardPops() {
           {(Object.entries(p.drops) as [CurrencyId, number][]).map(([id, n], i) => (
             <span key={id} className="rw-pop-line" style={{ animationDelay: `${i * 0.12}s` }}>
               <Icon name={CURRENCIES[id].icon} scale={3} />+{fmt(n)}
+            </span>
+          ))}
+          {p.lines?.map((l, i) => (
+            <span key={`l${i}`} className="rw-pop-line is-text" style={{ animationDelay: `${i * 0.12}s` }}>
+              <Icon name={l.icon} scale={2} />
+              {l.text}
             </span>
           ))}
         </div>

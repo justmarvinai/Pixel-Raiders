@@ -195,6 +195,9 @@ export function ToolsPanel() {
             <Button small onClick={() => g().addCurrency('gems', 500)}>
               <Icon name={CURRENCIES.gems.icon} scale={2} /> +500
             </Button>
+            <Button small onClick={() => g().addCurrency('skill_point', 25)}>
+              <Icon name={CURRENCIES.skill_point.icon} scale={2} /> +25
+            </Button>
             {SHARD_ORDER.map((id) => (
               <Button small key={id} onClick={() => g().addCurrency(SHARDS[id].currency, 10)}>
                 <Icon name={CURRENCIES[SHARDS[id].currency].icon} scale={2} /> +10

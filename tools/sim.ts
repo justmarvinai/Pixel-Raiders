@@ -32,7 +32,7 @@ import { GEAR } from '../src/data/gear';
 import { stageAt } from '../src/data/stages';
 import type { CurrencyId, Drops } from '../src/data/currencies';
 import type { RuleMods } from '../src/data/rules';
-import { TREE, TREE_NEIGHBOURS, TREE_NODES, TREE_ROOT, type BranchId } from '../src/data/skilltree';
+import { TREE, TREE_NODES, type BranchId } from '../src/data/skilltree';
 import { STARTERS, STARTER_GIFT } from '../src/data/starter';
 import { SHARD_ORDER, SHARDS } from '../src/data/summon';
 import {
@@ -64,7 +64,7 @@ import { buyCamp, buyCheck, buyOffer, campCheck, rollShop, shelf, shelfKey } fro
 import { advance, applyRules, killGold, retryPowerGain, trainingRewards, waveRewards } from '../src/engine/progression';
 import { CHALLENGE_TIERS, challengeReady, claimChallenge, claimEvent, claimPath, claimPeriod, rollPeriods, ruleMods, squadPower } from '../src/engine/quests';
 import { Rng, hashSeed } from '../src/engine/rng';
-import { learn, pointsSpent, ranksOf, treeTotals, type TreeRanks } from '../src/engine/skilltree';
+import { learn, pathTo, pointsSpent, ranksOf, treeTotals } from '../src/engine/skilltree';
 import { championPower, levelCap } from '../src/engine/stats';
 import { buildTraining, buildWave, heroSpec, waveKind } from '../src/engine/waves';
 
@@ -259,27 +259,10 @@ const TREE_PLAN = [
 ];
 const TREE_FILL: BranchId[] = ['might', 'aegis', 'tempo'];
 
-/** Unlearned nodes on the shortest way from the learned ones (or the root) to `target`, in learning order. */
-function wayTo(tree: TreeRanks, target: string): string[] {
-  const from = new Map<string, string | null>();
-  const queue = [TREE_ROOT, ...Object.keys(tree).filter((id) => tree[id] > 0)];
-  for (const id of queue) from.set(id, null);
-  for (let i = 0; i < queue.length && !from.has(target); i++) {
-    for (const n of TREE_NEIGHBOURS[queue[i]]) {
-      if (from.has(n)) continue;
-      from.set(n, queue[i]);
-      queue.push(n);
-    }
-  }
-  const way: string[] = [];
-  for (let at = from.has(target) ? target : null; at !== null && at !== TREE_ROOT && ranksOf(tree, at) === 0; at = from.get(at) ?? null) way.unshift(at);
-  return way;
-}
-
 function spendPoints(acc: Account) {
   if (!featureOpen('skilltree', acc.player.level)) return;
   for (const target of TREE_PLAN) {
-    const way = wayTo(acc.tree, target);
+    const way = pathTo(acc.tree, target);
     if (way.length * TREE.pointsPerRank > acc.currencies.skill_point) return;
     for (const id of way) learn(acc, id);
   }

@@ -12,6 +12,7 @@ import { buildItemIcons } from './icons-items.ts';
 import { buildStatusIcons } from './icons-status.ts';
 import { buildMiscIcons } from './icons-misc.ts';
 import { buildMenuIcons } from './icons-menu.ts';
+import { buildTreeIcons } from './icons-tree.ts';
 import { buildSprites } from './sprites.ts';
 import { buildGlyphIcons, buildSkillTiles, composedPreview } from './icons-glyphs.ts';
 
@@ -67,6 +68,7 @@ export default function ui() {
     menu: buildMenuIcons(),
     glyphs: buildGlyphIcons(),
     tiles: buildSkillTiles(),
+    tree: buildTreeIcons(),
   };
   const icons = Object.values(groups).flat();
   const { atlas, index } = pack(icons);

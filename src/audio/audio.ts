@@ -19,7 +19,7 @@ export interface Volumes {
   muted: boolean;
 }
 
-export type UiSound = 'click' | 'hover' | 'open' | 'close' | 'coin' | 'levelUp' | 'victory' | 'defeat' | 'error' | 'mark' | 'arm' | 'tick' | 'boss';
+export type UiSound = 'click' | 'hover' | 'open' | 'close' | 'coin' | 'levelUp' | 'victory' | 'defeat' | 'error' | 'mark' | 'arm' | 'tick' | 'boss' | 'learn' | 'unlearn' | 'keystone';
 
 const BASE = `${import.meta.env.BASE_URL}assets/audio/`;
 const FADE_MS = 900;
@@ -52,6 +52,16 @@ const UI: Record<UiSound, (number | undefined)[][]> = {
   ],
   tick: [[0.15, 0, 1200, 0, 0.004, 0.015, 0, 1]],
   boss: [[0.7, 0, 82, 0.03, 0.3, 0.7, 2, 0.8, -0.4, 0, 0, 0, 0, 0.6, 0, 0.1, 0, 0.8, 0.1]],
+  /** A Skill Tree rank: a star lights up, a high twinkle with an echo. */
+  learn: [[0.32, 0, 1320, 0, 0.02, 0.1, 0, 1.5, 0, 0, 660, 0.04, 0, 0, 0, 0, 0.05, 0.6]],
+  /** A rank given back: the twinkle falling. */
+  unlearn: [[0.3, 0, 880, 0, 0.02, 0.12, 0, 1.4, -3, 0, -330, 0.04]],
+  /** A keystone: a bright chord with a shimmer on top. */
+  keystone: [
+    [0.42, 0, 523, 0.01, 0.08, 0.16, 0, 1.5, 0, 0, 262, 0.08, 0, 0, 0, 0, 0, 0.8],
+    [0.42, 0, 784, 0.01, 0.12, 0.26, 0, 1.5, 0, 0, 392, 0.1, 0, 0, 0, 0, 0.12, 0.8],
+    [0.26, 0, 1568, 0.03, 0.2, 0.4, 0, 1.2, 0, 0, 0, 0, 0, 0, 3, 0, 0.18, 0.6],
+  ],
 };
 
 class AudioManager {

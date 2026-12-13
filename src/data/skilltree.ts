@@ -337,6 +337,13 @@ export const BRANCHES: BranchDef[] = [
 
 export const BRANCH_BY_ID = Object.fromEntries(BRANCHES.map((b) => [b.id, b])) as Record<BranchId, BranchDef>;
 
+/**
+ * Where each branch points on the map, in degrees (0 = right, clockwise, y down):
+ * Might to the upper left, then clockwise every 60 degrees, so the six-pointed
+ * constellation is wider than it is tall, like the screen.
+ */
+export const BRANCH_ANGLE = Object.fromEntries(BRANCHES.map((b, k) => [b.id, -120 + 60 * k])) as Record<BranchId, number>;
+
 /** The two minors between neighbouring inner clusters, clockwise from Might. */
 const BRIDGES: Record<BranchId, [TreeBonus, TreeBonus]> = {
   might: [{ atkPct: 0.008 }, { hpPct: 0.008 }],
@@ -369,8 +376,8 @@ export const TREE_ROOT = 'root';
 // ------------------------------------------------------------------ layout
 
 /**
- * Map units. Branch k points at -90 + 60k degrees (Might straight up, then
- * clockwise). Positions below are along a branch (x outwards, y towards the
+ * Map units, the root at 0,0. Each branch is laid out pointing along its
+ * BRANCH_ANGLE; positions below are along a branch (x outwards, y towards the
  * next branch clockwise).
  */
 const LAYOUT = {
@@ -398,8 +405,8 @@ function buildTree(): { nodes: TreeNodeDef[]; links: [string, string][] } {
   const links: [string, string][] = [];
   const minorRanks = TREE.minorRanks;
 
-  BRANCHES.forEach((b, k) => {
-    const theta = -90 + 60 * k;
+  BRANCHES.forEach((b) => {
+    const theta = BRANCH_ANGLE[b.id];
     const turn = (p: P): { x: number; y: number } => {
       const c = Math.cos(theta * DEG);
       const s = Math.sin(theta * DEG);

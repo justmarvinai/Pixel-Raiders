@@ -103,3 +103,6 @@ export const REWARD_SFX = {
   /** A champion joins from the Path of the Raider. */
   joined: 'gate_open',
 } as const;
+
+/** Learning a Skill Tree keystone: a lock turning open (the rest of the tree uses interface chimes). */
+export const TREE_SFX = { keystone: 'lock_unlock' } as const;

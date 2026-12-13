@@ -16,6 +16,7 @@ import {
   isReachable,
   learn,
   learnCheck,
+  pathTo,
   pointsEarned,
   pointsSpent,
   refundGold,
@@ -76,6 +77,20 @@ describe('learning', () => {
     const acc = account(20, 1);
     expect(learn(acc, 'might.t1', 3)).toBe(1);
     expect(learnCheck(acc, 'might.t1')).toMatchObject({ ok: false, reason: 'No Skill Points left' });
+  });
+
+  it('finds the shortest way to a node from what is learned', () => {
+    expect(pathTo({}, 'might.warriors_heart')).toEqual(MIGHT_HEART);
+    const acc = account();
+    learnAll(acc, MIGHT_HEART);
+    expect(pathTo(acc.tree, 'might.c3')).toEqual(['might.c3']);
+    expect(pathTo(acc.tree, 'might.t1')).toEqual([]);
+    expect(pathTo(acc.tree, 'nowhere')).toEqual([]);
+    const way = pathTo(acc.tree, 'might.executioner');
+    expect(way).toHaveLength(10);
+    expect(way.at(-1)).toBe('might.executioner');
+    // Learned one after the other, every node on the way can be learned in turn.
+    for (const id of way) expect(learn(acc, id)).toBe(1);
   });
 
   it('never changes a tree in place', () => {

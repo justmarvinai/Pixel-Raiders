@@ -87,6 +87,35 @@ export function Icon({ name, scale = U, className = '', style }: { name: string;
   );
 }
 
+/**
+ * An atlas sprite used as a mask over a colour: white silhouettes in the atlas
+ * take any tint (`color` is any CSS colour, a variable included).
+ */
+export function Mask({ name, color, scale = U, className = '', style }: { name: string; color: string; scale?: number; className?: string; style?: CSSProperties }) {
+  const r = ICONS[name];
+  if (!r) return null;
+  const url = `url(${asset('ui/icons.png')})`;
+  const position = `${-r.x * scale}px ${-r.y * scale}px`;
+  const size = `${atlas.w * scale}px ${atlas.h * scale}px`;
+  return (
+    <span
+      className={`mask ${className}`}
+      style={{
+        width: r.w * scale,
+        height: r.h * scale,
+        background: color,
+        maskImage: url,
+        WebkitMaskImage: url,
+        maskPosition: position,
+        WebkitMaskPosition: position,
+        maskSize: size,
+        WebkitMaskSize: size,
+        ...style,
+      }}
+    />
+  );
+}
+
 /** A skill tile: element-coloured plate with the skill's glyph on top. Passives use the octagonal plate. */
 export function SkillIcon({ element, glyph, passive = false, scale = 2 }: { element: Element; glyph: string; passive?: boolean; scale?: number }) {
   return (

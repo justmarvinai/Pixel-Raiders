@@ -1,5 +1,5 @@
-import { featureOpen } from '@/data/features';
-import { TUTORIAL_DONE } from '@/data/tutorial';
+import { FEATURES, featureOpen } from '@/data/features';
+import { TIPS, TUTORIAL_DONE } from '@/data/tutorial';
 import { accountEvent, challengesReady } from '@/engine/quests';
 import { hud } from './hud';
 import { accountOf, useGame } from './store';
@@ -27,5 +27,8 @@ export function tickOnce() {
   const acc = accountOf(useGame.getState());
   const event = accountEvent(acc);
   if (res.event && event) hud.toast(event.icon, `${event.name} has begun`, 'level');
-  if (featureOpen('challenges', g.player.level) && g.flags.tutorial === TUTORIAL_DONE && challengesReady(acc) > 0) hud.tip('challenges', g.seeTip('challenges'));
+  if (g.flags.tutorial !== TUTORIAL_DONE) return;
+  if (featureOpen('challenges', g.player.level) && challengesReady(acc) > 0) hud.tip('challenges', g.seeTip('challenges'));
+  // A save older than a feature never saw it unlock with a level: explain it once.
+  for (const f of FEATURES) if (f.level && f.id in TIPS && featureOpen(f.id, g.player.level)) hud.tip(f.id, g.seeTip(f.id));
 }

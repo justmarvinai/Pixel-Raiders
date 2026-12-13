@@ -14,7 +14,7 @@ export type Modal =
 /** title -> (first time: intro -> starter) -> game */
 export type Screen = 'title' | 'intro' | 'starter' | 'game';
 /** Feature screens opened from the side menu while the battle keeps running. */
-export type WindowId = 'heroes' | 'summon' | 'inventory' | 'quests' | 'challenges' | 'merchant' | 'events';
+export type WindowId = 'heroes' | 'summon' | 'inventory' | 'quests' | 'challenges' | 'merchant' | 'events' | 'skilltree';
 /** The tabs of the Quests menu. */
 export type QuestTab = 'path' | 'day' | 'week';
 

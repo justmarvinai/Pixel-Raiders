@@ -15,6 +15,7 @@ const WINDOWS: Record<string, WindowId> = {
   challenges: 'challenges',
   merchant: 'merchant',
   events: 'events',
+  skilltree: 'skilltree',
 };
 
 type Lock = ReturnType<typeof featureLock>;
@@ -25,9 +26,10 @@ const BADGE_TEXT: Record<string, (n: number) => string> = {
   quests: (n) => `${n} reward${n > 1 ? 's' : ''} to claim`,
   challenges: (n) => `${n} challenge${n > 1 ? 's' : ''} to claim`,
   events: (n) => `${n} event reward${n > 1 ? 's' : ''} to claim`,
+  skilltree: (n) => `${n} Skill Point${n > 1 ? 's' : ''} to spend`,
 };
 
-/** Badges: new gear in the Inventory, and rewards waiting in Quests, Challenges and Events. */
+/** Badges: new gear in the Inventory, rewards waiting in Quests, Challenges and Events, and Skill Points to spend. */
 function useBadges(): Record<string, number> {
   const acc = useAccount();
   const fresh = acc.gear.reduce((n, g) => n + (g.fresh ? 1 : 0), 0);
@@ -36,6 +38,7 @@ function useBadges(): Record<string, number> {
     quests: questsReady(acc, featureOpen('quests', acc.player.level)),
     challenges: challengesReady(acc),
     events: eventTiersReady(acc),
+    skilltree: featureOpen('skilltree', acc.player.level) ? acc.currencies.skill_point : 0,
   };
 }
 

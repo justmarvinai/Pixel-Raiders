@@ -60,6 +60,28 @@ function connected(tree: TreeRanks, without?: string): Set<string> {
 
 const learned = (tree: TreeRanks) => Object.keys(tree).filter((id) => tree[id] > 0);
 
+/**
+ * The nodes still to learn on the shortest way to `id` from the learned ones (or
+ * the root), in the order they can be learned, `id` last. Empty when `id` is
+ * learned or unknown.
+ */
+export function pathTo(tree: TreeRanks, id: string): string[] {
+  if (!TREE_BY_ID[id] || id === TREE_ROOT || ranksOf(tree, id) > 0) return [];
+  const from = new Map<string, string | null>();
+  const queue = [TREE_ROOT, ...learned(tree)];
+  for (const n of queue) from.set(n, null);
+  for (let i = 0; i < queue.length && !from.has(id); i++) {
+    for (const n of TREE_NEIGHBOURS[queue[i]] ?? []) {
+      if (from.has(n)) continue;
+      from.set(n, queue[i]);
+      queue.push(n);
+    }
+  }
+  const way: string[] = [];
+  for (let at = from.get(id) === undefined ? null : id; at !== null && ranksOf(tree, at) === 0 && at !== TREE_ROOT; at = from.get(at) ?? null) way.unshift(at);
+  return way;
+}
+
 export function learnCheck(acc: TreeHolder, id: string): Check {
   const node = TREE_BY_ID[id];
   const cost = { skill_point: TREE.pointsPerRank };

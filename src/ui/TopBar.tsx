@@ -49,7 +49,7 @@ export function TopBar() {
         tip={
           <>
             <b>Commander level {player.level}</b>
-            <p>Earned by clearing waves. Every level brings gifts, and some open new menus. Each level will also grant a Skill Tree point once the tree opens.</p>
+            <p>Earned by clearing waves. Every level brings gifts, a Skill Point among them, and some open new menus.</p>
             <p className="dim">{capped ? 'Maximum level reached.' : `${fmt(player.xp)} / ${fmt(need)} XP to the next level`}</p>
             {!capped && (
               <div className="tip-gifts">
