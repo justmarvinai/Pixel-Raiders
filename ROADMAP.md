@@ -175,7 +175,7 @@ default (the rule: most fun with a small challenge, never too hard).
 - Simulator spends points; enemy curve of Stages 2–10 refitted so the pace
   approved after Milestone 4 holds with the tree
 
-## Between M5 and M6 🧪
+## Between M5 and M6 ✅
 
 Feedback from the Milestone 5 test.
 
@@ -191,17 +191,22 @@ Feedback from the Milestone 5 test.
 - Battlefield: an **Affinities** button with the circle, the numbers, the
   stage's enemies and who in the squad has the edge
 
-## M6 — World and Balance ⬜
+## M6 — World and Balance 🧪
 
-- All ten stage themes, cycles beyond stage 10
-- Full enemy and boss roster (using supplied enemy art as it arrives; the
-  first nine enemies are in, elites, mid-bosses and bosses still use the
-  placeholder)
-- Per-stage music/ambience
-- Balance pass with the simulator against the playtime targets, including
-  the curve past Stage 10: since the tree, a squad runs out of growth (6★
-  level 100, gear 6★ +20) around Stage 18 and meets a wall of hours from
-  Stage 21 (question O2)
+- All ten stage themes: five new code-drawn backdrops (Frostspire Tundra,
+  Emberfall, Sunken Coast, Gravemoor, Skyreach Citadel), each with its own
+  enemy pool, stage debuff, featured gear sets and ambience
+- Cycles beyond Stage 10 in their own light (Day, Dusk, Night, Blood Moon),
+  named in the HUD and announced by a toast
+- A named elite, mid-boss and boss for every theme (30, plus the Echo
+  Warden of the prologue), each with its own colour and kit; they keep the
+  placeholder sprite until their art arrives (question Q2)
+- Battle music for every theme (nine new tracks) and an Emberfall ambience
+- Balance pass with the simulator: Stages 1–10 hold the approved pace with
+  the new specials; past Stage 18 enemies grow by a fixed step (1% of Stage
+  19 a stage) and gain 3 ACC and RES instead of 12, so a finished squad
+  keeps marching on its Skill Points: about 20 to 30 minutes a stage at ×1,
+  never hours (questions O2 and Q1)
 
 ## M7 — Polish and 0.0.1 ⬜
 

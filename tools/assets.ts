@@ -242,6 +242,14 @@ const AMBIENCE_MIXES = [
       { src: 'sfx/Torch/Torch Loop.wav', db: -3 },
     ],
   },
+  // Emberfall: the deep rumble of the caves with lava crackling close by.
+  {
+    id: 'volcano',
+    layers: [
+      { src: 'ambience_sounds/Cave/Cave.wav', db: 0 },
+      { src: 'sfx/Torch/Torch Loop.wav', db: 0 },
+    ],
+  },
 ];
 
 /** SFX folders to ship. Footstep "Chain" variants and long loops are skipped. */

@@ -1,3 +1,5 @@
+import { stageAt } from '@/data/stages';
+
 /** Compact number for counters and damage: 950, 12.4K, 3.25M. */
 export function fmt(n: number): string {
   const a = Math.abs(n);
@@ -36,6 +38,16 @@ export function fmtUntil(ms: number): string {
   return d > 0 ? `${d}d ${Math.floor((s % 86400) / 3600)}h` : fmtDuration(s);
 }
 
-const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
-/** Stage cycles: "Greenreach Plains II". */
-export const roman = (n: number) => ROMAN[n] ?? String(n);
+const ROMAN: [number, string][] = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+/** Stage cycles ("Greenreach Plains II") and Path chapters. */
+export function roman(n: number): string {
+  let out = '';
+  for (const [v, s] of ROMAN) for (; n >= v; n -= v) out += s;
+  return out;
+}
+
+/** "Greenreach Plains", then "Greenreach Plains II" from the second cycle on. */
+export function stageTitle(stage: number): string {
+  const { def, cycle } = stageAt(stage);
+  return cycle > 1 ? `${def.name} ${roman(cycle)}` : def.name;
+}

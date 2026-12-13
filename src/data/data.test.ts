@@ -13,7 +13,7 @@ import { GEAR, GEAR_SETS, GEAR_SLOTS, GEAR_STATS, MAIN_STATS, SET_ORDER, SUB_STA
 import { MERCHANT } from './merchant';
 import { BRANCHES, TREE, TREE_BONUS, TREE_BY_ID, TREE_LINKS, TREE_NEIGHBOURS, TREE_NODES, TREE_RANKS, TREE_ROOT } from './skilltree';
 import { CHALLENGES, DAILY, PATH, PATH_STEPS, WEEKLY, type Goal } from './quests';
-import { STAGES } from './stages';
+import { CYCLE_LOOKS, STAGES, cycleLook } from './stages';
 import { STARTERS } from './starter';
 import { STATUSES } from './statuses';
 import type { Affinity, PassiveDef, Rarity, SkillDef } from './types';
@@ -24,6 +24,7 @@ const audio = Object.keys(JSON.parse(fs.readFileSync('public/assets/audio/audio.
 const unitIndex = JSON.parse(fs.readFileSync('public/assets/units/units.json', 'utf8')) as Record<string, { rarity?: Rarity }>;
 const units = Object.keys(unitIndex);
 const icons = Object.keys(JSON.parse(fs.readFileSync('public/assets/ui/icons.json', 'utf8')));
+const backdrops = Object.keys(JSON.parse(fs.readFileSync('public/assets/backdrops/backdrops.json', 'utf8')));
 
 function vfxExists(id: string) {
   const [base, variant] = id.split('@');
@@ -140,13 +141,33 @@ describe('content data', () => {
     expect(CHAMPIONS.map((c) => c.sprite).filter((s) => !units.includes(s))).toEqual([]);
   });
 
-  it('stages reference known enemies, ambience and statuses', () => {
+  it('stages reference known enemies, backdrops, sound and statuses', () => {
     for (const s of [...STAGES, INTRO_STAGE]) {
       for (const id of [...s.pool, s.escort, s.elite, s.midboss, s.boss]) expect(ENEMIES[id], `${s.id}: ${id}`).toBeDefined();
+      expect(backdrops, s.id).toContain(s.backdrop);
       expect(audio, s.id).toContain(s.ambience);
+      expect(audio, s.id).toContain(s.music);
       expect(STATUSES[s.signature].kind).toBe('debuff');
     }
+    for (const s of STAGES) {
+      expect(s.pool.map((id) => ENEMIES[id].rank).every((r) => r === 'normal'), s.id).toBe(true);
+      expect([ENEMIES[s.elite].rank, ENEMIES[s.midboss].rank, ENEMIES[s.boss].rank], s.id).toEqual(['elite', 'midboss', 'boss']);
+    }
     for (const beat of INTRO.beats) if (beat.kind === 'fight') for (const e of beat.enemies) expect(ENEMIES[e.id], `prologue: ${e.id}`).toBeDefined();
+  });
+
+  it('ten stage themes, each with its own specials, all of a rank equally strong', () => {
+    expect(STAGES).toHaveLength(10);
+    expect(new Set(STAGES.map((s) => s.backdrop)).size).toBe(STAGES.length);
+    const specials = STAGES.flatMap((s) => [s.elite, s.midboss, s.boss]);
+    expect(new Set(specials).size).toBe(specials.length);
+    for (const rank of ['elite', 'midboss', 'boss'] as const) {
+      const ofRank = Object.values(ENEMIES).filter((e) => e.rank === rank);
+      expect(new Set(ofRank.map((e) => JSON.stringify([e.stat, e.scale]))).size, rank).toBe(1);
+      expect(ofRank.every((e) => e.tint != null), rank).toBe(true);
+    }
+    for (let c = 1; c <= CYCLE_LOOKS.length * 2; c++) expect(cycleLook(c)).toBe(CYCLE_LOOKS[(c - 1) % CYCLE_LOOKS.length]);
+    expect(cycleLook(1)).toMatchObject({ sky: 0xffffff, land: 0xffffff });
   });
 
   it('enemy sprites exist, and normal enemies have art of their own', () => {

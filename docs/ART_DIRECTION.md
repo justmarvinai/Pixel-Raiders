@@ -82,7 +82,16 @@ Element colours remain for skill tiles and effects only (cosmetic):
 
 ### Generated scenes
 
-- **Stage backdrops** (`tools/art/backdrops`): six parallax layers per theme.
+- **Stage backdrops** (`tools/art/backdrops`): six parallax layers per theme,
+  one theme per stage of the first cycle, each with a palette of its own: the
+  green Plains, the deep greens of Whisperwood, the ochre Dunes, the crystal
+  blues of Hollowdeep, the murky teal of Mirefen, the white and blue-violet
+  of Frostspire, the charcoal and lava of Emberfall, the slate sea of the
+  Sunken Coast, the moonlit indigo of Gravemoor and the ivory and gold of
+  Skyreach. The ground band where units stand stays calm and mid-valued on
+  every theme, so dark enemies and bright champions both read. Later cycles
+  reuse the art under another light (`CYCLE_LOOKS`), so each theme is drawn
+  once, in its own base light.
   The **Vault of Echoes** (prologue) joins the stage themes: cold stone
   arches, torches and violet rift lightning, darker and more enclosed than any
   open-air stage.

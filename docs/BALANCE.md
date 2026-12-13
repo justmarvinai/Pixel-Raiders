@@ -34,7 +34,13 @@ Rule of thumb: a balance change is a data-only diff.
 1. **Pace of the whole game:** `STAGE_START_MULT` in `scaling.ts`, the enemy
    multiplier at the first wave of each stage (enemies grow linearly inside a
    stage, so entry N+1 is also the strength of stage N's boss). This decides
-   how long a stage takes. `npm run tune` fits it for you.
+   how long a stage takes. `npm run tune` fits it for you. Past the table
+   enemies grow `STAGE_MULT_BEYOND` (8%) a stage while squads still climb
+   gear stars and ascensions, and from `LATE_GROWTH.from` (Stage 19) by a
+   fixed `step` of that stage's strength, because Skill Points add a fixed
+   bonus per point: a share of their strength a stage would outgrow any
+   squad. Enemy ACC and RES follow the same two speeds
+   (`ENEMY_ACC_RES_PER_STAGE`, then `LATE_GROWTH.accRes`).
 2. **Feel of a normal wave:** `ENEMY_BASE` in `scaling.ts`. More HP and less
    ATK makes waves longer and calmer; less HP and more ATK makes them short
    and sharp. `waveSize` sets how many enemies a wave fields.
@@ -209,9 +215,11 @@ Milestone 4's rewards (quests, challenges, the Path, events, the Merchant)
 were added on top without refitting it, which made an engaged player about 8%
 faster; the owner kept that (question N1 in `USER_QUESTIONS.md`). Milestone 5
 refitted Stages 2–10 so that pace holds for a player who also spends Skill
-Points. The curve past Stage 10 stays **provisional** until the full balance
-pass (M6). The earlier long-term targets (Stage 1 in 45–90 min,
-Stage 3 in 8–12 h, all ten themes in 80–120 h) stay withdrawn until then.
+Points. Milestone 6 settled the curve past Stage 10 (question O2): after
+Stage 18 enemies grow by a fixed step, so the endless march keeps the pace
+of the first ten stages. The earlier long-term targets (Stage 1 in 45–90 min,
+Stage 3 in 8–12 h, all ten themes in 80–120 h) are withdrawn; question Q1
+asks whether the endless march feels right.
 
 Intended feel right now: a normal wave takes 10–20 s at ×1, the wave-50 boss
 about 2 minutes, a stage boss 2–4 minutes, and a boss fight that cannot be won
@@ -235,60 +243,72 @@ stages, the ones the curve is fitted to:
 | 1 | 21 min | 26 min | 0.3 h / 0.4 h |
 | 2 | 20 min | 24 min | 0.7 h / 0.8 h |
 | 3 | 20 min | 23 min | 1.0 h / 1.2 h |
-| 4 | 19 min | 22 min | 1.3 h / 1.6 h |
+| 4 | 19 min | 23 min | 1.3 h / 1.6 h |
 | 5 | 19 min | 21 min | 1.6 h / 1.9 h |
-| 6 | 18 min | 20 min | 1.9 h / 2.3 h |
-| 7 | 19 min | 21 min | 2.3 h / 2.6 h |
-| 8 | 22 min | 24 min | 2.6 h / 3.0 h |
-| 9 | 20 min | 22 min | 3.0 h / 3.4 h |
-| 10 | 20 min | 22 min | 3.3 h / 3.7 h |
+| 6 | 19 min | 19 min | 2.0 h / 2.3 h |
+| 7 | 22 min | 26 min | 2.3 h / 2.7 h |
+| 8 | 17 min | 19 min | 2.6 h / 3.0 h |
+| 9 | 20 min | 21 min | 2.9 h / 3.4 h |
+| 10 | 22 min | 25 min | 3.3 h / 3.8 h |
 
-- Normal wave: about 10 s. Wave-50 boss: about 1.7 min (1.0–2.6). Stage boss:
-  about 2.1 min (1.3–3.4). The first boss, on wave 50 of Stage 1, takes about
-  1.4 min (`EARLY_BOSS_HP`).
-- ×2 speed unlocks after Stage 1, about 20 minutes in, so these ten stages
-  take about 1.8 hours of real time. ×3 comes after Stage 25.
-- **Before Milestone 6** ascending started to reset the level and elites
-  started to drop a few Starstones. The reset keeps a star's XP and strength
-  as they were, so only the Starstones move the pace: Stage 10 after 3.3
-  hours instead of 3.4 for the typical account, 3.7 instead of 3.9 for the
-  slow one. Every stage stays within its target, so the curve was not
-  refitted.
-- Stages 1–10 cost an account no wipe and no time in training. The simulated
-  player spends everything at once, claims every reward the moment it is
-  ready and always fields its best squad, so real players will meet walls
-  earlier.
-- **The Skill Tree is priced in** (Milestone 5). Left alone, it made the first
-  ten stages a quarter faster (Stage 10 after 2.8 hours) and Stages 11–25
-  cost no wipe at all. So `STAGE_START_MULT` was refitted for Stages 2–10 to
-  the pace approved after Milestone 4 (`TARGET_MINUTES` in `tools/tune.ts`,
-  question N1): the bosses of Stages 6–10 are now between a fifth and a half
-  stronger than before. An account that never spends a point
-  (`--no-tree`) slows down from Stage 8: the typical one clears Stage 9
-  after 4.3 hours and Stage 10 after 6.2 (6.7 hours for Stage 9 before the
-  elite Starstones), the slow one needs 9.2 hours for Stage 9 and does not
-  clear Stage 10 in 14.
+The endless march after them, as the average stage of each stretch (the slow
+account's hardest stage in brackets). The slow account ends the 14 hours of
+real play in Stage 69, the typical one in Stage 93:
+
+| Stages | Typical | Slow | Total at the end (typical / slow) |
+|---|---|---|---|
+| 11–18 | 20 min | 24 min (31) | 6.0 h / 7.0 h |
+| 19–30 | 20 min | 25 min (40) | 9.9 h / 12.0 h |
+| 31–40 | 19 min | 23 min (30) | 13.1 h / 15.8 h |
+| 41–50 | 22 min | 31 min (66) | 16.8 h / 20.9 h |
+| 51–60 | 24 min | 40 min (85) | 20.9 h / 27.5 h |
+| 61–70 | 25 min | 48 min (76) | 25.0 h / 34.7 h (Stage 69) |
+| 71–80 | 27 min | | 29.6 h |
+| 81–90 | 29 min | | 34.3 h |
+
+- Normal wave: about 10 s. Wave-50 boss: about 1.7 min (1.0–2.5). Stage boss:
+  about 2.0 min (1.3–3.4); medians and the 10–90% range over Stages 1–10.
+- ×2 speed unlocks after Stage 1, about 20 minutes in, so the first ten
+  stages take about 1.8 hours of real time. ×3 comes after Stage 25, about
+  8.4 hours of ×1 play in; from then on a stage takes 7 to 10 minutes of
+  real time.
+- Stages 1–10 cost an account no wipe and no time in training. Over the
+  whole run the typical account wipes 6 times and spends 2% of its time
+  training, the slow one wipes 58 times. The simulated player spends
+  everything at once, claims every reward the moment it is ready and always
+  fields its best squad, so real players will meet walls earlier.
+- **The specials needed no refit** (Milestone 6). The named elites,
+  mid-bosses and bosses keep the numbers of their rank, and their kits
+  changed a little: Stage 10 falls after 3.3 hours for the typical account
+  (unchanged) and 3.8 for the slow one (3.7), every stage within two
+  minutes of its target. Emberfall (Stage 7), whose bosses break armour,
+  is the furthest: 26 minutes for the slow account against 24.
+- **The end of growth** (question O2). By about Stage 18 the squad stands
+  at 6★ level 100 with its gear at 6★ +20. From then on only Skill Points
+  add power, a few percent an hour. While enemies grew 8% a stage, that
+  made a wall: from Stage 23 a stage took the typical account three hours
+  and more, and accounts spent about 69% of their time training. So from
+  Stage 19 enemies grow by a fixed step, 1% of Stage 19's strength a stage
+  (`LATE_GROWTH`), and gain 3 ACC and RES a stage instead of 12. Growth by
+  a share always outruns a squad that adds a fixed bonus per point: in the
+  simulator 3% a stage walled the slow accounts by Stage 27, 2% by Stage 33
+  and 1.5% by Stage 43, and +12 ACC and RES a stage soon resisted nearly
+  every debuff the squad cast. With the step a stage stays at 20 to 30
+  minutes for the typical account, and the slow one needs an hour and a
+  half at most. The hardest stages are the Might themes of the later cycles
+  (Scorched Dunes and Emberfall), where Arcana champions have the edge.
+- An account that never spends a point (`--no-tree`, eight accounts over
+  8 hours of real play) slows down from Stage 7: the typical one clears it
+  after 3.5 hours, Stage 9 after 6.1 and Stage 10 after 10.1; the slow one
+  does not clear Stage 9 (Milestone 5: slower from Stage 8, Stage 10 after
+  6.2 hours). The tip shown in training now names the Skill Points.
 - Gear habits (`--gear`), where an account stands after 3 hours of real play
   (seed 1, the four starters): Stages 13–18 when it upgrades, enhances and
-  awakens its gear; Stages 9–11 with Auto-equip only, after 2 to 17 wipes;
-  and Stages 7–10 without gear, after 6 to 20 wipes with up to 40% of the time
-  spent training (Milestone 4: stuck at the Stage 5 or 6 boss).
-- Past Stage 10 the fitted table ends and enemies grow 8% a stage
-  (`STAGE_MULT_BEYOND`). Stages 11–17 take the typical account 16–25 minutes
-  at ×1. The Starstone walls of Milestone 4 are gone: Trophy Hunter, Boss
-  Hunter and Iron Discipline bring so many that accounts end with thousands
-  to spare. Stage 18 is a small wall for the slow account (25 minutes for the
-  typical one, 138 for the slow one), and Stage 20 falls after about 6.9
-  hours at ×1 (7.8 in Milestone 5, 10.5 in Milestone 4).
-- **The next wall is the end of growth.** By about Stage 18 the squad stands
-  at 6★ level 100 with its gear at 6★ +20. From then on only Skill Points add
-  power, a few percent an hour, while enemies keep growing 8% a stage.
-  Stages 21 and 22 take the typical account 43 and 29 minutes (the slow one
-  4.9 hours and 51 minutes), from Stage 23 a stage takes it three hours and
-  more at ×1, and the slow one does not clear Stage 23 in the 14 hours.
-  Over the whole run an account wipes about 118 times and spends about 69%
-  of its time training. Milestone 6 refits the curve past Stage 10 (question
-  O2 in `USER_QUESTIONS.md`).
+  awakens its gear; Stages 7–10 with Auto-equip only, after 3 to 18 wipes
+  with up to 41% of the time spent training; and Stages 7–10 without gear,
+  after 10 to 14 wipes and a quarter to a third of the time training.
+  Emberfall stops the squads that neglect their gear (Milestone 5:
+  Stages 9–11 with Auto-equip only).
 - Training counts for the daily and weekly quests (question N7), so the
   dailies keep paying while a squad trains for a wall.
 - Comparing these times with Milestone 4's: the simulator plays at the speed

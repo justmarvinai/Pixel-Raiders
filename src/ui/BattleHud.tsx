@@ -4,9 +4,8 @@ import { BALANCE } from '@/data/balance';
 import { featureOpen } from '@/data/features';
 import { GEAR_SFX } from '@/data/fx';
 import { GEAR_SLOTS } from '@/data/gear';
-import { stageAt } from '@/data/stages';
 import { waveRewards } from '@/engine/progression';
-import { fmt, roman } from '@/game/format';
+import { fmt, stageTitle } from '@/game/format';
 import { hud, useHud } from '@/game/hud';
 import { teamPower, useGame } from '@/game/store';
 import { FIELD } from './BattleCanvas';
@@ -40,7 +39,6 @@ function useRates() {
 function StageBanner() {
   const run = useGame((s) => s.run);
   const bossUp = useHud((s) => s.phase !== 'travel' && s.phase !== 'boot' && s.enemies.some((uid) => s.units[uid]?.rank === 'boss' || s.units[uid]?.rank === 'midboss'));
-  const { def, cycle } = stageAt(run.stage);
   const training = run.mode === 'training';
   const per = BALANCE.wave.perStage;
   const marks = Array.from({ length: per / BALANCE.wave.eliteEvery - 1 }, (_, i) => (i + 1) * BALANCE.wave.eliteEvery);
@@ -50,8 +48,7 @@ function StageBanner() {
       <div className="stage-title f-banner">
         <span className="stage-num">Stage {run.stage}</span>
         <span className="stage-name">
-          {def.name}
-          {cycle > 1 ? ` ${roman(cycle)}` : ''}
+          {stageTitle(run.stage)}
         </span>
       </div>
       {bossUp ? (

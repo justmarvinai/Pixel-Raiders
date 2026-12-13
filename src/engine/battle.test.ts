@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CHAMPION_BY_ID, CHAMPIONS } from '@/data/champions';
 import { BASE_STARS } from '@/data/balance';
 import { ENEMIES } from '@/data/enemies';
-import { EARLY_BOSS_HP, ENEMY_BASE, enemyMult } from '@/data/scaling';
+import { EARLY_BOSS_HP, ENEMY_ACC_RES_PER_STAGE, ENEMY_BASE, LATE_GROWTH, STAGE_MULT_BEYOND, STAGE_START_MULT, enemyAccRes, enemyMult } from '@/data/scaling';
 import { stageAt } from '@/data/stages';
 import { STATUSES } from '@/data/statuses';
 import type { Affinity, PassiveDef, SkillDef, Stats } from '@/data/types';
@@ -170,6 +170,25 @@ describe('Battle', () => {
     expect(events.some((e) => e.t === 'skip' && e.uid === 'e' && e.status === 'stun')).toBe(true);
   });
 
+  it("the stage debuff lasts as long as the stage says (Frostspire's Freeze: one turn)", () => {
+    const hex = hitSkill({ effects: [{ type: 'status', status: '$signature', turns: 2, target: 'enemy' }] });
+    const turnsOf = (signatureTurns?: number) => {
+      const b = new Battle({
+        heroes: [unit('h', 'hero', { stats: stats({ hp: 1e6, spd: 10 }) })],
+        enemies: [unit('e', 'enemy', { skills: [hex], signature: 'freeze', signatureTurns, stats: stats({ acc: 1000, spd: 300 }) })],
+        seed: 3,
+      });
+      b.start();
+      b.nextTurn();
+      return b.unit('h').statuses.find((st) => st.id === 'freeze')?.turns;
+    };
+    expect(turnsOf()).toBe(2);
+    expect(turnsOf(1)).toBe(1);
+    // A tundra wave hands the rule to its enemies.
+    expect(buildWave(6, 1).enemies.every((e) => e.signature === 'freeze' && e.signatureTurns === 1)).toBe(true);
+    expect(buildWave(1, 1).enemies.every((e) => e.signatureTurns === undefined)).toBe(true);
+  });
+
   it('poison stacks up to its cap', () => {
     const poison = hitSkill({ effects: [{ type: 'status', status: 'poison', turns: 3, stacks: 2, target: 'enemy' }] });
     const b = new Battle({ heroes: [unit('h', 'hero', { skills: [poison], stats: stats({ acc: 1000, spd: 300 }) })], enemies: [unit('e', 'enemy', { stats: stats({ hp: 1e6, spd: 10 }) })], seed: 2 });
@@ -250,8 +269,47 @@ describe('Battle', () => {
     // Escorts and scripted fights (the prologue) are untouched.
     const escort = buildWave(1, 50).enemies.find((e) => e.rank !== 'midboss')!;
     expect(escort.stats.hp).toBe(full(1, 50, escort.defId));
-    const scripted = buildScripted(stageAt(1).def, [{ id: 'boss' }], 1, 1).enemies[0];
-    expect(scripted.stats.hp).toBe(Math.round(ENEMY_BASE.hp * ENEMIES.boss.stat.hp));
+    const scripted = buildScripted(stageAt(1).def, [{ id: 'echo_warden' }], 1, 1).enemies[0];
+    expect(scripted.stats.hp).toBe(Math.round(ENEMY_BASE.hp * ENEMIES.echo_warden.stat.hp));
+  });
+
+  it('past the fitted table enemies grow steeply, then slowly once squads run out of growth', () => {
+    const t = STAGE_START_MULT;
+    const start = (stage: number) => enemyMult(stage, 1);
+    const from = LATE_GROWTH.from;
+    expect(start(t.length)).toBeCloseTo(t[t.length - 1]);
+    expect(start(t.length + 1) / start(t.length)).toBeCloseTo(STAGE_MULT_BEYOND);
+    expect(start(from) / start(from - 1)).toBeCloseTo(STAGE_MULT_BEYOND);
+    // Then a fixed step a stage: stage `from` + n is 1 + n × step times as strong as stage `from`.
+    for (const n of [1, 2, 40]) expect(start(from + n) / start(from)).toBeCloseTo(1 + n * LATE_GROWTH.step);
+    // A stage still ends with its boss just under the next stage's first wave.
+    expect(enemyMult(from + 5, 100)).toBeLessThan(start(from + 6));
+    expect(enemyMult(from + 5, 100)).toBeGreaterThan(start(from + 5));
+    // ACC and RES slow down at the same stage.
+    expect(enemyAccRes(1)).toBe(0);
+    expect(enemyAccRes(from) - enemyAccRes(from - 1)).toBe(ENEMY_ACC_RES_PER_STAGE);
+    expect(enemyAccRes(from + 1) - enemyAccRes(from)).toBe(LATE_GROWTH.accRes);
+    const normal = buildWave(from + 10, 1).enemies[0];
+    expect(normal.stats.res).toBe((ENEMIES[normal.defId].stat.res ?? ENEMY_BASE.res) + enemyAccRes(from + 10));
+  });
+
+  it('every stage theme fields its own elite, mid-boss and boss, under their own names', () => {
+    const seen = new Set<string>();
+    for (let stage = 1; stage <= 10; stage++) {
+      const def = stageAt(stage).def;
+      const elite = buildWave(stage, 10).enemies.filter((e) => e.rank === 'elite');
+      const mid = buildWave(stage, 50).enemies.find((e) => e.rank === 'midboss')!;
+      const boss = buildWave(stage, 100).enemies.find((e) => e.rank === 'boss')!;
+      expect(elite.map((e) => e.defId)).toEqual([def.elite]);
+      expect([mid.defId, mid.name, boss.defId, boss.name]).toEqual([def.midboss, ENEMIES[def.midboss].name, def.boss, ENEMIES[def.boss].name]);
+      expect(buildWave(stage, 100).bossName).toBe(ENEMIES[def.boss].name);
+      for (const id of [def.elite, def.midboss, def.boss]) {
+        expect(seen.has(id), id).toBe(false);
+        seen.add(id);
+      }
+    }
+    // Stage 11 is the first theme again, in its second cycle.
+    expect(buildWave(11, 100).enemies.find((e) => e.rank === 'boss')!.defId).toBe(stageAt(1).def.boss);
   });
 
   it('training dummies never act and always lose', () => {

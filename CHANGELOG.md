@@ -4,14 +4,67 @@ All notable changes to Pixel Raiders are recorded here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Sections used:
 **Added**, **Changed**, **Fixed**, **Balance**, **Removed**.
 
-## [Unreleased] — after the Milestone 5 test
+## [0.0.1-m6] — Milestone 6: World and Balance
 
-Changes asked for after the Milestone 5 test, before Milestone 6: ascending
-now starts a champion again at level 1, awakening follows the gold stars, the
-Raiders and Inventory menus get tools for a big bag, the battlefield explains
-the affinities, and every 10th wave drops a few Starstones. Saves carry over.
+The world is complete: ten stage themes, each with its own backdrop, battle
+music, ambience, enemy pool, stage debuff and a named elite, mid-boss and
+boss. After Skyreach Citadel the themes come round again as Cycle II, III …,
+each cycle in its own light. Past Stage 18 enemies now grow by a fixed
+step, so a squad that has run out of gear stars and ascensions keeps
+marching on its Skill Points: stages slowly grow longer, never hours. Saves
+carry over.
+
+This release also holds the changes made after the Milestone 5 test:
+ascending starts a champion again at level 1, awakening follows the gold
+stars, the Raiders and Inventory menus get tools for a big bag, the
+battlefield explains the affinities, and every 10th wave drops a few
+Starstones. The open questions of sections O and P took their defaults (most
+fun with a small challenge, never too hard).
 
 ### Added
+
+- **Five new stage themes**, so Stages 6–10 no longer repeat the first five:
+  **Frostspire Tundra** (a snow plain under ice spires; the stage debuff is
+  Freeze), **Emberfall** (a volcanic waste; Armor Break), **Sunken Coast**
+  (drowned ruins and a wreck under an overcast sky; Bleed), **Gravemoor** (a
+  moonlit graveyard; Curse) and **Skyreach Citadel** (marble ruins above the
+  clouds at golden hour; Mark). Each has a code-drawn parallax backdrop with
+  its own drifting particles (snow, embers, rain off the sea, restless
+  spirits, sunbeams), an enemy pool, an affinity and three featured gear
+  sets.
+- **A named elite, mid-boss and boss for every theme**, thirty in all, from
+  the Warleader, Garrow the Reaver and Stormcaller Varn of the Plains to the
+  Sunsworn Templar, Aurel, the Gilded Sentinel and Ithriel, the Last
+  Ascendant of the Citadel; the prologue's finale is the Echo Warden. Each
+  has its own colour, name and kit: every one can sweep the whole squad
+  with its stage's debuff, mid-bosses are Unshakable (immune to Stun, Freeze
+  and Provoke), and every boss is a Tyrant (immune, enrages below half HP)
+  with a heavy blow for the squad's strongest attacker and a twist of its
+  own: Armor Break, two Poison stacks, Silence, a heal for half the damage,
+  a turn-meter drain, Slow, Burn, Stun, Mark or Weaken. They keep the
+  placeholder sprite until their art arrives.
+- **Battle music for every theme**: nine new original tracks, written as
+  code scores like the rest of the soundtrack. *The Listening Trees* (a
+  wooden flute over harp, Whisperwood), *The Buried Crown* (oud and darbuka,
+  Scorched Dunes), *The Glittering Dark* (glassy lead and crystal glints,
+  Hollowdeep), *Where the Lanterns Drown* (a slow swamp shuffle, Mirefen),
+  *Glass Wind* (glass mallets in a cold wind, Frostspire), *The Mountain
+  Bleeds* (taiko and fuzz bass, Emberfall), *Wreckers' Tide* (a shanty
+  march, Sunken Coast), *Waltz of the Restless Dead* (harpsichord, organ and
+  choir, Gravemoor) and *Crown of the Sky* (brass, strings and choir,
+  Skyreach Citadel). The Plains keep *Into the Depths*, and the bosses of
+  every theme keep *The Warden Below*.
+- **Ambience for the new themes**: storm wind howling through rock on
+  Frostspire, the sea on the Sunken Coast, the night forest on Gravemoor
+  and a beach storm's wind high on Skyreach. Emberfall has a new bed: the
+  rumble of the caves with lava crackling close by, mixed from the supplied
+  recordings.
+- **Cycles in their own light.** Stage 11 is "Greenreach Plains II", and
+  every cycle has a light of its own: Day, Dusk, Night and Blood Moon, then
+  Day again; the backdrop's sky and land take its colours. The battle HUD,
+  the menus' battle strip and the testing tools name the stage with its
+  cycle, and a toast announces each new stage ("Stage 11: Greenreach Plains
+  II, Dusk").
 
 - **Auto Equip all** in the Raiders menu, under the squad's power (once the
   Inventory is open). It dresses the whole squad by raw stats: the bag and
@@ -39,6 +92,35 @@ the affinities, and every 10th wave drops a few Starstones. Saves carry over.
 
 ### Changed
 
+- **Stages 6–10 have themes of their own** instead of repeating the first
+  five, so Cycle II begins at Stage 11. A save keeps its stage number and
+  finds itself on the new theme.
+- The elites, mid-bosses and bosses are records of their own instead of one
+  shared elite, mid-boss and boss tinted for each stage (`enemyTint`,
+  `bossName` and `midbossName` left the stage records). Every rank keeps the
+  numbers it had, so a stage is as hard as its place in the curve.
+- **Frostspire's Freeze lasts one turn** instead of the skill's two
+  (`signatureTurns` on a stage): two frozen turns in a row would be no fun.
+- Each stage plays its theme's music; training keeps the camp theme and the
+  waves 50 and 100 the boss theme.
+- `tools/audio/check.ts` takes track ids to measure only those, and the
+  music's size budget grows to 26 MB for the fifteen tracks.
+- **Steadier bass.** The synthesizer's sub oscillator now starts in step
+  with the wave it supports. It used to start at zero, so the lowest tone of
+  a bass note came out anywhere from full to 30 dB weaker on saw basses (one
+  note in seven nearly lost it) and up to 7 dB weaker on square basses; now
+  every note is even. The battle and boss themes were rendered again with
+  the new tracks; the scores are unchanged.
+- A boss or result banner whose title is too wide for the field drops a size,
+  so a long name ("Ithriel, the Last Ascendant") stays clear of the Path
+  tracker.
+- At most six toasts show at once, the oldest making way, so the newest one
+  (the new stage after a boss's big drop) is never pushed below the field.
+- The testing tools jump ten stages at a time too, to reach the later cycles
+  quickly.
+- The tip shown when the squad first trains names the Skill Points among the
+  ways to break through: an account that never spends them now slows down
+  at Emberfall.
 - **Ascending starts a champion again at level 1** of its new star. Level 1
   of a new star is already a little stronger than the old cap (the star's
   stat bonus comes at once), and the levels of a higher star cost less XP
@@ -65,6 +147,30 @@ the affinities, and every 10th wave drops a few Starstones. Saves carry over.
 
 ### Balance
 
+- **The curve past Stage 18 (question O2).** From Stage 19 enemies no longer
+  grow 8% a stage but by a fixed step of 1% of Stage 19's strength
+  (`LATE_GROWTH` in `scaling.ts`), and their ACC and RES by 3 a stage
+  instead of 12. Measured with 16 simulated accounts over 14 hours of real
+  play: a stage takes the typical account about 20 minutes at ×1 up to
+  Stage 40, about 23 around Stage 55 and about 30 by Stage 80; the slower
+  accounts need up to about an hour and a half for a hard stage. Stage 50
+  falls after 16.8 hours at ×1 for the typical account (20.9 for the slow
+  one), and the accounts end the 14 hours between Stages 58 and 130, at
+  Commander levels 385 to 642. The median account spends 2% of its time
+  training, the slowest 43%, mostly on the Might themes. Before, the wall
+  came at Stage 21: stages of three hours and more, the slow account stuck
+  at Stage 23, 69% of the time spent training.
+- Why a fixed step: once gear stars and ascensions run out, Skill Points
+  add a fixed bonus per point, a few points an hour, so growth by a share
+  of the enemies' strength outruns any squad. In the simulator 3% a stage
+  walled the slow accounts by Stage 27, 2% by Stage 33 and 1.5% by Stage 43,
+  and ACC and RES at +12 a stage soon resisted nearly every debuff the squad
+  cast.
+- **Stages 1–10 with the new specials:** the ranks keep their numbers and
+  the kits changed a little. Stage 10 falls after 3.3 hours at ×1 for the
+  typical account (unchanged) and 3.8 for the slow one (3.7), every stage
+  within two minutes of its target (Stage 7 the furthest: 26 minutes for
+  the slow account against 24). No refit.
 - Elite Starstones: `WAVE_DROPS.elite` pays 2 + 0.5 per stage, rounded down
   (`waveDrops` now rounds every rule down; only this one has fractions). Per
   stage that is 16 Starstones in Stage 1, 48 in Stage 10 and 88 in Stage 20,

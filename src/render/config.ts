@@ -8,6 +8,9 @@ export const VIEW = { w: 1704, h: 780 };
 export const HORIZON_Y = 330;
 export const ART = { backdrop: 3, unit: 6, vfx: 4, ui: 3 };
 
+/** Widest a banner title may be: a long boss name drops a size to stay clear of the Path tracker in the top-right corner. */
+export const BANNER_MAX_W = 740;
+
 type Pt = readonly [number, number];
 
 /** Feet positions by squad size. Front line is nearest the centre. */

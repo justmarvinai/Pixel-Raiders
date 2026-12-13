@@ -9,7 +9,7 @@ import type { LevelUp, SceneApi, WaveIntro } from '@/game/types';
 import { backdropMeta, loadCore, loadUnit, miscTexture, stripFrames } from './assets';
 import { Backdrop } from './backdrop';
 import { Clock, ease, lerp } from './clock';
-import { ART, BOSS_SLOTS, COLORS, ENEMY_SLOTS, FLOAT, GEAR_BEAM, GOLD_TARGET, HERO_SLOTS, RARITY_COLORS, TIME, VIEW } from './config';
+import { ART, BANNER_MAX_W, BOSS_SLOTS, COLORS, ENEMY_SLOTS, FLOAT, GEAR_BEAM, GOLD_TARGET, HERO_SLOTS, RARITY_COLORS, TIME, VIEW } from './config';
 import { FxPlayer, type FxHandle } from './fx';
 import { loadFonts, textSprite, type TextStyle } from './pixelText';
 import { UnitView, facingOf } from './unitView';
@@ -162,13 +162,13 @@ export class BattleScene implements SceneApi {
     await this.preload(intro);
     if (this.destroyed) return;
 
-    const themeChanged = intro.backdrop !== this.backdrop.id;
+    const themeChanged = intro.backdrop !== this.backdrop.id || (intro.look?.name ?? null) !== (this.backdrop.look?.name ?? null);
     const heroViews = [...this.views.values()].filter((v) => v.spec.side === 'hero');
     const fresh = intro.fresh || themeChanged || heroViews.length !== intro.heroes.length || intro.heroes.some((h) => !this.views.has(h.uid));
 
     if (themeChanged && this.backdrop.id) await this.fade(1, 240);
     if (themeChanged) {
-      await this.backdrop.set(intro.backdrop);
+      await this.backdrop.set(intro.backdrop, intro.look);
       this.spawnAmbient(intro.backdrop);
     }
 
@@ -938,7 +938,13 @@ export class BattleScene implements SceneApi {
     if (this.clock.skipping) return;
     const box = new Container();
     const band = new Graphics();
-    const title = textSprite(text, { font: 'title', ...style }, size, this.k, true);
+    let title = textSprite(text, { font: 'title', ...style }, size, this.k, true);
+    // Width grows with the size, so one step down is enough to see whether a smaller size fits.
+    const fit = Math.max(2, Math.min(size, Math.floor((size * BANNER_MAX_W) / title.width)));
+    if (fit < size) {
+      title.destroy();
+      title = textSprite(text, { font: 'title', ...style }, fit, this.k, true);
+    }
     const h = Math.round(26 * size * 0.82) + (sub ? 34 : 0);
     const p = this.snap(ART.ui);
     band.rect(0, -h / 2, VIEW.w, h).fill({ color: 0x05060f, alpha: 0.82 });

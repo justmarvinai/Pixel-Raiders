@@ -170,12 +170,16 @@ export function renderNote(bus: Buses, p: Patch, freq: number, start: number, du
   let hpLy = 0;
   let hpRx = 0;
   let hpRy = 0;
-  let subPhase = 0;
   let fmPhase = 0;
   let held0 = 0;
   let holdCount = 0;
   const holdEvery = p.noiseRate ? Math.max(1, Math.round(SR / p.noiseRate)) : 1;
   const duty0 = p.duty ?? 0.5;
+  // The sub starts in step with the wave's own fundamental, so it always adds weight: a saw's
+  // fundamental runs against its ramp, a triangle's peaks at the start of the cycle, a pulse's
+  // in the middle of its high part. (Starting it at zero cancelled the low end of some notes.)
+  const subOffset = p.wave === 'saw' ? 0.5 : p.wave === 'tri' ? 0.25 : p.wave === 'pulse' ? 0.25 - duty0 / 2 : 0;
+  let subPhase = phase[0] + subOffset;
   const g = mix.gain * vel;
   const sd = mix.delay ?? 0;
   const sr = mix.reverb ?? 0;

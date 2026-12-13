@@ -1,8 +1,7 @@
 import { BALANCE } from '@/data/balance';
 import { CHAMPION_BY_ID } from '@/data/champions';
 import { ENEMIES } from '@/data/enemies';
-import { stageAt } from '@/data/stages';
-import { roman } from '@/game/format';
+import { stageTitle } from '@/game/format';
 import { useHud } from '@/game/hud';
 import { useGame } from '@/game/store';
 import type { HudUnit } from '@/game/types';
@@ -40,7 +39,6 @@ export function BattleStrip() {
   const enemyIds = useHud((s) => s.enemies);
   const active = useHud((s) => s.active);
 
-  const { def, cycle } = stageAt(run.stage);
   const per = BALANCE.wave.perStage;
   const training = run.mode === 'training';
   const heroes = heroIds.map((uid) => units[uid]).filter(Boolean);
@@ -80,8 +78,7 @@ export function BattleStrip() {
         <div className="mb-where">
           <span className="mb-stage">Stage {run.stage}</span>
           <span className="mb-name">
-            {def.name}
-            {cycle > 1 ? ` ${roman(cycle)}` : ''}
+            {stageTitle(run.stage)}
           </span>
         </div>
         <div className="mb-wave">

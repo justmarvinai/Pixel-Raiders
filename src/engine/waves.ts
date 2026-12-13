@@ -1,8 +1,8 @@
 /** Builds the combatants for a wave: the player's squad and the enemy pack. */
 import { BALANCE } from '@/data/balance';
 import { CHAMPION_BY_ID } from '@/data/champions';
-import { ENEMIES, PLACEHOLDER_ENEMY_SPRITE } from '@/data/enemies';
-import { ENEMY_ACC_RES_PER_STAGE, ENEMY_BASE, earlyBossHp, enemyMult, waveSize } from '@/data/scaling';
+import { ENEMIES } from '@/data/enemies';
+import { ENEMY_BASE, earlyBossHp, enemyAccRes, enemyMult, waveSize } from '@/data/scaling';
 import { stageAt } from '@/data/stages';
 import type { EnemyDef, StageDef } from '@/data/types';
 import type { UnitSpec } from './battle';
@@ -45,7 +45,7 @@ export function heroSpec(id: string, progress: ChampionProgress, slot: number, c
 
 /** `hp` scales HP on top of the wave's multiplier (the early bosses). */
 function enemySpec(def: EnemyDef, stage: StageDef, stageNumber: number, mult: number, slot: number, index: number, name?: string, hp = 1): UnitSpec {
-  const accRes = ENEMY_ACC_RES_PER_STAGE * (stageNumber - 1);
+  const accRes = enemyAccRes(stageNumber);
   return {
     uid: `e:${index}:${def.id}`,
     defId: def.id,
@@ -67,14 +67,9 @@ function enemySpec(def: EnemyDef, stage: StageDef, stageNumber: number, mult: nu
     skills: [def.basic, ...(def.skills ?? [])],
     passives: def.passive ? [def.passive] : [],
     signature: stage.signature,
-    view: { sprite: def.sprite, scale: def.scale, tint: def.sprite === PLACEHOLDER_ENEMY_SPRITE ? blendTint(def.tint, stage.enemyTint) : def.tint },
+    signatureTurns: stage.signatureTurns,
+    view: { sprite: def.sprite, scale: def.scale, tint: def.tint },
   };
-}
-
-/** Multiply two 0xRRGGBB tints. */
-function blendTint(a = 0xffffff, b = 0xffffff): number {
-  const ch = (shift: number) => Math.round((((a >> shift) & 255) * ((b >> shift) & 255)) / 255);
-  return (ch(16) << 16) | (ch(8) << 8) | ch(0);
 }
 
 export interface WavePlan {
@@ -95,9 +90,9 @@ export function buildWave(stageNumber: number, wave: number): WavePlan {
   const ids: { id: string; name?: string; hp?: number }[] = [];
 
   if (kind === 'boss') {
-    ids.push({ id: stage.escort }, { id: stage.boss, name: stage.bossName, hp: earlyBossHp(stageNumber) }, { id: stage.escort });
+    ids.push({ id: stage.escort }, { id: stage.boss, hp: earlyBossHp(stageNumber) }, { id: stage.escort });
   } else if (kind === 'midboss') {
-    ids.push({ id: stage.escort }, { id: stage.midboss, name: stage.midbossName, hp: earlyBossHp(stageNumber) }, { id: stage.escort });
+    ids.push({ id: stage.escort }, { id: stage.midboss, hp: earlyBossHp(stageNumber) }, { id: stage.escort });
   } else if (kind === 'elite') {
     const adds = rng.int(2, 3);
     ids.push({ id: stage.elite });

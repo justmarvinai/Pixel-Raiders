@@ -584,6 +584,60 @@
   ],
   "dur": 80
  },
+ "music_cave": {
+  "kind": "music",
+  "file": "music/cave",
+  "ext": [
+   "ogg",
+   "mp3"
+  ],
+  "dur": 83.077
+ },
+ "music_citadel": {
+  "kind": "music",
+  "file": "music/citadel",
+  "ext": [
+   "ogg",
+   "mp3"
+  ],
+  "dur": 82.5
+ },
+ "music_coast": {
+  "kind": "music",
+  "file": "music/coast",
+  "ext": [
+   "ogg",
+   "mp3"
+  ],
+  "dur": 68.571
+ },
+ "music_desert": {
+  "kind": "music",
+  "file": "music/desert",
+  "ext": [
+   "ogg",
+   "mp3"
+  ],
+  "dur": 88
+ },
+ "music_forest": {
+  "kind": "music",
+  "file": "music/forest",
+  "ext": [
+   "ogg",
+   "mp3"
+  ],
+  "dur": 85.714
+ },
+ "music_graveyard": {
+  "kind": "music",
+  "file": "music/graveyard",
+  "ext": [
+   "ogg",
+   "mp3"
+  ],
+  "dur": 80
+ },
  "music_intro": {
   "kind": "music",
   "file": "music/intro",
@@ -602,6 +656,15 @@
   ],
   "dur": 76.8
  },
+ "music_swamp": {
+  "kind": "music",
+  "file": "music/swamp",
+  "ext": [
+   "ogg",
+   "mp3"
+  ],
+  "dur": 80
+ },
  "music_title": {
   "kind": "music",
   "file": "music/title",
@@ -610,6 +673,24 @@
    "mp3"
   ],
   "dur": 86.4
+ },
+ "music_tundra": {
+  "kind": "music",
+  "file": "music/tundra",
+  "ext": [
+   "ogg",
+   "mp3"
+  ],
+  "dur": 80
+ },
+ "music_volcano": {
+  "kind": "music",
+  "file": "music/volcano",
+  "ext": [
+   "ogg",
+   "mp3"
+  ],
+  "dur": 75.429
  },
  "portcullis_gate": {
   "kind": "sfx",
@@ -979,6 +1060,15 @@
    "mp3"
   ],
   "dur": 0.308
+ },
+ "volcano": {
+  "kind": "ambience",
+  "file": "ambience/volcano",
+  "ext": [
+   "ogg",
+   "mp3"
+  ],
+  "dur": 60
  },
  "waterspray_1": {
   "kind": "sfx",

@@ -16,7 +16,7 @@ Pixel Raiders is a game by **PALLY GAMES**. The in-game credits
 | Main-menu scene and logo parts | `public/assets/title/` | Code-drawn pixel art, reproducible with `npm run art -- title` |
 | Summoning chamber, shards and summon effects | `public/assets/summon/` | Code-drawn pixel art, reproducible with `npm run art -- summon` |
 | UI sounds (clicks, coins, level-up, victory, defeat) | `src/audio/audio.ts` | Synthesised at runtime with zzfx |
-| Music (title, battle, boss, camp, intro dungeon, summoning) | `public/assets/audio/music/` | Original compositions written as code scores and rendered by our own synth, reproducible with `npm run music` (`tools/audio/`) |
+| Music (title, intro dungeon, a battle theme for each of the ten stage themes, boss, camp, summoning) | `public/assets/audio/music/` | Original compositions written as code scores and rendered by our own synth, reproducible with `npm run music` (`tools/audio/`) |
 | Studio ident sting, rift thunder, falling shard | `public/assets/audio/stings/` | Made with the same synth (`tools/audio/stings.ts`), reproducible with `npm run music` |
 | Game design, code, balance data | `src/`, `docs/` | — |
 
@@ -33,7 +33,7 @@ packs are respected.
 | Champion sprites (all 41 champions, 8 directions, 32×32; Flint's doubles as the placeholder model) | `assets/Champions/` | `public/assets/units/` |
 | Enemy sprites (9 enemies, 8 directions, 32×32) and the placeholder enemy used by elites and bosses | `assets/Enemies/` | `public/assets/units/` |
 | Gear set art | `assets/gear_sets/` | `public/assets/gear/` |
-| Ambience and sound effects | `assets/music_and_sounds/` | `public/assets/audio/ambience/`, `public/assets/audio/sfx/`. Confirmed by the owner as CC0 and safe for commercial use. The main-menu bed `camp_night` is a mix of the "Forest Night" ambience and the "Torch Loop" sound. |
+| Ambience and sound effects | `assets/music_and_sounds/` | `public/assets/audio/ambience/`, `public/assets/audio/sfx/`. Confirmed by the owner as CC0 and safe for commercial use. The main-menu bed `camp_night` is a mix of the "Forest Night" ambience and the "Torch Loop" sound, and the Emberfall bed `volcano` one of the "Cave" ambience and the same "Torch Loop". |
 
 The two tracks in `assets/music_and_sounds/background_music/` are **not shipped**:
 they are not cleared for commercial use. The asset pipeline skips them and the

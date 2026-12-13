@@ -2,6 +2,7 @@
  * Checks the shipped music by measurement, since a build machine cannot listen.
  *
  *   npm run music && npx tsx tools/audio/check.ts
+ *   npx tsx tools/audio/check.ts forest desert   # only some tracks (the totals then cover only those)
  *
  * For every track it decodes the files the game ships and reports:
  *   - the key of the score and the pitch classes it actually uses
@@ -38,7 +39,8 @@ const LIMITS = {
   durationError: 0.002,
   /** Energy from the 4 kHz band up against the whole mix, dB. Above this a mix is getting harsh. */
   highShareDb: -9,
-  totalBytes: 9.5 * 1024 * 1024,
+  /** Six menu and boss tracks and ten stage themes of about 1.5 MB each (ogg and mp3). */
+  totalBytes: 26 * 1024 * 1024,
 };
 
 async function decode(file: string): Promise<Stereo> {
@@ -64,7 +66,9 @@ const problems: string[] = [];
 const lufsAll: number[] = [];
 let bytes = 0;
 
+const only = process.argv.slice(2).filter((a) => a in TRACKS);
 for (const [id, build] of Object.entries(TRACKS)) {
+  if (only.length && !only.includes(id)) continue;
   const song = build();
   const key = song.keyReport();
   const ogg = path.join(MUSIC, `${id}.ogg`);

@@ -263,8 +263,21 @@ mark it, click again to clear. Marking is optional.
 - Clearing wave 100 advances to the next stage with a transition.
 - Between waves the squad runs right (parallax scroll) and fully heals. Skill
   cooldowns carry over, so waves do not all open with a full volley.
-- After the last authored theme, stages loop as higher **cycles** with palette
-  variants and harder enemies. Progress is endless.
+- Each of the ten stage themes has its own enemy pool, its own **stage
+  debuff** (Shock on the Plains, Freeze in the Tundra …) and its own named
+  elite, mid-boss and boss. Their kits differ, their numbers do not: every
+  special can sweep the whole squad with the stage debuff, and every boss
+  has a heavy blow for the squad's strongest attacker with a twist of its own
+  (Silence, a heal, a turn-meter drain …). A rank is equally strong on every
+  stage, so a stage's difficulty lives in the enemy curve alone.
+- After the last authored theme, stages loop as higher **cycles**: "Greenreach
+  Plains II" follows "Skyreach Citadel". Each cycle has its own light (Day,
+  Dusk, Night, Blood Moon, then Day again) and harder enemies, and a toast
+  names every new stage. Progress is endless. Once a squad has run out of
+  gear stars and ascensions (around Stage 18) enemies grow more slowly, so a
+  finished squad keeps marching on its Skill Points: stages slowly grow
+  longer, from about 20 minutes at ×1 to 30 by Stage 80, never hours
+  (question O2).
 
 ### 4.9 Training mode (the idle fallback)
 
@@ -700,9 +713,10 @@ There is no energy system.
 
 ## 13. Audio
 
-- Music: six original tracks, written as code scores and rendered by the
-  project's own synthesiser (`npm run music`): main menu, prologue, battle,
-  boss waves, camp (training) and summoning, with crossfades between them. The
+- Music: fifteen original tracks, written as code scores and rendered by the
+  project's own synthesiser (`npm run music`): main menu, prologue, a battle
+  theme for each of the ten stage themes, boss waves, camp (training) and
+  summoning, with crossfades between them. The
   main menu theme is the epic statement of the leitmotif (brass, horns, choir,
   war drums); its opening swell breaks exactly when the sword lands in the
   logo. The two tracks supplied with the repository are not cleared for
@@ -713,7 +727,9 @@ There is no energy system.
   the supplied night ambience and campfire loop.
 - Browsers block sound until the first click or key press. The start-up ident
   waits for it, and any music the browser refused starts on the next input.
-- Ambience bed per stage theme (forest, cave, beach, sea …).
+- Ambience bed per stage theme (forest, rain, cave, beach, sea, storm wind,
+  and lava crackling in a cave for Emberfall), mixed by the asset pipeline
+  from the supplied recordings.
 - SFX from the supplied library for combat; UI, coins, level-ups and summon
   stingers are synthesised where no asset exists.
 - Separate volume sliders: music, SFX, ambience, and a mute.
