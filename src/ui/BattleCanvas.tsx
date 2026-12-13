@@ -7,7 +7,7 @@ import { VIEW } from '@/render/config';
 import { StatusTip } from './kit';
 import { useStage } from './stage';
 import { hideTip, showTipAt } from './tooltip';
-import { live } from './uiStore';
+import { live, useUi } from './uiStore';
 
 /** Where the battlefield sits on the 1920x1080 stage. */
 export const FIELD = { x: 216, y: 72, w: VIEW.w, h: VIEW.h };
@@ -21,6 +21,8 @@ export interface SceneDriver {
 export function startBattle(scene: BattleScene): SceneDriver {
   const director = new BattleDirector(scene);
   live.director = director;
+  // Back from a raid try: the march waits until the Raids are closed.
+  if (useUi.getState().window === 'raids') director.setPaused(true);
   void director.run();
   return {
     dispose() {

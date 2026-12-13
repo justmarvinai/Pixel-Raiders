@@ -31,6 +31,8 @@ export class Clock {
   paused = false;
   /** While true every wait and tween finishes at once. Used to unwind a wave that is being replaced. */
   skipping = false;
+  /** The scene is gone: waits finish at once and tweens never touch what they animated. */
+  stopped = false;
   /** Scene time in ms (scaled). */
   now = 0;
 
@@ -40,7 +42,7 @@ export class Clock {
 
   /** Advance by real milliseconds, at the game speed unless another is given. */
   update(realMs: number, speed = this.speed) {
-    if (this.paused) return;
+    if (this.paused || this.stopped) return;
     let dt = Math.min(realMs, 100) * speed;
     if (this.stop > 0) {
       this.stop -= dt;
@@ -62,6 +64,7 @@ export class Clock {
 
   /** Run `step(0..1)` over `ms` of scene time. */
   tween(ms: number, step: (t: number) => void, easing: Ease = ease.linear): Promise<void> {
+    if (this.stopped) return Promise.resolve();
     if (this.skipping) {
       step(easing(1));
       return Promise.resolve();

@@ -28,6 +28,9 @@
 .hz-gem.is-legendary {
   --rar: var(--legendary);
 }
+.hz-gem.is-mythical {
+  --rar: var(--mythical);
+}
 
 /* a currency you hold */
 .hz-purse {
@@ -393,6 +396,9 @@
 }
 .hs-slot.is-legendary {
   --rar: var(--legendary);
+}
+.hs-slot.is-mythical {
+  --rar: var(--mythical);
 }
 
 .hs-art {

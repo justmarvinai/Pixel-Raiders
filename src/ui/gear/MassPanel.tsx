@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
 import { audio } from '@/audio/audio';
 import { ALL_MAINS, GEAR, GEAR_SETS, GEAR_SLOTS, GEAR_STATS, MASS_FILTER, SET_ORDER, SLOT_NAMES, SUB_STATS } from '@/data/gear';
-import type { GearFilter, GearStat, Rarity } from '@/data/types';
+import type { GearFilter, GearRarity, GearStat } from '@/data/types';
 import { salvageOre, sellValue, type GearItem } from '@/engine/gear';
 import { fmt, pct } from '@/game/format';
 import { Button, Icon } from '../kit';
 import { Tip } from '../tooltip';
 import { Purse, toggle } from '../heroes/parts';
-import { RARITY_INFO, RARITY_ORDER } from '../heroes/text';
+import { GEAR_RARITY_NAME, GEAR_RARITY_ORDER } from '../heroes/text';
 import { emblemArt } from './parts';
 
 export type MassKind = 'sell' | 'salvage';
@@ -99,10 +99,10 @@ export function MassPanel({ kind, filter, onFilter, chosen, armed, onRun }: { ki
       <p className="mp-intro">Choose what goes. Matching items in the bag are ticked on the left, where a click changes your mind about one. Worn and locked items are never touched.</p>
 
       <Row label="Rarity" tip="Items of the ticked rarities go.">
-        {RARITY_ORDER.map((r: Rarity) => (
-          <Chip key={r} on={filter.rarities.includes(r)} tip={`${RARITY_INFO[r].name} items`} onClick={() => set({ rarities: flip(filter.rarities, r, RARITY_ORDER) })}>
+        {GEAR_RARITY_ORDER.map((r: GearRarity) => (
+          <Chip key={r} on={filter.rarities.includes(r)} tip={`${GEAR_RARITY_NAME[r]} items`} onClick={() => set({ rarities: flip(filter.rarities, r, GEAR_RARITY_ORDER) })}>
             <span className={`hz-gem is-${r}`} />
-            <span className={`rar-${r}`}>{RARITY_INFO[r].name}</span>
+            <span className={`rar-${r}`}>{GEAR_RARITY_NAME[r]}</span>
           </Chip>
         ))}
       </Row>

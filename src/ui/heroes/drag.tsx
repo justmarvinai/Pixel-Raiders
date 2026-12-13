@@ -8,12 +8,12 @@ import { useStage } from '../stage';
 import { live } from '../uiStore';
 
 /**
- * Drag and drop for the squad, in the Raiders roster. Pick up a champion from the
- * squad or the roster and drop it on a squad slot (deploy, replace, swap), on a
- * card (take that champion's place, or trade places with someone on the bench),
- * or on empty roster space (off the squad). A press without a move stays a click.
+ * Carrying a champion with the pointer: pick one up and drop it on anything that
+ * carries `data-drop`. A press without a move stays a click. What a drop means is
+ * up to the caller (`useCarry`): the squad in the Raiders roster (`useSquadDrag`),
+ * a raid formation in the Raids menu.
  *
- * Drop targets carry `data-drop`: a slot number, `card:<id>` or `bench`.
+ * Squad drop targets: a slot number, `card:<id>` or `bench`.
  */
 
 /** How far the pointer moves, in screen pixels, before a press becomes a drag. */
@@ -27,6 +27,7 @@ export interface DragState {
 }
 
 export interface SquadDrag {
+  /** Champion being carried, where it is over and whether a drop there would do something. */
   drag: DragState | null;
   /** Call from `onPointerDown` on anything that can be picked up. */
   begin: (e: ReactPointerEvent, id: string) => void;
@@ -56,8 +57,38 @@ function allowed(team: readonly string[], move: ReturnType<typeof dropMove>): bo
   return !!move && arrangeSquad(team, move.who, move.slot) !== null;
 }
 
+/** What carrying means to one screen: whether `id` may be dropped on `target`, and the drop itself. */
+export interface CarryRules {
+  allowed(id: string, target: string | null): boolean;
+  /** Called on release; `target` is null when the pointer is over nothing that takes a drop. */
+  drop(id: string, target: string | null): void;
+}
+
+/** Drag and drop for the squad, in the Raiders roster: deploy, replace, swap, or bench a champion. */
 export function useSquadDrag(): SquadDrag {
+  return useCarry({
+    allowed: (id, target) => {
+      const team = useGame.getState().team;
+      return allowed(team, dropMove(team, id, target));
+    },
+    drop: (id, target) => {
+      const m = dropMove(useGame.getState().team, id, target);
+      if (!m) {
+        audio.ui('close');
+        return;
+      }
+      if (useGame.getState().placeInSquad(m.who, m.slot)) {
+        audio.ui('mark');
+        live.director?.restart();
+      } else audio.ui('error');
+    },
+  });
+}
+
+export function useCarry(rules: CarryRules): SquadDrag {
   const stage = useStage();
+  const rulesRef = useRef(rules);
+  rulesRef.current = rules;
   const [drag, setDrag] = useState<DragState | null>(null);
   const [start, setStart] = useState({ x: 0, y: 0 });
   const ghost = useRef<HTMLDivElement | null>(null);
@@ -93,7 +124,7 @@ export function useSquadDrag(): SquadDrag {
       const t = targetAt(ev.clientX, ev.clientY);
       if (t !== over) {
         over = t;
-        const ok = allowed(useGame.getState().team, dropMove(useGame.getState().team, id, t));
+        const ok = rulesRef.current.allowed(id, t);
         if (ok) audio.ui('hover');
         setDrag({ id, over: t, ok });
       }
@@ -111,16 +142,7 @@ export function useSquadDrag(): SquadDrag {
       window.addEventListener('click', swallow, { capture: true, once: true });
       window.setTimeout(() => window.removeEventListener('click', swallow, true), 0);
 
-      const team = useGame.getState().team;
-      const m = dropMove(team, id, targetAt(ev.clientX, ev.clientY));
-      if (!m) {
-        audio.ui('close');
-        return;
-      }
-      if (useGame.getState().placeInSquad(m.who, m.slot)) {
-        audio.ui('mark');
-        live.director?.restart();
-      } else audio.ui('error');
+      rulesRef.current.drop(id, targetAt(ev.clientX, ev.clientY));
     };
 
     const key = (ev: KeyboardEvent) => {

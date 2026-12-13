@@ -1,11 +1,15 @@
 import { audio } from '@/audio/audio';
 import { CURRENT_MILESTONE, FEATURES, featureLock, featureOpen, type FeatureDef } from '@/data/features';
+import { RAID_KEYS } from '@/data/raids';
 import { challengesReady, eventTiersReady, questsReady } from '@/engine/quests';
+import { raidKeys } from '@/engine/raids';
+import { useHud } from '@/game/hud';
 import { useGame } from '@/game/store';
 import { useAccount } from './heroes/parts';
 import { Icon } from './kit';
+import { useClock } from './rewards';
 import { Tip } from './tooltip';
-import { openModal, openWindow, type WindowId } from './uiStore';
+import { enterRaids, openModal, openWindow, type WindowId } from './uiStore';
 
 const WINDOWS: Record<string, WindowId> = {
   heroes: 'heroes',
@@ -27,11 +31,15 @@ const BADGE_TEXT: Record<string, (n: number) => string> = {
   challenges: (n) => `${n} challenge${n > 1 ? 's' : ''} to claim`,
   events: (n) => `${n} event reward${n > 1 ? 's' : ''} to claim`,
   skilltree: (n) => `${n} Skill Point${n > 1 ? 's' : ''} to spend`,
+  raids: (n) => `Raid Keys full (${n}/${RAID_KEYS.max}): spend one so the next starts coming`,
 };
 
 /** Badges: new gear in the Inventory, rewards waiting in Quests, Challenges and Events, and Skill Points to spend. */
 function useBadges(): Record<string, number> {
   const acc = useAccount();
+  const raids = useGame((s) => s.raids);
+  const clock = useClock();
+  const keys = raidKeys(raids, clock.now).keys;
   const fresh = acc.gear.reduce((n, g) => n + (g.fresh ? 1 : 0), 0);
   return {
     inventory: fresh,
@@ -39,6 +47,8 @@ function useBadges(): Record<string, number> {
     challenges: challengesReady(acc),
     events: eventTiersReady(acc),
     skilltree: featureOpen('skilltree', acc.player.level) ? acc.currencies.skill_point : 0,
+    // Only when full: that is when waiting starts to waste keys.
+    raids: featureOpen('raids', acc.player.level) && keys >= RAID_KEYS.max ? keys : 0,
   };
 }
 
@@ -69,7 +79,11 @@ function Entry({ f, lock, badge = 0 }: { f: FeatureDef; lock: Lock; badge?: numb
         onClick={() => {
           audio.ui(lock ? 'error' : 'click');
           if (lock) openModal({ kind: 'locked', feature: f.id });
-          else if (WINDOWS[f.id]) openWindow(WINDOWS[f.id]);
+          // The Raids pause the march: ask first while it is running.
+          else if (f.id === 'raids') {
+            if (useHud.getState().paused) enterRaids();
+            else openModal({ kind: 'raidPause' });
+          } else if (WINDOWS[f.id]) openWindow(WINDOWS[f.id]);
         }}
       >
         <span className="menu-icon">

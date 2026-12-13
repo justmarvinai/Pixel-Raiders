@@ -36,7 +36,7 @@ const ROLE_OPTIONS: Option<RosterView['role']>[] = [{ id: 'all', name: 'All' }, 
 const AFFINITY_OPTIONS: Option<RosterView['affinity']>[] = [{ id: 'all', name: 'All' }, ...AFFINITY_ORDER.map((a) => ({ id: a, name: AFFINITIES[a].name, icon: <AffinityIcon affinity={a} /> }))];
 
 /** Affinity and role at a glance, in the lower corners of a portrait. */
-function Tags({ def, className }: { def: ChampionDef; className: string }) {
+export function Tags({ def, className }: { def: ChampionDef; className: string }) {
   return (
     <span className={`hz-tags ${className}`}>
       <span className="hz-tag">

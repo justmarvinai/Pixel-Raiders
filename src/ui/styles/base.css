@@ -26,6 +26,8 @@
   --rare: #6bb8ff;
   --epic: #c79bff;
   --legendary: #ffc857;
+  /* gear only: Mythical, from Raids */
+  --mythical: #ff4b4b;
   --good: #7dff7a;
   --bad: #ff6b6b;
   --cursor: auto;
@@ -172,6 +174,9 @@ b {
 }
 .rar-legendary {
   color: var(--legendary);
+}
+.rar-mythical {
+  color: var(--mythical);
 }
 
 /* ------------------------------------------------------------ buttons */

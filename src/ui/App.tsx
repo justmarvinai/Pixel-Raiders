@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { audio } from '@/audio/audio';
 import { BALANCE } from '@/data/balance';
 import { MENU_SOUND, MUSIC } from '@/data/fx';
+import { RAID_BY_ID } from '@/data/raids';
 import { TRAINING_AMBIENCE, stageAt } from '@/data/stages';
 import { useHud } from '@/game/hud';
+import { useRaid } from '@/game/raid';
 import { maxSpeed } from '@/game/save';
 import { startAutosave, useGame } from '@/game/store';
 import { startTicker } from '@/game/ticker';
@@ -18,6 +20,9 @@ import { TitleScreen } from './TitleScreen';
 import { TooltipLayer, hideTip } from './tooltip';
 import { TopBar } from './TopBar';
 import { closeModal, closeWindow, live, openModal, useUi } from './uiStore';
+import { RaidPausePanel, RaidReportPanel } from './raids/RaidPanels';
+import { RaidScreen, startRaid } from './raids/RaidScreen';
+import { RaidsMenu } from './raids/RaidsMenu';
 import { InventoryMenu } from './gear/InventoryMenu';
 import { MerchantMenu } from './merchant/MerchantMenu';
 import { ChallengesMenu } from './quests/ChallengesMenu';
@@ -40,6 +45,7 @@ import { ToolsPanel } from './panels/ToolsPanel';
 function useSoundscape() {
   const screen = useUi((s) => s.screen);
   const menu = useUi((s) => s.window);
+  const raid = useUi((s) => s.raidFocus);
   const settings = useGame((s) => s.settings);
   const stage = useGame((s) => s.run.stage);
   const mode = useGame((s) => s.run.mode);
@@ -52,7 +58,10 @@ function useSoundscape() {
   useEffect(() => {
     // The title screen starts its own music and ambience when its opening begins.
     if (screen === 'title') return;
-    if (screen !== 'game') {
+    if (screen === 'raid' && raid) {
+      audio.music(RAID_BY_ID[raid].music);
+      audio.ambience(RAID_BY_ID[raid].ambience);
+    } else if (screen !== 'game') {
       audio.music(MUSIC.intro);
       audio.ambience(null);
     } else if (menu === 'summon') {
@@ -66,7 +75,7 @@ function useSoundscape() {
       audio.music(training ? MUSIC.camp : bossWave ? MUSIC.boss : stageAt(stage).def.music);
       audio.ambience(training ? TRAINING_AMBIENCE : stageAt(stage).def.ambience);
     }
-  }, [screen, stage, mode, bossWave, menu]);
+  }, [screen, stage, mode, bossWave, menu, raid]);
 
   // The battle keeps running behind every menu, but out of earshot.
   useEffect(() => {
@@ -86,12 +95,14 @@ function useHotkeys() {
         else if (ui.window) closeWindow();
         return;
       }
-      if (ui.screen !== 'game') return;
+      if (ui.screen !== 'game' && ui.screen !== 'raid') return;
+      const raid = ui.screen === 'raid';
       const g = useGame.getState();
       switch (e.key.toLowerCase()) {
         case ' ':
           e.preventDefault();
-          live.director?.setPaused(!useHud.getState().paused);
+          if (raid) live.raid?.setPaused(!useRaid.getState().paused);
+          else live.director?.setPaused(!useHud.getState().paused);
           break;
         case '1':
         case '2':
@@ -102,9 +113,11 @@ function useHotkeys() {
           break;
         }
         case 'r':
-          live.director?.retry();
+          if (!raid) live.director?.retry();
           break;
         case 'a':
+          // Raids always fight on auto skills: the plan is the formation.
+          if (raid) break;
           g.setSetting('autoSkills', !g.settings.autoSkills);
           audio.ui('click');
           break;
@@ -181,10 +194,13 @@ function GameScreen() {
       {win === 'merchant' && <MerchantMenu />}
       {win === 'events' && <EventsMenu />}
       {win === 'skilltree' && <SkillTreeMenu />}
+      {win === 'raids' && <RaidsMenu />}
       {modal?.kind === 'settings' && <SettingsPanel />}
       {modal?.kind === 'tools' && <ToolsPanel />}
       {modal?.kind === 'locked' && <LockedPanel feature={modal.feature} />}
       {modal?.kind === 'joined' && <JoinedPanel id={modal.id} soulfire={modal.soulfire} />}
+      {modal?.kind === 'raidPause' && <RaidPausePanel />}
+      {modal?.kind === 'raidReport' && <RaidReportPanel result={modal.result} />}
       <AwayPanel />
       <Tutorial />
       <RewardPops />
@@ -208,17 +224,19 @@ export function App() {
 
   useSoundscape();
   useHotkeys();
-  usePresence(screen === 'game');
+  usePresence(screen === 'game' || screen === 'raid');
 
   return (
     <StageProvider>
       {screen === 'game' && <BattleCanvas key="game" />}
       {screen === 'intro' && <BattleCanvas key="intro" start={startIntro} />}
+      {screen === 'raid' && <BattleCanvas key="raid" start={startRaid} />}
       <Stage>
         {screen === 'title' && <TitleScreen ready={ready} />}
         {screen === 'intro' && <IntroScreen />}
         {screen === 'starter' && <StarterScreen />}
         {screen === 'game' && <GameScreen />}
+        {screen === 'raid' && <RaidScreen />}
         <TooltipLayer />
       </Stage>
     </StageProvider>

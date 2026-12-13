@@ -4,7 +4,7 @@ import { CURRENCIES, GEAR_MATERIALS } from '@/data/currencies';
 import { GEAR_SFX } from '@/data/fx';
 import { BALANCE } from '@/data/balance';
 import { GEAR, GEAR_DROPS, GEAR_SETS, GEAR_SLOTS, SET_ORDER, SLOT_NAMES } from '@/data/gear';
-import type { GearFilter, GearSetId, GearSlot, Rarity } from '@/data/types';
+import type { GearFilter, GearRarity, GearSetId, GearSlot } from '@/data/types';
 import { bagCount, massPick } from '@/engine/account';
 import { salvageOre, sellValue, type GearItem } from '@/engine/gear';
 import { fmt, pct } from '@/game/format';
@@ -14,7 +14,7 @@ import { popRewards } from '../rewards';
 import { Tip } from '../tooltip';
 import { useUi } from '../uiStore';
 import { Purse, refuse, toggle } from '../heroes/parts';
-import { RARITY_INFO, RARITY_ORDER } from '../heroes/text';
+import { GEAR_RARITY_NAME, GEAR_RARITY_ORDER } from '../heroes/text';
 import { MenuScreen, useEscapeBack } from '../menu/Menu';
 import { Select, Toggle, type Option } from '../menu/Select';
 import { ItemPanel, precious, type Notice } from './ItemPanel';
@@ -32,7 +32,7 @@ const SORTS: Option<SortKey>[] = [
 ];
 
 const SLOT_OPTIONS: Option<GearSlot | 'all'>[] = [{ id: 'all', name: 'All' }, ...GEAR_SLOTS.map((s) => ({ id: s, name: SLOT_NAMES[s], icon: <Icon name={`slot_${s}`} scale={2} /> }))];
-const RARITY_OPTIONS: Option<Rarity | 'all'>[] = [{ id: 'all', name: 'All' }, ...RARITY_ORDER.map((r) => ({ id: r, name: RARITY_INFO[r].name, icon: <span className={`hz-gem is-${r}`} /> }))];
+const RARITY_OPTIONS: Option<GearRarity | 'all'>[] = [{ id: 'all', name: 'All' }, ...GEAR_RARITY_ORDER.map((r) => ({ id: r, name: GEAR_RARITY_NAME[r], icon: <span className={`hz-gem is-${r}`} /> }))];
 const SET_OPTIONS: Option<GearSetId | 'all'>[] = [
   { id: 'all', name: 'All' },
   ...SET_ORDER.map((id) => ({ id, name: GEAR_SETS[id].name, icon: <img className="px" src={emblemArt(id)} width={32} height={32} alt="" draggable={false} /> })),
@@ -44,7 +44,7 @@ const AUTO_SELL: Option<string>[] = [
   { id: '3', name: 'Up to Epic' },
 ];
 
-const rank = (r: Rarity) => RARITY_ORDER.length - RARITY_ORDER.indexOf(r);
+const rank = (r: GearRarity) => GEAR_RARITY_ORDER.length - GEAR_RARITY_ORDER.indexOf(r);
 
 /** Nothing selected: where gear comes from and what the materials do. */
 function Guide() {
@@ -85,7 +85,7 @@ export function InventoryMenu() {
   const [selected, setSelected] = useState<number | null>(focus);
   const [seen, setSeen] = useState(focus);
   const [slot, setSlot] = useState<GearSlot | 'all'>('all');
-  const [rarity, setRarity] = useState<Rarity | 'all'>('all');
+  const [rarity, setRarity] = useState<GearRarity | 'all'>('all');
   const [setFilter, setSetFilter] = useState<GearSetId | 'all'>('all');
   const [sort, setSort] = useState<SortKey>('newest');
   const [hideWorn, setHideWorn] = useState(false);

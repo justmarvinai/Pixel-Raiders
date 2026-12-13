@@ -11,7 +11,7 @@ import { useGame } from '@/game/store';
 import { ChampionSprite, Icon, asset } from '../kit';
 import { Tip } from '../tooltip';
 import { useTreeTotals } from '../heroes/parts';
-import { RARITY_INFO, STAT_INFO, STAT_ORDER } from '../heroes/text';
+import { GEAR_RARITY_NAME, STAT_INFO, STAT_ORDER } from '../heroes/text';
 
 /** Gear art is 48px, shown at whole-pixel scales. */
 export const GEAR_PX = 48;
@@ -130,7 +130,7 @@ export function ItemTip({ item, note }: { item: GearItem; note?: string }) {
     <div className="gtip">
       <b className={`rar-${item.rarity}`}>{itemName(item)}</b>
       <p className="dim">
-        {RARITY_INFO[item.rarity].name} {SLOT_NAMES[item.slot]} · +{item.level}
+        {GEAR_RARITY_NAME[item.rarity]} {SLOT_NAMES[item.slot]} · +{item.level}
       </p>
       <GearStars stars={item.stars} awaken={item.awaken} />
       <ItemStats item={item} />
