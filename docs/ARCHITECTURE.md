@@ -52,6 +52,9 @@ src/data/
                     chapters, the Path of the Raider
   events.ts         the five events and their four-week rotation
   merchant.ts       the Merchant's shelves and the camp upgrades
+  skilltree.ts      the Skill Tree: its bonuses, prices and six branches, and
+                    the constellation layout built from them
+  rules.ts          the account rules that events and the tree change
   enemies.ts stages.ts statuses.ts currencies.ts features.ts fx.ts
 
 src/engine/
@@ -69,6 +72,9 @@ src/engine/
   quests.ts         goals read from the account, quests and chests, period
                     rollover, challenges, the Path, event points and mods
   merchant.ts       shelves per hour and German day, prices, buying, camp
+  skilltree.ts      learning, refunds and the reset, the shortest way to a
+                    star, what the learned ranks add up to (stats, a battle
+                    passive, power, account rules)
 
 src/game/
   store.ts          the Zustand store; every action runs an account rule on a copy
@@ -98,6 +104,9 @@ src/ui/
                     the Path tracker on the battle screen, the reveal when a
                     champion joins from the Path
   merchant/         Merchant menu: the three shelves and the camp upgrades
+  skilltree/        Skill Tree menu: the constellation map (drag, zoom, the way
+                    to a star) and the side panel (points, branches, totals,
+                    reset)
   rewards.tsx       reward rows, the claim pop that rises from a button, a
                     ticking clock for countdowns
   panels/           modal panels (settings, testing tools, away report)
@@ -117,7 +126,8 @@ tools/
 `src/engine/account.ts` holds every rule about what the player owns as pure
 functions over a plain `Account` object (`player`, `currencies`, `heroes`,
 `pity`, `gear`, `gearSeq`, `team`, `cleared`, the lifetime counters `stats`,
-`quests`, `shop` and the camp `upgrades`). The game store calls them on a copy of its state and
+`quests`, `shop`, the camp `upgrades` and the Skill Tree's learned ranks
+`tree`). The game store calls them on a copy of its state and
 commits the result; the simulator calls the same functions on its own object.
 Rules that can be refused come in pairs: `ascendCheck` returns `{ ok, reason,
 cost }` for the UI, `ascend` performs it. Randomness (summoning, drops, upgrade
@@ -136,9 +146,27 @@ engine reads the time: the calendar rules take a `Clock` (`game/clock.ts`
 makes one from the wall clock and the time zone), and `rollPeriods` /
 `rollShop` start a new day, week, event or shelf when the clock has moved,
 paying out what was finished but left unclaimed. `game/ticker.ts` runs that
-every five seconds while the game is open. The running event's rule changes
-(`eventMods`) are passed into the rules they touch (gold, summoning, gear
-drops and upgrades).
+every five seconds while the game is open.
+
+The rules that events and the Skill Tree change are one `RuleMods` object
+(`data/rules.ts`). `ruleMods(acc)` combines the running event's changes
+(`eventMods`) with the tree's (`treeRules`), and every rule they touch takes
+it as an argument: wave, training and away rewards (`applyRules`,
+`trainingRewards`, `awayRewards`), the retry rule, summoning, gear drops and
+upgrades. Rules with a chance in them (a share of a Starstone, say) round
+with the seeded `Rng`, so a reload pays the same.
+
+The Skill Tree (`engine/skilltree.ts`) is the learned ranks per node id.
+Skill Points are a currency: one comes with every Commander level's gifts,
+more from challenge tiers; learning spends them, a refund gives one back for
+gold, the reset all of them for gems. `treeTotals` sums what the ranks give,
+cached per tree object, so the copy-on-write store makes a new total only when
+the tree changes. The totals reach a champion three ways: stats, which
+`heroStats` adds like gear's; a passive every champion carries into battle
+(`treePassive`, built by the wave builder: an aura of damage and healing
+modifiers on itself, wave-start and on-kill triggers, immunities; Overdrive
+starts the wave with no cooldowns); and a power bonus for those battle
+effects (`treePowerBonus`), so squad power counts them.
 
 Gear items live in one list, worn or not: an item's `owner` is the champion
 wearing it. Rules copy an item before changing it, so the store's previous

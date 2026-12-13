@@ -8,7 +8,7 @@ the meantime, and I fold your answers in at the start of the next milestone.
 
 **Status:** sections A–J were answered after Milestone 1, section L after
 Milestone 2, sections M and N before Milestone 5; all answers are recorded
-below. For sections M and N you chose every default, with one rule for all
+below. Section O holds the open questions after Milestone 5. For sections M and N you chose every default, with one rule for all
 open choices: take the way that is **most fun while still offering a small
 challenge, but never too hard** (now pillar 6 in `docs/GDD.md`).
 
@@ -628,3 +628,46 @@ training rounds and dummies count for the daily and weekly quests (not for the
 challenges), so the dailies keep paying while a player builds up?
 Default: count them for the daily and weekly quests only.
 Answer: Default → done before Milestone 5: a training round won counts as a wave and a dummy as an enemy for the daily and weekly quests (the quest rows say so); challenges, the Path and events count only the march.
+
+---
+
+## O. Open questions after Milestone 5
+
+**O1 ⭐ The tree and the pace.** The tree is strong: every Commander level
+gives a point, and by Stage 10 a player has about 80. Left alone it made the
+first ten stages a quarter faster, and Stages 11–25 cost no wipe at all. So
+the enemies of Stages 2–10 were refitted: a player who spends their points
+keeps the pace you approved after Milestone 4 (Stage 10 after about 3.4 hours
+of play at ×1), and one who never spends a point gets stuck around Stage 8.
+Keep it that way, or should the tree make the game faster (part of the way,
+or all of it)?
+Default: keep the approved pace; the tree is priced in.
+Answer:
+
+**O2 ⭐ The end of growth.** With the tree, Starstones no longer stop a squad.
+The next wall is the end of growth: by about Stage 18 (some 7 hours of play
+at ×1) the squad is at 6★ level 100 with fully upgraded gear, while enemies
+keep growing 8% a stage, so from Stage 21 a stage takes two to three hours of
+training and retrying. Milestone 6 refits the curve past Stage 10. Which do
+you prefer: (a) enemies grow more slowly past the first twenty stages, so a
+finished squad keeps marching on its Skill Points, each stage a little longer
+than the last; or (b) the march stays steep and the end of growth is a real
+wall that new Legendaries, awakening and the tree have to break?
+Default: (a), stages getting slowly longer (about 30–60 minutes each at ×1),
+never hours.
+Answer:
+
+**O3. Refund and reset prices.** Taking one rank back costs 40 Gold per
+Commander level (2,000 Gold at level 50, 8,000 at level 200), and the whole
+tree back costs 100 Gems. Fine?
+Default: yes.
+Answer:
+
+**O4. Keystones with a price.** Five keystones pay for a big bonus with a
+downside: Berserker's Oath (+20% damage dealt, +10% taken), Bulwark (+15% HP
+and DEF, −10% SPD), Iron Will (immune to Stun and Freeze, −8% ATK), Bloodrush
+(+20% turn meter per kill, −5% DEF) and Midas Touch (+40% Gold, −15% champion
+XP). The other thirteen are pure gains. Keep the trade-offs, or make every
+keystone a pure gain?
+Default: keep the trade-offs; taking a rank back is cheap.
+Answer:

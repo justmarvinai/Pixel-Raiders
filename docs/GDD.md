@@ -600,20 +600,45 @@ but not claimed when an event ends are paid out.
 
 ## 11. Skill tree
 
-A large constellation map (target: 250–300 nodes, ~1200 total ranks), pannable
-and zoomable. Branches:
+A constellation of **277 stars and 1212 ranks** on a starry map that can be
+dragged and zoomed (38% to 140%). It opens at Commander level 8.
 
-- **Might** — damage, crit, affinity mastery
-- **Aegis** — HP, DEF, shields, healing
-- **Tempo** — SPD, turn meter, cooldowns
-- **Fortune** — gold, XP, drop rates, boss loot
-- **Summoning** — shard find, pity, Soulfire from duplicates
-- **Vigil** — training-mode gains and away rewards (on top of the camp
-  upgrades of §4.10)
-
-Node types: minor (multi-rank), notable (one big rank), and **keystones** that
-change rules (for example "start each wave with 20% turn meter"). Refunding one
-node costs gold; a full reset costs gems.
+- **Points:** every Commander level gives a Skill Point (with its other
+  gifts), and 80 more come from challenge tiers. Levels gained before the
+  tree existed count too. One point learns one rank.
+- **Learning:** a star can be learned once one next to it is, starting from
+  the Commander's Star in the middle. Hovering any star marks the shortest
+  way to it and its price in points. Click learns a rank, Shift+click every
+  rank the points allow.
+- **Refund and reset:** right-click takes one rank back for 40 Gold per
+  Commander level (as long as the rest stays connected); the full reset
+  returns every point for 100 Gems.
+- **Branches**, every one the same shape (a trunk, an inner notable in a ring
+  of minors, then three arms each with a notable and a keystone at the end),
+  and two bridge minors to each neighbour:
+  - **Might** (upper left): ATK, crits, damage, affinity and boss damage.
+  - **Aegis** (upper right): HP, DEF, damage taken, healing, shields.
+  - **Tempo** (right): SPD, Accuracy, turn meter at the start of waves and on
+    kills, counterattacks.
+  - **Fortune** (lower right): Gold, XP, gear drops, Starstones from bosses.
+  - **Summoning** (lower left): shards from elites and bosses, better top
+    rarity, earlier pity, Soulfire, new champions joining at a higher level.
+  - **Vigil** (left): training Gold and XP, Starstones from training, easier
+    retries, time-away rewards (on top of the camp upgrades of §4.10).
+- **Node types:** minors (5 ranks, small steps), notables (one rank, a big
+  step) and **keystones** that change how the game plays or pay for a big
+  bonus with a downside: Executioner, Berserker's Oath, Titan Hunter, Bulwark,
+  Iron Will, Sanctuary, Ambush, Overdrive, Bloodrush, Treasure Hunter, Midas
+  Touch, Boss Hunter, Fated Call, Kindred Souls, Warm Welcome, Iron
+  Discipline, Veteran's Patience and Restless Camp (`docs/CONTENT.md` §7).
+- **Every champion** gets the tree's stats and battle bonuses, and squad power
+  counts them. Account bonuses stack with the running event (Gold multiplies;
+  the pity cut, the retry ease and the newcomer level have caps).
+- **The late walls:** Starstones drop only from bosses, so from about Stage 13
+  a squad at its level caps stops growing at a boss it cannot beat. The tree
+  is the way through: power from points that keep coming with Commander
+  levels while it trains, more Starstones from bosses (Trophy Hunter, Boss
+  Hunter) and a Starstone from every training round (Iron Discipline).
 
 ---
 

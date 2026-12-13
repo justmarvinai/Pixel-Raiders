@@ -24,8 +24,8 @@ Everything tunable is in `src/data/`. Nothing in `src/engine`, `src/game`,
 | `quests.ts` | Daily and weekly quests and chests, challenge tiers, the Path of the Raider: goals and rewards |
 | `events.ts` | The five events: rule changes (`EventMods`), points per action, reward tracks; the rotation |
 | `merchant.ts` | Shelf offers, amounts, prices (Gems, or Gold counted in waves) and weights; camp upgrade prices |
-
-Arriving with a later milestone: `skilltree.ts` (M5).
+| `skilltree.ts` | What every rank of the Skill Tree gives (per branch: trunk, ring, arms, notables, keystones, bridges), ranks of a minor, refund and reset prices, caps, the power weight of each battle bonus |
+| `rules.ts` | The account rules events and the tree change (`RuleMods`) and their neutral values |
 
 Rule of thumb: a balance change is a data-only diff.
 
@@ -54,7 +54,7 @@ Rule of thumb: a balance change is a data-only diff.
    itself: `min` after a close loss, `max` after a hopeless one) and
    `autoRetryRounds` (retry regardless after this many rounds).
 6. **Value of each upgrade system:** star multipliers, awakening percentage,
-   skill upgrade steps, gear (below); later the skill tree.
+   skill upgrade steps, gear (below), the Skill Tree (11).
 7. **Gear:** how much an item gives is `GEAR_STATS` (values at 6★ +20) times
    `GEAR.starScale` (share by stars) and the level ramp (`levelBase`: a +0
    item gives a quarter of its +20 main stat). Flat HP/ATK/DEF follow a curve
@@ -73,6 +73,16 @@ Rule of thumb: a balance change is a data-only diff.
     the pace through the Merchant, and the camp upgrades soak up the first
     12,000. Measure a change with `npm run sim -- --no-rewards` against the
     default (below).
+11. **The Skill Tree** (Milestone 5): Skill Points come one per Commander
+    level (`PLAYER_LEVEL_GIFTS`) and 80 from challenge tiers, so the tree
+    grows with play time, not with luck. What a rank gives is in the branch
+    records of `skilltree.ts`; a full branch of one bonus is about five times
+    the minor's value plus the notables. Stats count like gear's; battle
+    bonuses that are not stats add to squad power by their `power` weight,
+    so the simulator's choices and the retry rule see them. Account bonuses
+    multiply with events; the pity cut, the retry ease and the newcomer level
+    have caps (`TREE.caps`). Measure a change with `npm run sim -- --no-tree`
+    against the default.
 
 Things to know before pulling a lever:
 
@@ -83,13 +93,15 @@ Things to know before pulling a lever:
   that can beat its boss.
 - Starstones come only from the bosses of waves 50 and 100. If a boss cannot
   be beaten by a squad at its level caps, only better champions, awakening,
-  skill upgrades and gear can break the wall.
-- The curve is fitted to a player who uses gear: one who ignores it falls
-  behind within a few stages (numbers under Pacing). It was fitted in
-  Milestone 3, before the simulator paid kill gold or played the Milestone 4
-  goals, so today's accounts run ahead of `TARGET_MINUTES` (Pacing below). Gear is where gold goes,
-  so a change to gear prices moves the whole pace. Refit after changing
-  `GEAR_STATS`, `starScale`, `GEAR_DROPS` or the upgrade prices.
+  skill upgrades, gear and the Skill Tree can break the wall. The tree keeps
+  growing while the squad trains (a point per Commander level) and has the
+  Starstone nodes: Trophy Hunter and Boss Hunter for more from bosses, Iron
+  Discipline for one per training round.
+- The curve is fitted to a player who uses gear, claims the goals and spends
+  Skill Points: one who ignores gear or the tree falls behind within a few
+  stages (numbers under Pacing). Gear is where gold goes, so a change to gear
+  prices moves the whole pace. Refit after changing `GEAR_STATS`,
+  `starScale`, `GEAR_DROPS`, the upgrade prices or what the tree gives.
 - The prologue uses the same enemy base and boss multipliers with its own
   pack multipliers (`src/data/intro.ts`). After changing `ENEMY_BASE` or the
   boss stats, check that its fights still play as scripted.
@@ -108,6 +120,7 @@ npm run sim -- --table --hours 14             # the pacing table below (--seeds 
 npm run sim -- --day-hours 2                  # hours played per calendar day (default 3)
 npm run sim -- --no-rewards                   # without quests, challenges, Path, events, Merchant
 npm run sim -- --no-kill-gold                 # wave gold only (the model before Milestone 4)
+npm run sim -- --no-tree                      # never spend Skill Points
 ```
 
 `tools/sim.ts` plays a brand-new account with the real rules and no
@@ -134,6 +147,14 @@ ascension that is ready needs, so ascensions come first: the wave shelf
 restocks every 20 waves, and without that rule it spent the gold before the
 squad's turn came.
 
+Its Skill Tree habits (Milestone 5): from Commander level 8 it spends every
+point at once, before every wave and every training round, through the same
+rules as the game. It follows a fixed plan (`TREE_PLAN` in the file): the
+inner notables of Might, Aegis and Tempo, Iron Discipline, Trophy Hunter and
+Boss Hunter, then Overwhelm, Lifeblood, Deadly Precision, Stone Wall and
+Titan Hunter, each by the shortest way. When the plan is done it fills the
+minors it already has, Might, Aegis and Tempo first. It never refunds.
+
 It reports when each boss fell and with which squad, how long each boss
 fight took, the play time per stage (as if played at ×1), the share of time
 spent training, wipes, the average length of a normal wave, the roster and
@@ -157,8 +178,8 @@ npm run tune -- --from 2 --stages 6 --seeds 3
 `tools/tune.ts` searches, stage by stage, the enemy multiplier at which
 simulated accounts (every starter, several seeds) need the target play time
 for that stage. The targets are `TARGET_MINUTES` at the top of the file: the
-pace approved after Milestone 2, 30–40 minutes per stage for the slower
-accounts. The fit uses the slower runs (three quarters of the accounts are
+pace approved after Milestone 4, 23–27 minutes per stage for the slower
+accounts (Milestone 3 fitted 30–40 minutes, before the goals and the tree). The fit uses the slower runs (three quarters of the accounts are
 faster), so an unlucky roster is not stuck for hours. Squads grow in steps (a
 new gear star tier every other stage, ascensions), so each candidate must also
 leave the next stage within its target with that stage held flat; otherwise a
@@ -174,10 +195,11 @@ Stage 1 is cleared and ×3 once Stage 25 is (`BALANCE.speeds`); the simulator
 plays at the speed the account has, but reports play time as if at ×1. Since
 Milestone 3 the curve is fitted to a player who equips and upgrades gear.
 Milestone 4's rewards (quests, challenges, the Path, events, the Merchant)
-were added on top without refitting it, so an engaged player is now about 8%
-ahead of those targets (question N1 in `USER_QUESTIONS.md`). The curve stays
-**provisional**: the skill tree (M5) and the full balance pass (M6) add
-growth and refit it. The earlier long-term targets (Stage 1 in 45–90 min,
+were added on top without refitting it, which made an engaged player about 8%
+faster; the owner kept that (question N1 in `USER_QUESTIONS.md`). Milestone 5
+refitted Stages 2–10 so that pace holds for a player who also spends Skill
+Points. The curve past Stage 10 stays **provisional** until the full balance
+pass (M6). The earlier long-term targets (Stage 1 in 45–90 min,
 Stage 3 in 8–12 h, all ten themes in 80–120 h) stay withdrawn until then.
 
 Intended feel right now: a normal wave takes 10–20 s at ×1, the wave-50 boss
@@ -192,56 +214,62 @@ wall should ask for an upgrade or a better squad, not for hours of waiting.
 
 <!-- PACING-TABLE -->
 Measured with `npm run sim -- --table --hours 14`: 16 fresh accounts (four
-starters × four seeds) that work their gear, claim every reward and shop at
-the Merchant; play time at ×1. "Typical" is the median account, "slow" the
-one three quarters are faster than. The first ten stages, the ones the curve
-is fitted to:
+starters × four seeds) that work their gear, claim every reward, shop at the
+Merchant and spend their Skill Points; play time at ×1. "Typical" is the
+median account, "slow" the one three quarters are faster than. The first ten
+stages, the ones the curve is fitted to:
 
 | Stage | Typical | Slow | Total so far (typical / slow) |
 |---|---|---|---|
-| 1 | 22 min | 27 min | 0.4 h / 0.4 h |
-| 2 | 21 min | 23 min | 0.7 h / 0.8 h |
-| 3 | 22 min | 23 min | 1.1 h / 1.2 h |
-| 4 | 21 min | 21 min | 1.4 h / 1.6 h |
-| 5 | 22 min | 23 min | 1.8 h / 2.0 h |
-| 6 | 21 min | 22 min | 2.1 h / 2.3 h |
-| 7 | 21 min | 22 min | 2.5 h / 2.7 h |
-| 8 | 26 min | 27 min | 2.9 h / 3.2 h |
-| 9 | 23 min | 25 min | 3.3 h / 3.6 h |
-| 10 | 25 min | 27 min | 3.7 h / 4.0 h |
+| 1 | 21 min | 26 min | 0.3 h / 0.4 h |
+| 2 | 20 min | 22 min | 0.7 h / 0.8 h |
+| 3 | 21 min | 23 min | 1.0 h / 1.2 h |
+| 4 | 21 min | 22 min | 1.4 h / 1.6 h |
+| 5 | 20 min | 23 min | 1.7 h / 1.9 h |
+| 6 | 19 min | 21 min | 2.0 h / 2.3 h |
+| 7 | 20 min | 22 min | 2.4 h / 2.7 h |
+| 8 | 22 min | 24 min | 2.7 h / 3.1 h |
+| 9 | 20 min | 24 min | 3.1 h / 3.5 h |
+| 10 | 21 min | 25 min | 3.4 h / 3.9 h |
 
-- Normal wave: about 11 s. Wave-50 boss: about 2.0 min (1.0–2.7). Stage boss:
-  about 2.7 min (1.3–3.6). The first boss, on wave 50 of Stage 1, takes about
-  1.4 min (`EARLY_BOSS_HP`; 2.2 before).
-- ×2 speed unlocks after Stage 1, about 25 minutes in, so these ten stages
-  take about 2 hours of real time (3.5 with Milestone 4's unlock at Stage
-  10). ×3 comes after Stage 25.
+- Normal wave: about 10 s. Wave-50 boss: about 1.9 min (1.0–2.6). Stage boss:
+  about 2.4 min (1.2–3.5). The first boss, on wave 50 of Stage 1, takes about
+  1.4 min (`EARLY_BOSS_HP`).
+- ×2 speed unlocks after Stage 1, about 20 minutes in, so these ten stages
+  take about 1.9 hours of real time. ×3 comes after Stage 25.
 - Stages 1–10 cost an account no wipe and no time in training. The simulated
   player spends everything at once, claims every reward the moment it is
   ready and always fields its best squad, so real players will meet walls
   earlier.
+- **The Skill Tree is priced in** (Milestone 5). Left alone, it made the first
+  ten stages a quarter faster (Stage 10 after 2.8 hours) and Stages 11–25
+  cost no wipe at all. So `STAGE_START_MULT` was refitted for Stages 2–10 to
+  the pace approved after Milestone 4 (`TARGET_MINUTES` in `tools/tune.ts`,
+  question N1): the bosses of Stages 6–10 are now between a fifth and a half
+  stronger than before. An account that never spends a point
+  (`--no-tree`) gets stuck at Stage 8 or 9: the typical one needs 6.7
+  hours to clear Stage 9, the slow one does not in 14 hours.
 - Gear habits (`--gear`), where an account stands after 3 hours of real play
-  (seed 1, the four starters): Stages 10–18, typically 13–14, when it
-  upgrades, enhances and awakens its gear; Stages 7–11 with Auto-equip only;
-  and stuck at the Stage 5 or 6 boss without gear, after about 20 wipes with
-  40% of the time spent training.
+  (seed 1, the four starters): Stages 10–16, typically 14–15, when it
+  upgrades, enhances and awakens its gear; Stages 9–13 with Auto-equip only;
+  and Stages 7–8 without gear, after 4 to 23 wipes with up to 44% of the time
+  spent training (Milestone 4: stuck at the Stage 5 or 6 boss).
 - Past Stage 10 the fitted table ends and enemies grow 8% a stage
-  (`STAGE_MULT_BEYOND`). Stages 11–17 take the typical account 25–35 minutes
-  at ×1; it clears Stage 15 after about 6 hours of play time at ×1 and Stage
-  20 after about 10.5 (9.5 in Milestone 4). Over the whole 14 hours an
-  account wipes about 85 times and spends about half its time training.
-- The late walls are Starstones. They drop only from bosses, so a squad at
-  its level caps stops growing at a boss it cannot beat: training still pays
-  gold and Commander XP, but its champions cannot ascend. Most accounts break
-  through, but in these runs two to four in sixteen reached a boss between
-  Stages 13 and 16 after 4 to 10 hours at ×1 and did not get past it in the
-  rest of the 14 hours (Milestone 4: one, which had first spent seven hours
-  at Stage 13). Which accounts stall changes with any change to the rules, so
-  the count is noisy. After 14 hours the typical account stands at Stage
-  21–22 either way. A stalled account gains about 40 Commander levels in five
-  hours, so the skill tree (M5), one point a level, is the planned way
-  through; the full pass (M6) refits the late curve.
-- Training now counts for the daily and weekly quests (question N7), so the
+  (`STAGE_MULT_BEYOND`). Stages 11–17 take the typical account 18–30 minutes
+  at ×1. The Starstone walls of Milestone 4 are gone: Trophy Hunter, Boss
+  Hunter and Iron Discipline bring so many that accounts end with thousands
+  to spare. Stages 18 and 19 are small walls (45 and 28 minutes for the
+  typical account, 110 and 94 for the slow one), and Stage 20 falls after
+  about 7.8 hours at ×1 (10.5 in Milestone 4).
+- **The next wall is the end of growth.** By about Stage 18 the squad stands
+  at 6★ level 100 with its gear at 6★ +20. From then on only Skill Points add
+  power, a few percent an hour, while enemies keep growing 8% a stage. From
+  Stage 21 a stage takes the typical account two to three hours at ×1 (the
+  slow one much longer), and after the 14 hours it stands at Stage 22–24.
+  Over the whole run an account wipes about 115 times and spends about 60% of
+  its time training. Milestone 6 refits the curve past Stage 10 (question O2
+  in `USER_QUESTIONS.md`).
+- Training counts for the daily and weekly quests (question N7), so the
   dailies keep paying while a squad trains for a wall.
 - Comparing these times with Milestone 4's: the simulator plays at the speed
   the account has unlocked and its calendar (`--day-hours`) runs on real

@@ -139,7 +139,7 @@ Feedback from the Milestone 3 test: Heroes and Inventory felt overwhelming.
   after about 3.7 hours instead of 4); warlord and stage boss HP +35% so boss
   fights stay at 2–3 minutes
 
-## Between M4 and M5 🧪
+## Between M4 and M5 ✅
 
 Feedback from the Milestone 4 test, and every open question answered with its
 default (the rule: most fun with a small challenge, never too hard).
@@ -156,16 +156,24 @@ default (the rule: most fun with a small challenge, never too hard).
 - Fixes: training dummies in the menu top bar, tooltips that outlived their
   element
 
-## M5 — Skill Tree ⬜
+## M5 — Skill Tree 🧪
 
-- 250–300 node constellation map, pan and zoom
-- Minor, notable and keystone nodes wired into the engine
-- Node refund and full reset costs
-- A way through the late walls: from about Stage 13 a squad at its level
-  caps needs Starstones, which only bosses drop, so it stops growing at a
-  boss it cannot beat. Commander levels keep coming while it trains (about
-  40 in five hours of a stall in the simulator), so the tree's points must
-  be able to carry it through (see "Pacing" in `docs/BALANCE.md`)
+- A constellation of 277 stars (1212 ranks) in six branches, Might, Aegis,
+  Tempo, Fortune, Summoning and Vigil, on a map that can be dragged and
+  zoomed, with the shortest way to any star shown on hover
+- Minor, notable and keystone nodes wired into the engine: champion stats,
+  a battle passive on every champion (damage, execute, boss damage,
+  counters, turn meter, wave shields, immunity, fresh skills), squad power,
+  and the account rules (loot, Starstones, summoning, training, retries,
+  time away), stacked with the events
+- Skill Points from every Commander level (save migration included) and 80
+  from challenge tiers; a rank back for 40 Gold per Commander level, the
+  whole tree for 100 Gems
+- A way through the late walls: more Starstones from bosses (Trophy Hunter,
+  Boss Hunter) and one from every training round (Iron Discipline), and the
+  points that keep coming while a squad trains
+- Simulator spends points; enemy curve of Stages 2–10 refitted so the pace
+  approved after Milestone 4 holds with the tree
 
 ## M6 — World and Balance ⬜
 
@@ -174,7 +182,10 @@ default (the rule: most fun with a small challenge, never too hard).
   first nine enemies are in, elites, mid-bosses and bosses still use the
   placeholder)
 - Per-stage music/ambience
-- Balance pass with the simulator against the playtime targets
+- Balance pass with the simulator against the playtime targets, including
+  the curve past Stage 10: since the tree, a squad runs out of growth (6★
+  level 100, gear 6★ +20) around Stage 18 and meets a wall of hours from
+  Stage 21 (question O2)
 
 ## M7 — Polish and 0.0.1 ⬜
 
