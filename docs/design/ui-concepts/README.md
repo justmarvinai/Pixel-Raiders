@@ -1,10 +1,13 @@
 # Main screen concepts: a whole new UI
 
-Four complete new looks for the game, shown on the main screen (the endless-wave
-battle). Each one throws away the current interface and the early visual
-references and starts again. **These are mockups only. The live game is not
-changed.** Once one is chosen, it becomes a milestone that rebuilds every screen
-in that style.
+New looks for the whole game, shown on the main screen (the endless-wave
+battle). **These are mockups only. The live game is not changed.** Once one is
+chosen, it becomes a milestone that rebuilds every screen in that style.
+
+- **Round 1** showed four complete new looks, each starting again without the
+  early visual references: A · Herald, B · Echolight, C · Shatter and D · Hearth.
+- **Round 2** shows three versions of C · Shatter, the one you liked most, with
+  your three changes made. It comes first below.
 
 Every mockup shows the same moment, so they can be compared fairly:
 
@@ -17,11 +20,124 @@ Every mockup shows the same moment, so they can be compared fairly:
 The champions, enemies, backdrops, icons and effects are the game's own art. Only
 the interface around them is new.
 
+## Round 2: three versions of Shatter
+
+You liked C · Shatter most and asked for three changes. All three versions make
+them:
+
+| You asked | What changed |
+|---|---|
+| The magenta looks sci-fi | It is gone. Each version uses warm fantasy colours instead: blood red and old gold, glowing embers on iron, or red wax on parchment. |
+| The ability icons belong on the Raiders' cards, as they are now | Each card shows today's skill tiles: basic attack, skill and passive on their element plates. A skill that is cooling down is greyed out with the turns left on it. |
+| Health bars and affinity in the fight should look as they do now | The bars over the fighters are today's: the affinity square, health with its shield, the turn meter and the status icons above. The cards use today's health bar with its numbers, the turn meter, and the affinity badge on the portrait. |
+
+`overview-c.png` shows the three versions side by side, with the first Shatter
+for comparison. Each one is also available full size (1920×1080):
+`c1-crimson.png`, `c2-ember.png` and `c3-parchment.png`.
+
+| | C1 · Crimson | C2 · Ember | C3 · Parchment |
+|---|---|---|---|
+| **Mood** | Black and bone blades, blood red and old gold | Dark forged iron with glowing ember edges | Paper cut-outs, ink and red wax seals |
+| **Menus** | Blades down the right edge | Iron blades down the left edge, where today's menu is | Parchment slips down the right edge |
+| **Badges** | Red gems | Glowing coals | Wax seals |
+| **Stage and wave** | Top left | A forged banner at the top centre | A parchment label at the top left |
+| **Next goal** | Under the stage | Top right, under the currencies | Under the stage |
+| **Words** | Silkscreen, in capitals | Pixelify Sans | Pixelify Sans; the stage name in blackletter |
+| **Numbers** | Jersey 25 | Jersey 25 | Jersey 25 |
+
+All three keep Shatter's slanted blades, cut at one angle, and its huge stage and
+wave numbers. They also share:
+
+- the squad cards along the bottom, with the portrait breaking out of the card
+- the battle controls at the bottom right: speed, auto skills and pause
+- the wave as one bar, filled to the current wave, with a crown on the next elite
+- the usability rules of round 1: words on every button, grouped menus, badges
+  with counts, locked features with their level, and the next goal always on
+  screen
+
+### C1 · Crimson
+
+**Idea.** Shatter as you saw it, re-forged for a fantasy war. The same black and
+bone blades and huge numbers, with blood red and old gold instead of magenta.
+
+- **Wave:** the ten slanted cells are now one blade, filled to the current wave,
+  with a red diamond on it and a gold crown on the next elite.
+- **Commander:** level in a red gem with a gold rim.
+- **Badges:** red gems on the tips of the menu blades.
+
+**Why pick it.** It is the closest to what you liked, with the least change.
+
+**Trade-offs.** It is still the most "modern action game" of the three. The
+capital-letter pixel font is stylish, but it is the smallest and slowest to read.
+
+### C2 · Ember
+
+**Idea.** Shatter's blades forged from dark iron, with a glowing ember edge, and
+words in a friendlier pixel font.
+
+- **Menus:** down the left edge, where they are in today's game. The battle moves
+  to the right.
+- **Stage:** a forged banner at the top centre, with the stage number, the name,
+  the wave bar, and the next elite and boss.
+- **Commander:** top left, above the menu.
+- **Currencies and goal:** top right.
+- **Glow means "look here":** a menu item with something waiting glows at its
+  tip, where a coal shows the count. The selected speed glows too.
+
+**Why pick it.** Iron, fire and gold are pure fantasy: it feels like a forge or a
+war camp, not a spaceship. Words in Pixelify Sans read easily in normal case. The
+menu stays where players already know it.
+
+**Trade-offs.** Three groups across the top make the top edge busier than in C1
+and C3. The glow only works if few things glow at once.
+
+### C3 · Parchment
+
+**Idea.** Shatter cut from paper instead of steel. Every blade is a sheet of
+parchment with an inked edge and the hard shadow of a paper cut-out. Red wax
+seals carry the counts, and the stage name is lettered like a map.
+
+- **Stage:** a parchment label at the top left, with the name in blackletter and
+  the wave bar in red ink.
+- **Commander:** level in a red wax seal.
+- **Menus:** parchment slips down the right edge, with wax-seal badges. Raids is
+  a darker, hatched slip with its level in red.
+- **Cards:** parchment, with a gold-leaf top for Legendary champions and a red
+  top when health is low. The names' rarity colours are darker so they read on
+  paper.
+- **Red means "on":** the selected speed and auto skills are red, like the seals.
+
+**Why pick it.** It is the most storybook of the three and the least like other
+games. Dark ink on light paper is the easiest text to read, and the bright cards
+stand out clearly from the battle.
+
+**Trade-offs.**
+
+- The light paper is the brightest thing on screen, so it pulls the eye from the
+  battle more than the dark versions do.
+- Icons drawn for dark backgrounds need ink versions on paper. The settings and
+  pause icons here are already inked.
+- The blackletter stage name is decorative rather than quick to read.
+
+### My recommendation
+
+**C2 · Ember.** It keeps what you liked about Shatter, the sharp blades and the
+huge numbers, but its iron, fire and gold are pure fantasy. Its words are the
+easiest to read of the three, and its menu stays where players already know it.
+
+- Pick **C1** if you want Shatter as close as possible to what you saw.
+- Pick **C3** if you want the most storybook look.
+
+Parts can move between versions, for example C3's wax seals on C2's blades. Tell
+me which you like and I will build it.
+
+## Round 1: four concepts
+
 `overview.png` shows all four side by side. Each one is also available full size
 (1920×1080): `a-herald.png`, `b-echolight.png`, `c-shatter.png` and
 `d-hearth.png`.
 
-## At a glance
+### At a glance
 
 | | A · Herald | B · Echolight | C · Shatter | D · Hearth |
 |---|---|---|---|---|
@@ -32,7 +148,7 @@ the interface around them is new.
 | **Battle space** | Full screen, with bands at the top and bottom | Full screen | Full screen, menu column on the right | Top 70% of the screen |
 | **Fonts** | Pixelify Sans, Tiny5, Jacquarda Bastarda 9 | Doto, Handjet | Silkscreen, Jersey 25 | Pixelify Sans, Tiny5 |
 
-## What all four do to stay easy to use
+### What all four do to stay easy to use
 
 - **Every button has a word on it**, not just an icon.
 - **Menus are grouped** the same way everywhere:
@@ -50,7 +166,7 @@ the interface around them is new.
 - **Numbers use a font with clear digits.** Damage numbers get a hard outline so
   they read over any backdrop.
 
-## A · Herald
+### A · Herald
 
 **Idea.** The Raiders march under their colours.
 
@@ -81,7 +197,7 @@ which matters little.
 
 **Other screens.** Menus open as banners unrolled over a parchment war table.
 
-## B · Echolight
+### B · Echolight
 
 **Idea.** The battle fills the whole screen and the interface is light drawn on
 top of it: thin glowing lines and rings, with no frames at all.
@@ -106,7 +222,7 @@ less pixel-art.
 
 **Other screens.** Menus are dark glass panels with the battle dimmed behind them.
 
-## C · Shatter
+### C · Shatter
 
 **Idea.** Sharp, slanted shards in black, bone white and magenta, with huge
 numbers. It looks like a modern action game's interface, built from pixels.
@@ -129,7 +245,7 @@ some of the battlefield, and the slanted shapes cost more work on every screen.
 
 **Other screens.** Menus slide in as large black and white shards over the battle.
 
-## D · Hearth (recommended)
+### D · Hearth (recommended in round 1)
 
 **Idea.** The squad fights on the road above. Below lies the Raiders' camp, and
 every menu is a place in it:
@@ -177,7 +293,7 @@ at a time, the "less overwhelming" screen you asked for earlier.
 for the roster, the forge for gear, the board for quests. All are framed in wood
 and parchment.
 
-## My recommendation
+### My recommendation in round 1
 
 **D · Hearth.** It is the one that could only belong to Pixel Raiders: a raiding
 party on the road with their camp below. It turns the menus into a small world,
@@ -195,17 +311,26 @@ Herald). Tell me what you like and I will build that.
 
 ## Files
 
-- `overview.png`: all four side by side.
-- `a-herald.png`, `b-echolight.png`, `c-shatter.png`, `d-hearth.png`: full size.
-- `a-herald/`, `b-echolight/`, `c-shatter/`, `d-hearth/`: the page that draws
-  each concept (`index.html` and one script).
+- `overview-c.png`: round 2, the three Shatter versions side by side, with the
+  first Shatter.
+- `c1-crimson.png`, `c2-ember.png`, `c3-parchment.png`: round 2, full size.
+- `overview.png`: round 1, all four concepts side by side.
+- `a-herald.png`, `b-echolight.png`, `c-shatter.png`, `d-hearth.png`: round 1,
+  full size.
+- `c1-crimson/`, `c2-ember/`, `c3-parchment/`, `a-herald/`, `b-echolight/`,
+  `c-shatter/`, `d-hearth/`: the page that draws each concept (`index.html` and
+  one script).
 - `d-hearth/art/`: the camp picture (`camp.png`), where each place stands
   (`camp.json`) and the code that draws both (`camp.ts`). Redraw with
   `npx tsx docs/design/ui-concepts/d-hearth/art/camp.ts`.
-- `overview/`: the page behind `overview.png`.
+- `overview/`, `overview-c/`: the pages behind the two overview images.
 - `shared/`, used by every concept:
   - the mock battle (`kit.js`, `state.js`)
   - a small pixel painter for frames and plates (`px.js`)
+  - today's overhead bars, skill tiles and card health bar, copied from the
+    game (`live.js`)
+  - the blades, card layout and damage numbers of the Shatter versions
+    (`shards.js`)
   - the fonts
 - `render.mjs`: draws the pages to PNG. Run
   `node docs/design/ui-concepts/render.mjs`, or name the concepts to render

@@ -49,6 +49,26 @@ export const STATE = {
   ],
 };
 
+/**
+ * What today's game shows for the same moment, for concepts that keep its squad cards
+ * and overhead bars: each champion's real basic attack, skill and passive (glyph and
+ * element plate), turns until the skill is ready, HP numbers, turn meter and statuses.
+ */
+export const LIVE_SQUAD = {
+  mordrakk: { hp: 9840, maxHp: 12000, tm: 0.35, shield: 0.22, statuses: ['st_def_up'], kit: [{ glyph: 'gl_fist', name: 'Magma Fist' }, { glyph: 'gl_smash', name: 'Eruption', wait: 0 }, { glyph: 'gl_flame', name: 'Molten Core', passive: true }] },
+  seraphine: { hp: 6210, maxHp: 9703, tm: 0.62, statuses: ['st_provoke'], kit: [{ glyph: 'gl_stab', name: 'Glass Riposte' }, { glyph: 'gl_crystal', name: 'Hall of Mirrors', wait: 2 }] },
+  raijaku: { hp: 7380, maxHp: 8110, tm: 0.9, statuses: ['st_atk_up'], kit: [{ glyph: 'gl_bolt', name: 'Thunder Drum' }, { glyph: 'gl_burst', name: "Heaven's Roll", wait: 0 }, { glyph: 'gl_bolt', name: 'Static Charge', passive: true }] },
+  kharzul: { hp: 2140, maxHp: 6903, tm: 0.24, statuses: ['st_regen', 'st_bleed'], kit: [{ glyph: 'gl_crystal', name: 'Shard Volley' }, { glyph: 'gl_burst', name: 'Prismatic Cataclysm', wait: 3 }, { glyph: 'gl_crystal', name: 'Crystalline Growth', passive: true }] },
+  solmara: { hp: 6900, maxHp: 6900, tm: 0.48, statuses: [], kit: [{ glyph: 'gl_flame', name: 'Solar Lash' }, { glyph: 'gl_sun', name: 'Dawnfire Nova', wait: 1 }, { glyph: 'gl_heart', name: 'Radiant Halo', passive: true }] },
+};
+export const LIVE_ENEMIES = [
+  { affinity: 'guile', tm: 0.3, statuses: ['st_shock'] },
+  { affinity: 'might', tm: 0.55, statuses: ['st_burn'] },
+  { affinity: 'guile', tm: 0.7, statuses: [] },
+  { affinity: 'arcana', tm: 0.15, statuses: [] },
+  { affinity: 'rift', tm: 0.85, statuses: ['st_atk_up'] },
+];
+
 export const RARITY = { common: '#b8b8b8', uncommon: '#6cc35b', rare: '#4d9be6', epic: '#b45be6', legendary: '#f2a93b', mythical: '#ff5a6e' };
 
 /** The moment of the battle: who stands where is up to each concept (see kit.formation). */
