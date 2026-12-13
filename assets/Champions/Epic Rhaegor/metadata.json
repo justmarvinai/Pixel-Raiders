@@ -1,0 +1,36 @@
+{
+  "group_id": "3ac351be-9e97-4080-9c7d-def66063de5b",
+  "states": [
+    {
+      "character": {
+        "id": "9cd1a446-cb82-4f05-a4e7-f2df546ab918",
+        "name": "Idle",
+        "prompt": "A massive muscular male orc executioner with dark grey-green skin, prominent lower tusks, a shaved head and several ritual scars across his exposed upper body. His armor is constructed from enormous carved prehistoric animal bones, ivory tusks and rough dark leather straps. One shoulder is protected by the large skull of an ancient horned beast, while the other shoulder remains exposed and muscular. He carries an oversized two-handed cleaver crafted from a gigantic sharpened ivory jawbone reinforced with dark iron bands and a thick leather-wrapped handle. A heavy necklace of carved teeth hangs across his chest, and a dark crimson fur loincloth is attached to his armored waist. His forearms are protected by thick bone bracers. Brutal primitive craftsmanship, powerful proportions and a distinctive asymmetrical silhouette. Standing in a heavy combat-ready idle position, both hands holding his enormous bone cleaver low and ready. Full-body, high-quality dark fantasy RPG pixel art, crisp pixel clusters, strong contrast, isolated character.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-13T10:57:08.680918+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-13T10:59:53.651395"
+}

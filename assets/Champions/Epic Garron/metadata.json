@@ -1,0 +1,36 @@
+{
+  "group_id": "e0d29e7f-ada4-453a-821d-bbbde5211f25",
+  "states": [
+    {
+      "character": {
+        "id": "15044a83-2df0-4ce0-bb6b-d6cdea3ce229",
+        "name": "Idle",
+        "prompt": "A heavily built human gravity warden with a rugged face, short dark hair, a thick trimmed beard and one glowing blue mechanical eye. He wears massive dark steel prison-warden armor with thick bronze reinforcement plates and large circular mechanical devices embedded in both shoulders. His chest armor contains a compact luminous blue gravitational core protected by a circular metal frame. Both forearms are enclosed in oversized mechanical gauntlets containing rotating bronze rings and glowing cyan energy chambers. Several small angular stone fragments hover close to his gauntlets. A worn dark blue military coat hangs from beneath his heavy armor. Broad muscular proportions and a powerful mechanical silhouette, combining medieval armor with ancient magical engineering. Standing firmly in a grounded combat-ready idle stance, enormous armored fists held slightly forward and both feet planted. Full-body, high-quality dark fantasy RPG pixel art, crisp pixel clusters, strong contrast, isolated character.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-13T10:52:11.210944+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-13T10:54:53.761745"
+}

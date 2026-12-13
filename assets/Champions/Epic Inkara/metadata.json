@@ -1,0 +1,36 @@
+{
+  "group_id": "51d44181-6b34-4a99-9abd-07891a2041d9",
+  "states": [
+    {
+      "character": {
+        "id": "668ce546-ece8-43d7-9d1c-383e46ddebc9",
+        "name": "Idle",
+        "prompt": "A mysterious female ink sorceress with pale parchment-colored skin covered in flowing black calligraphic markings. Her long black hair resembles thick liquid ink forming several elegant pointed strands. She wears layered cream-colored ceremonial robes reinforced with dark lacquered armor and a broad crimson waist sash. Several overlapping strips of ancient parchment hang from her shoulders and waist, covered in mysterious black runic symbols. Her right forearm has transformed into a large solid black ink claw with sharp elongated fingers. Her other hand holds an oversized calligraphy brush with a dark wooden handle, golden decorations and black ink dripping from its bristles. A large closed spellbook is attached to her lower back. Artistic, intelligent and slightly unsettling appearance with a highly asymmetrical silhouette. Standing in a calm combat-ready idle position, magical brush held diagonally and ink claw relaxed beside her body. Full-body, high-quality dark fantasy RPG pixel art, crisp pixel clusters, strong contrast, isolated character.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-13T10:47:16.558170+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-13T10:51:36.714000"
+}

@@ -1,0 +1,36 @@
+{
+  "group_id": "cde131b5-36fe-4eab-8a2a-d1de361945ec",
+  "states": [
+    {
+      "character": {
+        "id": "647c4639-7710-4b25-9550-494ee05c589a",
+        "name": "Idle",
+        "prompt": "A hostile humanoid insectoid creature with a thin segmented body covered in rough dark brown chitin. Its head resembles a primitive underground insect with small black mandibles, two short antennae and dull amber compound eyes. It has exactly two elongated arms ending in sharp natural claws and two bent insect-like humanoid legs. Small overlapping chitin plates protect its shoulders, chest and forearms, while its narrow joints remain exposed. Its back features a modest hardened shell without wings or decorative markings. It wears no clothing and carries no manufactured weapons, relying entirely on its natural claws. Lean animalistic proportions, slightly hunched posture and a simple predatory silhouette. An expendable insectoid brood creature rather than a powerful insect warrior. Standing in a stationary combat-ready idle position, claws held slightly forward and both feet planted. Full-body, high-quality dark fantasy RPG pixel art, crisp pixel clusters, strong contrast, isolated character.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-13T11:16:20.646841+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-13T11:17:49.122142"
+}

@@ -1,0 +1,36 @@
+{
+  "group_id": "bb62b0c4-dd3c-47a3-a03e-f16e056ea859",
+  "states": [
+    {
+      "character": {
+        "id": "324e62ac-28bb-4d29-9826-84280745fc77",
+        "name": "Idle",
+        "prompt": "A gaunt but dangerous humanoid dungeon brute with pale unhealthy skin, a shaved head, hollow cheeks and a hostile exhausted expression. Its upper body is partially bare, showing a thin but sinewy physique marked by old scars and bruises. It wears ragged dark trousers, a torn leather harness and several heavy iron chains wrapped around its torso, waist and forearms. One wrist still bears a broken shackle with a length of chain hanging from it. It carries a crude iron hook attached to a short chain in one hand, while the other hand remains free with dirty claw-like fingernails. Small scraps of worn cloth hang from its belt. Its equipment is harsh, improvised and low-status, with no elite armor, magical effects or impressive ornaments. Slightly hunched posture, average humanoid proportions and a grim unsettling silhouette. An expendable prison or torture-pit enemy rather than a true warrior. Standing in a stationary combat-ready idle position, hook held low and free hand slightly raised. Full-body, high-quality dark fantasy RPG pixel art, crisp pixel clusters, strong contrast, isolated character.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-13T11:22:45.107018+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-13T11:24:56.466598"
+}

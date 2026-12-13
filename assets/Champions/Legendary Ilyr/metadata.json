@@ -1,0 +1,36 @@
+{
+  "group_id": "444ea8e9-2766-4c6c-bedc-3da67e9461c8",
+  "states": [
+    {
+      "character": {
+        "id": "7e6cd87c-0c10-4c5d-ad98-f5853d209505",
+        "name": "Idle",
+        "prompt": "An enormous sacred humanoid golem constructed from ancient cathedral architecture, with weathered ivory stone armor, gothic arches and antique golden metal decorations. Its head resembles a narrow cathedral tower containing a luminous golden face behind an ornate metal grille. A large sacred bell hangs inside its hollow armored chest. Small stained-glass panels containing radiant golden light decorate its shoulders. Its massive forearms resemble intricately carved stone pillars. It carries an enormous golden censer attached to a thick chain, used as a devastating ceremonial weapon. Heavy, majestic and unmistakably supernatural proportions. Standing firmly in a grounded combat-ready idle position, censer hanging beside its body. Full-body, high-quality dark fantasy RPG pixel art, crisp pixel clusters, strong contrast, isolated character.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-13T10:34:22.235243+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-13T10:36:36.618813"
+}

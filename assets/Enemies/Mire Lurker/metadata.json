@@ -1,0 +1,36 @@
+{
+  "group_id": "6c898f8b-4ba7-46e9-adaa-cd49a0e49ab0",
+  "states": [
+    {
+      "character": {
+        "id": "3db27f7a-fec8-48f0-acf2-7de979e9b3cd",
+        "name": "Idle",
+        "prompt": "A grotesque humanoid swamp creature with mottled dark green amphibian skin, a narrow elongated head, small yellow eyes and a wide mouth filled with uneven pointed teeth. Its thin body has several swollen poisonous sacs around its shoulders and upper back. Small patches of moss and hanging swamp vegetation cling to its skin. Its long arms end in webbed clawed hands, and its bent legs have broad amphibian feet. A simple torn cloth and several strands of woven reeds cover its waist. It carries a crude short dagger made from a sharpened animal bone stained with dull green venom. No sophisticated equipment, ornamental armor or elaborate magical effects. Slightly hunched feral proportions and a recognizable swamp monster silhouette. Standing in a low stationary combat-ready idle position, dagger held ready and free claw slightly extended. Full-body, high-quality dark fantasy RPG pixel art, crisp pixel clusters, strong contrast, isolated character.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-13T11:19:16.011105+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-13T11:20:52.047614"
+}

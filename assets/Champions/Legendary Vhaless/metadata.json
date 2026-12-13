@@ -1,0 +1,36 @@
+{
+  "group_id": "60b0ad38-27c6-47e3-846c-9eb0f08add29",
+  "states": [
+    {
+      "character": {
+        "id": "6ea5551f-d4a0-4b29-bf34-8198ecebac63",
+        "name": "Idle",
+        "prompt": "A magnificent and terrifying arachnid queen with the elegant upper body of a pale-skinned woman and the lower body of a massive armored spider. Her segmented spider body is covered in glossy black chitin with dark burgundy markings and delicate silver ornamentation. She wears a sharp crown resembling interwoven spider legs, with long flowing silver hair and luminous crimson eyes. Her humanoid torso is protected by elegant black organic armor decorated with intricate silk patterns. Long silver claw ornaments cover her fingers, with several thin magical silk threads stretched between her hands. A translucent veil of pale silk hangs from her shoulders. Regal, predatory and highly distinctive silhouette. Standing stationary in a poised combat-ready idle position, spider legs firmly planted and hands prepared to manipulate magical threads. Full-body, high-quality dark fantasy RPG pixel art, crisp pixel clusters, strong contrast, isolated character.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-13T10:36:32.889761+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-13T10:38:45.988992"
+}

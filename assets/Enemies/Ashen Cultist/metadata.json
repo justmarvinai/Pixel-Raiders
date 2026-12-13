@@ -1,0 +1,36 @@
+{
+  "group_id": "decd64ba-eca6-4e4d-9440-1611d4831ab0",
+  "states": [
+    {
+      "character": {
+        "id": "ac2f81c3-7131-4017-a43a-c5a3baed986b",
+        "name": "Idle",
+        "prompt": "A sinister humanoid cultist wearing a simple hooded charcoal robe with faded dark purple fabric around the waist and sleeves. Its face is mostly concealed beneath a deep hood and a rough cloth mask, revealing only two faint violet eyes. A crude religious symbol made from dark iron hangs around its neck. It carries a simple twisted wooden staff topped with a small cracked purple gemstone emitting a weak magical glow. Its free hand is wrapped in old cloth bandages with several faded ritual markings visible on the fingers. The robe is worn, dirty and torn around its lower edges. Thin ordinary humanoid proportions and an anonymous unsettling appearance. No ornate armor, elaborate jewelry or powerful magical aura. Standing in a stationary combat-ready idle position, staff held firmly and free hand slightly raised. Full-body, high-quality dark fantasy RPG pixel art, crisp pixel clusters, strong contrast, isolated character.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-13T11:14:29.161664+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-13T11:16:22.792257"
+}

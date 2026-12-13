@@ -1,0 +1,36 @@
+{
+  "group_id": "d285e5cb-5b6c-4ce0-a644-c48a81e12148",
+  "states": [
+    {
+      "character": {
+        "id": "40d2ba59-faa4-49f2-8a56-dc80471eb212",
+        "name": "Idle",
+        "prompt": "A disturbing humanoid creature that was once an ordinary human villager, now corrupted by a parasitic fungal infection. Its thin muscular body has pale grey-green skin, sunken yellowish eyes and small fungal growths emerging from its neck and shoulders. One half of its face is partially covered by hardened fungal material. It wears torn brown trousers, remnants of a dirty linen shirt and a damaged leather belt. Its fingers have become elongated and claw-like, serving as its only weapons. Slightly uneven shoulders and a hunched sickly posture create an unsettling but simple silhouette. No armor, no elaborate decorations and no powerful magical effects. Standing in a stationary combat-ready idle position, arms hanging slightly forward and knees bent. Full-body, high-quality dark fantasy RPG pixel art, crisp pixel clusters, strong contrast, isolated character.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-13T11:10:57.541622+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-13T11:12:35.621723"
+}

@@ -1,0 +1,36 @@
+{
+  "group_id": "d1d2fb6f-abd6-45b2-8080-23bb93280732",
+  "states": [
+    {
+      "character": {
+        "id": "a010a720-ff06-49a7-9d40-ef411368be51",
+        "name": "Idle",
+        "prompt": "An agile female desert nomad warrior with warm brown skin, dark braided hair, amber eyes and a confident determined expression. She wears lightweight sandstone-colored fabric armor reinforced with small curved bronze plates around her shoulders, waist and forearms. A turquoise scarf covers the lower half of her face, with its ends hanging behind her neck. Her loose cream-colored trousers are secured by a broad leather belt decorated with small bronze coins. She carries two circular bronze throwing blades with sharpened outer edges and simple turquoise leather grips. Her ankles and wrists are wrapped in practical desert traveling cloth. Her equipment is elegant but modest, relying on mobility rather than heavy armor or powerful magical artifacts. Lean athletic proportions and a graceful acrobatic silhouette. Standing in a balanced combat-ready idle position, knees slightly bent and both circular blades held ready beside her body. Full-body, high-quality dark fantasy RPG pixel art, crisp pixel clusters, strong contrast, isolated character.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-13T11:04:23.271490+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-13T11:06:53.528671"
+}

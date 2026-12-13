@@ -1,0 +1,36 @@
+{
+  "group_id": "47f63a8f-d731-4f46-93cb-c3cc8aea9e68",
+  "states": [
+    {
+      "character": {
+        "id": "2ee7b2ad-2cdb-4647-8fc8-752450d68252",
+        "name": "Idle",
+        "prompt": "A mysterious female puppet mistress with a pale porcelain doll-like face, dark red lips, black hair arranged into an elaborate gothic hairstyle and narrow crimson eyes. She wears a sophisticated burgundy theatrical battle dress with a fitted black corset, antique golden ornaments and a layered split skirt allowing free movement. Her shoulders feature small decorative armor plates resembling theatrical masks. Both hands are covered by long black gloves with golden mechanical finger attachments. Thin glowing golden puppet strings extend between her fingers and an ornate wooden marionette control bar held in one hand. Several small porcelain doll faces hang from her waist as unsettling ornaments. Elegant aristocratic proportions and a distinctive gothic theatrical silhouette. Standing in a composed combat-ready idle position, arms slightly raised and puppet controller held ready. Full-body, high-quality dark fantasy RPG pixel art, crisp pixel clusters, strong contrast, isolated character.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-13T10:41:19.548229+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-13T10:44:49.142946"
+}

@@ -1,0 +1,36 @@
+{
+  "group_id": "88ba98e9-bb02-410d-b508-e43a0e9e1215",
+  "states": [
+    {
+      "character": {
+        "id": "a503da25-7437-4179-9cc5-cd21ad1e1f77",
+        "name": "Idle",
+        "prompt": "A terrifying supernatural nightmare entity with an unnaturally tall and slender humanoid body composed of solid black shadow and dark violet organic armor. Its elongated faceless head features a single large glowing magenta eye surrounded by a crown of curved bone-like horns. Its narrow ribcage is partially exposed, containing a bright spectral heart trapped between black skeletal ribs. Four elongated clawed arms extend from its upper body, with the upper pair held near its shoulders and the lower pair hanging beside its waist. Long torn strips of shadow resembling royal robes hang from its hips. Several small luminous eyes are embedded in its organic shoulder armor. Its legs are long and skeletal with sharp clawed feet. An elegant yet deeply unsettling appearance, resembling an ancient god of nightmares rather than an ordinary demon. Standing motionless in a grounded combat-ready idle position, claws relaxed but prepared to strike. Full-body, high-quality dark fantasy RPG pixel art, crisp pixel clusters, strong contrast, isolated character.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-13T10:39:10.144030+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-13T10:41:23.613492"
+}

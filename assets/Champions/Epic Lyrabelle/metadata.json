@@ -1,0 +1,36 @@
+{
+  "group_id": "26e57329-ce55-4b7f-b555-30d79e3c07ae",
+  "states": [
+    {
+      "character": {
+        "id": "3fcb122a-5ed0-460f-9cd9-7355068dfb4a",
+        "name": "Idle",
+        "prompt": "An elegant female battle musician with long wavy lavender hair, delicate pointed ears and a melancholic determined expression. She wears a sophisticated royal purple traveling coat with golden embroidery, fitted ivory trousers and tall dark leather boots. Her shoulders are protected by small ornate golden armor plates shaped like musical instrument decorations. She carries a large enchanted violin constructed from dark purple wood, decorated with curved golden metal edges and softly glowing violet strings. Her opposite hand holds a long elegant violin bow with a sharpened golden tip. Several small broken instrument pieces and decorative bells hang from her waist. A long divided coat creates a graceful flowing silhouette without excessive fabric. Refined and mysterious appearance with natural slender proportions. Standing in a balanced combat-ready idle position, violin held near her shoulder and bow lowered slightly, prepared to perform magical melodies. Full-body, high-quality dark fantasy RPG pixel art, crisp pixel clusters, strong contrast, isolated character.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-13T10:54:49.399480+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-13T10:57:14.317466"
+}

@@ -1,0 +1,36 @@
+{
+  "group_id": "d6361690-925f-4441-b308-382b23f07fc0",
+  "states": [
+    {
+      "character": {
+        "id": "527d81a6-29b1-4323-b6ac-c79da9b6c632",
+        "name": "Idle",
+        "prompt": "A tall weathered human gravekeeper with a thin pale face, sunken eyes, short unkempt grey hair and a rough dark beard. He wears a long charcoal-colored leather traveling coat with a high collar, worn brown trousers and heavy muddy boots. His forearms are protected by simple scratched iron bracers. A battered wide-brimmed black hat casts a shadow over his stern face. He carries a heavy reinforced grave-digging shovel with a broad sharpened iron blade and a thick dark wooden handle, repurposed as a practical combat weapon. A small rusty lantern and several old cemetery keys hang from his leather belt. His equipment is modest, worn and believable, without elaborate magical decorations. Tall slightly hunched proportions and a distinctive mysterious silhouette. Standing in a cautious combat-ready idle position, shovel held diagonally across his body with both hands. Full-body, high-quality dark fantasy RPG pixel art, crisp pixel clusters, strong contrast, isolated character.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-13T10:59:51.746529+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-13T11:04:02.793692"
+}

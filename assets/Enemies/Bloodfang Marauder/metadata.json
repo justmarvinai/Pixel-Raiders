@@ -1,0 +1,36 @@
+{
+  "group_id": "ce9eb2f3-557c-4c5c-8caf-3195bae8a3df",
+  "states": [
+    {
+      "character": {
+        "id": "fe2d986b-7f25-4631-a24f-1af1510fd2d3",
+        "name": "Idle",
+        "prompt": "A rough muscular humanoid orc marauder with dull olive-green skin, a broad ugly face, small lower tusks and a short black mohawk. He wears a crude leather harness across his bare chest, a single rusted iron shoulder plate and torn dark red fabric around his waist. His forearms are wrapped in dirty cloth bandages. He carries a crude one-handed spiked wooden club reinforced with several rusty iron bands. A few small animal teeth hang from his belt as primitive trophies. His equipment is scavenged, inexpensive and poorly crafted. Broad but ordinary muscular proportions, aggressive expression and a simple barbaric silhouette. An ordinary expendable orc raider rather than an elite tribal champion. Standing in a grounded combat-ready idle position, club held low and free fist slightly raised. Full-body, high-quality dark fantasy RPG pixel art, crisp pixel clusters, strong contrast, isolated character.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-13T11:12:33.788261+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-13T11:14:31.389807"
+}

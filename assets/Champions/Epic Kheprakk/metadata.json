@@ -1,0 +1,36 @@
+{
+  "group_id": "bbdb7c00-e44a-460e-b297-379d0994e32f",
+  "states": [
+    {
+      "character": {
+        "id": "4a43aae8-9f32-4d32-b1ae-af645e56c72f",
+        "name": "Idle",
+        "prompt": "A powerful humanoid scarab beetle warrior with a broad muscular insectoid body covered in thick black and metallic golden chitin. Its head resembles a sacred scarab beetle with two short curved mandibles, angular facial armor and luminous emerald compound eyes. Its enormous rounded shoulder plates resemble overlapping golden beetle shells. A large segmented carapace protects its back, with subtle turquoise markings engraved across its surface. It carries a massive oval shield constructed from an ancient beetle shell reinforced with golden metal, and a short curved bronze khopesh in its opposite hand. Simple desert ceremonial fabrics hang from its waist. Heavy armored insect-like legs and thick clawed hands create a compact powerful silhouette. Standing firmly in a defensive combat-ready idle position, shield held ready and curved weapon lowered. Full-body, high-quality dark fantasy RPG pixel art, crisp pixel clusters, strong contrast, isolated character.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-13T10:44:47.110809+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-13T10:47:18.593104"
+}

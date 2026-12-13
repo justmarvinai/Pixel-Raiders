@@ -1,0 +1,36 @@
+{
+  "group_id": "0c9750f3-b7cf-45af-9801-4e3b908fddd0",
+  "states": [
+    {
+      "character": {
+        "id": "9de6e0b1-aaba-47ae-b0e4-17f02dedb9d6",
+        "name": "Idle",
+        "prompt": "A basic humanoid mechanical construct assembled from old riveted iron plates, exposed mechanical joints and mismatched industrial metal components. Its head is a simple cylindrical iron helmet with a narrow horizontal opening containing a faint orange optical light. Its rectangular torso resembles an old metal furnace casing with a small dim orange energy chamber visible through a narrow grille. One forearm is reinforced with a crude rectangular iron plate used as a shield, while the other ends in a heavy mechanical striking fist. Its legs are thick and functional with simple mechanical hinges and flat metal feet. Rust, dents and scratches cover its entire body. Its construction is primitive and utilitarian, resembling an abandoned labor machine rather than an advanced combat automaton. Standing firmly in a stationary combat-ready idle position, shield arm slightly raised and mechanical fist held low. Full-body, high-quality dark fantasy RPG pixel art, crisp pixel clusters, strong contrast, isolated character.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-13T11:20:49.542867+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-13T11:22:25.947087"
+}
