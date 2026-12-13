@@ -4,6 +4,7 @@ import { STAGES } from '@/data/stages';
 import type { GearSetId, GearSlot } from '@/data/types';
 import {
   autoEquip,
+  autoEquipSquad,
   awakenGear,
   awakenGearCheck,
   bagCount,
@@ -24,9 +25,10 @@ import {
   type Account,
 } from './account';
 import { Battle } from './battle';
-import { activeSets, applyGear, gearPassives, gearTotals, levelUp, mainValue, rollDrops, rollItem, subValue, upgradeChance, upgradeGold, type GearItem } from './gear';
+import { activeSets, applyGear, gearPassives, gearTotals, itemStats, levelUp, mainValue, rollDrops, rollItem, subValue, upgradeChance, upgradeGold, zeroTotals, type GearItem, type GearTotals } from './gear';
 import { Rng } from './rng';
-import { heroStats } from './stats';
+import { championStats, heroStats } from './stats';
+import { powerScore } from '@/data/balance';
 import { heroSpec } from './waves';
 import { CHAMPION_BY_ID } from '@/data/champions';
 
@@ -306,5 +308,53 @@ describe('owning gear', () => {
     for (const slot of slots) acc.gear.push(item({ slot, set: 'bulwark', main: MAIN_STATS[slot][0], stars: 4, level: 11 }));
     autoEquip(acc, 'seraphine');
     expect(gearOf(acc, 'seraphine').filter((g) => g.set === 'relentless').length).toBe(4);
+  });
+
+  /** Power from a champion's own stats and the raw stats of the items, without set effects. */
+  const rawPower = (acc: Account, id: string, items = gearOf(acc, id)) => {
+    const t = zeroTotals();
+    for (const it of items) for (const [k, v] of Object.entries(itemStats(it)) as [keyof GearTotals, number][]) t[k] += v;
+    return powerScore(applyGear(championStats(CHAMPION_BY_ID[id], acc.heroes[id]), t));
+  };
+
+  it('Auto Equip all goes by raw stats and ignores set effects', () => {
+    const acc = account();
+    acc.team = ['seraphine'];
+    const slots: GearSlot[] = ['weapon', 'helmet', 'chestplate', 'gauntlets'];
+    for (const slot of slots) acc.gear.push(item({ slot, set: 'relentless', main: MAIN_STATS[slot][0], stars: 4, level: 10 }));
+    for (const slot of slots) acc.gear.push(item({ slot, set: 'bulwark', main: MAIN_STATS[slot][0], stars: 4, level: 11 }));
+    expect(autoEquipSquad(acc)).toBe(4);
+    expect(gearOf(acc, 'seraphine').every((g) => g.set === 'bulwark' && g.level === 11)).toBe(true);
+    expect(autoEquipSquad(acc)).toBe(0);
+  });
+
+  it('Auto Equip all shares the bag across the squad and leaves the bench alone', () => {
+    const acc = account(['bronzebark', 'seraphine', 'isolde']);
+    acc.team = ['bronzebark', 'seraphine'];
+    acc.heroes.seraphine = { ...acc.heroes.seraphine, stars: 5, level: 40 };
+    const rng = new Rng(7);
+    for (let i = 0; i < 90; i++) acc.gear.push(rollItem(rng, ++acc.gearSeq, { rarity: i % 4 === 0 ? 'epic' : 'rare', stars: 1 + (i % 5) }));
+    const benched = item({ slot: 'weapon', stars: 6, level: 20, rarity: 'legendary' });
+    acc.gear.push({ ...benched, owner: 'isolde' });
+    const worn = item({ slot: 'helmet', main: 'hp', stars: 1 });
+    acc.gear.push({ ...worn, owner: 'bronzebark' });
+    const before = acc.team.map((id) => rawPower(acc, id));
+
+    const changed = autoEquipSquad(acc);
+    expect(changed).toBeGreaterThan(6);
+    for (const [i, id] of acc.team.entries()) {
+      expect(new Set(gearOf(acc, id).map((g) => g.slot)).size).toBe(6);
+      expect(rawPower(acc, id)).toBeGreaterThan(before[i]);
+      // Nothing left in the bag would do better in any slot.
+      for (const slot of GEAR_SLOTS) {
+        const mine = gearOf(acc, id);
+        const now = rawPower(acc, id, mine);
+        for (const spare of acc.gear.filter((g) => !g.owner && g.slot === slot)) expect(rawPower(acc, id, [...mine.filter((g) => g.slot !== slot), spare])).toBeLessThanOrEqual(now + 1e-9);
+      }
+    }
+    expect(acc.gear.find((g) => g.id === benched.id)?.owner).toBe('isolde');
+    expect(gearOf(acc, 'isolde')).toHaveLength(1);
+    expect(acc.gear.find((g) => g.id === worn.id)?.owner).toBeUndefined();
+    expect(autoEquipSquad(acc)).toBe(0);
   });
 });

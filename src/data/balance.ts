@@ -140,7 +140,12 @@ export const ZERO_MODS: Mods = {
 
 /** Single display rating for a stat block. */
 export function powerOf(s: Stats): number {
+  return Math.round(powerScore(s));
+}
+
+/** The rating before rounding, for comparing small differences. */
+export function powerScore(s: Stats): number {
   const offence = s.atk * (1 + (Math.min(s.critRate, 100) / 100) * (s.critDmg / 100)) * (s.spd / 100);
   const defence = s.hp * (1 + s.def / 300);
-  return Math.round(Math.sqrt(offence * defence) * 0.6 + (s.acc + s.res) * 2);
+  return Math.sqrt(offence * defence) * 0.6 + (s.acc + s.res) * 2;
 }

@@ -5,7 +5,7 @@
  * account do so in place; callers pass a copy (gear items are copied by
  * `editItem` before they change, so a shallow copy of the list is enough).
  */
-import { BALANCE, BASE_STARS, LEVEL_CAP, MAX_STARS } from '@/data/balance';
+import { BALANCE, BASE_STARS, LEVEL_CAP, MAX_STARS, powerScore } from '@/data/balance';
 import { CHAMPIONS, CHAMPION_BY_ID } from '@/data/champions';
 import { CURRENCIES, type CurrencyId, type Drops } from '@/data/currencies';
 import { ASCEND, AWAKEN, SKILL_UP, addDrops, awakenCost, playerLevelGifts } from '@/data/economy';
@@ -14,11 +14,11 @@ import { GEAR, GEAR_SLOTS } from '@/data/gear';
 import { TALLY_IDS, type Tally, type TallyId } from '@/data/quests';
 import { SHARDS, SHARD_ORDER, SUMMON, type ShardId } from '@/data/summon';
 import type { ChampionDef, GearSlot, Rarity } from '@/data/types';
-import { levelUp, rollDrops, salvageOre, sellValue, upgradeChance, upgradeGold, type GearItem } from './gear';
+import { applyGear, itemStats, levelUp, rollDrops, salvageOre, sellValue, upgradeChance, upgradeGold, zeroTotals, type GearItem, type GearTotals } from './gear';
 import { addHeroXp, addPlayerXp, type WaveRewards } from './progression';
 import type { Rng } from './rng';
-import { treeTotals, type TreeRanks } from './skilltree';
-import { championPower, growthLevel, levelCap, type ChampionProgress } from './stats';
+import { treeStats, treeTotals, type TreeRanks } from './skilltree';
+import { championPower, championStats, growthLevel, levelCap, type ChampionProgress } from './stats';
 import { waveKind, type WaveKind } from './waves';
 
 export interface Account {
@@ -519,6 +519,77 @@ export function autoEquip(acc: Account, heroId: string): number {
     if (want) editItem(acc, want.id)!.owner = heroId;
     changed++;
   }
+  return changed;
+}
+
+type Load = Partial<Record<GearSlot, GearItem>>;
+
+/**
+ * Dress the whole squad in the gear with the best raw stats: what an item's main
+ * stat and substats add to a champion's power. Set effects are not counted. The
+ * items come from the bag and from the squad itself; gear on the bench stays
+ * where it is. Slot by slot, the item that adds the most to anyone goes first,
+ * to that champion, then the next, until everyone has one or the slot's items
+ * run out; a few rounds let the slots settle with each other. Returns the number
+ * of slots that changed.
+ */
+export function autoEquipSquad(acc: Account): number {
+  const team = acc.team.filter((id) => acc.heroes[id] && CHAMPION_BY_ID[id]);
+  if (team.length === 0) return 0;
+  const pool = acc.gear.filter((g) => !g.owner || team.includes(g.owner));
+  const base = Object.fromEntries(team.map((id) => [id, championStats(CHAMPION_BY_ID[id], acc.heroes[id])]));
+  const tree = treeStats(treeTotals(acc.tree));
+  const stats = new Map(pool.map((g) => [g.id, Object.entries(itemStats(g)) as [keyof GearTotals, number][]]));
+  const score = (id: string, load: Load) => {
+    const t = zeroTotals();
+    for (const [k, v] of Object.entries(tree) as [keyof GearTotals, number][]) t[k] += v;
+    for (const item of Object.values(load)) for (const [k, v] of stats.get(item.id) ?? []) t[k] += v;
+    return powerScore(applyGear(base[id], t));
+  };
+
+  const loads: Record<string, Load> = Object.fromEntries(team.map((id) => [id, {}]));
+  for (let round = 0; round < 4; round++) {
+    let moved = false;
+    for (const slot of GEAR_SLOTS) {
+      const before = team.map((id) => loads[id][slot]?.id);
+      for (const id of team) delete loads[id][slot];
+      let free = pool.filter((g) => g.slot === slot);
+      let open = [...team];
+      while (open.length > 0 && free.length > 0) {
+        let best: { id: string; item: GearItem; gain: number } | null = null;
+        for (const id of open) {
+          const without = score(id, loads[id]);
+          for (const item of free) {
+            // A champion keeps what it wears when nothing is better.
+            const gain = score(id, { ...loads[id], [slot]: item }) - without + (item.owner === id ? 1e-6 : 0);
+            if (gain > 0 && (!best || gain > best.gain)) best = { id, item, gain };
+          }
+        }
+        if (!best) break;
+        const pick = best;
+        loads[pick.id][slot] = pick.item;
+        open = open.filter((id) => id !== pick.id);
+        free = free.filter((g) => g !== pick.item);
+      }
+      if (team.some((id, i) => loads[id][slot]?.id !== before[i])) moved = true;
+    }
+    if (!moved) break;
+  }
+
+  let changed = 0;
+  const wornBy = (id: string, slot: GearSlot) => acc.gear.find((g) => g.owner === id && g.slot === slot);
+  for (const id of team)
+    for (const slot of GEAR_SLOTS) {
+      const had = wornBy(id, slot);
+      if (had?.id === loads[id][slot]?.id) continue;
+      changed++;
+      if (had) delete editItem(acc, had.id)!.owner;
+    }
+  for (const id of team)
+    for (const slot of GEAR_SLOTS) {
+      const want = loads[id][slot];
+      if (want && !wornBy(id, slot)) editItem(acc, want.id)!.owner = id;
+    }
   return changed;
 }
 

@@ -12,6 +12,7 @@ import {
   arrangeSquad,
   ascend,
   autoEquip,
+  autoEquipSquad,
   awaken,
   awakenCap,
   awakenGear,
@@ -115,6 +116,8 @@ interface Actions {
   unequipAll(heroId: string): number;
   /** Strongest gear from the bag for these champions, in order (earlier ones choose first). Returns slots changed. */
   autoEquip(heroIds: string[]): number;
+  /** Auto Equip all: the squad in the gear with the best raw stats. Returns the slots changed. */
+  autoEquipSquad(): number;
   upgradeGear(itemId: number): 'success' | 'fail' | null;
   enhanceGear(itemId: number): boolean;
   awakenGear(itemId: number): boolean;
@@ -380,6 +383,11 @@ export const useGame = create<GameState>()((set, get) => ({
       for (const id of heroIds) n += autoEquip(acc, id);
       return n > 0;
     });
+    return n;
+  },
+  autoEquipSquad: () => {
+    let n = 0;
+    change(set, get, (acc) => (n = autoEquipSquad(acc)) > 0);
     return n;
   },
   upgradeGear: (itemId) => {
