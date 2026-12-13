@@ -1,0 +1,36 @@
+{
+  "group_id": "b71e7005-3e31-4716-a611-05e03eab4fc6",
+  "states": [
+    {
+      "character": {
+        "id": "b6918813-6ef8-455a-9474-42006cbd641c",
+        "name": "Idle",
+        "prompt": "A colossal primordial humanoid titan of volcanic destruction with an impossibly massive muscular body composed of fractured black obsidian, ancient volcanic stone and exposed molten lava. His enormous torso resembles a living volcanic mountain, with thick jagged stone armor plates and wide glowing orange fissures spreading across his chest, abdomen and limbs. His monstrous head features a heavily armored skeletal jaw, two enormous curved basalt horns and intensely burning yellow-orange eyes. A large exposed molten heart burns within a deep cavity in his chest, surrounded by enormous stone ribs. His shoulders are asymmetrical, with one covered by a gigantic jagged volcanic rock formation and the other reinforced with ancient black iron armor. Massive broken imprisonment chains hang from his wrists, neck and waist. His gigantic right hand carries an enormous two-handed warhammer forged from a solid piece of fractured volcanic rock, reinforced with black iron bands and containing a blazing molten core. His left hand is an enormous clawed fist made of cracked obsidian. Thick powerful legs support his colossal body, with heavy armored feet resembling volcanic boulders. Torn dark crimson ceremonial fabric hangs from his waist. Extremely broad shoulders, massive muscular proportions, overwhelming physical presence and an unmistakable final boss silhouette. Ancient, apocalyptic and terrifying, significantly more imposing than an ordinary legendary warrior. Standing in a heavy stationary combat-ready idle position, both feet firmly planted, gigantic hammer held low beside his body and free fist slightly clenched. Entire body and weapon fully visible. High-quality dark fantasy RPG boss pixel art, detailed crisp pixel clusters, dramatic contrast, isolated character.",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-13T17:24:50.257819+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-13T18:04:10.660671"
+}

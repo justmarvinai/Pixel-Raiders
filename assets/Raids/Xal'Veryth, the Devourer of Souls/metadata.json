@@ -1,0 +1,36 @@
+{
+  "group_id": "64c802cd-321b-4d56-a11d-d425a607a43d",
+  "states": [
+    {
+      "character": {
+        "id": "5c6b1f8d-ee40-4c05-904b-04f5b276d749",
+        "name": "Idle",
+        "prompt": "A colossal eldritch humanoid emperor of death with an enormous elongated skeletal body covered in magnificent blackened silver armor, dark violet organic plating and ancient corrupted royal decorations. His terrifying skull-like face has an elongated armored jaw, hollow eye sockets containing intensely glowing turquoise spectral flames and a massive crown formed from six long curved black horns resembling a twisted royal cathedral. A gigantic hollow ribcage dominates his torso, containing a swirling mass of trapped turquoise souls and luminous violet energy behind enormous skeletal ribs. His shoulders are protected by exceptionally large asymmetrical armor plates sculpted into screaming spectral faces and jagged bone formations. A massive circular broken soul halo constructed from black metal and sharp skeletal fragments surrounds his upper back, with restrained turquoise spectral flames burning between its segments. His two enormous elongated arms are covered in layered dark silver armor, ending in long skeletal clawed fingers. In one hand he carries a gigantic ceremonial soul reaper scythe with a twisted black metallic shaft and an enormous crescent blade made from solid translucent turquoise spectral energy, decorated with several imprisoned skulls near its blade. His free hand holds a compact swirling mass of violet soul energy. Long shredded royal robes in deep purple and black hang from his armored waist, partially revealing two elongated skeletal armored legs with sharp clawed feet. Several large soul-containing gemstones are embedded into his armor. Towering supernatural proportions, a regal yet monstrous appearance and an unmistakable apocalyptic raid boss silhouette. Resembling an ancient emperor who has transcended mortality and consumed an entire civilization. Standing in an imposing stationary combat-ready idle position, both feet firmly planted, enormous scythe held diagonally beside his body and free claw slightly raised. Entire body, crown, halo and ",
+        "size": {
+          "width": 32,
+          "height": 32
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-13T17:27:39.385136+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-13T18:04:48.601867"
+}
