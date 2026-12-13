@@ -92,9 +92,18 @@ Element colours remain for skill tiles and effects only (cosmetic):
   every theme, so dark enemies and bright champions both read. Later cycles
   reuse the art under another light (`CYCLE_LOOKS`), so each theme is drawn
   once, in its own base light.
-  The **Vault of Echoes** (prologue) joins the stage themes: cold stone
-  arches, torches and violet rift lightning, darker and more enclosed than any
+  The **Vault of Echoes** (prologue) joins the stage themes in three
+  chambers that go deeper and stranger: **the Sealed Door** (`vault_gate`,
+  the great sealed door at the foot of the stair, torchlit), **the Echoing
+  Deep** (`vault_deep`, a flooded cavern where rift crystal has grown into
+  the stone) and the Warden's hall (`vault`: cold stone arches, torches and
+  violet rift lightning). All three are darker and more enclosed than any
   open-air stage.
+- **Story panels** (`tools/art/story`): the prologue opens and closes with
+  painted panels in three or four parallax layers that slowly slide while
+  the caption types out beneath, with drifting CSS particles (golden motes,
+  falling shards, embers, snow, rift sparks). Same palette discipline as the
+  title scene: banded light, dithered edges, no gradients.
 - **Main menu** (`tools/art/title`): one dusk scene in many depth layers, the
   Raider camp on a cliff in front, the rift valley below, the broken Gate of
   Echoes on the horizon. The layers are separate so the screen can move them:
@@ -206,6 +215,11 @@ Rules:
   colour and steps up, one beat and one shake per step, to the best rarity in
   the pull, so a legendary is felt before it is seen. Then the burst and the
   reveal: one large card, or cards flipping onto a results board. Skippable.
+- **Prologue staging:** each chamber opens with a title card. In dialogue
+  the speaker hops forward with an emote and the others dim; in battle the
+  raiders call out in pixel speech bubbles; the focus lesson points a bobbing
+  gold arrow at its target. The Echo Warden speaks before it is seen: the
+  field darkens and shakes with each of its lines.
 - **Prologue finale (Riftbreak):** the field dims, the boss roars, a rift
   opens, the squad is pulled in, white flash, black.
 - **Main menu opening:** fade from black with a slow camera tilt, the logo

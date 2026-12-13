@@ -8,7 +8,8 @@ Style rules: `docs/ART_DIRECTION.md`.
 
 One folder per theme id: the ten stage themes (`plains`, `forest`, `desert`,
 `cave`, `swamp`, `tundra`, `volcano`, `coast`, `graveyard`, `citadel`), the
-training ground (`training`) and the Path of the Raider's vault (`vault`).
+training ground (`training`) and the three chambers of the prologue's Vault
+of Echoes (`vault_gate`, `vault_deep` and `vault`, the Warden's hall).
 `BACKDROP=id npm run art -- backdrops` renders a single theme.
 
 From Cycle II on the renderer multiplies the sky layer and the land layers by
@@ -42,3 +43,19 @@ the lower 260 rows are visible.
 - `frames/*.png` + `frames.json`: 9-slice frames, `{ name: {w, h, slice} }`
   drawn at 1x. The UI shows them at 3x with `border-image`.
 - `sprites/*.png`: loose sprites (training dummy, cursor, ...).
+
+## story/ -> public/assets/story/
+
+The illustrated panels that open and close the prologue (`gate`, `shatter`,
+`raiders`, `vault`, `skies`, `banner`; the captions are in
+`src/data/intro.ts`). `PANEL=id npm run art -- story` renders a single panel;
+review images (start and end of the slide, 2x) go to `.shots/story/`.
+
+- Every layer is **528x270**. The game shows a **480x270** window at **4x**
+  and slides it right while a panel is up, each layer by `48 x factor`
+  pixels.
+- Layers, back to front: `back.png` (factor 0.25, opaque), `mid.png` (0.5),
+  `front.png` (1) and an optional `glow.png` (0.5) that is screen-blended on
+  top. A still panel (`skies`) has a back layer only and does not slide.
+- `story.json`: `{ size, view, scale, panels: { id: { layers: [{ file,
+  factor, blend? }] } } }`.

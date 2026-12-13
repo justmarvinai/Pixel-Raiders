@@ -4,6 +4,53 @@ All notable changes to Pixel Raiders are recorded here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Sections used:
 **Added**, **Changed**, **Fixed**, **Balance**, **Removed**.
 
+## [0.0.1-m6.1] — The Prologue, Reworked
+
+The prologue now tells its story in pictures and walks through three
+chambers of the Vault of Echoes, each with its own backdrop, title card,
+talk and fight, before the Echo Warden and its Riftbreak, which are
+unchanged. The raiders feel alive: the speaker steps forward with an emote,
+everyone talks in their own voice, and they call out in speech bubbles as
+they fight. A new game shows it; saves carry over untouched.
+
+### Added
+
+- **Illustrated story panels.** Four painted panels open the prologue (the
+  Gate of Echoes in its golden age, its shattering, the Raiders marching on
+  the rift-lands, the Vault in the snow) and two close it (four raiders
+  falling into four skies, the banner). Each slides slowly in parallax
+  layers under drifting motes, shards, embers, snow or sparks while its
+  caption types out.
+- **Three chambers**, each announced by a title card and marked in the top
+  bar: **the Sealed Door**, **the Echoing Deep** (two new code-drawn
+  backdrops) and **the Heart of the Vault**.
+- **Living dialogue.** The speaker hops forward with an emote (a sparkle, a
+  thought, an alarm, a flash of anger) while the others dim, and the text
+  types out with a blip voice pitched for each raider.
+- **Battle barks** in pixel speech bubbles: a greeting as a fight starts,
+  a shout on a first skill, a quip on a kill or a hard hit, a cheer on the
+  win.
+- **A hands-on focus lesson.** Three turns into the second fight the battle
+  holds and a bobbing gold arrow points at the Echo Mender, the enemy that
+  heals the others, until the player clicks it.
+- **The Warden speaks from the dark**: the field darkens and shakes as each
+  of its lines lands, before the boss fight starts.
+- The Warden fight plays the boss music. New sounds for typing, turning a
+  story page and a chamber's title card.
+
+### Changed
+
+- The prologue's first fight lasts a little longer, so the turn meter can
+  be read before it ends.
+- The prologue and the starter choice set every text on the font's pixel
+  grid (20, 30, 40 px), so no letter is blurred.
+
+### Balance
+
+- Prologue: the first fight's guards are tougher (enemy multiplier 9, was
+  6.5): about 11 turns instead of 6, still an easy win. The other fights
+  are unchanged.
+
 ## [0.0.1-m6] — Milestone 6: World and Balance
 
 The world is complete: ten stage themes, each with its own backdrop, battle

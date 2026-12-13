@@ -46,7 +46,8 @@ src/data/
   economy.ts        ascension, awakening and skill costs; wave and level drops
   gear.ts           gear slots, stats, sets, upgrade/enhance/awaken prices, drops
   starter.ts        starter champions and the starter gift
-  intro.ts          the prologue script (narration, dialogue, fights)
+  intro.ts          the prologue script (story panels, chambers, dialogue,
+                    the Warden's voice, fights with barks and the focus lesson)
   tutorial.ts       the guided tour steps and one-off tips
   quests.ts         lifetime counters, daily and weekly quests, challenge
                     chapters, the Path of the Raider
@@ -87,13 +88,15 @@ src/game/
   save.ts           save format, migration, storage adapter
   director.ts       the endless battle: paces engine turns, grants rewards
   intro.ts          the prologue director (same engine and scene, no save)
+                    and the dry run its test uses (`introBattle`)
   hud.ts            live battle state for the UI, toasts, tips
 
 src/ui/
   App.tsx           routes screens, hotkeys, music, presence
   uiStore.ts        screen / window / modal state
   title/            studio ident and animated main menu (canvas scene, logo, menu)
-  intro/            prologue and starter choice
+  intro/            prologue (story player, dialogue, chamber cards) and the
+                    starter choice
   tutorial/         guided tour overlay
   menu/             the full-screen menu shell (MenuScreen, BattleStrip, Esc and
                     Back), drop-downs and toggles, generated menu backdrops
@@ -213,7 +216,12 @@ open drop-down (`menu/Select.tsx`) closes first: it listens on the window in
 the capture phase, which runs before the document.
 
 The prologue reuses `BattleCanvas` with a different driver: `startBattle` runs
-the endless `BattleDirector`, `startIntro` runs the `IntroDirector`.
+the endless `BattleDirector`, `startIntro` runs the `IntroDirector`. The
+director plays the beats of `src/data/intro.ts` in order and asks the UI
+(`IntroUi`: story panels, chamber cards, dialogue, the Warden's voice, tips)
+and the scene (`IntroSceneApi`: spotlight and emotes, speech bubbles, the
+lesson arrow, the omen and quakes) for each one; the story panels are
+images from `public/assets/story/`, laid out by `story.json`.
 
 ## Battle flow
 
