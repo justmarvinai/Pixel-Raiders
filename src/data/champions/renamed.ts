@@ -28,6 +28,20 @@ export const RENAMED_CHAMPIONS: Record<number, Record<string, string>> = {
     lysa: 'aldric',
     nib: 'tink',
   },
+  // Before Milestone 5: the owner's second batch, which replaced the last placeholders.
+  6: {
+    orvane: 'ilyr',
+    ysolde: 'morpheth',
+    pyrrhax: 'vhaless',
+    cindra: 'malviora',
+    mirelle: 'lyrabelle',
+    thornwick: 'inkara',
+    voltrik: 'rhaegor',
+    auriel: 'garron',
+    malrek: 'kheprakk',
+    rilka: 'corvin',
+    vex: 'sashira',
+  },
 };
 
 /** The id a champion saved at `savedVersion` has today. */

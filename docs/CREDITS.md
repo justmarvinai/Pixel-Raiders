@@ -30,9 +30,8 @@ packs are respected.
 
 | What | Raw location | Shipped as |
 | --- | --- | --- |
-| Champion sprites (12 legendaries, 8 directions, 32×32) | `assets/Champions/` | `public/assets/units/` |
-| Placeholder Champion sprite (8 directions, 64×64), used tinted for the 28 champions without art | `assets/Champions/` | `public/assets/units/placeholderchampion/` |
-| Placeholder enemy sprite | `assets/Enemies/` | `public/assets/units/` |
+| Champion sprites (all 41 champions, 8 directions, 32×32; Flint's doubles as the placeholder model) | `assets/Champions/` | `public/assets/units/` |
+| Enemy sprites (9 enemies, 8 directions, 32×32) and the placeholder enemy used by elites and bosses | `assets/Enemies/` | `public/assets/units/` |
 | Gear set art | `assets/gear_sets/` | `public/assets/gear/` |
 | Ambience and sound effects | `assets/music_and_sounds/` | `public/assets/audio/ambience/`, `public/assets/audio/sfx/`. Confirmed by the owner as CC0 and safe for commercial use. The main-menu bed `camp_night` is a mix of the "Forest Night" ambience and the "Torch Loop" sound. |
 

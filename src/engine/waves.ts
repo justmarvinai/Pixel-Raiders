@@ -1,7 +1,7 @@
 /** Builds the combatants for a wave: the player's squad and the enemy pack. */
 import { BALANCE } from '@/data/balance';
 import { CHAMPION_BY_ID } from '@/data/champions';
-import { ENEMIES } from '@/data/enemies';
+import { ENEMIES, PLACEHOLDER_ENEMY_SPRITE } from '@/data/enemies';
 import { ENEMY_ACC_RES_PER_STAGE, ENEMY_BASE, enemyMult, waveSize } from '@/data/scaling';
 import { stageAt } from '@/data/stages';
 import type { EnemyDef, StageDef } from '@/data/types';
@@ -64,7 +64,7 @@ function enemySpec(def: EnemyDef, stage: StageDef, stageNumber: number, mult: nu
     skills: [def.basic, ...(def.skills ?? [])],
     passives: def.passive ? [def.passive] : [],
     signature: stage.signature,
-    view: { sprite: def.sprite, scale: def.scale, tint: def.rank === 'dummy' ? undefined : blendTint(def.tint, stage.enemyTint) },
+    view: { sprite: def.sprite, scale: def.scale, tint: def.sprite === PLACEHOLDER_ENEMY_SPRITE ? blendTint(def.tint, stage.enemyTint) : def.tint },
   };
 }
 
@@ -92,9 +92,9 @@ export function buildWave(stageNumber: number, wave: number): WavePlan {
   const ids: { id: string; name?: string }[] = [];
 
   if (kind === 'boss') {
-    ids.push({ id: 'grunt' }, { id: stage.boss, name: stage.bossName }, { id: 'grunt' });
+    ids.push({ id: stage.escort }, { id: stage.boss, name: stage.bossName }, { id: stage.escort });
   } else if (kind === 'midboss') {
-    ids.push({ id: 'grunt' }, { id: stage.midboss, name: stage.midbossName }, { id: 'grunt' });
+    ids.push({ id: stage.escort }, { id: stage.midboss, name: stage.midbossName }, { id: stage.escort });
   } else if (kind === 'elite') {
     const adds = rng.int(2, 3);
     ids.push({ id: stage.elite });

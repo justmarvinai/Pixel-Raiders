@@ -2,11 +2,12 @@ import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CHAMPIONS, CHAMPION_BY_ID, RENAMED_CHAMPIONS } from './champions';
 import { PLACEHOLDER_SPRITE } from './champions/placeholder';
-import { ENEMIES } from './enemies';
+import { ENEMIES, PLACEHOLDER_ENEMY_SPRITE } from './enemies';
 import { CURRENCIES } from './currencies';
 import { EVENTS } from './events';
 import { FEATURES } from './features';
 import { FX, GEAR_SFX, MUSIC, SFX } from './fx';
+import { INTRO, INTRO_STAGE } from './intro';
 import { GEAR, GEAR_SETS, GEAR_SLOTS, GEAR_STATS, MAIN_STATS, SET_ORDER, SUB_STATS } from './gear';
 import { MERCHANT } from './merchant';
 import { CHALLENGES, DAILY, PATH, PATH_STEPS, WEEKLY, type Goal } from './quests';
@@ -137,11 +138,19 @@ describe('content data', () => {
   });
 
   it('stages reference known enemies, ambience and statuses', () => {
-    for (const s of STAGES) {
-      for (const id of [...s.pool, s.elite, s.midboss, s.boss]) expect(ENEMIES[id], `${s.id}: ${id}`).toBeDefined();
+    for (const s of [...STAGES, INTRO_STAGE]) {
+      for (const id of [...s.pool, s.escort, s.elite, s.midboss, s.boss]) expect(ENEMIES[id], `${s.id}: ${id}`).toBeDefined();
       expect(audio, s.id).toContain(s.ambience);
       expect(STATUSES[s.signature].kind).toBe('debuff');
     }
+    for (const beat of INTRO.beats) if (beat.kind === 'fight') for (const e of beat.enemies) expect(ENEMIES[e.id], `prologue: ${e.id}`).toBeDefined();
+  });
+
+  it('enemy sprites exist, and normal enemies have art of their own', () => {
+    // The training dummy is code-drawn UI art (src/game/sprites.ts).
+    const enemies = Object.values(ENEMIES).filter((e) => e.rank !== 'dummy');
+    expect(enemies.filter((e) => !units.includes(e.sprite)).map((e) => e.id)).toEqual([]);
+    expect(enemies.filter((e) => e.rank === 'normal' && e.sprite === PLACEHOLDER_ENEMY_SPRITE).map((e) => e.id)).toEqual([]);
   });
 });
 

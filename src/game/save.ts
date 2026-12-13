@@ -14,12 +14,13 @@ import type { ChampionProgress } from '@/engine/stats';
 import type { SaveData } from './types';
 
 /**
+ * Version 6: the last placeholder champions got their own art (see RENAMED_CHAMPIONS; before Milestone 5).
  * Version 5: quests, challenges, the Path of the Raider, events and the Merchant (Milestone 4).
  * Version 4: gear (Milestone 3).
  * Version 3: the first champion art replaced placeholders (Milestone 3; see RENAMED_CHAMPIONS).
  * Version 2: champions are collected (Milestone 2). Version 1 was the Milestone 1 test build with every legendary unlocked.
  */
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 const KEY = 'pixel-raiders/save';
 
 /** Where the save lives. The Electron build swaps this for a file on disk. */

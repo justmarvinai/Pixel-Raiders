@@ -30,7 +30,8 @@ export const INTRO_STAGE: StageDef = {
   signature: 'weaken',
   ambience: 'cave',
   enemyTint: 0x9fc8ff,
-  pool: ['grunt', 'stalker', 'hexer', 'mender'],
+  pool: ['footsoldier', 'skitterfang', 'cultist', 'husk'],
+  escort: 'footsoldier',
   elite: 'elite',
   midboss: 'midboss',
   boss: 'boss',
@@ -65,7 +66,7 @@ export const INTRO = {
     {
       kind: 'fight',
       mult: 6.5,
-      enemies: [{ id: 'grunt', name: 'Vault Husk' }, { id: 'stalker', name: 'Vault Husk' }, { id: 'grunt', name: 'Vault Husk' }],
+      enemies: [{ id: 'footsoldier', name: 'Vault Guard' }, { id: 'skitterfang', name: 'Vault Crawler' }, { id: 'footsoldier', name: 'Vault Guard' }],
       tip: 'Your raiders fight on their own. Each one acts when the yellow turn meter under their health fills up.',
     },
     {
@@ -78,7 +79,7 @@ export const INTRO = {
     {
       kind: 'fight',
       mult: 4.5,
-      enemies: [{ id: 'brute', name: 'Vault Husk' }, { id: 'mender', name: 'Echo Mender' }, { id: 'hexer', name: 'Echo Hexer' }, { id: 'grunt', name: 'Vault Husk' }],
+      enemies: [{ id: 'thrall', name: 'Vault Thrall' }, { id: 'husk', name: 'Echo Mender' }, { id: 'cultist', name: 'Echo Hexer' }, { id: 'footsoldier', name: 'Vault Guard' }],
       tip: 'Click an enemy to focus it: the whole squad attacks that target first. Try the Echo Mender.',
     },
     {

@@ -1,9 +1,9 @@
 # Pixel Raiders — Content Plan (0.0.1)
 
 Names, kits and numbers are starting designs. The source of truth once
-implemented is `src/data/`. Champions marked **art** have their own sprites in
-`assets/Champions`; the rest borrow Flint's sprite with a per-champion tint
-until their art arrives.
+implemented is `src/data/`. Every champion has its own sprite from
+`assets/Champions`; a champion added before its art arrives borrows Flint's
+sprite with a tint of its own.
 
 ## 1. Champion roster (41)
 
@@ -12,9 +12,10 @@ The source of truth is `src/data/champions/` (`legendary.ts`, `epic.ts`,
 Might ► Guile ► Arcana ► Might, Rift is neutral) and an **element** (cosmetic:
 the colour of its skill tiles and effects). The two are independent.
 
-Champions marked **art** have their own sprite (30 of 41). The other 11 share
-Flint's sprite, the placeholder model, and are told apart by a per-champion
-`tint` until their art is supplied.
+All 41 champions have their own sprite: the owner's first batch replaced 18
+placeholders in Milestone 3 and the second batch the last 11 before
+Milestone 5. A new champion added before its art exists shares Flint's sprite,
+the placeholder model, and is told apart by a `tint` of its own.
 
 ### New champion art
 
@@ -23,7 +24,9 @@ Art arrives in `assets/Champions/` as one folder per champion, named
 eight still directions in `Still/` at 32×32. The `metadata.json` next to them
 holds the prompt the art was drawn from: read it for the look when writing the
 kit and lore. Each new champion takes the place of one placeholder champion of
-the same rarity.
+the same rarity. No placeholder is left since the second batch, so further art
+means new champions: the roster counts, the affinity spread and the summon
+odds then change together (`src/data/data.test.ts` checks the first two).
 
 1. `npm run assets -- sprites` copies the art to `public/assets/units/<id>/`
    (the name without spaces or punctuation, lower case: `Zero-IX` -> `zeroix`)
@@ -49,8 +52,9 @@ the same rarity.
    placeholder with a tint of their own, and that every rename points at a
    champion of the same rarity.
 
-Champions still waiting for art use `PLACEHOLDER_SPRITE`
-(`src/data/champions/placeholder.ts`): Flint's art, tinted per champion.
+A champion waiting for art uses `PLACEHOLDER_SPRITE`
+(`src/data/champions/placeholder.ts`): Flint's art, tinted per champion. None
+is waiting today.
 
 Affinity spread — Legendary 4 Might / 4 Guile / 4 Arcana / 3 Rift · Epic 3/3/3/2 ·
 Rare 2/2/2/2 · Common 2/2/2/1.
@@ -59,21 +63,21 @@ Rare 2/2/2/2 · Common 2/2/2/1.
 
 | # | Champion | Affinity | Element | Role | Identity |
 |---|---|---|---|---|---|
-| 1 | **Vael'Zhor**, the Hollow Executioner *(art)* | Rift | Shadow | Attacker | Finisher. Ignores DEF, extra turn on kill, hits harder on wounded targets |
-| 2 | **Solmara**, Sunfire Priestess *(art)* | Arcana | Fire | Support | AoE Burn that heals the squad for a share of damage dealt |
-| 3 | **Mordrakk**, the Molten Colossus *(art)* | Might | Fire | Defender | DEF-scaling bruiser. Provokes, burns whoever hits him |
-| 4 | **Nyxara**, Frostveil Assassin *(art)* | Guile | Frost | Attacker | Fast multi-hit crits, Slow and Freeze, Haste on kill |
-| 5 | **Thal'Kor**, Tidewarden *(art)* | Might | Frost | Defender | Team shields and Defense Up, Weaken on basic, allies take less damage |
-| 6 | **Aetheryn**, Celestial Arbiter *(art)* | Arcana | Light | Support | Team heal, cleanse, Attack Up; revives the first fallen ally each wave |
-| 7 | **Vesperion**, the Plague Alchemist *(art)* | Guile | Nature | Controller | Poison stacker; poisons spread when a victim dies; Curse |
-| 8 | **Khar'Zul**, Crystal Tyrant *(art)* | Rift | Shadow | Attacker | AoE nuker with Armor Break; grows ATK every turn |
-| 9 | **Sylvaris**, Elder Grovekeeper *(art)* | Arcana | Nature | Support | Regen and shields, Slow on basic, passive top-up heals |
-| 10 | **Raijaku**, Storm Oni *(art)* | Might | Storm | Attacker | Chain lightning, Stun chances, gains turn meter from ally crits. Joins only through the Path of the Raider (end of Chapter I), never from a shard |
-| 11 | **Ossyrian**, Jackal of the Dunes *(art)* | Guile | Shadow | Controller | Mark and Curse on all enemies; kills feed the squad turn meter and HP |
-| 12 | **Zero-IX**, Siege Automaton *(art)* | Rift | Storm | Attacker | Missile barrages on random targets, self shield, immune to Poison/Bleed |
-| 13 | **Orvane**, the Dawn Bastion | Might | Light | Defender | DEF-scaling AoE that Provokes everyone, Reflect and Defense Up on himself; team Fortify the first time he drops below half HP each wave |
-| 14 | **Ysolde**, Choir of Stars | Arcana | Light | Controller | Pushes enemy turn meters back, AoE Silence; squad starts each wave with Crit Up and crits grant turn meter |
-| 15 | **Pyrrhax**, Ashen Wyrmcaller | Guile | Fire | Attacker | Crits Burn; AoE that hits wounded targets 50% harder; Attack Up and turn meter whenever a Burning enemy dies |
+| 1 | **Vael'Zhor**, the Hollow Executioner | Rift | Shadow | Attacker | Finisher. Ignores DEF, extra turn on kill, hits harder on wounded targets |
+| 2 | **Solmara**, Sunfire Priestess | Arcana | Fire | Support | AoE Burn that heals the squad for a share of damage dealt |
+| 3 | **Mordrakk**, the Molten Colossus | Might | Fire | Defender | DEF-scaling bruiser. Provokes, burns whoever hits him |
+| 4 | **Nyxara**, Frostveil Assassin | Guile | Frost | Attacker | Fast multi-hit crits, Slow and Freeze, Haste on kill |
+| 5 | **Thal'Kor**, Tidewarden | Might | Frost | Defender | Team shields and Defense Up, Weaken on basic, allies take less damage |
+| 6 | **Aetheryn**, Celestial Arbiter | Arcana | Light | Support | Team heal, cleanse, Attack Up; revives the first fallen ally each wave |
+| 7 | **Vesperion**, the Plague Alchemist | Guile | Nature | Controller | Poison stacker; poisons spread when a victim dies; Curse |
+| 8 | **Khar'Zul**, Crystal Tyrant | Rift | Shadow | Attacker | AoE nuker with Armor Break; grows ATK every turn |
+| 9 | **Sylvaris**, Elder Grovekeeper | Arcana | Nature | Support | Regen and shields, Slow on basic, passive top-up heals |
+| 10 | **Raijaku**, Storm Oni | Might | Storm | Attacker | Chain lightning, Stun chances, gains turn meter from ally crits. Joins only through the Path of the Raider (end of Chapter I), never from a shard |
+| 11 | **Ossyrian**, Jackal of the Dunes | Guile | Shadow | Controller | Mark and Curse on all enemies; kills feed the squad turn meter and HP |
+| 12 | **Zero-IX**, Siege Automaton | Rift | Storm | Attacker | Missile barrages on random targets, self shield, immune to Poison/Bleed |
+| 13 | **Ilyr**, the Cathedral Colossus | Might | Light | Defender | DEF-scaling AoE that Provokes everyone, Reflect and Defense Up on himself; team Fortify the first time he drops below half HP each wave |
+| 14 | **Morpheth**, the Dreaming Dread | Arcana | Shadow | Controller | Pushes enemy turn meters back, AoE Silence; squad starts each wave with Crit Up and crits grant turn meter |
+| 15 | **Vhaless**, the Silk Queen | Guile | Nature | Attacker | Poison in pairs of stacks; crits Poison; AoE that hits wounded targets 50% harder; Attack Up and turn meter whenever a Poisoned enemy dies |
 
 ### Epic (11) — Basic + Skill, base 3★
 
@@ -82,17 +86,17 @@ fight alone and has a signature cut-in.
 
 | Champion | Affinity | Element | Role | Basic | Skill |
 |---|---|---|---|---|---|
-| **Bronzebark**, the Siege Engineer *(art, starter)* | Might | Fire | Attacker | Cannon shot, 35% Burn | *Siege Barrage* (4): AoE damage, 65% Burn |
-| **Seraphine**, the Mirror Duelist *(art, starter)* | Rift | Light | Defender | DEF-scaling thrust, 30% Weaken | *Hall of Mirrors* (4): DEF-scaling blow, 60% Stun, 75% Provoke on all enemies, Reflect and Defense Up on herself |
-| **Isolde**, the Winter Regent *(art, starter)* | Arcana | Frost | Support | Hit, 40% Regen on the most wounded ally | *Court of Winter* (4): AoE damage, 30% Slow, heals the squad 10%, Regen for all |
-| **Grimswick**, the Hollow Harvest *(art, starter)* | Rift | Shadow | Controller | Scythe hit, heals himself for 25% of the damage | *Lantern of Dread* (4): AoE damage, 65% Armor Break, 65% Curse |
-| **Azhara**, the Crimson Talon *(art)* | Guile | Storm | Attacker | Two fast arrows | *Falcon Dive* (3): three arrows, Haste on herself |
-| **Cindra**, Ash Dancer | Guile | Fire | Controller | Two hits, 30% Weaken | *Cinder Waltz* (3): three strikes on random enemies, 70% Weaken, 50% Burn |
-| **Mirelle**, Tidecaller | Arcana | Frost | Support | Hit, cleanses one debuff from the most wounded ally | *Cleansing Tide* (4): heals the squad 18%, cleanses 2 debuffs each |
-| **Thornwick**, the Bramble Hermit | Guile | Nature | Controller | Hit, 50% Poison | *Strangleroot* (3): heavy hit, 3 stacks of Poison (85%) |
-| **Voltrik**, the Live Wire | Might | Storm | Attacker | Hit, 25% Shock | *Short Circuit* (3): very heavy single hit, 75% Shock |
-| **Auriel**, Sister of the Dawn Abbey | Arcana | Light | Support | Hit, small shield on the most wounded ally | *Aegis Hymn* (4): shields the squad for 24% of her max HP, 3 turns |
-| **Malrek**, Dusk Reaver | Might | Shadow | Attacker | Hit, 35% Bleed | *Open Veins* (3): two hits, 2 stacks of Bleed (80%) |
+| **Bronzebark**, the Siege Engineer *(starter)* | Might | Fire | Attacker | Cannon shot, 35% Burn | *Siege Barrage* (4): AoE damage, 65% Burn |
+| **Seraphine**, the Mirror Duelist *(starter)* | Rift | Light | Defender | DEF-scaling thrust, 30% Weaken | *Hall of Mirrors* (4): DEF-scaling blow, 60% Stun, 75% Provoke on all enemies, Reflect and Defense Up on herself |
+| **Isolde**, the Winter Regent *(starter)* | Arcana | Frost | Support | Hit, 40% Regen on the most wounded ally | *Court of Winter* (4): AoE damage, 30% Slow, heals the squad 10%, Regen for all |
+| **Grimswick**, the Hollow Harvest *(starter)* | Rift | Shadow | Controller | Scythe hit, heals himself for 25% of the damage | *Lantern of Dread* (4): AoE damage, 65% Armor Break, 65% Curse |
+| **Azhara**, the Crimson Talon | Guile | Storm | Attacker | Two fast arrows | *Falcon Dive* (3): three arrows, Haste on herself |
+| **Malviora**, the Puppet Mistress | Guile | Fire | Controller | Two string lashes, 30% Weaken | *Danse Macabre* (3): three strikes on random enemies, 70% Weaken, 50% Slow |
+| **Lyrabelle**, the Last Sonata | Arcana | Light | Support | Hit, cleanses one debuff from the most wounded ally | *Sonata of Renewal* (4): heals the squad 18%, cleanses 2 debuffs each |
+| **Inkara**, the Ink Sorceress | Guile | Shadow | Controller | Hit, 50% Poison | *Killing Glyph* (3): heavy hit, 3 stacks of Poison (85%) |
+| **Rhaegor**, the Bone Executioner | Might | Fire | Attacker | Hit, 20% Stun | *Executioner's Verdict* (3): very heavy single hit, 50% more below half HP |
+| **Garron**, the Gravity Warden | Arcana | Storm | Support | Hit, small shield on the most wounded ally | *Event Horizon* (4): shields the squad for 24% of his max HP, 3 turns |
+| **Kheprakk**, the Sun Scarab | Might | Light | Attacker | Hit, 35% Bleed | *Judgement of the Scarab* (3): two hits, 2 stacks of Bleed (80%) |
 
 Numbers in brackets are skill cooldowns in turns.
 
@@ -100,26 +104,26 @@ Numbers in brackets are skill cooldowns in turns.
 
 | Champion | Affinity | Element | Role | Basic |
 |---|---|---|---|---|
-| **Rikkit**, the Powder Rat *(art)* | Guile | Fire | Attacker | Bomb, 20% Burn |
-| **Kaida**, the Wandering Fist *(art)* | Might | Storm | Attacker | Palm strike that ignores 20% of DEF |
-| **Rilka**, Icefang Hunter | Arcana | Frost | Attacker | Hit, 25% Slow; higher crit rate |
-| **Fenrik**, the Ashpelt Tracker *(art)* | Guile | Nature | Attacker | Two crossbow bolts, 20% Bleed |
-| **Myrr**, the Spore Sage *(art)* | Rift | Nature | Controller | Spores, 30% Weaken |
-| **Elowen**, the Lantern Medic *(art)* | Arcana | Light | Support | Staff hit, heals the most wounded ally for 6% |
-| **Darius**, the Unchained *(art)* | Might | Shadow | Defender | DEF-scaling hit, 25% Provoke |
-| **Vex**, Cutpurse | Rift | Shadow | Attacker | Hit; on a crit gains 20% turn meter; high crit rate |
+| **Rikkit**, the Powder Rat | Guile | Fire | Attacker | Bomb, 20% Burn |
+| **Kaida**, the Wandering Fist | Might | Storm | Attacker | Palm strike that ignores 20% of DEF |
+| **Corvin**, the Gravekeeper | Arcana | Shadow | Attacker | Shovel hit, 25% Slow; higher crit rate |
+| **Fenrik**, the Ashpelt Tracker | Guile | Nature | Attacker | Two crossbow bolts, 20% Bleed |
+| **Myrr**, the Spore Sage | Rift | Nature | Controller | Spores, 30% Weaken |
+| **Elowen**, the Lantern Medic | Arcana | Light | Support | Staff hit, heals the most wounded ally for 6% |
+| **Darius**, the Unchained | Might | Shadow | Defender | DEF-scaling hit, 25% Provoke |
+| **Sashira**, the Dune Dancer | Rift | Storm | Attacker | Chakram; on a crit gains 20% turn meter; high crit rate |
 
 ### Common (7) — Basic only, base 1★
 
 | Champion | Affinity | Element | Role | Basic |
 |---|---|---|---|---|
-| **Flint**, the Granite Mason *(art)* | Might | Nature | Defender | DEF-scaling hit |
-| **Runa**, the Hill Shepherd *(art)* | Guile | Nature | Attacker | Sling stone |
-| **Nemi**, the Candle Witch *(art)* | Arcana | Fire | Attacker | Hit, 15% Burn |
-| **Borik**, the Tavern Brawler *(art)* | Might | Storm | Attacker | Hit, 10% Stun |
-| **Aldric**, the Old Standard *(art)* | Arcana | Light | Support | Weak hit, heals the most wounded ally for 4% |
-| **Tink**, the Scrap Goblin *(art)* | Guile | Shadow | Attacker | Two quick hits |
-| **Murruk**, the Bog Spear *(art)* | Rift | Nature | Attacker | Spear jab, 15% Poison |
+| **Flint**, the Granite Mason | Might | Nature | Defender | DEF-scaling hit |
+| **Runa**, the Hill Shepherd | Guile | Nature | Attacker | Sling stone |
+| **Nemi**, the Candle Witch | Arcana | Fire | Attacker | Hit, 15% Burn |
+| **Borik**, the Tavern Brawler | Might | Storm | Attacker | Hit, 10% Stun |
+| **Aldric**, the Old Standard | Arcana | Light | Support | Weak hit, heals the most wounded ally for 4% |
+| **Tink**, the Scrap Goblin | Guile | Shadow | Attacker | Two quick hits |
+| **Murruk**, the Bog Spear | Rift | Nature | Attacker | Spear jab, 15% Poison |
 
 Rare and Common basics carry at most one small themed rider so every champion
 has a reason to exist early without needing a skill.
@@ -145,21 +149,36 @@ horizontally tileable parallax layers.
 
 ## 3. Enemies
 
-Only the placeholder enemy sprite exists today. Until more art arrives, enemy
-types are distinguished by tint, scale, name and kit. Enemy definitions map to
-a sprite key so new art drops in without code changes.
+Normal enemies have the owner's art (`assets/Enemies/<Name>`, first batch
+before Milestone 5). Elites, mid-bosses and stage bosses still use the
+placeholder sprite, told apart by tint, scale, name and kit, and only the
+placeholder takes the stage's `enemyTint`. Enemy definitions map to a sprite
+key, so new art drops in without engine changes: `npm run assets -- sprites`,
+then point the record's `sprite` at the new id.
 
-| Archetype | Role in a wave |
-|---|---|
-| Grunt | Baseline melee |
-| Brute | Slow, high HP, hits hard |
-| Stalker | Fast, low HP, crits |
-| Hexer | Applies the stage's signature debuff |
-| Mender | Heals allies, priority target |
-| Elite | Stronger variant with a skill; leads every 10th wave |
-| Mid-boss (wave 50) | Large, one boss skill |
-| Stage boss (wave 100) | Larger, two skills and a passive, themed to the stage |
-| Training Dummy | Training mode only; does not fight back |
+Every stage mixes five roles; each role has one or more enemies, so a stage's
+pool keeps the same make-up when its enemies change. Variants stay close to
+their role's numbers and add at most one small rider.
+
+| Role | Enemies | Role in a wave |
+|---|---|---|
+| Baseline melee | **Forsaken Footsoldier**; **Chain Wretch** (15% Slow) | Steady damage. One escorts each boss |
+| Heavy | **Ironbound Thrall**; **Bloodfang Marauder** (hits harder, less armour) | Slow, high HP, hits hard |
+| Critter | **Skitterfang** (two claws); **Mire Lurker** (25% Poison); **Bonebound Archer** (ranged) | Fast, low HP, crits |
+| Hexer | **Ashen Cultist** | Applies the stage's signature debuff |
+| Mender | **Rotten Husk** (*Grave Bloom* heals the most wounded ally) | Priority target |
+| Elite *(placeholder art)* | Warleader | Stronger variant with a skill; leads every 10th wave |
+| Mid-boss (wave 50) *(placeholder art)* | One per stage, named | Large, one boss skill |
+| Stage boss (wave 100) *(placeholder art)* | One per stage, named | Larger, two skills and a passive |
+| Training Dummy | Code-drawn | Training mode only; does not fight back |
+
+| Stage | Pool | Escort |
+|---|---|---|
+| Greenreach Plains | Footsoldier, Wretch, Archer, Marauder, Husk | Footsoldier |
+| Whisperwood | Wretch, Skitterfang, Lurker, Cultist, Husk, Marauder | Wretch |
+| Scorched Dunes | Footsoldier, Thrall, Marauder, Cultist, Archer, Husk | Footsoldier |
+| Hollowdeep Caverns | Wretch, Cultist ×2, Skitterfang, Thrall, Husk | Wretch |
+| Mirefen | Footsoldier, Thrall, Cultist, Husk ×2, Lurker | Footsoldier |
 
 ## 4. Gear sets
 
