@@ -37,6 +37,8 @@ export interface Toast {
 }
 
 let toastKey = 0;
+/** Toasts on screen at once: as many as fit between the Path tracker and the squad bar, gear drops included. The oldest make way. */
+const MAX_TOASTS = 6;
 
 export const useHud = create<HudState>()(() => ({
   phase: 'boot',
@@ -188,7 +190,7 @@ export const hud = {
   },
   toast(icon: string, text: string, tone: Toast['tone'] = 'loot', gear?: Toast['gear']) {
     const key = ++toastKey;
-    useHud.setState((s) => ({ toasts: [...s.toasts.slice(-7), { key, icon, text, tone, ...(gear ? { gear } : {}) }] }));
+    useHud.setState((s) => ({ toasts: [...s.toasts.slice(1 - MAX_TOASTS), { key, icon, text, tone, ...(gear ? { gear } : {}) }] }));
   },
   /** One toast per currency picked up. */
   loot(drops: Drops) {
