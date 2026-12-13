@@ -20,8 +20,10 @@ import { graveyard } from './themes/graveyard.ts';
 import { citadel } from './themes/citadel.ts';
 import { training } from './themes/training.ts';
 import { vault } from './themes/vault.ts';
+import { vaultGate } from './themes/vault_gate.ts';
+import { vaultDeep } from './themes/vault_deep.ts';
 
-export const THEMES: Theme[] = [plains, forest, desert, cave, swamp, tundra, volcano, coast, graveyard, citadel, training, vault];
+export const THEMES: Theme[] = [plains, forest, desert, cave, swamp, tundra, volcano, coast, graveyard, citadel, training, vault, vaultGate, vaultDeep];
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 const OUT = path.join(ROOT, 'public/assets/backdrops');

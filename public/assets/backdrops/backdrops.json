@@ -394,5 +394,71 @@
     "ambient": "#ece6f4",
     "shadow": "#171a24",
     "particles": "ambient/rising-embers"
+  },
+  "vault_deep": {
+    "name": "The Echoing Deep",
+    "layers": [
+      {
+        "file": "vault_deep/sky.png",
+        "factor": 0
+      },
+      {
+        "file": "vault_deep/far.png",
+        "factor": 0.1
+      },
+      {
+        "file": "vault_deep/mid.png",
+        "factor": 0.3
+      },
+      {
+        "file": "vault_deep/near.png",
+        "factor": 0.6
+      },
+      {
+        "file": "vault_deep/ground.png",
+        "factor": 1
+      },
+      {
+        "file": "vault_deep/fore.png",
+        "factor": 1.4
+      }
+    ],
+    "horizon": 170,
+    "ambient": "#e9e2f7",
+    "shadow": "#1a1628",
+    "particles": "ambient/magic-motes@spirit"
+  },
+  "vault_gate": {
+    "name": "The Sealed Door",
+    "layers": [
+      {
+        "file": "vault_gate/sky.png",
+        "factor": 0
+      },
+      {
+        "file": "vault_gate/far.png",
+        "factor": 0.1
+      },
+      {
+        "file": "vault_gate/mid.png",
+        "factor": 0.3
+      },
+      {
+        "file": "vault_gate/near.png",
+        "factor": 0.6
+      },
+      {
+        "file": "vault_gate/ground.png",
+        "factor": 1
+      },
+      {
+        "file": "vault_gate/fore.png",
+        "factor": 1.4
+      }
+    ],
+    "horizon": 170,
+    "ambient": "#e4e8f6",
+    "shadow": "#1a1d2e",
+    "particles": "ambient/snowfall"
   }
 }
