@@ -48,6 +48,14 @@ Rule of thumb: a balance change is a data-only diff.
 4. **How fast champions grow:** `heroXpPerWave` and `heroXpToNext` in
    `scaling.ts`. Level caps by stars (`LEVEL_CAP`) and Starstone income
    (`WAVE_DROPS`, `ASCEND`) decide where growth stops until the next boss.
+   Ascending starts a champion again at level 1. `heroXpToNext` is the curve
+   of a champion's first star; on an ascended star the levels 1 to cap stand
+   for the curve between the old cap and the new one (`growthLevel` in
+   `src/engine/stats.ts`) and each costs that share of the XP (`heroXpNeed`),
+   so a star costs the same XP and gives the same strength as before the
+   reset. Level 1 of a new star is the old cap plus the star's stat bonus.
+   Awakening is capped at one blue star per gold star (`awakenCap` in
+   `src/engine/account.ts`).
 5. **How long a wall lasts:** `BALANCE.training` — `xpRate` and `goldRate`
    (what a training round pays compared with the last cleared wave),
    `retryGain` (how much stronger the squad must be before it retries by
@@ -91,9 +99,12 @@ Things to know before pulling a lever:
   lose every time at ×3. Move the curve in small steps.
 - Bosses are the walls. A stage's normal waves are comfortable for a squad
   that can beat its boss.
-- Starstones come only from the bosses of waves 50 and 100. If a boss cannot
-  be beaten by a squad at its level caps, only better champions, awakening,
-  skill upgrades, gear and the Skill Tree can break the wall. The tree keeps
+- Starstones come mostly from the bosses of waves 50 and 100: elites bring a
+  few (`WAVE_DROPS.elite`: 16 in Stage 1, 48 in Stage 10, against 50 and 185
+  from the bosses), about a fifth of the income. A squad held at a boss earns
+  none while it trains, so if a boss cannot be beaten by a squad at its level
+  caps, only better champions, awakening, skill upgrades, gear and the Skill
+  Tree can break the wall. The tree keeps
   growing while the squad trains (a point per Commander level) and has the
   Starstone nodes: Trophy Hunter and Boss Hunter for more from bosses, Iron
   Discipline for one per training round.
@@ -222,21 +233,27 @@ stages, the ones the curve is fitted to:
 | Stage | Typical | Slow | Total so far (typical / slow) |
 |---|---|---|---|
 | 1 | 21 min | 26 min | 0.3 h / 0.4 h |
-| 2 | 20 min | 22 min | 0.7 h / 0.8 h |
-| 3 | 21 min | 23 min | 1.0 h / 1.2 h |
-| 4 | 21 min | 22 min | 1.4 h / 1.6 h |
-| 5 | 20 min | 23 min | 1.7 h / 1.9 h |
-| 6 | 19 min | 21 min | 2.0 h / 2.3 h |
-| 7 | 20 min | 22 min | 2.4 h / 2.7 h |
-| 8 | 22 min | 24 min | 2.7 h / 3.1 h |
-| 9 | 20 min | 24 min | 3.1 h / 3.5 h |
-| 10 | 21 min | 25 min | 3.4 h / 3.9 h |
+| 2 | 20 min | 24 min | 0.7 h / 0.8 h |
+| 3 | 20 min | 23 min | 1.0 h / 1.2 h |
+| 4 | 19 min | 22 min | 1.3 h / 1.6 h |
+| 5 | 19 min | 21 min | 1.6 h / 1.9 h |
+| 6 | 18 min | 20 min | 1.9 h / 2.3 h |
+| 7 | 19 min | 21 min | 2.3 h / 2.6 h |
+| 8 | 22 min | 24 min | 2.6 h / 3.0 h |
+| 9 | 20 min | 22 min | 3.0 h / 3.4 h |
+| 10 | 20 min | 22 min | 3.3 h / 3.7 h |
 
-- Normal wave: about 10 s. Wave-50 boss: about 1.9 min (1.0–2.6). Stage boss:
-  about 2.4 min (1.2–3.5). The first boss, on wave 50 of Stage 1, takes about
+- Normal wave: about 10 s. Wave-50 boss: about 1.7 min (1.0–2.6). Stage boss:
+  about 2.1 min (1.3–3.4). The first boss, on wave 50 of Stage 1, takes about
   1.4 min (`EARLY_BOSS_HP`).
 - ×2 speed unlocks after Stage 1, about 20 minutes in, so these ten stages
-  take about 1.9 hours of real time. ×3 comes after Stage 25.
+  take about 1.8 hours of real time. ×3 comes after Stage 25.
+- **Before Milestone 6** ascending started to reset the level and elites
+  started to drop a few Starstones. The reset keeps a star's XP and strength
+  as they were, so only the Starstones move the pace: Stage 10 after 3.3
+  hours instead of 3.4 for the typical account, 3.7 instead of 3.9 for the
+  slow one. Every stage stays within its target, so the curve was not
+  refitted.
 - Stages 1–10 cost an account no wipe and no time in training. The simulated
   player spends everything at once, claims every reward the moment it is
   ready and always fields its best squad, so real players will meet walls
@@ -247,28 +264,31 @@ stages, the ones the curve is fitted to:
   the pace approved after Milestone 4 (`TARGET_MINUTES` in `tools/tune.ts`,
   question N1): the bosses of Stages 6–10 are now between a fifth and a half
   stronger than before. An account that never spends a point
-  (`--no-tree`) gets stuck at Stage 8 or 9: the typical one needs 6.7
-  hours to clear Stage 9, the slow one does not in 14 hours.
+  (`--no-tree`) slows down from Stage 8: the typical one clears Stage 9
+  after 4.3 hours and Stage 10 after 6.2 (6.7 hours for Stage 9 before the
+  elite Starstones), the slow one needs 9.2 hours for Stage 9 and does not
+  clear Stage 10 in 14.
 - Gear habits (`--gear`), where an account stands after 3 hours of real play
-  (seed 1, the four starters): Stages 10–16, typically 14–15, when it
-  upgrades, enhances and awakens its gear; Stages 9–13 with Auto-equip only;
-  and Stages 7–8 without gear, after 4 to 23 wipes with up to 44% of the time
+  (seed 1, the four starters): Stages 13–18 when it upgrades, enhances and
+  awakens its gear; Stages 9–11 with Auto-equip only, after 2 to 17 wipes;
+  and Stages 7–10 without gear, after 6 to 20 wipes with up to 40% of the time
   spent training (Milestone 4: stuck at the Stage 5 or 6 boss).
 - Past Stage 10 the fitted table ends and enemies grow 8% a stage
-  (`STAGE_MULT_BEYOND`). Stages 11–17 take the typical account 18–30 minutes
+  (`STAGE_MULT_BEYOND`). Stages 11–17 take the typical account 16–25 minutes
   at ×1. The Starstone walls of Milestone 4 are gone: Trophy Hunter, Boss
   Hunter and Iron Discipline bring so many that accounts end with thousands
-  to spare. Stages 18 and 19 are small walls (45 and 28 minutes for the
-  typical account, 110 and 94 for the slow one), and Stage 20 falls after
-  about 7.8 hours at ×1 (10.5 in Milestone 4).
+  to spare. Stage 18 is a small wall for the slow account (25 minutes for the
+  typical one, 138 for the slow one), and Stage 20 falls after about 6.9
+  hours at ×1 (7.8 in Milestone 5, 10.5 in Milestone 4).
 - **The next wall is the end of growth.** By about Stage 18 the squad stands
   at 6★ level 100 with its gear at 6★ +20. From then on only Skill Points add
-  power, a few percent an hour, while enemies keep growing 8% a stage. From
-  Stage 21 a stage takes the typical account two to three hours at ×1 (the
-  slow one much longer), and after the 14 hours it stands at Stage 22–24.
-  Over the whole run an account wipes about 115 times and spends about 60% of
-  its time training. Milestone 6 refits the curve past Stage 10 (question O2
-  in `USER_QUESTIONS.md`).
+  power, a few percent an hour, while enemies keep growing 8% a stage.
+  Stages 21 and 22 take the typical account 43 and 29 minutes (the slow one
+  4.9 hours and 51 minutes), from Stage 23 a stage takes it three hours and
+  more at ×1, and the slow one does not clear Stage 23 in the 14 hours.
+  Over the whole run an account wipes about 118 times and spends about 69%
+  of its time training. Milestone 6 refits the curve past Stage 10 (question
+  O2 in `USER_QUESTIONS.md`).
 - Training counts for the daily and weekly quests (question N7), so the
   dailies keep paying while a squad trains for a wall.
 - Comparing these times with Milestone 4's: the simulator plays at the speed

@@ -156,7 +156,7 @@ default (the rule: most fun with a small challenge, never too hard).
 - Fixes: training dummies in the menu top bar, tooltips that outlived their
   element
 
-## M5 — Skill Tree 🧪
+## M5 — Skill Tree ✅
 
 - A constellation of 277 stars (1212 ranks) in six branches, Might, Aegis,
   Tempo, Fortune, Summoning and Vigil, on a map that can be dragged and
@@ -174,6 +174,22 @@ default (the rule: most fun with a small challenge, never too hard).
   points that keep coming while a squad trains
 - Simulator spends points; enemy curve of Stages 2–10 refitted so the pace
   approved after Milestone 4 holds with the tree
+
+## Between M5 and M6 🧪
+
+Feedback from the Milestone 5 test.
+
+- Ascending starts a champion again at level 1 of its new star, already a
+  little stronger than at the old cap; the levels of a higher star cost less
+  XP each, so a star costs what it did (save migration keeps strength)
+- Awakening capped at one blue star per gold star (Soulfire returned for any
+  blue star above it)
+- A few Starstones from every 10th wave; the bosses stay the main source
+- Raiders menu: **Auto Equip all** by raw stats for the whole squad
+- Inventory: **Mass Sell** and **Mass Salvage** with filters (rarity, stars,
+  level, slot, set, main stat, substats to keep), remembered per save
+- Battlefield: an **Affinities** button with the circle, the numbers, the
+  stage's enemies and who in the squad has the edge
 
 ## M6 — World and Balance ⬜
 

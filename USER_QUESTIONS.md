@@ -8,7 +8,8 @@ the meantime, and I fold your answers in at the start of the next milestone.
 
 **Status:** sections A–J were answered after Milestone 1, section L after
 Milestone 2, sections M and N before Milestone 5; all answers are recorded
-below. Section O holds the open questions after Milestone 5. For sections M and N you chose every default, with one rule for all
+below. Section O holds the open questions after Milestone 5, section P
+those from the changes before Milestone 6. For sections M and N you chose every default, with one rule for all
 open choices: take the way that is **most fun while still offering a small
 challenge, but never too hard** (now pillar 6 in `docs/GDD.md`).
 
@@ -670,4 +671,34 @@ and DEF, −10% SPD), Iron Will (immune to Stun and Freeze, −8% ATK), Bloodrus
 XP). The other thirteen are pure gains. Keep the trade-offs, or make every
 keystone a pure gain?
 Default: keep the trade-offs; taking a rank back is cheap.
+Answer:
+
+---
+
+## P. Open questions from the changes before Milestone 6
+
+**P1 ⭐ What ascending feels like.** A champion now starts its new star at
+level 1, as you asked. I made level 1 of the new star a little *stronger*
+than the old cap (the new star's stat bonus comes at once), and each level of
+a higher star cost less XP, so climbing a star takes as long as before and
+ascending never makes the squad weaker. The other way is a real step back:
+level 1 stats of the new star and full XP per level, which would make every
+ascension cost hours of weaker fights. Keep it as built?
+Default: keep it; ascending is always an upgrade.
+Answer:
+
+**P2. Two auto-equip buttons.** The Inventory keeps its **Auto-equip squad**
+(the strongest gear for each squad champion in squad order, set bonuses
+included), and the Raiders menu has the new **Auto Equip all** (raw stats
+only, the biggest gain first, sets may break). Keep both, or remove the one in
+the Inventory?
+Default: keep both; one completes sets, the other goes by raw numbers.
+Answer:
+
+**P3. Champion Trials and the level reset.** The event pays a point per
+champion level gained. A higher star now has more levels, each cheaper, so
+late in the game a champion earns those points two to five times as fast and
+the event's track is easier to finish. Keep it, or pay level points by
+strength gained so the track stays as it was?
+Default: keep it; an event that gets easier late is fine.
 Answer:

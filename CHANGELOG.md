@@ -4,6 +4,88 @@ All notable changes to Pixel Raiders are recorded here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Sections used:
 **Added**, **Changed**, **Fixed**, **Balance**, **Removed**.
 
+## [Unreleased] — after the Milestone 5 test
+
+Changes asked for after the Milestone 5 test, before Milestone 6: ascending
+now starts a champion again at level 1, awakening follows the gold stars, the
+Raiders and Inventory menus get tools for a big bag, the battlefield explains
+the affinities, and every 10th wave drops a few Starstones. Saves carry over.
+
+### Added
+
+- **Auto Equip all** in the Raiders menu, under the squad's power (once the
+  Inventory is open). It dresses the whole squad by raw stats: the bag and
+  the gear the squad wears are shared out slot by slot, the biggest gain in
+  power first. Set bonuses are ignored, so a set can break; champions
+  outside the squad keep their gear. A pop says how many pieces changed and
+  how much power the squad gained, or that it already wears the best.
+- **Mass Sell** and **Mass Salvage** in the Inventory. Each opens a filter
+  panel beside the bag: rarities, stars (up to), upgrade level (up to),
+  slots, sets, main stats, and substats that keep an item whatever else
+  matches (keep everything with Speed, say). Matching items are ticked in
+  the bag, where a click changes the choice for one; worn and locked items
+  are never touched. The panel shows how many are ticked and what they pay
+  (Gold, or Star Ore and the Aether Crystals to expect), and its button sells
+  or salvages them all, asking once more when Epic, Legendary, upgraded or
+  awakened items are among them. Both filters are remembered; **Reset
+  filters** goes back to Common and Rare items of up to 3★ that were never
+  upgraded.
+- **Affinities** button in the bottom-left corner of the battlefield. Its
+  card shows the circle (Might beats Guile, Guile beats Arcana, Arcana beats
+  Might; Rift is neutral), a table of whom each affinity is strong and weak
+  against, what the edge is worth, the affinity of the stage's enemies, and
+  the squad: a green arrow up for each champion with the edge there, a red
+  arrow down for each at a disadvantage. A click elsewhere or Esc closes it.
+
+### Changed
+
+- **Ascending starts a champion again at level 1** of its new star. Level 1
+  of a new star is already a little stronger than the old cap (the star's
+  stat bonus comes at once), and the levels of a higher star cost less XP
+  each, so a star costs the same XP as before: a 4★ Epic climbs levels 1–65
+  for what levels 40–65 used to cost. The ascend card, the stars and the XP
+  bar say so. A save keeps each champion's strength: an ascended champion
+  moves to the level of its star that is as strong as its old one (a 4★ Epic
+  at level 50 is now at level 27 of 65).
+- **Awakening follows the gold stars:** a champion holds one blue star for
+  every gold star, so a 3★ champion can be awakened three times. The awaken
+  card says how many gold stars the next blue star needs. A save gets the
+  Soulfire back for any blue star above that.
+- **A few Starstones on every 10th wave.** The elite waves drop 2 Starstones
+  in Stage 1, one more every second stage; the bosses of waves 50 and 100
+  stay the main source, about four fifths. The tips, the tour, the
+  Starstones description and the Fortune stars say so, and the tree's
+  Starstone bonuses count for the elites too.
+- The Inventory's **Mass Sell** and **Mass Salvage** replace "Sell or
+  salvage many"; picking items one by one still works in either.
+- The roster sort "Level" is now **Stars & level**, so a freshly ascended
+  champion stays near the top.
+- Kinship and Warm Welcome count level 1 of an ascended star as the old cap,
+  so ascending does not lower the level newcomers join at.
+
+### Balance
+
+- Elite Starstones: `WAVE_DROPS.elite` pays 2 + 0.5 per stage, rounded down
+  (`waveDrops` now rounds every rule down; only this one has fractions). Per
+  stage that is 16 Starstones in Stage 1, 48 in Stage 10 and 88 in Stage 20,
+  against 50, 185 and 335 from the two bosses.
+- The level reset keeps the XP of a star and the strength per XP as they
+  were (`growthLevel`, `heroXpNeed`), so it changes the pace only through
+  the elite Starstones: Stage 10 after 3.3 hours at ×1 for the typical
+  account, 3.7 for the slow one (3.4 and 3.9 before), every one of the first
+  ten stages within its target, no wipe. Past Stage 10, where the curve is
+  still provisional, earlier ascensions help more: Stage 20 after 6.9 hours
+  instead of 7.8. No refit; Milestone 6 refits the curve past Stage 10.
+  An account that never spends a Skill Point clears Stage 9 after 4.3 hours
+  instead of 6.7.
+- Champion Trials pays a point per champion level gained. An ascended star
+  has more and cheaper levels, so late in the game a champion earns those
+  points two to five times as fast (question P3).
+- "Raise a champion to level 50" now asks for a 4★ champion at level 50 of
+  its star: for any champion but a Legendary that is a little more growth
+  than before (like the old level 59). The other level tiers (25, 80, 100)
+  are where they were.
+
 ## [0.0.1-m5] — Milestone 5: The Skill Tree
 
 Every Commander level now brings a Skill Point, and the **Skill Tree** is where
