@@ -11,6 +11,7 @@ const generators: Record<string, () => Promise<{ default: () => Promise<void> | 
   ui: () => import('./ui/index.ts'),
   title: () => import('./title/index.ts'),
   summon: () => import('./summon/index.ts'),
+  story: () => import('./story/index.ts'),
 };
 
 const wanted = process.argv.slice(2).filter((a) => a in generators);

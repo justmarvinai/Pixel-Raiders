@@ -12,23 +12,23 @@ import type { Theme } from '../theme.ts';
 
 const SEED = 7700;
 // stone, dark -> light, one ramp per depth plane
-const FAR = cols('#131724', '#1a2030', '#232b3e', '#2e384e');
-const MID = cols('#161a25', '#262e3d', '#384355', '#50607a');
-const NEAR = cols('#10131c', '#1c222e', '#2f3848', '#55637a');
-const IRON = cols('#07080c', '#171a23', '#2c313f', '#4f566a');
-const FIRE = cols('#8a2a12', '#d85a1e', '#ff9a3c', '#ffd27a', '#fff4c8');
-const CLOTH = cols('#3d0f16', '#6e1a20', '#9c2a28', '#c64436');
-const GOLD = cols('#7a5a1e', '#c8892a', '#f2c14e');
-const WARM = hex('#ff9a48');
-const HAZE = hex('#2f3a58');
+export const FAR = cols('#131724', '#1a2030', '#232b3e', '#2e384e');
+export const MID = cols('#161a25', '#262e3d', '#384355', '#50607a');
+export const NEAR = cols('#10131c', '#1c222e', '#2f3848', '#55637a');
+export const IRON = cols('#07080c', '#171a23', '#2c313f', '#4f566a');
+export const FIRE = cols('#8a2a12', '#d85a1e', '#ff9a3c', '#ffd27a', '#fff4c8');
+export const CLOTH = cols('#3d0f16', '#6e1a20', '#9c2a28', '#c64436');
+export const GOLD = cols('#7a5a1e', '#c8892a', '#f2c14e');
+export const WARM = hex('#ff9a48');
+export const HAZE = hex('#2f3a58');
 
-const FLAME = ['....2....', '....2....', '...22....', '...232...', '..1232.2.', '..12332..', '.1233321.', '.1234432.', '12344432.', '.1234321.', '..12321..'];
-const FLAME_SMALL = ['..2..', '..22.', '.232.', '.2331', '12432', '.232.'];
+export const FLAME = ['....2....', '....2....', '...22....', '...232...', '..1232.2.', '..12332..', '.1233321.', '.1234432.', '12344432.', '.1234321.', '..12321..'];
+export const FLAME_SMALL = ['..2..', '..22.', '.232.', '.2331', '12432', '.232.'];
 
 // ---------------------------------------------------------------- helpers
 
 /** Flat steps of firelight on whatever opaque stone is nearby. */
-function firelight(c: Canvas, cx: number, cy: number, r: number, strength = 1, squash = 1) {
+export function firelight(c: Canvas, cx: number, cy: number, r: number, strength = 1, squash = 1) {
   for (let y = Math.floor(cy - r * squash); y <= cy + r * squash; y++)
     for (let x = Math.floor(cx - r); x <= cx + r; x++) {
       const d = Math.hypot(x - cx, (y - cy) / squash) / r;
@@ -40,7 +40,7 @@ function firelight(c: Canvas, cx: number, cy: number, r: number, strength = 1, s
 }
 
 /** Horizontal moulding: lit top edge, face shaded left to right, dark underside. */
-function slab(c: Canvas, x: number, y: number, w: number, h: number, t: Col[]) {
+export function slab(c: Canvas, x: number, y: number, w: number, h: number, t: Col[]) {
   for (let j = 0; j < h; j++)
     for (let i = 0; i < w; i++) {
       const v = (i + 0.5) / w;
@@ -53,7 +53,7 @@ function slab(c: Canvas, x: number, y: number, w: number, h: number, t: Col[]) {
 }
 
 /** Hanging chain: open links seen face-on alternating with links seen edge-on. */
-function chain(c: Canvas, x: number, y0: number, y1: number, t: Col[] = IRON) {
+export function chain(c: Canvas, x: number, y0: number, y1: number, t: Col[] = IRON) {
   for (let y = y0; y < y1; y++) {
     const k = (y - y0) % 6;
     if (k === 0 || k === 3) px(c, x, y, t[3]);
@@ -64,12 +64,12 @@ function chain(c: Canvas, x: number, y0: number, y1: number, t: Col[] = IRON) {
   }
 }
 
-function flame(c: Canvas, x: number, base: number, rows: readonly string[]) {
+export function flame(c: Canvas, x: number, base: number, rows: readonly string[]) {
   place(c, stampCanvas(rows, pal(FIRE)), x, base);
 }
 
 /** Tattered war banner with the broken-ring crest of the Gate. */
-function banner(c: Canvas, rng: Rng, x: number, top: number, w: number, h: number) {
+export function banner(c: Canvas, rng: Rng, x: number, top: number, w: number, h: number) {
   const x0 = Math.round(x - w / 2);
   for (let i = 0; i < w; i++) {
     const tail = Math.abs(i - (w - 1) / 2) / ((w - 1) / 2);
@@ -238,7 +238,7 @@ function far() {
 }
 
 /** Square pier of coursed stone, running off the top of the view. */
-function pier(c: Canvas, rng: Rng, x: number, w: number, capY: number, base: number) {
+export function pier(c: Canvas, rng: Rng, x: number, w: number, capY: number, base: number) {
   const x0 = Math.round(x - w / 2);
   // springers fanning out above the capital
   for (let y = 0; y < capY; y++) {
@@ -277,7 +277,7 @@ function pier(c: Canvas, rng: Rng, x: number, w: number, capY: number, base: num
 }
 
 /** Iron fire bowl bracketed to the face of a pier. */
-function sconce(c: Canvas, x: number, y: number) {
+export function sconce(c: Canvas, x: number, y: number) {
   firelight(c, x, y - 6, 30, 1.15);
   wRect(c, x, y + 3, 1, 7, IRON[1]);
   wRect(c, x - 1, y + 9, 3, 2, IRON[2]);
@@ -291,7 +291,7 @@ function sconce(c: Canvas, x: number, y: number) {
 }
 
 /** What is left of a lower arcade: one pier, half an arch, and a stump. */
-function brokenArch(c: Canvas, rng: Rng, x0: number, x1: number, base: number, spring: number) {
+export function brokenArch(c: Canvas, rng: Rng, x0: number, x1: number, base: number, spring: number) {
   const cx = (x0 + x1) / 2;
   const R = (x1 - x0) / 2 - 6;
   const T = 8;
@@ -362,7 +362,7 @@ function mid() {
 }
 
 /** Fluted round column. Returns nothing; draws from `top` down to `base`. */
-function column(c: Canvas, rng: Rng, x: number, w: number, top: number, base: number, broken = false) {
+export function column(c: Canvas, rng: Rng, x: number, w: number, top: number, base: number, broken = false) {
   const x0 = Math.round(x - w / 2);
   const flute = (i: number) => Math.floor((Math.asin(clamp(((i + 0.5) / w) * 2 - 1, -1, 1)) / Math.PI + 0.5) * 9);
   // a broken shaft ends in a slanting break of a few rough steps
@@ -449,7 +449,7 @@ function near() {
 }
 
 /** Standing tripod brazier with its feet on the flagstones. */
-function brazier(c: Canvas, x: number, base: number) {
+export function brazier(c: Canvas, x: number, base: number) {
   for (const s of [-1, 1]) {
     wLine(c, x + s * 7, base, x + s * 3, base - 15, IRON[2]);
     wLine(c, x + s * 7 + 1, base, x + s * 3 + 1, base - 15, IRON[0]);

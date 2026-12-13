@@ -1,19 +1,24 @@
 import { create } from 'zustand';
-import type { IntroLine } from '@/data/intro';
+import { audio } from '@/audio/audio';
+import { INTRO_TIMING, type IntroLine, type StoryPanel } from '@/data/intro';
 import { IntroDirector, type IntroUi } from '@/game/intro';
 import type { BattleScene } from '@/render/scene';
 import type { SceneDriver } from '../BattleCanvas';
 import { useUi } from '../uiStore';
 
 interface IntroState {
-  narration: string[] | null;
-  talk: IntroLine[] | null;
+  story: StoryPanel[] | null;
+  talk: { lines: IntroLine[]; onLine: (line: IntroLine) => void } | null;
+  voice: { lines: string[]; onLine: () => void } | null;
+  /** The chamber the squad is in (top bar), and whether its title card is up. */
+  chamber: { numeral: string; name: string } | null;
+  card: boolean;
   tip: string | null;
-  /** Continue after the current narration or dialogue. */
+  /** Continue after the current story, dialogue or voice. */
   next: (() => void) | null;
 }
 
-const idle: IntroState = { narration: null, talk: null, tip: null, next: null };
+const idle: IntroState = { story: null, talk: null, voice: null, chamber: null, card: false, tip: null, next: null };
 export const useIntro = create<IntroState>()(() => idle);
 
 const ask = (patch: Partial<IntroState>) =>
@@ -21,16 +26,27 @@ const ask = (patch: Partial<IntroState>) =>
     useIntro.setState({
       ...patch,
       next: () => {
-        useIntro.setState({ narration: null, talk: null, next: null });
+        useIntro.setState({ story: null, talk: null, voice: null, next: null });
         resolve();
       },
     }),
   );
 
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
 const introUi: IntroUi = {
-  narrate: (lines) => ask({ narration: lines }),
-  talk: (lines) => ask({ talk: lines }),
+  story: (story) => ask({ story }),
+  talk: (lines, onLine) => ask({ talk: { lines, onLine } }),
+  voice: (lines, onLine) => ask({ voice: { lines, onLine } }),
+  async chamber(numeral, name) {
+    useIntro.setState({ chamber: { numeral, name }, card: true });
+    audio.ui('chapter');
+    await wait(INTRO_TIMING.chamberIn + INTRO_TIMING.chamberHold);
+    useIntro.setState({ card: false });
+    await wait(INTRO_TIMING.chamberOut);
+  },
   tip: (tip) => useIntro.setState({ tip }),
+  music: (id) => audio.music(id),
   done: () => finishIntro(),
 };
 

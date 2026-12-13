@@ -156,6 +156,33 @@ describe('content data', () => {
     for (const beat of INTRO.beats) if (beat.kind === 'fight') for (const e of beat.enemies) expect(ENEMIES[e.id], `prologue: ${e.id}`).toBeDefined();
   });
 
+  it('the prologue points at real chambers, panels, speakers, emotes and music', () => {
+    const story = JSON.parse(fs.readFileSync('public/assets/story/story.json', 'utf8')) as { panels: Record<string, { layers: { file: string }[] }> };
+    const squad = new Set<string>(INTRO.squad);
+    for (const beat of INTRO.beats) {
+      if (beat.kind === 'chamber') expect(backdrops, beat.name).toContain(beat.backdrop);
+      if (beat.kind === 'story') {
+        for (const p of beat.panels) {
+          expect(story.panels[p.art], p.art).toBeDefined();
+          for (const l of story.panels[p.art].layers) expect(fs.existsSync(`public/assets/story/${l.file}`), l.file).toBe(true);
+        }
+      }
+      if (beat.kind === 'talk') {
+        for (const l of beat.lines) {
+          expect(squad.has(l.who), l.who).toBe(true);
+          if (l.emote) expect(vfxExists(l.emote), l.emote).toBe(true);
+        }
+      }
+      if (beat.kind === 'fight') {
+        for (const b of beat.barks ?? []) expect(squad.has(b.who), b.who).toBe(true);
+        if (beat.lesson) expect(beat.enemies[beat.lesson.target], 'lesson target').toBeDefined();
+      }
+      if ('music' in beat && beat.music) expect(audio).toContain(beat.music);
+    }
+    // The first chamber opens before any talk, so the squad always walks into a named room.
+    expect(INTRO.beats.find((b) => b.kind !== 'story')?.kind).toBe('chamber');
+  });
+
   it('ten stage themes, each with its own specials, all of a rank equally strong', () => {
     expect(STAGES).toHaveLength(10);
     expect(new Set(STAGES.map((s) => s.backdrop)).size).toBe(STAGES.length);

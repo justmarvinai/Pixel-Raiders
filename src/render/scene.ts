@@ -74,6 +74,10 @@ export class BattleScene implements SceneApi {
   private marked: string | null = null;
   private ambientFx: FxHandle[] = [];
   private destroyed = false;
+  /** Prologue staging: the current speaker's emote, speech bubbles by unit, the lesson pointer. */
+  private emoteFx: FxHandle | null = null;
+  private bubbles = new Map<string, Container>();
+  private pointer: { uid: string; arrow: Graphics; next: number } | null = null;
 
   static async create(host: HTMLElement): Promise<BattleScene> {
     const scene = new BattleScene();
@@ -363,6 +367,93 @@ export class BattleScene implements SceneApi {
     await this.clock.wait(500);
     await this.fade(1, 1100);
     this.dim.alpha = 0;
+  }
+
+  // ------------------------------------------------------- prologue staging
+
+  async preloadFx(ids: string[]): Promise<void> {
+    await this.fx.preload(ids);
+  }
+
+  spotlight(uid: string | null, emote?: string) {
+    this.emoteFx?.stop();
+    this.emoteFx = null;
+    for (const v of this.views.values()) v.setShade(uid !== null && v.spec.uid !== uid);
+    const v = uid ? this.views.get(uid) : undefined;
+    if (!v?.alive) return;
+    void v.hop(16, 240);
+    if (emote) this.emoteFx = this.fx.spawn(emote, this.floatLayer, v.head.x + 6, v.head.y - 34, { scale: 1.25 });
+  }
+
+  say(uid: string, text: string, ms: number) {
+    const v = this.views.get(uid);
+    if (!v?.alive || this.clock.skipping) return;
+    this.bubbles.get(uid)?.destroy({ children: true });
+    const p = this.snap(ART.ui);
+    const label = textSprite(text, { fill: 0x1c1a2c, outline: 0xf3ecdc }, 3, this.k);
+    const w = Math.ceil(label.width / p) * p + p * 8;
+    const h = Math.ceil(label.height / p) * p + p * 4;
+    const g = new Graphics();
+    // A pixel bubble: cut corners, an ink rim and a short tail pointing down at the speaker.
+    g.rect(-w / 2 + p, -h, w - 2 * p, h).fill(0x0b0d1a);
+    g.rect(-w / 2, -h + p, w, h - 2 * p).fill(0x0b0d1a);
+    g.rect(-w / 2 + p, -h + p, w - 2 * p, h - 2 * p).fill(0xf3ecdc);
+    g.rect(-w / 2 + p, -h + p, w - 2 * p, p).fill(0xffffff);
+    for (let i = 0; i < 3; i++) g.rect(-p * (2 - i), -p + i * p, p * (4 - i * 2), p).fill(i === 2 ? 0x0b0d1a : 0xf3ecdc);
+    g.rect(-p * 3, -p, p, p).fill(0x0b0d1a);
+    g.rect(p * 2, -p, p, p).fill(0x0b0d1a);
+    label.position.set(0, -h / 2);
+    const box = new Container();
+    box.addChild(g, label);
+    this.floatLayer.addChild(box);
+    this.bubbles.set(uid, box);
+    const place = () => {
+      const x = Math.max(w / 2 + 8, Math.min(VIEW.w - w / 2 - 8, v.head.x));
+      box.position.set(Math.round(x * this.k) / this.k, Math.round((v.head.y - 40) * this.k) / this.k);
+    };
+    this.ui('tick', 0.6);
+    void this.clock
+      .tween(ms, (t) => {
+        place();
+        box.scale.set(t < 0.06 ? lerp(0.6, 1, t / 0.06) : 1);
+        box.alpha = !v.alive || t > 0.88 ? Math.max(0, 1 - (t - 0.88) / 0.12) : 1;
+      })
+      .then(() => {
+        if (this.bubbles.get(uid) === box) this.bubbles.delete(uid);
+        box.destroy({ children: true });
+      });
+  }
+
+  pointAt(uid: string | null) {
+    this.pointer?.arrow.destroy();
+    this.pointer = null;
+    if (!uid || !this.views.get(uid)?.alive) return;
+    // Twice the UI pixel: it has to stand out against busy sprites and the health bar under it.
+    const p = this.snap(ART.ui * 2);
+    const arrow = new Graphics();
+    // A gold arrow pointing down, drawn pixel by pixel with an ink rim.
+    const rows = ['..xxxxx..', '..xooox..', '..xooox..', 'xxxoooxxx', '.xooooox.', '..xooox..', '...xox...', '....x....'];
+    rows.forEach((row, j) =>
+      [...row].forEach((ch, i) => {
+        if (ch !== '.') arrow.rect((i - 4) * p, (j - rows.length) * p, p, p).fill(ch === 'x' ? 0x0b0d1a : 0xffc857);
+      }),
+    );
+    this.floatLayer.addChild(arrow);
+    this.pointer = { uid, arrow, next: 0 };
+    this.ui('mark', 0.8);
+  }
+
+  omen(on: boolean) {
+    const from = this.dim.alpha;
+    void this.clock.tween(on ? 600 : 400, (t) => {
+      this.dim.alpha = lerp(from, on ? 0.55 : 0, t);
+    });
+  }
+
+  quake() {
+    this.shake(0.75);
+    this.flash(0.35, 450);
+    this.sfx(SFX.bossIntro, { volume: 0.7 });
   }
 
   // --------------------------------------------------------------- setup
@@ -1012,6 +1103,17 @@ export class BattleScene implements SceneApi {
     if (this.markFx && this.marked) {
       const v = this.views.get(this.marked);
       if (v) this.markFx.sprite.position.set(v.chest.x, v.chest.y);
+    }
+
+    if (this.pointer) {
+      const v = this.views.get(this.pointer.uid);
+      if (!v?.alive) return this.pointAt(null);
+      const bob = Math.round(Math.abs(Math.sin(this.clock.now / 190)) * 4) * this.snap(ART.ui);
+      this.pointer.arrow.position.set(Math.round(v.head.x * this.k) / this.k, Math.round((v.head.y - 44 - bob) * this.k) / this.k);
+      if (this.clock.now >= this.pointer.next) {
+        this.pointer.next = this.clock.now + 900;
+        this.fx.spawn(FX.clickHint, this.fxLayer, v.chest.x, v.chest.y, { scale: 1.5 });
+      }
     }
   }
 }

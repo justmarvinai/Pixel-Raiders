@@ -78,11 +78,20 @@ in-game purchases, Electron/Steam packaging (kept in mind, done after 0.0.1).
    sword in the logo), a night of crickets and campfire, thunder after the
    rift's lightning and the rush of falling Gate shards. Continue (if a game
    exists), New Game, Settings, Credits.
-2. **Prologue** (skippable, a few minutes). Four veteran raiders delve the
-   **Vault of Echoes** for the largest shard ever found. Narration, short
-   dialogue and three scripted fights show how a battle reads. The last fight
-   is against the **Echo Warden** and cannot be won: its **Riftbreak** tears the
-   vault open and scatters the four across the rift.
+2. **Prologue** (skippable, about five minutes). Illustrated story panels
+   open it: the Gate of Echoes that once joined every realm, its shattering,
+   the Raiders who march into the rift-lands for its shards. Then four
+   veteran raiders delve the **Vault of Echoes** for the largest shard ever
+   found, through three chambers, each announced by a title card: **the
+   Sealed Door** (the vault's guards come down the stair; the turn meter is
+   explained), **the Echoing Deep** (an Echo Mender heals its pack; the fight
+   holds while a gold arrow shows how a click focuses it) and **the Heart of
+   the Vault**. The speaker of each line steps forward with an emote, the
+   raiders call out in speech bubbles as they fight, and the Warden speaks
+   from the dark before it wakes. The last fight is against the **Echo
+   Warden** and cannot be won: its **Riftbreak** tears the vault open and two
+   closing panels show the four falling into four different skies, and the
+   banner that has strength to call one back.
 3. **Starter choice.** The banner has strength to call one of them back. The
    player picks one of four **Epic** champions (an attacker, a defender, a
    support and a controller, listed in `src/data/starter.ts`), names the

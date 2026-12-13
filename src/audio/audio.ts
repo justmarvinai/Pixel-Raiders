@@ -19,7 +19,7 @@ export interface Volumes {
   muted: boolean;
 }
 
-export type UiSound = 'click' | 'hover' | 'open' | 'close' | 'coin' | 'levelUp' | 'victory' | 'defeat' | 'error' | 'mark' | 'arm' | 'tick' | 'boss' | 'learn' | 'unlearn' | 'keystone';
+export type UiSound = 'click' | 'hover' | 'open' | 'close' | 'coin' | 'levelUp' | 'victory' | 'defeat' | 'error' | 'mark' | 'arm' | 'tick' | 'boss' | 'learn' | 'unlearn' | 'keystone' | 'blip' | 'page' | 'chapter';
 
 const BASE = `${import.meta.env.BASE_URL}assets/audio/`;
 const FADE_MS = 900;
@@ -61,6 +61,15 @@ const UI: Record<UiSound, (number | undefined)[][]> = {
     [0.42, 0, 523, 0.01, 0.08, 0.16, 0, 1.5, 0, 0, 262, 0.08, 0, 0, 0, 0, 0, 0.8],
     [0.42, 0, 784, 0.01, 0.12, 0.26, 0, 1.5, 0, 0, 392, 0.1, 0, 0, 0, 0, 0.12, 0.8],
     [0.26, 0, 1568, 0.03, 0.2, 0.4, 0, 1.2, 0, 0, 0, 0, 0, 0, 3, 0, 0.18, 0.6],
+  ],
+  /** A speaking voice: one soft syllable while dialogue types out (pitched per speaker). */
+  blip: [[0.1, 0.05, 330, 0, 0.012, 0.03, 1, 1.4]],
+  /** A story panel turns: a low breath of air. */
+  page: [[0.22, 0, 180, 0.06, 0.06, 0.32, 4, 1, -2, 0, 0, 0, 0, 0.4]],
+  /** A chamber's title card: a deep bell with a slow echo. */
+  chapter: [
+    [0.5, 0, 98, 0.01, 0.25, 1.4, 0, 1.3, 0, 0, 0, 0, 0, 0, 0, 0, 0.3, 0.7, 0.15],
+    [0.22, 0, 147, 0.02, 0.2, 1.1, 0, 1.2, 0, 0, 0, 0, 0, 0, 2, 0, 0.36, 0.6],
   ],
 };
 
@@ -176,8 +185,8 @@ class AudioManager {
     h.once('end', () => this.voices.set(family, Math.max(0, (this.voices.get(family) ?? 1) - 1)), sound);
   }
 
-  /** Synthesised interface sound. */
-  ui(name: UiSound, volume = 1) {
+  /** Synthesised interface sound; `pitch` scales its frequency. */
+  ui(name: UiSound, volume = 1, pitch = 1) {
     if (this.volumes.muted || this.volumes.sfx <= 0) return;
     const now = performance.now();
     if (now - (this.lastPlay.get(`ui:${name}`) ?? -1e9) < 40) return;
@@ -186,6 +195,7 @@ class AudioManager {
       for (const params of UI[name]) {
         const p = [...params];
         p[0] = (p[0] ?? 1) * this.volumes.sfx * volume;
+        p[2] = (p[2] ?? 220) * pitch;
         zzfx(...p);
       }
     } catch {

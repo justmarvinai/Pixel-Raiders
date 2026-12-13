@@ -191,7 +191,9 @@ Feedback from the Milestone 5 test.
 - Battlefield: an **Affinities** button with the circle, the numbers, the
   stage's enemies and who in the squad has the edge
 
-## M6 — World and Balance 🧪
+## M6 — World and Balance ✅
+
+Tested and merged.
 
 - All ten stage themes: five new code-drawn backdrops (Frostspire Tundra,
   Emberfall, Sunken Coast, Gravemoor, Skyreach Citadel), each with its own
@@ -207,6 +209,17 @@ Feedback from the Milestone 5 test.
   19 a stage) and gain 3 ACC and RES instead of 12, so a finished squad
   keeps marching on its Skill Points: about 20 to 30 minutes a stage at ×1,
   never hours (questions O2 and Q1)
+
+## Between M6 and M7 🚧
+
+New content before the polish milestone, one feature per pull request.
+
+- **The prologue, reworked** 🧪: illustrated story panels, three chambers
+  with their own backdrops and title cards, dialogue with emotes and a voice
+  per raider, battle barks, a hands-on focus lesson, the Warden's voice out
+  of the dark, boss music for the Warden
+- **Raids** ⬜: two raid bosses outside the endless march, with Raid Keys,
+  damage chests and Mythical gear
 
 ## M7 — Polish and 0.0.1 ⬜
 

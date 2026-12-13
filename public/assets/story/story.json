@@ -1,0 +1,126 @@
+{
+ "size": [
+  528,
+  270
+ ],
+ "view": [
+  480,
+  270
+ ],
+ "scale": 4,
+ "panels": {
+  "gate": {
+   "layers": [
+    {
+     "file": "gate/back.png",
+     "factor": 0.25
+    },
+    {
+     "file": "gate/mid.png",
+     "factor": 0.5
+    },
+    {
+     "file": "gate/front.png",
+     "factor": 1
+    },
+    {
+     "file": "gate/glow.png",
+     "factor": 0.5,
+     "blend": "screen"
+    }
+   ]
+  },
+  "shatter": {
+   "layers": [
+    {
+     "file": "shatter/back.png",
+     "factor": 0.25
+    },
+    {
+     "file": "shatter/mid.png",
+     "factor": 0.5
+    },
+    {
+     "file": "shatter/front.png",
+     "factor": 1
+    },
+    {
+     "file": "shatter/glow.png",
+     "factor": 0.5,
+     "blend": "screen"
+    }
+   ]
+  },
+  "raiders": {
+   "layers": [
+    {
+     "file": "raiders/back.png",
+     "factor": 0.25
+    },
+    {
+     "file": "raiders/mid.png",
+     "factor": 0.5
+    },
+    {
+     "file": "raiders/front.png",
+     "factor": 1
+    },
+    {
+     "file": "raiders/glow.png",
+     "factor": 0.5,
+     "blend": "screen"
+    }
+   ]
+  },
+  "vault": {
+   "layers": [
+    {
+     "file": "vault/back.png",
+     "factor": 0.25
+    },
+    {
+     "file": "vault/mid.png",
+     "factor": 0.5
+    },
+    {
+     "file": "vault/front.png",
+     "factor": 1
+    },
+    {
+     "file": "vault/glow.png",
+     "factor": 0.5,
+     "blend": "screen"
+    }
+   ]
+  },
+  "skies": {
+   "layers": [
+    {
+     "file": "skies/back.png",
+     "factor": 0
+    }
+   ]
+  },
+  "banner": {
+   "layers": [
+    {
+     "file": "banner/back.png",
+     "factor": 0.25
+    },
+    {
+     "file": "banner/mid.png",
+     "factor": 0.5
+    },
+    {
+     "file": "banner/front.png",
+     "factor": 1
+    },
+    {
+     "file": "banner/glow.png",
+     "factor": 0.5,
+     "blend": "screen"
+    }
+   ]
+  }
+ }
+}
