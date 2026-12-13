@@ -60,8 +60,10 @@ export interface QuestState {
   event: { key: string; base: Partial<Tally>; claimed: number };
 }
 
-/** What was bought from the Merchant's shelves: the hour and German day they belong to, and the offers sold. */
+/** What was bought from the Merchant's shelves: the period each shelf belongs to (wave stock, hour, German day) and the offers sold. */
 export interface ShopState {
+  stock: number;
+  wave: string[];
   hour: number;
   hourly: string[];
   day: number;
@@ -71,7 +73,7 @@ export interface ShopState {
 export const zeroTally = (): Tally => Object.fromEntries(TALLY_IDS.map((id) => [id, 0])) as Tally;
 export const freshPeriod = (key = 0): PeriodState => ({ key, base: {}, done: [], chest: false });
 export const freshQuests = (): QuestState => ({ day: freshPeriod(), week: freshPeriod(), challenges: [], path: 0, event: { key: '', base: {}, claimed: 0 } });
-export const freshShop = (): ShopState => ({ hour: 0, hourly: [], day: 0, daily: [] });
+export const freshShop = (): ShopState => ({ stock: 0, wave: [], hour: 0, hourly: [], day: 0, daily: [] });
 
 /** A new account: nothing owned yet (the intro hands out the starter). */
 export function freshAccount(): Account {

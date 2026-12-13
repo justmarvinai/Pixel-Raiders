@@ -14,7 +14,8 @@ import type { ChampionProgress } from '@/engine/stats';
 import type { SaveData } from './types';
 
 /**
- * Version 6: the last placeholder champions got their own art (see RENAMED_CHAMPIONS; before Milestone 5).
+ * Version 6: the last placeholder champions got their own art (see RENAMED_CHAMPIONS), the Merchant's
+ * wave shelf (before Milestone 5).
  * Version 5: quests, challenges, the Path of the Raider, events and the Merchant (Milestone 4).
  * Version 4: gear (Milestone 3).
  * Version 3: the first champion art replaced placeholders (Milestone 3; see RENAMED_CHAMPIONS).
@@ -142,6 +143,7 @@ export function migrate(raw: unknown, now: number): SaveData {
   save.quests.challenges = [...new Set(strings(save.quests.challenges))];
   save.quests.path = int(save.quests.path, 0, PATH_STEPS.length);
   save.quests.event.claimed = int(save.quests.event.claimed, 0, 99);
+  save.shop.wave = strings(save.shop.wave);
   save.shop.hourly = strings(save.shop.hourly);
   save.shop.daily = strings(save.shop.daily);
   save.upgrades.awayCap = int(save.upgrades.awayCap, 0, BALANCE.away.capHours.length - 1);

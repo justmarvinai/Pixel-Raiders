@@ -1,10 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { audio } from '@/audio/audio';
 import { BALANCE } from '@/data/balance';
 import { CURRENCIES, type CurrencyId } from '@/data/currencies';
 import { CAMP, MERCHANT, type CampUpgrade, type OfferDef } from '@/data/merchant';
 import type { Account } from '@/engine/account';
 import { msUntil, type Clock } from '@/engine/calendar';
-import { buyCheck, campCheck, shelf, shelfKey, type ShelfId } from '@/engine/merchant';
+import { buyCheck, campCheck, shelf, shelfKey, soldNow, wavesToRestock, type ShelfId } from '@/engine/merchant';
 import { fmt, fmtUntil, pct } from '@/game/format';
 import { shopSeed, useGame } from '@/game/store';
 import { Purse, refuse, useAccount } from '../heroes/parts';
@@ -14,14 +15,17 @@ import { CurrencyTip, rewardFeedback, useClock } from '../rewards';
 import { Tip } from '../tooltip';
 
 const SHELVES: { id: ShelfId; name: string; when: string }[] = [
+  { id: 'wave', name: 'Wave shelf', when: `New offers every ${MERCHANT.wave.everyWaves} waves cleared` },
   { id: 'hourly', name: 'Hourly shelf', when: 'New offers every full hour' },
   { id: 'daily', name: 'Daily shelf', when: 'New offers at midnight, German time' },
 ];
 
-/** Offers already bought from a shelf in its current period. */
-function soldOn(acc: Account, id: ShelfId, clock: Clock): string[] {
-  if (id === 'hourly') return acc.shop.hour === clock.hour ? acc.shop.hourly : [];
-  return acc.shop.day === clock.berlinDay ? acc.shop.daily : [];
+/** How long until a shelf turns over: waves for the wave shelf, time for the others. */
+function untilNext(id: ShelfId, acc: Account, clock: Clock): string {
+  if (id === 'hourly') return fmtUntil(msUntil(clock, 'hour'));
+  if (id === 'daily') return fmtUntil(msUntil(clock, 'berlinDay'));
+  const n = wavesToRestock(acc.stats.waves);
+  return `${n} wave${n > 1 ? 's' : ''} to go`;
 }
 
 function buy(el: HTMLElement, id: ShelfId, offer: OfferDef) {
@@ -30,13 +34,19 @@ function buy(el: HTMLElement, id: ShelfId, offer: OfferDef) {
 }
 
 /**
- * The Merchant: two shelves that turn over on their own clocks (each offer sells
- * once) and the camp upgrades that make time away pay more. Gems and Gold only.
+ * The Merchant: three shelves that turn over on their own clocks (every few
+ * waves cleared, every hour, every German day; each offer sells once), one tab
+ * each, and the camp upgrades that make time away pay more. Gems and Gold only.
  */
 export function MerchantMenu() {
   const acc = useAccount();
   const clock = useClock();
   const seed = useGame((s) => shopSeed(s));
+  const [tab, setTab] = useState<ShelfId>('wave');
+  const def = SHELVES.find((s) => s.id === tab)!;
+  const size = MERCHANT[tab].size;
+  const offers = shelf(tab, shelfKey(tab, clock, acc.stats.waves), seed);
+  const sold = soldNow(acc, tab, clock);
 
   // Fresh shelves arrive on time while the menu is open.
   useEffect(() => {
@@ -46,37 +56,50 @@ export function MerchantMenu() {
   return (
     <MenuScreen id="merchant" title="Merchant" tone="market">
       <div className="mn-page mc-page">
-        <div className="mn-toolbar">
-          <span className="mc-greeting">Wares for the road. Gems and Gold only; every offer sells once.</span>
-          <span className="mn-gap" />
-          <Purse id="gems" />
-          <Purse id="gold" />
-        </div>
         <div className="mc-body">
-          <div className="mc-shelves">
-            {SHELVES.map((s) => {
-              const sold = soldOn(acc, s.id, clock);
-              const offers = shelf(s.id, shelfKey(s.id, clock), seed);
-              return (
-                <section key={s.id} className="mc-shelf mn-pane">
-                  <div className="mc-shelf-head">
-                    <span className="mn-label">{s.name}</span>
-                    <span className="mn-gap" />
-                    <span className="mc-when">
-                      {s.when} · <b>{fmtUntil(msUntil(clock, s.id === 'hourly' ? 'hour' : 'berlinDay'))}</b>
-                    </span>
-                  </div>
-                  <div className="mc-offers">
-                    {offers.map((o) => (
-                      <Offer key={o.id} acc={acc} shelf={s.id} offer={o} sold={sold.includes(o.id)} />
-                    ))}
-                    {Array.from({ length: MERCHANT[s.id].size - offers.length }, (_, i) => (
-                      <div key={`gap-${i}`} className="mc-offer is-empty" />
-                    ))}
-                  </div>
-                </section>
-              );
-            })}
+          <div className="mc-main">
+            <div className="mn-tabs">
+              {SHELVES.map((s) => {
+                const left = MERCHANT[s.id].size - soldNow(acc, s.id, clock).length;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    className={`mn-tab ${tab === s.id ? 'is-on' : ''}`}
+                    onMouseEnter={() => audio.ui('hover')}
+                    onClick={() => {
+                      audio.ui('click');
+                      setTab(s.id);
+                    }}
+                  >
+                    {s.name}
+                    <span className="mc-tab-left">{left > 0 ? `${left}/${MERCHANT[s.id].size}` : 'Sold out'}</span>
+                  </button>
+                );
+              })}
+              <span className="mn-gap" />
+              <span className="mc-purses">
+                <Purse id="gems" />
+                <Purse id="gold" />
+              </span>
+            </div>
+            <section className="mc-shelf mn-pane">
+              <div className="mc-shelf-head">
+                <span className="mc-greeting">Wares for the road. Gems and Gold only; every offer sells once.</span>
+                <span className="mn-gap" />
+                <span className="mc-when">
+                  {def.when} · <b>{untilNext(tab, acc, clock)}</b>
+                </span>
+              </div>
+              <div className={`mc-offers ${size > 5 ? 'is-rows' : 'is-row'}`}>
+                {offers.map((o) => (
+                  <Offer key={`${tab}:${o.id}`} acc={acc} shelf={tab} offer={o} sold={sold.includes(o.id)} big={size <= 5} />
+                ))}
+                {Array.from({ length: size - offers.length }, (_, i) => (
+                  <div key={`gap-${i}`} className="mc-offer is-empty" />
+                ))}
+              </div>
+            </section>
           </div>
           <section className="mc-camp mn-pane">
             <div className="mn-label">Camp upgrades</div>
@@ -96,7 +119,7 @@ export function MerchantMenu() {
   );
 }
 
-function Offer({ acc, shelf, offer, sold }: { acc: Account; shelf: ShelfId; offer: OfferDef; sold: boolean }) {
+function Offer({ acc, shelf, offer, sold, big }: { acc: Account; shelf: ShelfId; offer: OfferDef; sold: boolean; big: boolean }) {
   const c = CURRENCIES[offer.item];
   const check = buyCheck(acc, shelf, offer);
   const [payWith, price] = Object.entries(check.cost)[0] as [CurrencyId, number];
@@ -104,11 +127,12 @@ function Offer({ acc, shelf, offer, sold }: { acc: Account; shelf: ShelfId; offe
     <div className={`mc-offer ${sold ? 'is-sold' : ''}`}>
       <Tip block tip={<CurrencyTip id={offer.item} note={sold ? 'Sold. The shelf restocks when it turns over.' : 'Sells once while this shelf is up.'} />}>
         <div className="mc-offer-art">
-          <Icon name={c.icon} scale={5} />
+          <Icon name={c.icon} scale={big ? 8 : 5} />
           <span className="mc-amount">×{fmt(offer.amount)}</span>
         </div>
       </Tip>
       <div className="mc-offer-name">{offer.amount > 1 ? (c.plural ?? `${c.name}s`) : c.name}</div>
+      <p className="mc-offer-desc">{c.desc}</p>
       {sold ? (
         <div className="mc-sold">
           <Icon name="check" scale={2} /> Sold

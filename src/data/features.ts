@@ -1,3 +1,5 @@
+import { MERCHANT } from './merchant';
+
 /** Who makes the game: shown in the start-up ident, on the title screen and in the credits. */
 export const STUDIO = { name: 'PALLY GAMES', year: 2026 } as const;
 
@@ -25,7 +27,7 @@ export const FEATURES: FeatureDef[] = [
   { id: 'inventory', name: 'Inventory', icon: 'menu_inventory', milestone: 3, level: 3, desc: 'Gear with stats and set bonuses. Upgrade it, enhance it, awaken it.' },
   { id: 'quests', name: 'Quests', icon: 'menu_quests', milestone: 4, level: 5, desc: 'The Path of the Raider, and daily and weekly goals that pay out gems, shards and materials.' },
   { id: 'challenges', name: 'Challenges', icon: 'menu_challenges', milestone: 4, desc: 'Long-term goals in six chapters: each tier pays out and points at what to do next.' },
-  { id: 'merchant', name: 'Merchant', icon: 'menu_merchant', milestone: 4, level: 10, desc: 'Two rotating shelves, hourly and daily, and the camp upgrades. Paid with Gems and Gold.' },
+  { id: 'merchant', name: 'Merchant', icon: 'menu_merchant', milestone: 4, level: 10, desc: `Three rotating shelves (every ${MERCHANT.wave.everyWaves} waves, every hour, every day) and the camp upgrades. Paid with Gems and Gold.` },
   { id: 'events', name: 'Events', icon: 'menu_events', milestone: 4, level: 12, desc: 'Timed events on a fixed four-week calendar, with their own rules and reward tracks.' },
   { id: 'skilltree', name: 'Skill Tree', icon: 'menu_skilltree', milestone: 5, level: 8, desc: 'A huge tree of account-wide bonuses. One point per player level.' },
 ];

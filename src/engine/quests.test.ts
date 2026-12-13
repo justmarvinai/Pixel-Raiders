@@ -6,7 +6,7 @@ import { CHALLENGES, DAILY, PATH, PATH_STEPS, TALLY_IDS, WEEKLY } from '@/data/q
 import { SHARD_ORDER } from '@/data/summon';
 import { freshAccount, freshHero, summonOnce, summonRates, type Account } from './account';
 import { DAY, HOUR, berlinOffset, clockAt, eventAt, eventSchedule, msUntil, weekOf } from './calendar';
-import { buyCamp, buyOffer, campCheck, priceOf, rollShop, shelf, waveGold } from './merchant';
+import { buyCamp, buyOffer, campCheck, priceOf, rollShop, shelf, shelfKey, soldNow, waveGold, wavesToRestock } from './merchant';
 import {
   challengeReady,
   chestReady,
@@ -257,7 +257,7 @@ describe('merchant', () => {
   const clock = clockAt(at(2026, 6, 10), 2 * HOUR);
 
   it('fills each shelf with different offers, the same for the whole period', () => {
-    for (const id of ['hourly', 'daily'] as const) {
+    for (const id of ['wave', 'hourly', 'daily'] as const) {
       const a = shelf(id, 100, 7);
       expect(a).toHaveLength(MERCHANT[id].size);
       expect(new Set(a.map((o) => o.id)).size).toBe(a.length);
@@ -280,6 +280,31 @@ describe('merchant', () => {
     const tomorrow = clockAt(clock.now + DAY, 2 * HOUR);
     rollShop(acc, tomorrow);
     expect(acc.shop.daily).toEqual([]);
+  });
+
+  it('restocks the wave shelf every so many waves cleared', () => {
+    const every = MERCHANT.wave.everyWaves;
+    const acc = account();
+    acc.currencies.gems = 10_000;
+    acc.currencies.gold = 10_000_000;
+    acc.stats.waves = every * 3 + 1;
+    expect(wavesToRestock(acc.stats.waves)).toBe(every - 1);
+    rollShop(acc, clock);
+    const offer = shelf('wave', shelfKey('wave', clock, acc.stats.waves), 7)[0];
+    expect(buyOffer(acc, 'wave', offer.id, clock, 7)).toEqual(offer);
+    expect(soldNow(acc, 'wave', clock)).toEqual([offer.id]);
+    // A few more waves: the same stock, still sold.
+    acc.stats.waves = every * 4 - 1;
+    expect(buyOffer(acc, 'wave', offer.id, clock, 7)).toBeNull();
+    // The next stock: nothing sold yet, even before the shop is rolled.
+    acc.stats.waves = every * 4;
+    expect(soldNow(acc, 'wave', clock)).toEqual([]);
+    rollShop(acc, clock);
+    expect(acc.shop.wave).toEqual([]);
+    expect(acc.shop.stock).toBe(4);
+    // The clock does not restock it.
+    rollShop(acc, clockAt(clock.now + DAY, 2 * HOUR));
+    expect(acc.shop.stock).toBe(4);
   });
 
   it('prices gold in waves, so it keeps up with the march', () => {

@@ -285,7 +285,7 @@ function collect(acc: Account, clock: Clock, t: number, ledger: Ledger) {
 /**
  * The camp upgrades first, the cheaper of the two as soon as it is affordable
  * (away rewards are not simulated, but the gems they cost are). Then what the
- * player wants from both shelves, most wanted first, while the purse allows.
+ * player wants from the three shelves, most wanted first, while the purse allows.
  */
 function shop(acc: Account, clock: Clock, seed: number, ledger: Ledger) {
   if (!featureOpen('merchant', acc.player.level)) return;
@@ -296,8 +296,8 @@ function shop(acc: Account, clock: Clock, seed: number, ledger: Ledger) {
     ledger.gemsSpent += cheapest.check.cost.gems ?? 0;
     ledger.camp++;
   }
-  for (const id of ['daily', 'hourly'] as const) {
-    const offers = shelf(id, shelfKey(id, clock), seed)
+  for (const id of ['daily', 'hourly', 'wave'] as const) {
+    const offers = shelf(id, shelfKey(id, clock, acc.stats.waves), seed)
       .filter((o) => SHOP_WANT.includes(o.item))
       .sort((a, b) => SHOP_WANT.indexOf(a.item) - SHOP_WANT.indexOf(b.item));
     for (const o of offers) {
