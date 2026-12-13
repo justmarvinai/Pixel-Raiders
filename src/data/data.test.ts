@@ -4,12 +4,14 @@ import { CHAMPIONS, CHAMPION_BY_ID, RENAMED_CHAMPIONS } from './champions';
 import { PLACEHOLDER_SPRITE } from './champions/placeholder';
 import { ENEMIES, PLACEHOLDER_ENEMY_SPRITE } from './enemies';
 import { CURRENCIES } from './currencies';
+import { playerLevelGifts } from './economy';
 import { EVENTS } from './events';
 import { FEATURES } from './features';
 import { FX, GEAR_SFX, MUSIC, SFX } from './fx';
 import { INTRO, INTRO_STAGE } from './intro';
 import { GEAR, GEAR_SETS, GEAR_SLOTS, GEAR_STATS, MAIN_STATS, SET_ORDER, SUB_STATS } from './gear';
 import { MERCHANT } from './merchant';
+import { BRANCHES, TREE, TREE_BONUS, TREE_BY_ID, TREE_LINKS, TREE_NEIGHBOURS, TREE_NODES, TREE_RANKS, TREE_ROOT } from './skilltree';
 import { CHALLENGES, DAILY, PATH, PATH_STEPS, WEEKLY, type Goal } from './quests';
 import { STAGES } from './stages';
 import { STARTERS } from './starter';
@@ -223,5 +225,72 @@ describe('champion roster', () => {
     expect(spread('epic')).toEqual({ might: 3, guile: 3, arcana: 3, rift: 2 });
     expect(spread('rare')).toEqual({ might: 2, guile: 2, arcana: 2, rift: 2 });
     expect(spread('common')).toEqual({ might: 2, guile: 2, arcana: 2, rift: 1 });
+  });
+});
+
+describe('skill tree', () => {
+  it('has 250 to 300 nodes: one root, six branches of four notables and three keystones', () => {
+    expect(TREE_NODES.length).toBeGreaterThanOrEqual(250);
+    expect(TREE_NODES.length).toBeLessThanOrEqual(300);
+    expect(new Set(TREE_NODES.map((n) => n.id)).size).toBe(TREE_NODES.length);
+    expect(TREE_NODES.filter((n) => n.kind === 'root').map((n) => n.id)).toEqual([TREE_ROOT]);
+    for (const b of BRANCHES) {
+      const mine = TREE_NODES.filter((n) => n.branch === b.id);
+      expect(mine.filter((n) => n.kind === 'notable'), b.id).toHaveLength(4);
+      expect(mine.filter((n) => n.kind === 'keystone'), b.id).toHaveLength(3);
+    }
+  });
+
+  it('links known nodes once and reaches every node from the root', () => {
+    const seen = new Set<string>();
+    for (const [a, b] of TREE_LINKS) {
+      expect(TREE_BY_ID[a] && TREE_BY_ID[b], `${a} - ${b}`).toBeTruthy();
+      expect(a).not.toBe(b);
+      const key = [a, b].sort().join(' ');
+      expect(seen.has(key), key).toBe(false);
+      seen.add(key);
+    }
+    const reached = new Set([TREE_ROOT]);
+    const queue = [TREE_ROOT];
+    while (queue.length) {
+      for (const n of TREE_NEIGHBOURS[queue.pop()!]) {
+        if (reached.has(n)) continue;
+        reached.add(n);
+        queue.push(n);
+      }
+    }
+    expect(reached.size).toBe(TREE_NODES.length);
+  });
+
+  it('gives every node a bonus with an icon, minors the usual ranks and the rest one', () => {
+    for (const n of TREE_NODES) {
+      expect(icons, `${n.id} icon ${n.icon}`).toContain(n.icon);
+      if (n.kind === 'root') continue;
+      const bonus = Object.entries(n.bonus);
+      expect(bonus.length, n.id).toBeGreaterThan(0);
+      for (const [k, v] of bonus) {
+        expect(TREE_BONUS[k as keyof typeof TREE_BONUS], `${n.id}: ${k}`).toBeDefined();
+        expect(v, `${n.id}: ${k}`).not.toBe(0);
+      }
+      expect(n.ranks, n.id).toBe(n.kind === 'minor' ? TREE.minorRanks : 1);
+    }
+    for (const [id, b] of Object.entries(TREE_BONUS)) expect(icons, `${id} icon ${b.icon}`).toContain(b.icon);
+    expect(TREE_RANKS).toBe(TREE_NODES.reduce((a, n) => a + n.ranks, 0));
+  });
+
+  it('keeps nodes apart on the map', () => {
+    let closest = Infinity;
+    for (let i = 0; i < TREE_NODES.length; i++)
+      for (let j = i + 1; j < TREE_NODES.length; j++) closest = Math.min(closest, Math.hypot(TREE_NODES[i].x - TREE_NODES[j].x, TREE_NODES[i].y - TREE_NODES[j].y));
+    expect(closest).toBeGreaterThanOrEqual(70);
+  });
+
+  it('every Commander level and some challenges give Skill Points, and the tree opens with a few in hand', () => {
+    expect(playerLevelGifts(2).skill_point).toBe(1);
+    expect(playerLevelGifts(500).skill_point).toBe(1);
+    const fromChallenges = CHALLENGES.flatMap((c) => c.tiers).reduce((a, t) => a + (t.reward.skill_point ?? 0), 0);
+    expect(fromChallenges).toBeGreaterThan(0);
+    const opens = FEATURES.find((f) => f.id === 'skilltree')!;
+    expect(opens.level! - 1).toBeGreaterThanOrEqual(5);
   });
 });

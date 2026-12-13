@@ -34,6 +34,14 @@ export interface Mods {
   lifesteal: number;
   /** Chance to counterattack when hit (the best of this and any Counter status applies). */
   counter: number;
+  /** Extra damage against elites and bosses. */
+  bossDmgPct: number;
+  /** Extra damage against enemies the attacker's affinity beats. */
+  advDmgPct: number;
+  /** Extra damage against enemies below `BALANCE.combat.executeBelow` of their HP. */
+  executeDmgPct: number;
+  /** Heals and shields the unit casts are this much stronger. */
+  healDonePct: number;
 }
 
 export type StatusId =

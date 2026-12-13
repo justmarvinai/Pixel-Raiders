@@ -9,7 +9,7 @@ import { BALANCE, BASE_STARS, LEVEL_CAP, MAX_STARS } from '@/data/balance';
 import { CHAMPIONS, CHAMPION_BY_ID } from '@/data/champions';
 import { CURRENCIES, type CurrencyId, type Drops } from '@/data/currencies';
 import { ASCEND, AWAKEN, SKILL_UP, addDrops, awakenCost, playerLevelGifts } from '@/data/economy';
-import { NO_MODS, type EventMods } from '@/data/events';
+import { NO_MODS, type RuleMods } from '@/data/rules';
 import { GEAR, GEAR_SLOTS } from '@/data/gear';
 import { TALLY_IDS, type Tally, type TallyId } from '@/data/quests';
 import { SHARDS, SHARD_ORDER, SUMMON, type ShardId } from '@/data/summon';
@@ -17,7 +17,8 @@ import type { ChampionDef, GearSlot, Rarity } from '@/data/types';
 import { levelUp, rollDrops, salvageOre, sellValue, upgradeChance, upgradeGold, type GearItem } from './gear';
 import { addHeroXp, addPlayerXp, type WaveRewards } from './progression';
 import type { Rng } from './rng';
-import { championPower, type ChampionProgress } from './stats';
+import { treeTotals, type TreeRanks } from './skilltree';
+import { championPower, levelCap, type ChampionProgress } from './stats';
 import { waveKind, type WaveKind } from './waves';
 
 export interface Account {
@@ -39,6 +40,8 @@ export interface Account {
   shop: ShopState;
   /** Camp upgrades: tier indices into BALANCE.away. */
   upgrades: { awayCap: number; awayRate: number };
+  /** Skill Tree ranks learned, by node id. */
+  tree: TreeRanks;
 }
 
 /** A day or week of quests: its number, the counters at its start, what was claimed. */
@@ -90,6 +93,7 @@ export function freshAccount(): Account {
     quests: freshQuests(),
     shop: freshShop(),
     upgrades: { awayCap: 0, awayRate: 0 },
+    tree: {},
   };
 }
 
@@ -186,21 +190,25 @@ export interface SummonResult {
 const BY_RARITY: Record<Rarity, ChampionDef[]> = { common: [], rare: [], epic: [], legendary: [] };
 for (const c of CHAMPIONS) if (!c.questOnly) BY_RARITY[c.rarity].push(c);
 
-/** A shard's chances per rarity, with an event's boost to its top rarity taken out of its most common one. */
-export function summonRates(shard: ShardId, mods: EventMods = NO_MODS): [Rarity, number][] {
+/**
+ * A shard's chances per rarity. A boost to its top rarity (an event's for one
+ * shard, the Skill Tree's for all) is taken out of its most common one.
+ */
+export function summonRates(shard: ShardId, mods: RuleMods = NO_MODS): [Rarity, number][] {
   const entries = (Object.entries(SHARDS[shard].rates) as [Rarity, number][]).map(([r, pct]) => [r, pct] as [Rarity, number]);
-  if (mods.summon?.shard !== shard || mods.summon.mult === 1) return entries;
+  const mult = (mods.summon?.shard === shard ? mods.summon.mult : 1) * mods.topRate;
+  if (mult === 1) return entries;
   const top = entries[entries.length - 1];
-  const extra = top[1] * (mods.summon.mult - 1);
+  const extra = top[1] * (mult - 1);
   top[1] += extra;
   entries[0][1] = Math.max(0, entries[0][1] - extra);
   return entries;
 }
 
 /** Roll the rarity for one summon. `count` = summons with this shard since the last top-rarity pull. */
-export function rollRarity(shard: ShardId, count: number, rng: Rng, mods: EventMods = NO_MODS): { rarity: Rarity; pity: boolean } {
+export function rollRarity(shard: ShardId, count: number, rng: Rng, mods: RuleMods = NO_MODS): { rarity: Rarity; pity: boolean } {
   const def = SHARDS[shard];
-  if (def.pity && count + 1 >= def.pity.after) return { rarity: def.pity.rarity, pity: true };
+  if (def.pity && count + 1 >= pityAfter(shard, mods)) return { rarity: def.pity.rarity, pity: true };
   let roll = rng.next() * 100;
   const entries = summonRates(shard, mods);
   for (const [rarity, pct] of entries) {
@@ -212,19 +220,34 @@ export function rollRarity(shard: ShardId, count: number, rng: Rng, mods: EventM
 
 const SHARD_TALLY: Record<ShardId, TallyId> = { stone: 'summonStone', arcane: 'summonArcane', astral: 'summonAstral', mythic: 'summonMythic' };
 
-/** A champion joins the banner; one already owned leaves Soulfire instead, as a duplicate summon does. */
-export function joinChampion(acc: Account, id: string): { isNew: boolean; soulfire: number } {
+/** Summons with a shard until its pity forces the top rarity (0: it has no pity). */
+export function pityAfter(shard: ShardId, mods: RuleMods = NO_MODS): number {
+  const pity = SHARDS[shard].pity;
+  return pity ? Math.max(1, Math.round(pity.after * mods.pity)) : 0;
+}
+
+/**
+ * A champion joins the banner (at a share of the best champion's level, with the
+ * Skill Tree's Kinship); one already owned leaves Soulfire instead, as a
+ * duplicate summon does.
+ */
+export function joinChampion(acc: Account, id: string, mods: RuleMods = NO_MODS): { isNew: boolean; soulfire: number } {
   if (!acc.heroes[id]) {
-    acc.heroes[id] = freshHero(id);
+    const hero = freshHero(id);
+    if (mods.newcomer > 0) {
+      const best = Math.max(1, ...Object.values(acc.heroes).map((h) => h.level));
+      hero.level = Math.max(1, Math.min(levelCap(hero.stars), Math.floor(best * mods.newcomer)));
+    }
+    acc.heroes[id] = hero;
     return { isNew: true, soulfire: 0 };
   }
-  const soulfire = SUMMON.duplicateSoulfire[CHAMPION_BY_ID[id].rarity];
+  const soulfire = Math.round(SUMMON.duplicateSoulfire[CHAMPION_BY_ID[id].rarity] * mods.soulfire);
   acc.currencies.soulfire += soulfire;
   return { isNew: false, soulfire };
 }
 
 /** Spend one shard. Returns null when the player has none. */
-export function summonOnce(acc: Account, shard: ShardId, rng: Rng, mods: EventMods = NO_MODS): SummonResult | null {
+export function summonOnce(acc: Account, shard: ShardId, rng: Rng, mods: RuleMods = NO_MODS): SummonResult | null {
   const def = SHARDS[shard];
   if ((acc.currencies[def.currency] ?? 0) < 1) return null;
   acc.currencies[def.currency] -= 1;
@@ -233,7 +256,7 @@ export function summonOnce(acc: Account, shard: ShardId, rng: Rng, mods: EventMo
   acc.pity[shard] = def.pity && rarity !== def.pity.rarity ? (acc.pity[shard] ?? 0) + 1 : 0;
 
   const champ = rng.pick(BY_RARITY[rarity]);
-  const { isNew, soulfire } = joinChampion(acc, champ.id);
+  const { isNew, soulfire } = joinChampion(acc, champ.id, mods);
   tally(acc, 'summons');
   tally(acc, SHARD_TALLY[shard]);
   return { id: champ.id, rarity, isNew, soulfire, pity };
@@ -326,8 +349,9 @@ export const gearOf = (acc: Pick<Account, 'gear'>, heroId: string) => acc.gear.f
 /** Unworn items: what counts against the bag size. */
 export const bagCount = (acc: Pick<Account, 'gear'>) => acc.gear.reduce((n, g) => n + (g.owner ? 0 : 1), 0);
 
-export function heroPower(acc: Pick<Account, 'heroes' | 'gear'>, heroId: string): number {
-  return championPower(CHAMPION_BY_ID[heroId], acc.heroes[heroId], gearOf(acc, heroId));
+/** A champion's power with its gear and the Skill Tree. */
+export function heroPower(acc: Pick<Account, 'heroes' | 'gear' | 'tree'>, heroId: string): number {
+  return championPower(CHAMPION_BY_ID[heroId], acc.heroes[heroId], gearOf(acc, heroId), treeTotals(acc.tree));
 }
 
 /** The item, copied in place so the caller's earlier copy of the list stays untouched. */
@@ -354,8 +378,8 @@ export interface GearDropResult {
 /** What the gear drop rules touch, so a save can be backfilled before it is a full account. */
 type GearPurse = Pick<Account, 'gear' | 'gearSeq' | 'currencies'>;
 
-export function dropGear(acc: GearPurse, stage: number, kind: Exclude<WaveKind, 'training'>, autoSell: number, rng: Rng, mods: EventMods = NO_MODS): GearDropResult {
-  const items = Array.from({ length: mods.gearRolls }, () => rollDrops(rng, stage, kind, () => ++acc.gearSeq)).flat();
+export function dropGear(acc: GearPurse, stage: number, kind: Exclude<WaveKind, 'training'>, autoSell: number, rng: Rng, mods: RuleMods = NO_MODS): GearDropResult {
+  const items = Array.from({ length: mods.gearRolls }, () => rollDrops(rng, stage, kind, () => ++acc.gearSeq, mods)).flat();
   const res: GearDropResult = { kept: [], sold: [], gold: 0 };
   let room = GEAR.bagSize - bagCount(acc);
   for (const item of items) {
@@ -425,7 +449,8 @@ export function autoEquip(acc: Account, heroId: string): number {
   if (!def || !p) return 0;
   const pool = acc.gear.filter((g) => !g.owner || g.owner === heroId);
   const bySlot = Object.fromEntries(GEAR_SLOTS.map((s) => [s, pool.filter((g) => g.slot === s)])) as Record<GearSlot, GearItem[]>;
-  const power = (load: Partial<Record<GearSlot, GearItem>>) => championPower(def, p, Object.values(load) as GearItem[]);
+  const tree = treeTotals(acc.tree);
+  const power = (load: Partial<Record<GearSlot, GearItem>>) => championPower(def, p, Object.values(load) as GearItem[], tree);
 
   const improve = (start: Partial<Record<GearSlot, GearItem>>, fixed: GearSlot[] = []) => {
     const load = { ...start };
@@ -505,7 +530,7 @@ export interface UpgradeCheck extends Check {
   chance: number;
 }
 
-export function upgradeGearCheck(acc: Account, itemId: number, mods: EventMods = NO_MODS): UpgradeCheck {
+export function upgradeGearCheck(acc: Account, itemId: number, mods: RuleMods = NO_MODS): UpgradeCheck {
   const item = acc.gear.find((g) => g.id === itemId);
   if (!item) return { ok: false, reason: 'No such item', cost: {}, chance: 0 };
   if (item.level >= GEAR.maxLevel) return { ok: false, reason: `Already at +${GEAR.maxLevel}`, cost: {}, chance: 0 };
@@ -516,7 +541,7 @@ export function upgradeGearCheck(acc: Account, itemId: number, mods: EventMods =
 }
 
 /** One upgrade attempt. A failure costs the gold and raises the next chance; the item is never harmed. */
-export function upgradeGear(acc: Account, itemId: number, rng: Rng, mods: EventMods = NO_MODS): 'success' | 'fail' | null {
+export function upgradeGear(acc: Account, itemId: number, rng: Rng, mods: RuleMods = NO_MODS): 'success' | 'fail' | null {
   const c = upgradeGearCheck(acc, itemId, mods);
   if (!c.ok) return null;
   pay(acc, c.cost);

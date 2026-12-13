@@ -4,6 +4,7 @@
  * are in account.ts.
  */
 import { GEAR, GEAR_DROPS, GEAR_SETS, GEAR_SLOTS, GEAR_STATS, MAIN_STATS, SET_ORDER, SUB_STATS } from '@/data/gear';
+import { NO_MODS, type RuleMods } from '@/data/rules';
 import { stageAt } from '@/data/stages';
 import type { GearSetId, GearSlot, GearStat, PassiveDef, Rarity, Stats } from '@/data/types';
 import type { Rng } from './rng';
@@ -183,11 +184,11 @@ export function rollSet(rng: Rng, stage: number): GearSetId {
   return weighted(rng, weights);
 }
 
-/** The gear a cleared wave drops (ids from `nextId`). */
-export function rollDrops(rng: Rng, stage: number, kind: keyof typeof GEAR_DROPS.waves, nextId: () => number): GearItem[] {
+/** The gear one cleared wave drops (ids from `nextId`). `boost` (the Skill Tree) raises the chance on normal waves and adds pieces on the others. */
+export function rollDrops(rng: Rng, stage: number, kind: keyof typeof GEAR_DROPS.waves, nextId: () => number, boost: Pick<RuleMods, 'gearChance' | 'bossGear'> = NO_MODS): GearItem[] {
   const rule = GEAR_DROPS.waves[kind];
-  if (!rng.chance(rule.chance)) return [];
-  return Array.from({ length: rule.count }, () =>
+  if (!rng.chance(Math.min(1, rule.chance * (kind === 'normal' ? boost.gearChance : 1)))) return [];
+  return Array.from({ length: rule.count + (kind === 'normal' ? 0 : boost.bossGear) }, () =>
     rollItem(rng, nextId(), { rarity: weighted(rng, rule.rarity), stars: rollStars(rng, stage, rule.starBonus), set: rollSet(rng, stage) }),
   );
 }

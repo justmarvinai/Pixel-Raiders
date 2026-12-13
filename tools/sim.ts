@@ -10,6 +10,7 @@
  *   npm run sim -- --table --hours 14   # the pacing table of docs/BALANCE.md (--seeds 4)
  *   npm run sim -- --day-hours 2        # hours played per calendar day (quests, events, Merchant)
  *   npm run sim -- --no-rewards         # no quests, challenges, Path, events or Merchant (--no-kill-gold: wave gold only)
+ *   npm run sim -- --no-tree            # never spend Skill Points
  *
  * The "player" is a simple policy: fight the first waves alone (the tutorial),
  * then summon everything at once, field the five champions with the highest
@@ -18,8 +19,9 @@
  * of the bag, and spend what the champions leave on the gear they wear.
  * Rewards: claim every quest, chest, challenge tier, Path step and event tier
  * as soon as it is ready; at the Merchant buy the camp upgrades, then shards,
- * tomes and materials (see `shop`). The calendar assumes `--day-hours` of
- * play a day.
+ * tomes and materials (see `shop`). Skill Points go to a fixed plan of
+ * notables and keystones, then into the minors (see `spendPoints`). The
+ * calendar assumes `--day-hours` of play a day.
  * Play time is estimated from the number of actions (see SECONDS_*).
  */
 import { pathToFileURL } from 'node:url';
@@ -29,7 +31,8 @@ import { featureOpen } from '../src/data/features';
 import { GEAR } from '../src/data/gear';
 import { stageAt } from '../src/data/stages';
 import type { CurrencyId, Drops } from '../src/data/currencies';
-import type { EventMods } from '../src/data/events';
+import type { RuleMods } from '../src/data/rules';
+import { TREE, TREE_NEIGHBOURS, TREE_NODES, TREE_ROOT, type BranchId } from '../src/data/skilltree';
 import { STARTERS, STARTER_GIFT } from '../src/data/starter';
 import { SHARD_ORDER, SHARDS } from '../src/data/summon';
 import {
@@ -58,9 +61,10 @@ import {
 import { Battle } from '../src/engine/battle';
 import { DAY, clockAt, type Clock } from '../src/engine/calendar';
 import { buyCamp, buyCheck, buyOffer, campCheck, rollShop, shelf, shelfKey } from '../src/engine/merchant';
-import { advance, killGold, retryPowerGain, trainingRewards, waveRewards } from '../src/engine/progression';
-import { CHALLENGE_TIERS, challengeReady, claimChallenge, claimEvent, claimPath, claimPeriod, eventMods, rollPeriods, squadPower } from '../src/engine/quests';
+import { advance, applyRules, killGold, retryPowerGain, trainingRewards, waveRewards } from '../src/engine/progression';
+import { CHALLENGE_TIERS, challengeReady, claimChallenge, claimEvent, claimPath, claimPeriod, rollPeriods, ruleMods, squadPower } from '../src/engine/quests';
 import { Rng, hashSeed } from '../src/engine/rng';
+import { learn, pointsSpent, ranksOf, treeTotals, type TreeRanks } from '../src/engine/skilltree';
 import { championPower, levelCap } from '../src/engine/stats';
 import { buildTraining, buildWave, heroSpec, waveKind } from '../src/engine/waves';
 
@@ -102,6 +106,8 @@ export interface SimOptions {
   killGold?: boolean;
   /** Claim quests, challenges, the Path and events, and shop at the Merchant. Default true (false: the game before M4). */
   rewards?: boolean;
+  /** Spend Skill Points in the Skill Tree (see TREE_PLAN). Default true (false: the game before M5). */
+  tree?: boolean;
 }
 
 export type GearHabit = 'none' | 'auto' | 'full';
@@ -165,7 +171,7 @@ function bestTeam(acc: Account, stage: number): string[] {
     const h = acc.heroes[id];
     const def = CHAMPION_BY_ID[id];
     const edge = beats[def.affinity] === foe ? AFFINITY_LEAN : beats[foe] === def.affinity ? 1 / AFFINITY_LEAN : 1;
-    return championPower(def, { ...h, level: Math.max(h.level, Math.min(top, levelCap(h.stars))) }, gearOf(acc, id)) * edge;
+    return championPower(def, { ...h, level: Math.max(h.level, Math.min(top, levelCap(h.stars))) }, gearOf(acc, id), treeTotals(acc.tree)) * edge;
   };
   return Object.keys(acc.heroes)
     .sort((a, b) => potential(b) - potential(a))
@@ -178,7 +184,7 @@ function bestTeam(acc: Account, stage: number): string[] {
  * champions leave: Aether first, then enhancing with Star Ore, then upgrading the
  * lowest items while keeping gold for the next ascension.
  */
-function manageGear(acc: Account, team: string[], rng: Rng, habit: GearHabit, mods: EventMods) {
+function manageGear(acc: Account, team: string[], rng: Rng, habit: GearHabit, mods: RuleMods) {
   for (const g of acc.gear) if (g.owner && !team.includes(g.owner)) unequip(acc, g.id);
   for (const id of team) autoEquip(acc, id);
   const bag = acc.gear.filter((g) => !g.owner);
@@ -207,7 +213,7 @@ function manageGear(acc: Account, team: string[], rng: Rng, habit: GearHabit, mo
 }
 
 /** Spend everything sensible. Returns the squad to field. */
-function manage(acc: Account, rng: Rng, log: { summons: number; gearSeen: number; gearTick: number }, stage: number, habit: GearHabit, mods: EventMods): string[] {
+function manage(acc: Account, rng: Rng, log: { summons: number; gearSeen: number; gearTick: number }, stage: number, habit: GearHabit, mods: RuleMods): string[] {
   for (const shard of SHARD_ORDER) {
     while (acc.currencies[SHARDS[shard].currency] > 0) {
       if (!summonOnce(acc, shard, rng, mods)) break;
@@ -233,9 +239,59 @@ function manage(acc: Account, rng: Rng, log: { summons: number; gearSeen: number
   return team;
 }
 
+/**
+ * Skill Tree habits: head for the nodes of TREE_PLAN in order, learning one rank
+ * of each node on the shortest way there (saving up until the whole way is
+ * affordable), then fill the learned minors, those of TREE_FILL first.
+ */
+const TREE_PLAN = [
+  'might.warriors_heart',
+  'aegis.thick_skin',
+  'tempo.fleet_foot',
+  'vigil.iron_discipline',
+  'fortune.trophy_hunter',
+  'fortune.boss_hunter',
+  'might.overwhelm',
+  'aegis.lifeblood',
+  'might.deadly_precision',
+  'aegis.stone_wall',
+  'might.titan_hunter',
+];
+const TREE_FILL: BranchId[] = ['might', 'aegis', 'tempo'];
+
+/** Unlearned nodes on the shortest way from the learned ones (or the root) to `target`, in learning order. */
+function wayTo(tree: TreeRanks, target: string): string[] {
+  const from = new Map<string, string | null>();
+  const queue = [TREE_ROOT, ...Object.keys(tree).filter((id) => tree[id] > 0)];
+  for (const id of queue) from.set(id, null);
+  for (let i = 0; i < queue.length && !from.has(target); i++) {
+    for (const n of TREE_NEIGHBOURS[queue[i]]) {
+      if (from.has(n)) continue;
+      from.set(n, queue[i]);
+      queue.push(n);
+    }
+  }
+  const way: string[] = [];
+  for (let at = from.has(target) ? target : null; at !== null && at !== TREE_ROOT && ranksOf(tree, at) === 0; at = from.get(at) ?? null) way.unshift(at);
+  return way;
+}
+
+function spendPoints(acc: Account) {
+  if (!featureOpen('skilltree', acc.player.level)) return;
+  for (const target of TREE_PLAN) {
+    const way = wayTo(acc.tree, target);
+    if (way.length * TREE.pointsPerRank > acc.currencies.skill_point) return;
+    for (const id of way) learn(acc, id);
+  }
+  const fill = TREE_NODES.filter((n) => n.kind === 'minor' && ranksOf(acc.tree, n.id) > 0).sort(
+    (a, b) => Number(!TREE_FILL.includes(a.branch!)) - Number(!TREE_FILL.includes(b.branch!)) || ranksOf(acc.tree, a.id) - ranksOf(acc.tree, b.id),
+  );
+  for (const n of fill) learn(acc, n.id, n.ranks);
+}
+
 function fight(acc: Account, team: string[], stage: number, wave: number, training: boolean, attempt: number) {
   const plan = training ? buildTraining(stage, wave, attempt) : buildWave(stage, wave);
-  const b = new Battle({ heroes: team.map((id, i) => heroSpec(id, acc.heroes[id], i, undefined, gearOf(acc, id))), enemies: plan.enemies, seed: plan.seed + attempt });
+  const b = new Battle({ heroes: team.map((id, i) => heroSpec(id, acc.heroes[id], i, undefined, gearOf(acc, id), treeTotals(acc.tree))), enemies: plan.enemies, seed: plan.seed + attempt });
   b.start();
   let actions = 0;
   while (b.outcome === 'ongoing') {
@@ -358,7 +414,7 @@ export function simulate(o: SimOptions): SimReport {
     tally(acc, 'playSeconds', Math.round(seconds));
   };
   /** Gold the fallen enemies dropped, and the kills, as the game pays them during the fight. */
-  const kills = (r: { kills: number; gold: number }, mods: EventMods) => {
+  const kills = (r: { kills: number; gold: number }, mods: RuleMods) => {
     tally(acc, 'kills', r.kills);
     if (o.killGold ?? true) addCurrencies(acc, { gold: Math.round(r.gold * mods.gold) });
   };
@@ -368,7 +424,8 @@ export function simulate(o: SimOptions): SimReport {
       collect(acc, clock, t, ledger);
       shop(acc, team, clock, shopSeed, ledger);
     }
-    const mods = eventMods(acc);
+    if (o.tree ?? true) spendPoints(acc);
+    let mods = ruleMods(acc);
     if (stage > 1 || wave > soloWaves) team = manage(acc, rng, log, stage, o.gear ?? 'full', mods);
     acc.team = team;
     if (t >= powerLog.length * POWER_EVERY) powerLog.push({ seconds: t, power: squadPower(acc) });
@@ -387,9 +444,7 @@ export function simulate(o: SimOptions): SimReport {
         bossLines.push(`  ${stage}-${wave}: ${fmtT(r.actions * SECONDS_PER_ACTION)} at x1 with ${desc(team)}`);
         bosses.push({ stage, kind, seconds: r.actions * SECONDS_PER_ACTION });
       }
-      const rewards = waveRewards(stage, wave);
-      rewards.gold = Math.round(rewards.gold * mods.gold);
-      grantRewards(acc, rewards, team);
+      grantRewards(acc, applyRules(waveRewards(stage, wave), mods, rng), team);
       if (kind !== 'training' && featureOpen('inventory', acc.player.level)) dropGear(acc, stage, kind, 0, rng, mods);
       tally(acc, 'waves');
       if (kind === 'elite') tally(acc, 'elites');
@@ -407,17 +462,21 @@ export function simulate(o: SimOptions): SimReport {
       tally(acc, 'wipes');
       attempt++;
       const before = team.reduce((a, id) => a + power(acc, id), 0);
-      const gain = retryPowerGain(r.hpLeft);
+      const gain = retryPowerGain(r.hpLeft, mods);
       // Training until the auto-retry fires.
       for (let round = 0; t < limit; round++) {
         const tr = fight(acc, team, stage, wave, true, round);
         pass(tr.seconds / speed);
         t1 += tr.seconds;
         training1 += tr.seconds;
-        grantRewards(acc, trainingRewards(stage, wave), team);
+        grantRewards(acc, trainingRewards(stage, wave, mods), team);
         // Training counts for the daily and weekly quests, as in the game.
         tally(acc, 'dummies', tr.dummies);
         if (tr.win) tally(acc, 'trainingRounds');
+        if (o.tree ?? true) {
+          spendPoints(acc);
+          mods = ruleMods(acc);
+        }
         team = manage(acc, rng, log, stage, o.gear ?? 'full', mods);
         acc.team = team;
         const now = team.reduce((a, id) => a + power(acc, id), 0);
@@ -456,7 +515,7 @@ export const quantile = (values: number[], at: number) => {
 };
 
 /** The pacing table of docs/BALANCE.md: every starter with `seeds` seeds, play time at x1. */
-function pacingTable(hours: number, seeds: number, gear: GearHabit, habits: Pick<SimOptions, 'dayHours' | 'killGold' | 'rewards'> = {}) {
+function pacingTable(hours: number, seeds: number, gear: GearHabit, habits: Pick<SimOptions, 'dayHours' | 'killGold' | 'rewards' | 'tree'> = {}) {
   const runs = STARTERS.flatMap((starter) => Array.from({ length: seeds }, (_, i) => simulate({ starter, hours, seed: i + 1, gear, ...habits })));
   const minutes = (stage: number) => runs.map((r) => (r.stages.find((s) => s.stage === stage)?.seconds ?? Infinity) / 60);
   const h = (m: number) => (Number.isFinite(m) ? `${(m / 60).toFixed(1)} h` : 'not reached');
@@ -506,12 +565,13 @@ function main() {
   const dayHours = Number(arg('day-hours', '3'));
   const killGold = !process.argv.includes('--no-kill-gold');
   const rewards = !process.argv.includes('--no-rewards');
-  if (process.argv.includes('--table')) return pacingTable(hours, Number(arg('seeds', '4')), gear, { dayHours, killGold, rewards });
+  const tree = !process.argv.includes('--no-tree');
+  if (process.argv.includes('--table')) return pacingTable(hours, Number(arg('seeds', '4')), gear, { dayHours, killGold, rewards, tree });
   const starters = arg('starter') ? [arg('starter')!] : STARTERS;
   for (const starter of starters) {
     if (!CHAMPION_BY_ID[starter]) throw new Error(`Unknown champion: ${starter}`);
-    const r = simulate({ starter, hours, seed, soloWaves: arg('solo') ? Number(arg('solo')) : undefined, gear, dayHours, killGold, rewards });
-    console.log(`\nStarter ${starter}, ${hours} h, seed ${seed}, gear ${gear}, ${dayHours} h a day${killGold ? '' : ', no kill gold'}${rewards ? '' : ', no M4 rewards'}`);
+    const r = simulate({ starter, hours, seed, soloWaves: arg('solo') ? Number(arg('solo')) : undefined, gear, dayHours, killGold, rewards, tree });
+    console.log(`\nStarter ${starter}, ${hours} h, seed ${seed}, gear ${gear}, ${dayHours} h a day${killGold ? '' : ', no kill gold'}${rewards ? '' : ', no M4 rewards'}${tree ? '' : ', no Skill Tree'}`);
     if (!quiet) {
       console.log(r.lines.join('\n'));
       console.log(' boss fights');
@@ -532,6 +592,8 @@ function main() {
     const earned = Object.entries(r.gems).map(([k, v]) => `${k} ${v}`).join(', ');
     const bought = Object.entries(r.bought).map(([k, v]) => `${k} ${v}`).join(', ');
     console.log(`    gems: earned ${earned || 'none'} | spent ${r.gemsSpent} at the Merchant (${r.camp} camp upgrades), ${c.gems} left | bought ${bought || 'nothing'}`);
+    const specials = Object.keys(r.account.tree).filter((id) => TREE_NODES.find((n) => n.id === id)?.kind !== 'minor');
+    console.log(`    skill tree: ${pointsSpent(r.account.tree)} points spent, ${c.skill_point} unspent | ${specials.map((id) => id.split('.')[1]).join(', ') || 'nothing special'}`);
     console.log(`    squad power: ${r.power.map((p) => `${fmtT(p.seconds)} ${Math.round(p.power)}`).join(' · ')}`);
     if (!quiet) for (const p of r.path) console.log(`      ${fmtT(p.seconds).padStart(9)}  ${p.id}${p.joined ? ` (${p.joined} joins)` : ''}`);
   }

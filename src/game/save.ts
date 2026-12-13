@@ -5,15 +5,20 @@ import { featureOpen } from '@/data/features';
 import { GEAR, GEAR_SETS, GEAR_STATS, MAIN_STATS, SUB_STATS } from '@/data/gear';
 import { DEFAULT_COMMANDER_NAME } from '@/data/starter';
 import { PATH_STEPS } from '@/data/quests';
+import { PLAYER_LEVEL_CAP } from '@/data/scaling';
 import { SHARD_ORDER } from '@/data/summon';
 import type { GearSlot, GearStat, Rarity } from '@/data/types';
 import { backfillGear, freshHero, freshQuests, freshShop, zeroTally } from '@/engine/account';
+import { CHALLENGE_TIERS } from '@/engine/quests';
+import { cleanTree } from '@/engine/skilltree';
 import type { GearItem, GearSub } from '@/engine/gear';
 import { Rng, hashSeed } from '@/engine/rng';
 import type { ChampionProgress } from '@/engine/stats';
 import type { SaveData } from './types';
 
 /**
+ * Version 7: the Skill Tree (Milestone 5). Older saves get the Skill Points their Commander levels and claimed
+ * challenges would have paid.
  * Version 6: the last placeholder champions got their own art (see RENAMED_CHAMPIONS), the Merchant's
  * wave shelf and the auto-skills setting (before Milestone 5).
  * Version 5: quests, challenges, the Path of the Raider, events and the Merchant (Milestone 4).
@@ -21,7 +26,7 @@ import type { SaveData } from './types';
  * Version 3: the first champion art replaced placeholders (Milestone 3; see RENAMED_CHAMPIONS).
  * Version 2: champions are collected (Milestone 2). Version 1 was the Milestone 1 test build with every legendary unlocked.
  */
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 const KEY = 'pixel-raiders/save';
 
 /** Where the save lives. The Electron build swaps this for a file on disk. */
@@ -82,6 +87,7 @@ export function newSave(now: number): SaveData {
     upgrades: { awayCap: 0, awayRate: 0 },
     quests: freshQuests(),
     shop: freshShop(),
+    tree: {},
   };
 }
 
@@ -148,6 +154,16 @@ export function migrate(raw: unknown, now: number): SaveData {
   save.shop.daily = strings(save.shop.daily);
   save.upgrades.awayCap = int(save.upgrades.awayCap, 0, BALANCE.away.capHours.length - 1);
   save.upgrades.awayRate = int(save.upgrades.awayRate, 0, BALANCE.away.rate.length - 1);
+
+  // Milestone 5: ranks are checked against today's tree (the points of dropped ranks come back), and a save
+  // from before the tree gets the Skill Points of its Commander levels and of the challenges it claimed.
+  const tree = cleanTree(raw.tree);
+  save.tree = tree.tree;
+  save.currencies.skill_point = int(save.currencies.skill_point, 0, Number.MAX_SAFE_INTEGER) + tree.refunded;
+  if (savedVersion < 7) {
+    const claimed = CHALLENGE_TIERS.filter((t) => save.quests.challenges.includes(t.id)).reduce((n, t) => n + (t.reward.skill_point ?? 0), 0);
+    save.currencies.skill_point += int(save.player.level, 1, PLAYER_LEVEL_CAP) - 1 + claimed;
+  }
 
   save.gear = cleanGear(save.gear, renamed, heroes);
   save.gearSeq = Math.max(Math.floor(Number(save.gearSeq)) || 0, ...save.gear.map((g) => g.id));

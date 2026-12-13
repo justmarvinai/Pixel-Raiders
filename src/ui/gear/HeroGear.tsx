@@ -11,7 +11,7 @@ import { lockText } from '../SideMenu';
 import { Button, Icon } from '../kit';
 import { Tip } from '../tooltip';
 import { openInventory } from '../uiStore';
-import { refuse } from '../heroes/parts';
+import { refuse, useTreeTotals } from '../heroes/parts';
 import { RARITY_ORDER } from '../heroes/text';
 import { BackLink } from '../menu/Menu';
 import { Select, Toggle } from '../menu/Select';
@@ -139,13 +139,14 @@ export function GearPicker({ heroId, slot, onClose }: { heroId: string; slot: Ge
   const p = useGame((s) => s.heroes[heroId]);
   const gear = useGame((s) => s.gear);
   const worn = useWorn(heroId);
+  const tree = useTreeTotals();
   const [withOthers, setWithOthers] = useState(false);
   const [sort, setSort] = useState<PickSort>('power');
   const current = worn.find((g) => g.slot === slot);
 
   const rows = useMemo(() => {
     if (!def || !p) return [];
-    const list = gear.filter((g) => g.slot === slot && g.owner !== heroId && (withOthers || !g.owner)).map((item) => ({ item, gain: powerDelta(def, p, worn, item) }));
+    const list = gear.filter((g) => g.slot === slot && g.owner !== heroId && (withOthers || !g.owner)).map((item) => ({ item, gain: powerDelta(def, p, worn, item, tree) }));
     const by: Record<PickSort, (a: (typeof list)[number], b: (typeof list)[number]) => number> = {
       power: (a, b) => b.gain - a.gain,
       rarity: (a, b) => rank(b.item) - rank(a.item) || b.gain - a.gain,
@@ -153,7 +154,7 @@ export function GearPicker({ heroId, slot, onClose }: { heroId: string; slot: Ge
       level: (a, b) => b.item.level - a.item.level || b.gain - a.gain,
     };
     return list.sort(by[sort]);
-  }, [gear, slot, heroId, withOthers, def, p, worn, sort]);
+  }, [gear, slot, heroId, withOthers, def, p, worn, sort, tree]);
 
   if (!def || !p) return null;
 

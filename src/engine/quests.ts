@@ -7,18 +7,20 @@
 import type { Drops } from '@/data/currencies';
 import { CHAMPION_BY_ID } from '@/data/champions';
 import { addDrops } from '@/data/economy';
-import { EVENTS, NO_MODS, type EventDef, type EventId, type EventMods } from '@/data/events';
+import { EVENTS, type EventDef, type EventId } from '@/data/events';
 import { CHALLENGES, DAILY, PATH_STEPS, QUEST_TRAINING_TALLY, WEEKLY, type ChallengeTier, type Goal, type MeasureId, type PathStep, type QuestDef, type QuestSet, type Tally, type TallyId } from '@/data/quests';
+import { NO_MODS, type RuleMods } from '@/data/rules';
 import type { Rarity } from '@/data/types';
 import { addCurrencies, heroPower, joinChampion, tally, type Account } from './account';
 export { zeroTally } from './account';
 import { eventAt, type Clock } from './calendar';
+import { treeRules, treeTotals } from './skilltree';
 
 const ownedOf = (acc: Account, rarity: Rarity) => Object.keys(acc.heroes).filter((id) => CHAMPION_BY_ID[id]?.rarity === rarity).length;
 const best = (values: number[]) => values.reduce((a, b) => Math.max(a, b), 0);
 
-/** The squad's power, gear included. */
-export const squadPower = (acc: Pick<Account, 'team' | 'heroes' | 'gear'>) => acc.team.reduce((n, id) => n + (acc.heroes[id] ? heroPower(acc, id) : 0), 0);
+/** The squad's power, gear and Skill Tree included. */
+export const squadPower = (acc: Pick<Account, 'team' | 'heroes' | 'gear' | 'tree'>) => acc.team.reduce((n, id) => n + (acc.heroes[id] ? heroPower(acc, id) : 0), 0);
 
 /** The number a goal compares with its target. */
 export function measure(acc: Account, id: MeasureId): number {
@@ -116,9 +118,16 @@ export function accountEvent(acc: Account): EventDef | null {
 }
 
 /** What the running event changes about the rules (nothing before Events open). */
-export function eventMods(acc: Account): EventMods {
+export function eventMods(acc: Account): RuleMods {
   const def = accountEvent(acc);
   return def?.mods ? { ...NO_MODS, ...def.mods } : NO_MODS;
+}
+
+/** The rules as they stand: the running event and the Skill Tree together. */
+export function ruleMods(acc: Account): RuleMods {
+  const e = eventMods(acc);
+  const t = treeRules(treeTotals(acc.tree));
+  return { ...t, gold: e.gold * t.gold, summon: e.summon, upgradeGold: e.upgradeGold, gearRolls: e.gearRolls };
 }
 
 export function eventPoints(acc: Account): number {
@@ -223,7 +232,7 @@ export function claimPath(acc: Account): PathClaim | null {
   if (!cur || !goalMet(acc, cur.step.goal)) return null;
   addCurrencies(acc, cur.step.reward);
   const res: PathClaim = { step: cur.step, reward: cur.step.reward };
-  if (cur.step.champion) res.joined = { id: cur.step.champion, ...joinChampion(acc, cur.step.champion) };
+  if (cur.step.champion) res.joined = { id: cur.step.champion, ...joinChampion(acc, cur.step.champion, ruleMods(acc)) };
   acc.quests.path += 1;
   return res;
 }

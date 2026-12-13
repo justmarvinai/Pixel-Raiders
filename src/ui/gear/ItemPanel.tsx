@@ -11,7 +11,7 @@ import { fmt, pct } from '@/game/format';
 import { useGame } from '@/game/store';
 import { Bar, Button, ChampionSprite, Icon, Stars } from '../kit';
 import { Tip } from '../tooltip';
-import { Price, Purse, refuse, useAccount } from '../heroes/parts';
+import { Price, Purse, refuse, useAccount, useTreeTotals } from '../heroes/parts';
 import { RARITY_INFO } from '../heroes/text';
 import { BackLink } from '../menu/Menu';
 import { LinkButton } from './HeroGear';
@@ -40,12 +40,13 @@ function ChooseChampion({ item, onDone }: { item: GearItem; onDone: () => void }
   const heroes = useGame((s) => s.heroes);
   const team = useGame((s) => s.team);
   const worn = useWornBy();
+  const tree = useTreeTotals();
   const rows = CHAMPIONS.filter((c) => heroes[c.id] && c.id !== item.owner)
     .map((def) => {
       const p = heroes[def.id];
       const mine = worn[def.id] ?? [];
-      const now = championPower(def, p, mine);
-      return { def, p, mine, now, gain: championPower(def, p, withItem(mine, item)) - now, slot: team.indexOf(def.id) };
+      const now = championPower(def, p, mine, tree);
+      return { def, p, mine, now, gain: championPower(def, p, withItem(mine, item), tree) - now, slot: team.indexOf(def.id) };
     })
     .sort((a, b) => Number(b.slot >= 0) - Number(a.slot >= 0) || (a.slot >= 0 && b.slot >= 0 ? a.slot - b.slot : b.gain - a.gain));
 

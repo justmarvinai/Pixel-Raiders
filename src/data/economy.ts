@@ -81,6 +81,7 @@ export function waveDrops(stage: number, wave: number): Drops {
 
 /** Gifts for reaching a player level. Every rule whose `every` divides the level pays out. */
 export const PLAYER_LEVEL_GIFTS: { every: number; id: CurrencyId; amount: number }[] = [
+  { every: 1, id: 'skill_point', amount: 1 },
   { every: 1, id: 'shard_stone', amount: 1 },
   { every: 5, id: 'shard_arcane', amount: 1 },
   { every: 5, id: 'gems', amount: 20 },

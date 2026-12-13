@@ -6,7 +6,9 @@ import { TIPS } from '@/data/tutorial';
 import type { Rarity } from '@/data/types';
 import { Battle, type BattleEvent } from '@/engine/battle';
 import { gearOf } from '@/engine/account';
-import { advance, killGold, retryPowerGain, trainingRewards, waveRewards } from '@/engine/progression';
+import { advance, applyRules, killGold, retryPowerGain, trainingRewards, waveRewards } from '@/engine/progression';
+import { Rng, hashSeed } from '@/engine/rng';
+import { treeTotals } from '@/engine/skilltree';
 import { buildTraining, buildWave, heroSpec, type WavePlan } from '@/engine/waves';
 import { fmt } from './format';
 import { hud, useHud } from './hud';
@@ -143,7 +145,8 @@ export class BattleDirector {
     const training = mode === 'training';
     const plan: WavePlan = training ? buildTraining(stage, wave, trainingRound) : buildWave(stage, wave);
     const team = g.team;
-    const heroes = team.map((id, i) => heroSpec(id, g.heroes[id], i, BALANCE.wave.carryCooldowns ? this.cooldowns[id] : undefined, gearOf(g, id)));
+    const tree = treeTotals(g.tree);
+    const heroes = team.map((id, i) => heroSpec(id, g.heroes[id], i, BALANCE.wave.carryCooldowns ? this.cooldowns[id] : undefined, gearOf(g, id), tree));
     // Skills armed by hand and not cast yet carry into the next wave.
     const battle = new Battle({ heroes, enemies: plan.enemies, seed: plan.seed + this.attempt, autoSkills: g.settings.autoSkills, armed: this.battle?.armed });
 
@@ -225,8 +228,7 @@ export class BattleDirector {
 
   private async waveCleared(stage: number, wave: number, team: string[], plan: WavePlan) {
     const g = useGame.getState();
-    const rewards = waveRewards(stage, wave);
-    rewards.gold = Math.round(rewards.gold * g.mods().gold);
+    const rewards = applyRules(waveRewards(stage, wave), g.mods(), new Rng(hashSeed('loot', g.createdAt, g.stats.waves)));
     const res = g.grant(rewards, team);
     this.announce(rewards.drops, res);
     const gear = this.dropGear(stage, plan);
@@ -263,9 +265,9 @@ export class BattleDirector {
 
   private async trainingRoundDone(stage: number, wave: number, team: string[]) {
     const g = useGame.getState();
-    const rewards = trainingRewards(stage, wave);
+    const rewards = trainingRewards(stage, wave, g.mods());
     const res = g.grant(rewards, team);
-    this.announce({}, res);
+    this.announce(rewards.drops, res);
     g.bump('trainingRounds');
     const round = g.run.trainingRound + 1;
 
@@ -292,7 +294,7 @@ export class BattleDirector {
     if (!training) {
       hud.tip('training', g.seeTip('training'));
       g.bump('wipes');
-      g.patchRun({ mode: 'training', trainingRound: 0, powerAtDefeat: teamPower(g), retryGain: retryPowerGain(hpLeft) });
+      g.patchRun({ mode: 'training', trainingRound: 0, powerAtDefeat: teamPower(g), retryGain: retryPowerGain(hpLeft, g.mods()) });
     } else {
       g.patchRun({ trainingRound: g.run.trainingRound + 1 });
     }

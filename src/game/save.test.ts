@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from '@/data/balance';
 import { freshHero } from '@/engine/account';
+import { CHALLENGE_TIERS } from '@/engine/quests';
 import { SAVE_VERSION, maxSpeed, migrate, newSave } from './save';
 
 describe('save', () => {
@@ -167,5 +168,32 @@ describe('save', () => {
     // Below the Inventory's unlock level the drops start later, as they would in play.
     const early = migrate(JSON.parse(JSON.stringify({ ...raw, player: { ...base.player, level: 1 } })), 3);
     expect(early.gear).toEqual([]);
+  });
+
+  it('gives a save from before the Skill Tree the points of its Commander levels and claimed challenges', () => {
+    const base = newSave(1);
+    const claimed = CHALLENGE_TIERS.filter((t) => t.reward.skill_point).slice(0, 3);
+    const raw: Record<string, unknown> = {
+      ...base,
+      v: 6,
+      flags: { ...base.flags, started: true },
+      player: { ...base.player, level: 30 },
+      quests: { ...base.quests, challenges: claimed.map((t) => t.id) },
+      currencies: { ...base.currencies, gold: 50 },
+    };
+    delete raw.tree;
+    const s = migrate(JSON.parse(JSON.stringify(raw)), 6);
+    expect(s.tree).toEqual({});
+    expect(s.currencies.skill_point).toBe(29 + claimed.reduce((a, t) => a + (t.reward.skill_point ?? 0), 0));
+    // A current save keeps its points: they are not handed out twice.
+    expect(migrate(JSON.parse(JSON.stringify(s)), 6).currencies.skill_point).toBe(s.currencies.skill_point);
+  });
+
+  it('checks a saved tree against today\'s nodes and gives back the points of ranks it drops', () => {
+    const base = newSave(1);
+    const raw = { ...base, currencies: { ...base.currencies, skill_point: 4 }, tree: { 'might.t1': 2, 'might.t2': 9, gone: 3, 'aegis.t3': 1 } };
+    const s = migrate(JSON.parse(JSON.stringify(raw)), 6);
+    expect(s.tree).toEqual({ 'might.t1': 2, 'might.t2': 5 });
+    expect(s.currencies.skill_point).toBe(4 + 4 + 3 + 1);
   });
 });

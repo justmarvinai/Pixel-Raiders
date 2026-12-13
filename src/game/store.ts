@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { BALANCE, MAX_STARS } from '@/data/balance';
 import { CHAMPIONS, CHAMPION_BY_ID } from '@/data/champions';
 import type { CurrencyId, Drops } from '@/data/currencies';
-import type { EventMods } from '@/data/events';
+import type { RuleMods } from '@/data/rules';
 import { featureOpen } from '@/data/features';
 import type { CampUpgrade, OfferDef } from '@/data/merchant';
 import { COMMANDER_NAME_MAX, DEFAULT_COMMANDER_NAME, STARTERS, STARTER_GIFT } from '@/data/starter';
@@ -37,7 +37,8 @@ import {
 import type { Clock } from '@/engine/calendar';
 import { buyCamp, buyOffer, rollShop, type ShelfId } from '@/engine/merchant';
 import { awayRewards, type WaveRewards } from '@/engine/progression';
-import { claimChallenge, claimChest, claimEvent, claimPath, claimQuest, eventMods, rollPeriods, type PathClaim, type Period, type Rollover } from '@/engine/quests';
+import { claimChallenge, claimChest, claimEvent, claimPath, claimQuest, rollPeriods, ruleMods, type PathClaim, type Period, type Rollover } from '@/engine/quests';
+import { learn, resetTree, treeTotals, unlearn } from '@/engine/skilltree';
 import { Rng, hashSeed } from '@/engine/rng';
 import { championPower, levelCap, type ChampionProgress } from '@/engine/stats';
 import type { WaveKind } from '@/engine/waves';
@@ -79,8 +80,8 @@ interface Actions {
 
   /** Start a new day, week, event or Merchant shelf when the clock has moved on. Returns what rolled over. */
   tick(clock?: Clock): Rollover;
-  /** What the running event changes about the rules. */
-  mods(): EventMods;
+  /** The rules as the running event and the Skill Tree leave them. */
+  mods(): RuleMods;
   claimQuest(period: Period, id: string): Drops | null;
   claimChest(period: Period): Drops | null;
   claimChallenge(id: string): Drops | null;
@@ -90,6 +91,13 @@ interface Actions {
   claimEvent(): Drops;
   buyOffer(shelf: ShelfId, offerId: string): OfferDef | null;
   buyCamp(which: CampUpgrade): boolean;
+
+  /** Learn up to `times` ranks of a Skill Tree node. Returns the ranks learned. */
+  learnNode(id: string, times?: number): number;
+  /** Take one rank back for Gold. */
+  unlearnNode(id: string): boolean;
+  /** Take every rank back for Gems. Returns the Skill Points that came back. */
+  resetTree(): number;
 
   /** Finish the intro: name the commander, take the starter champion and the first shards. */
   begin(starter: string, name: string): void;
@@ -145,7 +153,7 @@ const initial = (): SaveData => loadSave(Date.now()) ?? newSave(Date.now());
 export const clearedOf = (run: Pick<SaveData['run'], 'bestStage' | 'bestWave'>) => (run.bestStage - 1) * BALANCE.wave.perStage + run.bestWave - 1;
 
 /** The parts of the save that make up the account. */
-export type AccountSave = Pick<SaveData, 'player' | 'currencies' | 'heroes' | 'pity' | 'gear' | 'gearSeq' | 'stats' | 'team' | 'run' | 'quests' | 'shop' | 'upgrades'>;
+export type AccountSave = Pick<SaveData, 'player' | 'currencies' | 'heroes' | 'pity' | 'gear' | 'gearSeq' | 'stats' | 'team' | 'run' | 'quests' | 'shop' | 'upgrades' | 'tree'>;
 
 /** The account the rules read, straight from the save (no copies: read only). */
 export const accountOf = (s: AccountSave): Account => ({
@@ -161,6 +169,7 @@ export const accountOf = (s: AccountSave): Account => ({
   quests: s.quests,
   shop: s.shop,
   upgrades: s.upgrades,
+  tree: s.tree,
 });
 
 /** A private copy of the parts of the state the account rules may change (gear items are copied on write, see editItem). */
@@ -196,6 +205,7 @@ const commit = (s: SaveData, acc: Account) => ({
   quests: acc.quests,
   shop: acc.shop,
   upgrades: acc.upgrades,
+  tree: acc.tree,
 });
 /** Seed of the Merchant's shelves: the same offers after a reload, different ones in another game. */
 export const shopSeed = (s: Pick<SaveData, 'createdAt'>) => hashSeed('shop', s.createdAt);
@@ -270,7 +280,7 @@ export const useGame = create<GameState>()((set, get) => ({
     }
     return res;
   },
-  mods: () => eventMods(accountOf(get())),
+  mods: () => ruleMods(accountOf(get())),
   claimQuest: (period, id) => {
     let out: Drops | null = null;
     change(set, get, (acc) => (out = claimQuest(acc, period, id)) !== null);
@@ -305,6 +315,18 @@ export const useGame = create<GameState>()((set, get) => ({
   },
   buyCamp: (which) => change(set, get, (acc) => buyCamp(acc, which)),
 
+  learnNode: (id, times = 1) => {
+    let n = 0;
+    change(set, get, (acc) => (n = learn(acc, id, times)) > 0);
+    return n;
+  },
+  unlearnNode: (id) => change(set, get, (acc) => unlearn(acc, id)),
+  resetTree: () => {
+    let n = 0;
+    change(set, get, (acc) => (n = resetTree(acc)) > 0);
+    return n;
+  },
+
   begin: (starter, name) => {
     const s = get();
     if (s.flags.started || !STARTERS.includes(starter)) return;
@@ -320,7 +342,7 @@ export const useGame = create<GameState>()((set, get) => ({
     const s = get();
     const acc = draft(s);
     const rng = new Rng(hashSeed('summon', s.createdAt, s.stats.summons));
-    const mods = eventMods(acc);
+    const mods = ruleMods(acc);
     const results: SummonResult[] = [];
     for (let i = 0; i < count; i++) {
       const r = summonOnce(acc, shard, rng, mods);
@@ -340,7 +362,7 @@ export const useGame = create<GameState>()((set, get) => ({
   dropGear: (stage, kind) => {
     const s = get();
     const acc = draft(s);
-    const res = dropGear(acc, stage, kind, s.autoSell, gearRng(s, 'drop', s.gearSeq, s.stats.waves), eventMods(acc));
+    const res = dropGear(acc, stage, kind, s.autoSell, gearRng(s, 'drop', s.gearSeq, s.stats.waves), ruleMods(acc));
     if (res.kept.length || res.sold.length) set(commit(s, acc));
     return res;
   },
@@ -364,7 +386,7 @@ export const useGame = create<GameState>()((set, get) => ({
     const item = s.gear.find((g) => g.id === itemId);
     if (!item) return null;
     const acc = draft(s);
-    const res = upgradeGear(acc, itemId, gearRng(s, 'upgrade', itemId, item.level, item.fails), eventMods(acc));
+    const res = upgradeGear(acc, itemId, gearRng(s, 'upgrade', itemId, item.level, item.fails), ruleMods(acc));
     if (!res) return null;
     set(commit(s, acc));
     saveNow();
@@ -399,7 +421,7 @@ export const useGame = create<GameState>()((set, get) => ({
   applyAway: (seconds) => {
     const s = get();
     if (!s.flags.started || seconds < BALANCE.away.minSeconds) return;
-    const a = awayRewards(s.run.stage, s.run.wave, seconds, s.upgrades.awayCap, s.upgrades.awayRate);
+    const a = awayRewards(s.run.stage, s.run.wave, seconds, s.upgrades.awayCap, s.upgrades.awayRate, ruleMods(accountOf(s)));
     const res = get().grant(a.rewards, s.team);
     set({ away: { seconds, capped: a.capped, capSeconds: a.capSeconds, rate: a.rate, gold: a.rewards.gold, heroXp: a.rewards.heroXp, playerXp: a.rewards.playerXp, heroLevels: res.heroLevels, playerLevels: res.playerLevels } });
   },
@@ -428,7 +450,11 @@ export const useGame = create<GameState>()((set, get) => ({
       return { heroes };
     }),
   devSetCommander: (level) => {
-    set((s) => ({ player: { ...s.player, level: Math.max(1, Math.round(level)), xp: 0 } }));
+    // Skill Points follow the levels, as if they had been earned (none taken back from the tree).
+    set((s) => {
+      const to = Math.max(1, Math.round(level));
+      return { player: { ...s.player, level: to, xp: 0 }, currencies: { ...s.currencies, skill_point: Math.max(0, s.currencies.skill_point + to - s.player.level) } };
+    });
     saveNow();
   },
   devShiftClock: (ms) => {
@@ -453,12 +479,14 @@ function change(set: Set, get: () => GameState, rule: (acc: Account) => boolean)
 
 /** The persistent part of the state. */
 export function saveOf(s: GameState): SaveData {
-  const { v, createdAt, lastSeen, player, currencies, pity, heroes, gear, gearSeq, autoSell, team, run, settings, stats, flags, upgrades, quests, shop } = s;
-  return { v, createdAt, lastSeen, player, currencies, pity, heroes, gear, gearSeq, autoSell, team, run, settings, stats, flags, upgrades, quests, shop };
+  const { v, createdAt, lastSeen, player, currencies, pity, heroes, gear, gearSeq, autoSell, team, run, settings, stats, flags, upgrades, quests, shop, tree } = s;
+  return { v, createdAt, lastSeen, player, currencies, pity, heroes, gear, gearSeq, autoSell, team, run, settings, stats, flags, upgrades, quests, shop, tree };
 }
 
-export function teamPower(s: Pick<SaveData, 'team' | 'heroes' | 'gear'>): number {
-  return s.team.reduce((sum, id) => sum + championPower(CHAMPION_BY_ID[id], s.heroes[id], gearOf(s, id)), 0);
+/** The squad's power, gear and Skill Tree included. */
+export function teamPower(s: Pick<SaveData, 'team' | 'heroes' | 'gear' | 'tree'>): number {
+  const tree = treeTotals(s.tree);
+  return s.team.reduce((sum, id) => sum + championPower(CHAMPION_BY_ID[id], s.heroes[id], gearOf(s, id), tree), 0);
 }
 
 export function saveNow() {

@@ -13,7 +13,7 @@ import { live } from '../uiStore';
 import { useWornBy } from '../gear/parts';
 import { Select, Toggle, type Option } from '../menu/Select';
 import { dropClass, type SquadDrag } from './drag';
-import { StarRow, freshProgress, shardsFor } from './parts';
+import { StarRow, freshProgress, shardsFor, useTreeTotals } from './parts';
 import { RARITY_INFO, RARITY_ORDER, ROLE_INFO, ROLE_ORDER, SORTS, type SortKey } from './text';
 
 /** How the roster is filtered and sorted. Kept by the menu, so it survives a visit to a champion. */
@@ -50,9 +50,10 @@ function Tags({ def, className }: { def: ChampionDef; className: string }) {
 export function useRosterList(view: RosterView): ChampionDef[] {
   const heroes = useGame((s) => s.heroes);
   const worn = useWornBy();
+  const tree = useTreeTotals();
   return useMemo(() => {
     const rank = (r: Rarity) => RARITY_ORDER.indexOf(r);
-    const power = (c: ChampionDef) => championPower(c, heroes[c.id] ?? freshProgress(c), worn[c.id]);
+    const power = (c: ChampionDef) => championPower(c, heroes[c.id] ?? freshProgress(c), worn[c.id], tree);
     const by: Record<SortKey, (a: ChampionDef, b: ChampionDef) => number> = {
       power: (a, b) => power(b) - power(a),
       level: (a, b) => (heroes[b.id]?.level ?? 0) - (heroes[a.id]?.level ?? 0) || power(b) - power(a),
@@ -66,7 +67,7 @@ export function useRosterList(view: RosterView): ChampionDef[] {
         (view.role === 'all' || c.role === view.role) &&
         (view.affinity === 'all' || c.affinity === view.affinity),
     ).sort((a, b) => Number(!!heroes[b.id]) - Number(!!heroes[a.id]) || (heroes[a.id] ? by[view.sort](a, b) : rank(a.rarity) - rank(b.rarity) || a.name.localeCompare(b.name)));
-  }, [heroes, worn, view]);
+  }, [heroes, worn, view, tree]);
 }
 
 /** The squad in formation order, large: click a champion to open it, drag to rearrange, the arrows swap neighbours. */

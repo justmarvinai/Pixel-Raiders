@@ -1,25 +1,12 @@
 import type { Drops } from './currencies';
 import type { TallyId } from './quests';
-import type { ShardId } from './summon';
+import type { RuleMods } from './rules';
 
 /**
  * Scheduled events: a fixed local calendar, no server. The rotation repeats
  * every four weeks; each event changes a rule while it runs and/or pays out
  * along a reward track for points. Open from Commander level 12 (features.ts).
  */
-
-export interface EventMods {
-  /** Gold from cleared waves and defeated enemies. */
-  gold: number;
-  /** Multiplies the top-rarity chance of one shard (the extra comes out of its most common rarity). */
-  summon: { shard: ShardId; mult: number } | null;
-  /** Gold cost of gear upgrades. */
-  upgradeGold: number;
-  /** Gear drop rolls per cleared wave. */
-  gearRolls: number;
-}
-
-export const NO_MODS: EventMods = { gold: 1, summon: null, upgradeGold: 1, gearRolls: 1 };
 
 export type EventId = 'gold_rush' | 'summoners_tide' | 'champion_trials' | 'forge_festival' | 'boss_hunt';
 
@@ -28,7 +15,8 @@ export interface EventDef {
   name: string;
   icon: string;
   desc: string;
-  mods?: Partial<EventMods>;
+  /** Rules the event changes while it runs (data/rules.ts). */
+  mods?: Partial<Pick<RuleMods, 'gold' | 'summon' | 'upgradeGold' | 'gearRolls'>>;
   /** Points per counted action while the event runs. */
   points: Partial<Record<TallyId, number>>;
   /** How points are earned, in words. */

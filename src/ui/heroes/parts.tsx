@@ -6,6 +6,7 @@ import { CURRENCIES, type CurrencyId, type Drops } from '@/data/currencies';
 import { SHARD_ORDER, SHARDS } from '@/data/summon';
 import type { ChampionDef, Rarity } from '@/data/types';
 import type { Account } from '@/engine/account';
+import { treeTotals, type TreeTotals } from '@/engine/skilltree';
 import type { ChampionProgress } from '@/engine/stats';
 import { fmt } from '@/game/format';
 import { accountOf, useGame } from '@/game/store';
@@ -37,9 +38,15 @@ export function useAccount(): Account {
       quests: s.quests,
       shop: s.shop,
       upgrades: s.upgrades,
+      tree: s.tree,
     })),
   );
   return useMemo(() => accountOf(save), [save]);
+}
+
+/** What the learned Skill Tree adds up to: champion stats and power include it. */
+export function useTreeTotals(): TreeTotals {
+  return treeTotals(useGame((s) => s.tree));
 }
 
 /** A refused click: error sound and a quick shake of the button. */

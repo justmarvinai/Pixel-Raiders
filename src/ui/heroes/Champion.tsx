@@ -20,7 +20,7 @@ import { live, openWindow } from '../uiStore';
 import { GearPicker, HeroGear } from '../gear/HeroGear';
 import { useWorn } from '../gear/parts';
 import { BackLink } from '../menu/Menu';
-import { Price, Purse, StarRow, freshProgress, plateUrl, refuse, shardsFor, useAccount } from './parts';
+import { Price, Purse, StarRow, freshProgress, plateUrl, refuse, shardsFor, useAccount, useTreeTotals } from './parts';
 import { RARITY_INFO, ROLE_INFO, STAT_INFO, STAT_ORDER, plural } from './text';
 
 /** A short celebration to play on the champion page. `n` makes every one unique so it replays. */
@@ -111,6 +111,7 @@ function SquadAction({ id, slot }: { id: string; slot: number }) {
 function Side({ def, p, owned, fx, worn, slot }: { def: ChampionDef; p: ChampionProgress; owned: boolean; fx: Fx | null; worn: readonly GearItem[]; slot: number }) {
   const max = levelCap(p.stars);
   const capped = p.level >= max;
+  const tree = useTreeTotals();
   const burst = fx && fx.id === def.id && fx.kind !== 'skill' ? fx : null;
   const aff = AFFINITIES[def.affinity];
   return (
@@ -170,13 +171,13 @@ function Side({ def, p, owned, fx, worn, slot }: { def: ChampionDef; p: Champion
           tip={
             <>
               <b>Power</b>
-              <p>One rating built from all of this champion's stats, skill upgrades and gear (set effects included).</p>
+              <p>One rating built from all of this champion's stats, skill upgrades, gear (set effects included) and the Skill Tree.</p>
             </>
           }
         >
           <span className="hc-power">
             <Icon name="power" scale={2} />
-            {fmt(championPower(def, p, worn))}
+            {fmt(championPower(def, p, worn, tree))}
           </span>
         </Tip>
       </div>
@@ -310,8 +311,10 @@ function Growth({ def, p, onFx }: { def: ChampionDef; p: ChampionProgress; onFx:
 }
 
 function Overview({ def, p, owned, worn, onFx }: { def: ChampionDef; p: ChampionProgress; owned: boolean; worn: readonly GearItem[]; onFx: (kind: Fx['kind'], index?: number) => void }) {
+  const tree = useTreeTotals();
   const base = championStats(def, p);
-  const stats = heroStats(def, p, worn);
+  const geared = heroStats(def, p, worn);
+  const stats = heroStats(def, p, worn, tree);
   return (
     <div className="hc-tab">
       <h3>Stats{!owned && <small>for a fresh copy at level 1</small>}</h3>
@@ -319,6 +322,8 @@ function Overview({ def, p, owned, worn, onFx }: { def: ChampionDef; p: Champion
         {STAT_ORDER.map((k) => {
           const info = STAT_INFO[k];
           const extra = stats[k] - base[k];
+          const fromGear = geared[k] - base[k];
+          const fromTree = stats[k] - geared[k];
           return (
             <Tip
               key={k}
@@ -329,8 +334,9 @@ function Overview({ def, p, owned, worn, onFx }: { def: ChampionDef; p: Champion
                   <p>{info.desc}</p>
                   {extra !== 0 && (
                     <p className="dim">
-                      {fmt(base[k])} from the champion, {extra > 0 ? '+' : ''}
-                      {fmt(extra)} from gear.
+                      {fmt(base[k])} from the champion
+                      {fromGear !== 0 && `, ${fromGear > 0 ? '+' : ''}${fmt(fromGear)} from gear`}
+                      {fromTree !== 0 && `, ${fromTree > 0 ? '+' : ''}${fmt(fromTree)} from the Skill Tree`}.
                     </p>
                   )}
                 </>

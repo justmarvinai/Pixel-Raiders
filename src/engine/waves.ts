@@ -8,6 +8,7 @@ import type { EnemyDef, StageDef } from '@/data/types';
 import type { UnitSpec } from './battle';
 import { Rng, hashSeed } from './rng';
 import { gearPassives, type GearItem } from './gear';
+import { freshSkills, treePassive, type TreeTotals } from './skilltree';
 import { heroStats, upgradedSkill, type ChampionProgress } from './stats';
 
 export type WaveKind = 'normal' | 'elite' | 'midboss' | 'boss' | 'training';
@@ -19,11 +20,12 @@ export function waveKind(wave: number): WaveKind {
   return 'normal';
 }
 
-/** A champion ready for battle. `gear` = the items it wears. */
-export function heroSpec(id: string, progress: ChampionProgress, slot: number, cooldowns?: number[], gear: readonly GearItem[] = []): UnitSpec {
+/** A champion as the battle sees it (`gear` = the items it wears): stats with gear and the Skill Tree, upgraded skills, passives (its own, gear sets, the tree). */
+export function heroSpec(id: string, progress: ChampionProgress, slot: number, cooldowns?: number[], gear: readonly GearItem[] = [], tree?: TreeTotals): UnitSpec {
   const def = CHAMPION_BY_ID[id];
   if (!def) throw new Error(`Unknown champion ${id}`);
   const skills = [upgradedSkill(def.basic, progress.skillLv[0] ?? 0)];
+  const treeBonus = tree ? treePassive(tree) : null;
   if (def.skill) skills.push(upgradedSkill(def.skill, progress.skillLv[1] ?? 0));
   return {
     uid: `h:${id}`,
@@ -33,10 +35,10 @@ export function heroSpec(id: string, progress: ChampionProgress, slot: number, c
     slot,
     affinity: def.affinity,
     rank: 'hero',
-    stats: heroStats(def, progress, gear),
+    stats: heroStats(def, progress, gear, tree),
     skills,
-    passives: [...(def.passive ? [def.passive] : []), ...gearPassives(gear)],
-    cooldowns,
+    passives: [...(def.passive ? [def.passive] : []), ...gearPassives(gear), ...(treeBonus ? [treeBonus] : [])],
+    cooldowns: tree && freshSkills(tree) ? undefined : cooldowns,
     view: { sprite: def.sprite, scale: 1, tint: def.tint },
   };
 }
