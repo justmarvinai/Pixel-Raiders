@@ -63,7 +63,7 @@ function StageBanner() {
             <b>
               Wave {run.wave} of {per}
             </b>
-            <p>Every 10th wave is led by an elite. Wave {BALANCE.wave.midbossAt} is a warlord and wave {BALANCE.wave.bossAt} is the stage boss; both drop Starstones.</p>
+            <p>Every 10th wave is led by an elite and drops a few Starstones. Wave {BALANCE.wave.midbossAt} is a warlord and wave {BALANCE.wave.bossAt} is the stage boss; both drop many more.</p>
             <p className="dim">
               Clearing this wave pays {fmt(next.gold)} gold and {fmt(next.heroXp)} XP per champion.
             </p>

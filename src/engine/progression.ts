@@ -46,8 +46,8 @@ const whole = (x: number, rng?: Rng) => (rng ? Math.floor(x) + (rng.chance(x - M
 
 /**
  * A cleared wave's rewards under the rules of the moment (events, Skill Tree):
- * more Gold and XP, more Starstones from bosses and more shards from elites and
- * bosses. Fractions of a Starstone or shard become a chance of one more.
+ * more Gold and XP, more Starstones and shards from elites and bosses.
+ * Fractions of a Starstone or shard become a chance of one more.
  */
 export function applyRules(r: WaveRewards, mods: RuleMods, rng?: Rng): WaveRewards {
   const drops: Drops = { ...r.drops };

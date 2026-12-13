@@ -28,7 +28,7 @@ export interface CurrencyDef {
 export const CURRENCIES: Record<CurrencyId, CurrencyDef> = {
   gold: { id: 'gold', name: 'Gold', plural: 'Gold', icon: 'gold', desc: 'Dropped by every enemy. Spent on upgrades of all kinds.' },
   gems: { id: 'gems', name: 'Gems', plural: 'Gems', icon: 'gem', desc: 'Rare. Earned from Commander levels, quests, challenges, the Path of the Raider and events. Spent at the Merchant.' },
-  starstones: { id: 'starstones', name: 'Starstones', plural: 'Starstones', icon: 'starstone', desc: 'Dropped only by the bosses of wave 50 and 100. Used to ascend champions.' },
+  starstones: { id: 'starstones', name: 'Starstones', plural: 'Starstones', icon: 'starstone', desc: 'A few drop on every 10th wave, most from the bosses of waves 50 and 100. Used to ascend champions.' },
   soulfire: { id: 'soulfire', name: 'Soulfire', plural: 'Soulfire', icon: 'soulfire', desc: 'What is left when a champion you already own answers the call again. Stage bosses carry some too. Used to awaken champions.' },
   shard_stone: { id: 'shard_stone', name: 'Stone Shard', icon: 'shard_stone', desc: 'A common splinter of the Gate. Calls Common, Rare and sometimes Epic champions.' },
   shard_arcane: { id: 'shard_arcane', name: 'Arcane Shard', icon: 'shard_arcane', desc: 'Calls Rare and Epic champions, with a small chance of a Legendary.' },

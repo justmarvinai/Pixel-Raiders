@@ -269,7 +269,7 @@ function Growth({ def, p, onFx }: { def: ChampionDef; p: ChampionProgress; onFx:
                     <p>
                       The champion starts again at level 1 of {to} stars, already stronger than at level {LEVEL_CAP[p.stars]} now, and can climb to level {LEVEL_CAP[to]}. It can also hold {Math.min(AWAKEN.max, to)} blue stars.
                     </p>
-                    <p>Starstones drop only from the bosses of wave {BALANCE.wave.midbossAt} and {BALANCE.wave.bossAt}.</p>
+                    <p>Starstones: a few from every 10th wave, most from the bosses of waves {BALANCE.wave.midbossAt} and {BALANCE.wave.bossAt}.</p>
                     {!asc.ok && <p className="hz-reason">{asc.reason}</p>}
                   </>
                 }
