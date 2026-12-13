@@ -1,4 +1,5 @@
 import { Assets, Rectangle, Texture, TextureSource } from 'pixi.js';
+import { unitSpritePath } from '@/game/sprites';
 
 TextureSource.defaultOptions.scaleMode = 'nearest';
 
@@ -177,8 +178,7 @@ export function loadUnit(sprite: string, facing: string): Promise<void> {
   if (units.has(key)) return Promise.resolve();
   let p = unitLoading.get(key);
   if (!p) {
-    const path = sprite === 'dummy' ? 'ui/sprites/dummy.png' : `units/${sprite}/${facing}.png`;
-    p = tex(path).then((texture) => {
+    p = tex(unitSpritePath(sprite, facing)).then((texture) => {
       const { silhouette, bounds } = makeSilhouette(texture);
       units.set(key, { texture, silhouette, ...bounds });
     });
