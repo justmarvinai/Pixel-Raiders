@@ -64,5 +64,5 @@ jump to any stage and wave, grant gold, Starstones, Soulfire, shards and tomes,
 unlock every champion, unlock all battle speeds, end the tour.
 
 Keys: **Space** pause · **1 2 3** speed (×2 and ×3 unlock with progress) ·
-**R** retry the wave · **M** mute · **F** fullscreen · **T** testing tools ·
-**Esc** close a window.
+**A** auto skills on/off · **R** retry the wave · **M** mute · **F** fullscreen ·
+**T** testing tools · **Esc** close a window.

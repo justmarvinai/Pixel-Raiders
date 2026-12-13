@@ -103,6 +103,10 @@ function useHotkeys() {
         case 'r':
           live.director?.retry();
           break;
+        case 'a':
+          g.setSetting('autoSkills', !g.settings.autoSkills);
+          audio.ui('click');
+          break;
         case 'm':
           g.setSetting('muted', !g.settings.muted);
           break;

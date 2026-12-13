@@ -127,5 +127,10 @@ export const TIPS: Record<string, TipDef> = {
   challenges: { id: 'challenges', title: 'Challenges', text: 'A challenge is ready to claim. Challenges are long-term goals in six chapters, from the Campaign to Mastery, and each tier pays out. Open them from the side menu.' },
   merchant: { id: 'merchant', title: 'The Merchant', text: `The Merchant has come to camp. One shelf restocks every ${MERCHANT.wave.everyWaves} waves you clear, one every hour and one at midnight German time, and each offer sells once. The camp upgrades make time away pay more, and for longer.` },
   events: { id: 'events', title: 'Events', text: 'One event runs at a time on a four-week calendar. Each changes a rule while it runs, like double gold, and pays out along a reward track for points.' },
+  manualSkills: {
+    id: 'manualSkills',
+    title: 'Skills by hand',
+    text: 'Auto skills are off. Click a skill on a raider card to arm it: it glows, and the raider casts it on their next turn it is ready. Save area skills for a full wave. Click it again to take it back; turn Auto skills on to let the squad decide again.',
+  },
   affinity: { id: 'affinity', title: 'Affinities', text: 'The enemies of this stage have an affinity. Might beats Guile, Guile beats Arcana, Arcana beats Might; Rift is neutral. The stronger side deals 25% more damage and crits more often.' },
 };

@@ -17,6 +17,8 @@ export interface HudState {
   enemies: string[];
   active: string | null;
   marked: string | null;
+  /** Skills the player armed (auto skills off), by hero uid: the skill slot. Cleared when the cast is shown. */
+  armed: Record<string, number>;
   paused: boolean;
   /** Short-lived pickup and level-up notes beside the battlefield. */
   toasts: Toast[];
@@ -45,6 +47,7 @@ export const useHud = create<HudState>()(() => ({
   enemies: [],
   active: null,
   marked: null,
+  armed: {},
   paused: false,
   toasts: [],
   tips: [],
@@ -152,6 +155,9 @@ export const hud = {
         if (u) patch(ev.uid, { tm: Math.max(0, Math.min(100, u.tm + ev.delta)) });
         break;
       }
+      case 'actionStart':
+        if (ev.slot > 0 && useHud.getState().armed[ev.uid] === ev.slot) hud.setArmed(ev.uid, null);
+        break;
       case 'actionEnd':
         patch(ev.uid, { cooldowns: ev.cooldowns });
         break;
@@ -168,6 +174,17 @@ export const hud = {
 
   setMarked(uid: string | null) {
     useHud.setState({ marked: uid });
+  },
+  setArmed(uid: string, slot: number | null) {
+    useHud.setState((s) => {
+      const armed = { ...s.armed };
+      if (slot === null) delete armed[uid];
+      else armed[uid] = slot;
+      return { armed };
+    });
+  },
+  clearArmed() {
+    useHud.setState({ armed: {} });
   },
   toast(icon: string, text: string, tone: Toast['tone'] = 'loot', gear?: Toast['gear']) {
     const key = ++toastKey;

@@ -15,7 +15,7 @@ import type { SaveData } from './types';
 
 /**
  * Version 6: the last placeholder champions got their own art (see RENAMED_CHAMPIONS), the Merchant's
- * wave shelf (before Milestone 5).
+ * wave shelf and the auto-skills setting (before Milestone 5).
  * Version 5: quests, challenges, the Path of the Raider, events and the Merchant (Milestone 4).
  * Version 4: gear (Milestone 3).
  * Version 3: the first champion art replaced placeholders (Milestone 3; see RENAMED_CHAMPIONS).
@@ -76,7 +76,7 @@ export function newSave(now: number): SaveData {
     autoSell: 0,
     team: [],
     run: { stage: 1, wave: 1, mode: 'push', trainingRound: 0, powerAtDefeat: 0, retryGain: BALANCE.training.retryGain.min, autoRetry: true, bestStage: 1, bestWave: 1 },
-    settings: { speed: 1, music: 0.5, sfx: 0.7, ambience: 0.5, muted: false, screenShake: true, damageNumbers: true },
+    settings: { speed: 1, music: 0.5, sfx: 0.7, ambience: 0.5, muted: false, screenShake: true, damageNumbers: true, autoSkills: true },
     stats: zeroTally(),
     flags: { started: false, tutorial: 'start', tips: [], allSpeeds: false, clockShift: 0 },
     upgrades: { awayCap: 0, awayRate: 0 },

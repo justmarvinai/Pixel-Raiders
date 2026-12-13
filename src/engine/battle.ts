@@ -118,12 +118,22 @@ interface ActionCtx {
 
 const C = BALANCE.combat;
 
+/**
+ * Own turns a skill still has to wait. Cooldowns count down at the start of the
+ * unit's turn, so a skill with 1 left is cast on the next one: it is ready.
+ */
+export const turnsToReady = (cooldown: number) => Math.max(0, cooldown - 1);
+
 export class Battle {
   readonly units: Unit[];
   outcome: Outcome = 'ongoing';
   turnCount = 0;
   /** uid of the enemy the player marked, if any. */
   marked: string | null = null;
+  /** Heroes cast their skills on their own. Off, a hero's skill waits until the player arms it. */
+  autoSkills: boolean;
+  /** Skills the player armed, by hero uid: the slot cast on that hero's first turn it is ready. */
+  armed: Record<string, number>;
 
   private rng: Rng;
   private events: BattleEvent[] = [];
@@ -131,9 +141,11 @@ export class Battle {
   private extraChain = 0;
   private started = false;
 
-  constructor(opts: { heroes: UnitSpec[]; enemies: UnitSpec[]; seed: number; marked?: string | null }) {
+  constructor(opts: { heroes: UnitSpec[]; enemies: UnitSpec[]; seed: number; marked?: string | null; autoSkills?: boolean; armed?: Record<string, number> }) {
     this.rng = new Rng(opts.seed);
     this.marked = opts.marked ?? null;
+    this.autoSkills = opts.autoSkills ?? true;
+    this.armed = { ...opts.armed };
     this.units = [...opts.heroes, ...opts.enemies].map((spec) => ({
       ...spec,
       hp: spec.stats.hp,
@@ -164,6 +176,22 @@ export class Battle {
       max += u.maxHp;
     }
     return max > 0 ? hp / max : 0;
+  }
+
+  /**
+   * Arm a hero's skill (slot 1 or higher): with auto skills off, the hero casts
+   * it on its first turn the skill is ready. `null` takes it back. Works between
+   * waves too (pass `armed` to the next battle).
+   */
+  arm(uid: string, slot: number | null): boolean {
+    if (slot === null) {
+      delete this.armed[uid];
+      return true;
+    }
+    const u = this.units.find((x) => x.uid === uid);
+    if (!u || u.side !== 'hero' || slot < 1 || slot >= u.skills.length) return false;
+    this.armed[uid] = slot;
+    return true;
   }
 
   unit(uid: string): Unit {
@@ -329,7 +357,16 @@ export class Battle {
     for (let i = 0; i < actor.cooldowns.length; i++) if (actor.cooldowns[i] > 0) actor.cooldowns[i]--;
     const silenced = actor.statuses.some((s) => STATUSES[s.id].silence);
     let slot = 0;
-    if (!silenced) {
+    if (silenced) {
+      // Basic attack only; an armed skill waits.
+    } else if (actor.side === 'hero' && !this.autoSkills) {
+      // The player's call: the armed skill as soon as it is ready, whatever the AI would think of it.
+      const want = this.armed[actor.uid];
+      if (want != null && actor.cooldowns[want] === 0) {
+        slot = want;
+        delete this.armed[actor.uid];
+      }
+    } else {
       for (let i = actor.skills.length - 1; i >= 1; i--) {
         if (actor.cooldowns[i] === 0 && this.canUse(actor, actor.skills[i])) {
           slot = i;

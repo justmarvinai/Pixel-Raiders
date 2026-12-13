@@ -5,6 +5,7 @@ import { CHAMPION_BY_ID } from '@/data/champions';
 import { heroXpToNext } from '@/data/scaling';
 import { STATUSES } from '@/data/statuses';
 import type { ChampionDef, PassiveDef, SkillDef } from '@/data/types';
+import { turnsToReady } from '@/engine/battle';
 import type { GearItem } from '@/engine/gear';
 import { championPower, heroStats, levelCap, upgradedSkill, type ChampionProgress } from '@/engine/stats';
 import { fmt } from '@/game/format';
@@ -73,12 +74,20 @@ function ChampionTip({ def, p, worn }: { def: ChampionDef; p: ChampionProgress; 
   );
 }
 
-function SkillTip({ skill, label }: { skill: SkillDef; label: string }) {
+/** What clicking a skill does while auto skills are off. */
+function manualNote(name: string, wait: number, armed: boolean): string {
+  if (armed) return `Armed: ${name} casts it on the next turn it is ready. Click to take it back.`;
+  if (wait === 0) return `Ready. Click to cast it on ${name}'s next turn.`;
+  return `Ready in ${wait} turn${wait > 1 ? 's' : ''}. Click to cast it as soon as it is.`;
+}
+
+function SkillTip({ skill, label, note }: { skill: SkillDef; label: string; note?: string }) {
   return (
     <>
       <b>{skill.name}</b>
       <p className="dim">{skill.cooldown > 0 ? `${label} · cooldown ${skill.cooldown} turns` : label}</p>
       <p>{skill.desc}</p>
+      {note && <p className="accent-text">{note}</p>}
     </>
   );
 }
@@ -98,6 +107,8 @@ function HeroCard({ id }: { id: string }) {
   const p = useGame((s) => s.heroes[id]);
   const unit: HudUnit | undefined = useHud((s) => s.units[`h:${id}`]);
   const active = useHud((s) => s.active === `h:${id}`);
+  const armed = useHud((s) => s.armed[`h:${id}`]);
+  const manual = useGame((s) => !s.settings.autoSkills);
   const worn = useWorn(id);
   if (!def || !p) return null;
 
@@ -141,13 +152,36 @@ function HeroCard({ id }: { id: string }) {
       <div className="hero-bottom">
         <div className="hero-skills">
           {skills.map((sk, i) => {
-            const cd = unit?.cooldowns[i] ?? 0;
+            const wait = turnsToReady(unit?.cooldowns[i] ?? 0);
+            const inner = (
+              <>
+                <SkillIcon element={def.element} glyph={sk.icon} scale={2} />
+                {wait > 0 && <span className="skill-cd">{wait}</span>}
+              </>
+            );
+            if (!manual || i === 0) {
+              return (
+                <Tip key={sk.id} tip={<SkillTip skill={sk} label={i === 0 ? 'Basic attack' : 'Skill'} />}>
+                  <span className={`skill-slot ${wait > 0 ? 'on-cd' : ''}`}>{inner}</span>
+                </Tip>
+              );
+            }
+            const isArmed = armed === i;
             return (
-              <Tip key={sk.id} tip={<SkillTip skill={sk} label={i === 0 ? 'Basic attack' : 'Skill'} />}>
-                <span className={`skill-slot ${cd > 0 ? 'on-cd' : ''}`}>
-                  <SkillIcon element={def.element} glyph={sk.icon} scale={2} />
-                  {cd > 0 && <span className="skill-cd">{cd}</span>}
-                </span>
+              <Tip key={sk.id} tip={<SkillTip skill={sk} label="Skill" note={manualNote(def.name, wait, isArmed)} />}>
+                <button
+                  type="button"
+                  className={`skill-slot is-manual ${wait > 0 ? 'on-cd' : dead ? '' : 'is-ready'} ${isArmed ? 'is-armed' : ''}`}
+                  data-tut="manual-skill"
+                  onMouseEnter={() => audio.ui('hover')}
+                  onClick={() => {
+                    const on = live.director?.armSkill(id, i);
+                    if (on === undefined) return audio.ui('error');
+                    audio.ui(on ? 'arm' : 'close');
+                  }}
+                >
+                  {inner}
+                </button>
               </Tip>
             );
           })}
@@ -182,6 +216,7 @@ function HeroCard({ id }: { id: string }) {
 
 function Controls() {
   const speed = useGame((s) => s.settings.speed);
+  const autoSkills = useGame((s) => s.settings.autoSkills);
   const setSetting = useGame((s) => s.setSetting);
   const fastest = useGame((s) => maxSpeed(s));
   const paused = useHud((s) => s.paused);
@@ -199,6 +234,20 @@ function Controls() {
           );
         })}
       </div>
+      <Tip
+        block
+        tip={
+          <>
+            <b>Auto skills: {autoSkills ? 'on' : 'off'} (A)</b>
+            <p>{autoSkills ? 'Raiders cast their skills as soon as they are ready.' : 'Raiders only attack until you click a skill on their card; they cast it on their next turn it is ready.'}</p>
+            <p className="dim">{autoSkills ? 'Turn it off to choose the moment yourself, like saving an area skill for a full wave.' : 'Turn it on to let the squad decide again.'}</p>
+          </>
+        }
+      >
+        <Button small className={`auto-btn ${autoSkills ? 'is-down is-selected' : ''}`} onClick={() => setSetting('autoSkills', !autoSkills)}>
+          <Icon name={autoSkills ? 'check' : 'cross'} scale={2} /> Auto skills
+        </Button>
+      </Tip>
       <Tip
         block
         tip={

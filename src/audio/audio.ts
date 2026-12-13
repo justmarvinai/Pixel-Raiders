@@ -19,7 +19,7 @@ export interface Volumes {
   muted: boolean;
 }
 
-export type UiSound = 'click' | 'hover' | 'open' | 'close' | 'coin' | 'levelUp' | 'victory' | 'defeat' | 'error' | 'mark' | 'tick' | 'boss';
+export type UiSound = 'click' | 'hover' | 'open' | 'close' | 'coin' | 'levelUp' | 'victory' | 'defeat' | 'error' | 'mark' | 'arm' | 'tick' | 'boss';
 
 const BASE = `${import.meta.env.BASE_URL}assets/audio/`;
 const FADE_MS = 900;
@@ -45,6 +45,11 @@ const UI: Record<UiSound, (number | undefined)[][]> = {
   defeat: [[0.6, 0, 196, 0.02, 0.2, 0.6, 2, 1.2, -1.5, 0, -40, 0.2, 0, 0.1]],
   error: [[0.4, 0, 150, 0.01, 0.04, 0.1, 3, 1, 0, 0, -30, 0.05]],
   mark: [[0.4, 0, 700, 0, 0.02, 0.08, 1, 1.4, 0, 0, 350, 0.04]],
+  /** A skill armed by hand: a rising, charged double note. */
+  arm: [
+    [0.4, 0, 440, 0.01, 0.04, 0.1, 1, 1.5, 4, 0, 220, 0.04, 0, 0, 0, 0, 0, 0.7],
+    [0.35, 0, 880, 0.02, 0.05, 0.16, 0, 1.4, 0, 0, 0, 0, 0, 0, 0, 0, 0.06, 0.7],
+  ],
   tick: [[0.15, 0, 1200, 0, 0.004, 0.015, 0, 1]],
   boss: [[0.7, 0, 82, 0.03, 0.3, 0.7, 2, 0.8, -0.4, 0, 0, 0, 0, 0.6, 0, 0.1, 0, 0.8, 0.1]],
 };

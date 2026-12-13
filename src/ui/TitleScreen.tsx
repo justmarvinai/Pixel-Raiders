@@ -138,10 +138,10 @@ function MainMenu({ ready }: { ready: boolean }) {
       const g = useGame.getState();
       if (fresh) {
         // A new journey keeps the player's sound and display choices.
-        const { music, sfx, ambience, muted, screenShake, damageNumbers } = g.settings;
+        const { music, sfx, ambience, muted, screenShake, damageNumbers, autoSkills } = g.settings;
         g.hardReset();
         const next = useGame.getState();
-        for (const [k, v] of Object.entries({ music, sfx, ambience, muted, screenShake, damageNumbers })) next.setSetting(k as keyof Settings, v);
+        for (const [k, v] of Object.entries({ music, sfx, ambience, muted, screenShake, damageNumbers, autoSkills })) next.setSetting(k as keyof Settings, v);
       } else g.applyAway((Date.now() - g.lastSeen) / 1000);
       enterGame();
     }, LEAVE_MS);

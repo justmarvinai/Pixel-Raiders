@@ -136,9 +136,17 @@ buttons, and the buff and debuff icons above every fighter on the field.
 
 ## 4. Combat
 
-Fully automatic, turn-meter based. Positioning follows
+Automatic, turn-meter based. Positioning follows
 `Battle_Screen_Hero_Layout.png`: heroes staggered on the left facing right,
 enemies staggered on the right facing left.
+
+**Auto skills** (on by default; toggle in the battle controls, Settings or
+key **A**): champions cast each skill as soon as it is ready. With it off,
+champions only basic-attack until the player clicks a skill on their card:
+the skill is then *armed* and cast on that champion's next turn it is ready,
+in this wave or a later one (an armed skill waits through Silence). Clicking
+it again disarms it. This lets players hold an area skill for a full wave;
+enemies always decide for themselves.
 
 ### 4.1 Stats
 
