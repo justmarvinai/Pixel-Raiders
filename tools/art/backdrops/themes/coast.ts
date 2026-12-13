@@ -950,6 +950,7 @@ export const coast: Theme = {
   name: 'Sunken Coast',
   ambient: '#e8f2f0',
   shadow: '#3f4a47',
-  particles: 'ambient/fog-bank',
+  // Rain off the sea. (A fog bank draws hard-edged boxes when scattered over the field.)
+  particles: 'ambient/rain',
   build: () => ({ sky: sky(), far: far(), mid: mid(), near: near(), ground: ground(), fore: fore() }),
 };

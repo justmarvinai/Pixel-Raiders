@@ -261,7 +261,7 @@
     "horizon": 170,
     "ambient": "#e8f2f0",
     "shadow": "#3f4a47",
-    "particles": "ambient/fog-bank"
+    "particles": "ambient/rain"
   },
   "graveyard": {
     "name": "Gravemoor",
@@ -294,7 +294,7 @@
     "horizon": 170,
     "ambient": "#e4e6ff",
     "shadow": "#232438",
-    "particles": "ambient/fog-bank"
+    "particles": "ambient/magic-motes@spirit"
   },
   "citadel": {
     "name": "Skyreach Citadel",

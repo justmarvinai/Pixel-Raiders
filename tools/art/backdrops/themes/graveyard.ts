@@ -1190,6 +1190,7 @@ export const graveyard: Theme = {
   name: 'Gravemoor',
   ambient: '#e4e6ff',
   shadow: '#232438',
-  particles: 'ambient/fog-bank',
+  // Restless spirits drifting over the graves.
+  particles: 'ambient/magic-motes@spirit',
   build: () => ({ sky: sky(), far: far(), mid: mid(), near: near(), ground: ground(), fore: fore() }),
 };
