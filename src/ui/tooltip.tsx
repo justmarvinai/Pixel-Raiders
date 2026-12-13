@@ -13,10 +13,25 @@ const useTip = create<TipState>()(() => ({ content: null, x: 0, y: 0 }));
 /** Wrap anything to give it a hover tooltip. */
 export function Tip({ tip, children, className = '', block = false }: { tip: ReactNode; children: ReactNode; className?: string; block?: boolean }) {
   const stage = useStage();
-  const move = (e: React.MouseEvent) => useTip.setState({ content: tip, x: (e.clientX - stage.left) / stage.scale, y: (e.clientY - stage.top) / stage.scale });
+  // Whether this host's tooltip is the one showing, so it goes away with the host (a bought offer, a closed menu).
+  const showing = useRef(false);
+  useEffect(
+    () => () => {
+      if (showing.current) hideTip();
+    },
+    [],
+  );
+  const move = (e: React.MouseEvent) => {
+    showing.current = true;
+    useTip.setState({ content: tip, x: (e.clientX - stage.left) / stage.scale, y: (e.clientY - stage.top) / stage.scale });
+  };
+  const leave = () => {
+    showing.current = false;
+    hideTip();
+  };
   const Tag = block ? 'div' : 'span';
   return (
-    <Tag className={`tip-host ${className}`} onMouseEnter={move} onMouseMove={move} onMouseLeave={() => useTip.setState({ content: null })}>
+    <Tag className={`tip-host ${className}`} onMouseEnter={move} onMouseMove={move} onMouseLeave={leave}>
       {children}
     </Tag>
   );
