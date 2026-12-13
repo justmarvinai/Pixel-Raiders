@@ -30,8 +30,8 @@ export const SKILL_UP = {
 } as const;
 
 /**
- * Materials from special waves. `amount = base + perStage x (stage - 1)`;
- * `every: n` means only on every n-th stage.
+ * Materials from special waves. `amount = base + perStage x (stage - 1)`,
+ * rounded down; `every: n` means only on every n-th stage.
  */
 export interface DropRule {
   id: CurrencyId;
@@ -44,6 +44,8 @@ export const WAVE_DROPS: Record<'elite' | 'midboss' | 'boss', DropRule[]> = {
   elite: [
     { id: 'shard_stone', base: 2 },
     { id: 'star_ore', base: 2, perStage: 1 },
+    // A few Starstones on every 10th wave; the two bosses stay the main source (about four fifths).
+    { id: 'starstones', base: 2, perStage: 0.5 },
   ],
   midboss: [
     { id: 'star_ore', base: 8, perStage: 4 },
@@ -74,7 +76,7 @@ export function waveDrops(stage: number, wave: number): Drops {
   const out: Drops = {};
   for (const r of rules) {
     if (r.every && stage % r.every !== 0) continue;
-    out[r.id] = (out[r.id] ?? 0) + r.base + (r.perStage ?? 0) * (stage - 1);
+    out[r.id] = (out[r.id] ?? 0) + Math.floor(r.base + (r.perStage ?? 0) * (stage - 1));
   }
   return out;
 }

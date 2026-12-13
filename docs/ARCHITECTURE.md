@@ -60,13 +60,16 @@ src/data/
 src/engine/
   battle.ts         one fight: turn meter, skills, statuses, affinities, events
   waves.ts          builds the squad and the enemy pack for a wave
-  stats.ts          champion stats and power from level, stars, awakening, gear
-  gear.ts           items: rolling drops, stat values, set bonuses and passives
+  stats.ts          champion stats and power from level, stars, awakening, gear;
+                    the growth curve across stars (`growthLevel`, `heroXpNeed`)
+  gear.ts           items: rolling drops, stat values, set bonuses and passives,
+                    the Mass Sell / Mass Salvage filter (`matchesFilter`)
   progression.ts    wave, training and away rewards, XP, the retry rule
   account.ts        what the player owns and the rules for growing it:
                     rewards, summoning, ascension, awakening, skill upgrades,
-                    gear (drops, equip, auto-equip, upgrade, enhance, awaken,
-                    lock, sell, salvage), squad order, lifetime counters
+                    gear (drops, equip, auto-equip, Auto Equip all by raw
+                    stats, upgrade, enhance, awaken, lock, sell, salvage, the
+                    items a mass filter picks), squad order, lifetime counters
   calendar.ts       local days and weeks, the German day, the hour, which
                     event runs on a day (all from a clock passed in)
   quests.ts         goals read from the account, quests and chests, period
@@ -97,8 +100,9 @@ src/ui/
   heroes/           Raiders menu (window id `heroes`): the roster with the
                     squad and drag and drop, the champion page (Overview,
                     Skills and Gear tabs)
-  gear/             Inventory menu, item panel, a champion's gear and picker,
-                    gear tiles, comparisons
+  gear/             Inventory menu, item panel, the Mass Sell / Mass Salvage
+                    filter panel, a champion's gear and picker, gear tiles,
+                    comparisons
   summon/           Summon menu (the Sanctum scene and the ritual)
   quests/           Quests (Path, Daily, Weekly), Challenges and Events menus,
                     the Path tracker on the battle screen, the reveal when a
@@ -109,6 +113,7 @@ src/ui/
                     reset)
   rewards.tsx       reward rows, the claim pop that rises from a button, a
                     ticking clock for countdowns
+  AffinityInfo.tsx  the Affinities button and card on the battlefield
   panels/           modal panels (settings, testing tools, away report)
   background.ts     keeps the battle clock running in a hidden tab
 
@@ -308,7 +313,7 @@ masked multiply overlay.
 versioned JSON. The Electron build will add a file-backed implementation
 (Steam Cloud friendly) behind the same interface.
 
-The current format is **version 5** (`src/game/save.ts`). `migrate` never
+The current format is **version 8** (`src/game/save.ts`). `migrate` never
 throws and always returns a complete save:
 
 - anything that is not an object, or has no usable version, becomes a new game;
@@ -335,7 +340,15 @@ throws and always returns a complete save:
 - version 6 renames the last placeholder champions to the champions that
   took their art (`RENAMED_CHAMPIONS`), and adds the Merchant's wave shelf,
   the training counters and the Auto skills setting (new fields take their
-  defaults).
+  defaults);
+- version 7 adds the Skill Tree: an older save gets the Skill Points its
+  Commander levels and claimed challenge tiers would have paid;
+- version 8 starts ascended champions again at level 1 of their star: a
+  champion past its first star moves to the level of the new curve that is as
+  strong as its old one (`levelForGrowth`, the part of a level kept as XP),
+  blue stars above the gold ones are taken back with their Soulfire
+  returned, and the Mass Sell and Mass Salvage filters are added (unknown
+  values in a saved filter are dropped).
 
 A new save has no champions and `flags.started = false`, which is what sends
 the player through the prologue and the starter choice.

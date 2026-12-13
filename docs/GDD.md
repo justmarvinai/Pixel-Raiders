@@ -209,6 +209,12 @@ disadvantage: −20% damage (`BALANCE.affinity`). Each stage's enemies share an
 affinity (a few enemy types may override it), shown next to the stage boss and
 on a pip above every unit, so roster breadth matters.
 
+The **Affinities** button in the bottom-left corner of the battlefield opens a
+card with the circle, who each affinity is strong and weak against, what the
+edge is worth, the affinity of the current stage's enemies, and which squad
+champions have the edge there (green, arrow up) or are at a disadvantage (red,
+arrow down). A click anywhere else or Esc closes it.
+
 A champion's **element** (Fire, Frost, Nature, Storm, Light, Shadow) is cosmetic
 only: it colours skill tiles and effects and says nothing about advantage. A
 poison caster and a fire brawler can share an affinity.
@@ -242,10 +248,10 @@ mark it, click again to clear. Marking is optional.
 - A **stage** is 100 **waves** in one themed location.
 - Normal waves: 1–2 enemies on the first waves of a stage, growing to 3–5,
   drawn from the stage's enemy pool. A normal wave takes about 10–20 s at ×1.
-- Every 10th wave: an elite pack.
+- Every 10th wave: an elite pack, which drops a few Starstones.
 - **Wave 50:** mid-boss (warlord), about 2 minutes. **Wave 100:** stage boss,
   about 2–4 minutes. Bosses are large, have their own kits, get an intro, and
-  are the only source of Starstones.
+  are the main source of Starstones (about four fifths of them).
 - The first bosses ease the player in: in Stages 1, 2 and 3 the bosses have
   60%, 80% and 90% of their HP (`EARLY_BOSS_HP`), so the very first one, on
   wave 50 of Stage 1, takes about 1.5 minutes. From Stage 4 they are full
@@ -355,20 +361,32 @@ stars:
 |---|---|---|---|---|---|---|
 | Max level | 10 | 25 | 40 | 65 | 80 | 100 |
 
+**Ascending starts a champion again at level 1** of its new star. On the star a
+champion is summoned with, levels follow the plain growth curve. On every
+higher star the levels 1 to cap stretch over the part of the curve between the
+old cap and the new one (a 4★ champion at level 1 grows like the old level 40,
+at level 65 like the old level 65), and each level costs proportionally less XP
+(`heroXpNeed`), so climbing a star costs the same XP as before and level 1 of
+a new star is already stronger than the old cap: the new star's stat bonus
+comes at once. A save from before this rule keeps each champion's strength:
+its level is converted on load.
+
 A champion swapped into the squad late catches up quickly, because XP per wave
 grows with the wave number.
 
 ### 5.3 Ascension (yellow stars, up to 6★)
 
-Costs **Starstones** plus gold (`ASCEND` in `src/data/economy.ts`). Starstones
-drop **only** from the wave-50 and wave-100 bosses. No duplicate champions and
-no fodder. Requires the champion to be at the level cap for its current star.
+Costs **Starstones** plus gold (`ASCEND` in `src/data/economy.ts`). A few
+Starstones drop from the elites of every 10th wave; most come from the wave-50
+and wave-100 bosses. No duplicate champions and no fodder. Requires the
+champion to be at the level cap for its current star.
 
 | To | 2★ | 3★ | 4★ | 5★ | 6★ |
 |---|---|---|---|---|---|
 | Starstones | 10 | 30 | 80 | 200 | 500 |
 
-Each star multiplies base stats and raises the level cap.
+Each star multiplies base stats and raises the level cap, and the champion
+starts the new star at level 1 (§5.2).
 
 ### 5.4 Awakening (blue stars, 0–6)
 
@@ -377,6 +395,11 @@ Soulfire instead (more for higher rarities); the bosses of waves 50 and 100
 drop some too. Each blue star adds a flat percentage to HP/ATK/DEF. The cost of
 each blue star is the duplicate value of the champion's rarity times a rising
 factor (`AWAKEN`), so awakening a Common is cheap and a Legendary is not.
+
+A champion holds **one blue star for every gold star** (`awakenCap`): a 3★
+champion can be awakened three times, and the rest waits for its next
+ascension. A save from before this rule gets the Soulfire back for any blue
+star above the cap.
 
 ### 5.5 Skill upgrades
 
@@ -394,6 +417,12 @@ are placed and reordered (slot 1 stands in front), and below it the owned
 champions as cards, with drop-downs to filter by rarity, role and affinity and
 to sort. Champions not yet summoned appear on request ("Show unsummoned") as
 locked silhouettes with the shards that can call them.
+
+**Auto Equip all** (beside the squad, once the Inventory is open) dresses the
+whole squad by raw stats: the bag and the gear the squad wears are shared out
+slot by slot, the biggest gain in power first, set bonuses ignored, so a set
+can break. Gear on champions outside the squad stays where it is. A pop says
+how many pieces changed and how much power the squad gained.
 
 Opening a champion shows one page: on the left the portrait, name, stars,
 level, power and the squad button; on the right three tabs. **Overview** has
@@ -501,12 +530,20 @@ Crystals from Epic+).
 - **Auto-equip** dresses a champion (or the whole squad, earlier squad places
   choosing first) in the strongest gear in the bag, completing four-piece sets
   where the bag allows. When the squad is beaten with empty slots the bag could
-  fill, the Training Grounds offer it.
+  fill, the Training Grounds offer it. **Auto Equip all** in the Raiders menu
+  is the raw-stats version for the whole squad (§5.6).
 - Gear changes apply from the next wave.
 - The **Inventory menu** shows the bag with drop-down filters (slot, rarity,
   set) and sorting; the selected item opens in a panel beside it, with the
-  workshop actions (Upgrade, Enhance, Awaken) in tabs. Selling or salvaging
-  many items at once is a mode of its own.
+  workshop actions (Upgrade, Enhance, Awaken) in tabs.
+- **Mass Sell** and **Mass Salvage** open a filter panel beside the bag:
+  rarities, stars (at most), upgrade level (at most), slots, sets, main stats,
+  and substats that keep an item whatever else matches. Matching items are
+  ticked in the bag, where a click changes the choice for one; worn and locked
+  items are never touched. The panel shows the payout (Gold, or Star Ore and
+  the expected Aether Crystals), and asks once more when Epic, Legendary,
+  upgraded or awakened items are among them. Each filter is saved. The
+  defaults take Common and Rare items of up to 3★ that were never upgraded.
 - A save from before gear receives, once, the gear its cleared waves would
   have dropped, newest waves first, as much as the bag holds.
 
@@ -620,7 +657,7 @@ dragged and zoomed (38% to 140%). It opens at Commander level 8.
   - **Aegis** (upper right): HP, DEF, damage taken, healing, shields.
   - **Tempo** (right): SPD, Accuracy, turn meter at the start of waves and on
     kills, counterattacks.
-  - **Fortune** (lower right): Gold, XP, gear drops, Starstones from bosses.
+  - **Fortune** (lower right): Gold, XP, gear drops, Starstones from elites and bosses.
   - **Summoning** (lower left): shards from elites and bosses, better top
     rarity, earlier pity, Soulfire, new champions joining at a higher level.
   - **Vigil** (left): training Gold and XP, Starstones from training, easier
@@ -634,8 +671,9 @@ dragged and zoomed (38% to 140%). It opens at Commander level 8.
 - **Every champion** gets the tree's stats and battle bonuses, and squad power
   counts them. Account bonuses stack with the running event (Gold multiplies;
   the pity cut, the retry ease and the newcomer level have caps).
-- **The late walls:** Starstones drop only from bosses, so from about Stage 13
-  a squad at its level caps stops growing at a boss it cannot beat. The tree
+- **The late walls:** most Starstones drop from bosses, and a squad held at a
+  boss earns none while it trains, so from about Stage 13 a squad at its level
+  caps stops growing at a boss it cannot beat. The tree
   is the way through: power from points that keep coming with Commander
   levels while it trains, more Starstones from bosses (Trophy Hunter, Boss
   Hunter) and a Starstone from every training round (Iron Discipline).
@@ -649,7 +687,7 @@ dragged and zoomed (38% to 140%). It opens at Commander level 8.
 | Gold | Waves, defeated enemies, selling gear | Gear upgrades, ascension fee, Merchant, node refunds |
 | Gems | Quests, challenges, the Path, events, every fifth level | Merchant shelves and camp upgrades, full skill-tree reset |
 | Shards ×4 | Starter gift, player levels, elite waves, bosses, quests, challenges, the Path, events, Merchant | Summoning |
-| Starstones | Bosses (waves 50/100) only | Champion ascension |
+| Starstones | Bosses (waves 50/100, most), elites (every 10th wave, a few) | Champion ascension |
 | Soulfire | Duplicate summons, bosses, quests, events, Merchant | Champion awakening |
 | Tomes ×3 | Bosses, player levels, quests, challenges, the Path, events, Merchant | Skill upgrades |
 | Star Ore | Salvage, elites, bosses, quests, challenges, events, Merchant | Gear enhancement |

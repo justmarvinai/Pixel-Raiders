@@ -348,6 +348,11 @@ describe('account rules from the tree', () => {
     const id = 'bronzebark';
     joinChampion(acc, id, { ...NO_MODS, newcomer: 0.5 });
     expect(acc.heroes[id].level).toBe(Math.min(levelCap(BASE_STARS[CHAMPION_BY_ID[id].rarity]), 30));
+    // An ascended champion counts with the level it stands for: an Epic at 5 stars, level 1, stands at 65.
+    const next = account();
+    next.heroes.seraphine = { ...next.heroes.seraphine, stars: 5, level: 1 };
+    joinChampion(next, id, { ...NO_MODS, newcomer: 0.5 });
+    expect(next.heroes[id].level).toBe(Math.min(levelCap(BASE_STARS[CHAMPION_BY_ID[id].rarity]), 32));
     const before = acc.currencies.soulfire;
     const dup = joinChampion(acc, id, { ...NO_MODS, soulfire: 2 });
     expect(dup.soulfire).toBe(SUMMON.duplicateSoulfire[CHAMPION_BY_ID[id].rarity] * 2);

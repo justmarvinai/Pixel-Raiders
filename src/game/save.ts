@@ -1,22 +1,27 @@
-import { BALANCE } from '@/data/balance';
+import { BALANCE, BASE_STARS, MAX_STARS } from '@/data/balance';
 import { CHAMPION_BY_ID, currentChampionId } from '@/data/champions';
 import { CURRENCIES, type CurrencyId } from '@/data/currencies';
+import { AWAKEN, awakenCost } from '@/data/economy';
 import { featureOpen } from '@/data/features';
-import { GEAR, GEAR_SETS, GEAR_STATS, MAIN_STATS, SUB_STATS } from '@/data/gear';
+import { ALL_MAINS, GEAR, GEAR_SETS, GEAR_SLOTS, GEAR_STATS, MAIN_STATS, MASS_FILTER, SET_ORDER, SUB_STATS } from '@/data/gear';
 import { DEFAULT_COMMANDER_NAME } from '@/data/starter';
 import { PATH_STEPS } from '@/data/quests';
-import { PLAYER_LEVEL_CAP } from '@/data/scaling';
+import { PLAYER_LEVEL_CAP, heroXpToNext } from '@/data/scaling';
 import { SHARD_ORDER } from '@/data/summon';
-import type { GearSlot, GearStat, Rarity } from '@/data/types';
-import { backfillGear, freshHero, freshQuests, freshShop, zeroTally } from '@/engine/account';
+import type { GearFilter, GearSlot, GearStat, Rarity } from '@/data/types';
+import { awakenCap, backfillGear, freshHero, freshQuests, freshShop, zeroTally } from '@/engine/account';
 import { CHALLENGE_TIERS } from '@/engine/quests';
 import { cleanTree } from '@/engine/skilltree';
 import type { GearItem, GearSub } from '@/engine/gear';
 import { Rng, hashSeed } from '@/engine/rng';
-import type { ChampionProgress } from '@/engine/stats';
+import { heroXpNeed, levelCap, levelForGrowth, type ChampionProgress } from '@/engine/stats';
 import type { SaveData } from './types';
 
 /**
+ * Version 8: ascending starts a champion again at level 1, and a champion holds no more blue stars than gold
+ * ones (before Milestone 6). Champions past their first star move to the level of the new curve that is as
+ * strong as their old one; blue stars above the gold ones are taken back and their Soulfire returned. Adds
+ * the Mass Sell and Mass Salvage filters.
  * Version 7: the Skill Tree (Milestone 5). Older saves get the Skill Points their Commander levels and claimed
  * challenges would have paid.
  * Version 6: the last placeholder champions got their own art (see RENAMED_CHAMPIONS), the Merchant's
@@ -26,7 +31,7 @@ import type { SaveData } from './types';
  * Version 3: the first champion art replaced placeholders (Milestone 3; see RENAMED_CHAMPIONS).
  * Version 2: champions are collected (Milestone 2). Version 1 was the Milestone 1 test build with every legendary unlocked.
  */
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 const KEY = 'pixel-raiders/save';
 
 /** Where the save lives. The Electron build swaps this for a file on disk. */
@@ -79,6 +84,7 @@ export function newSave(now: number): SaveData {
     gear: [],
     gearSeq: 0,
     autoSell: 0,
+    massFilters: { sell: freshFilter(), salvage: freshFilter() },
     team: [],
     run: { stage: 1, wave: 1, mode: 'push', trainingRound: 0, powerAtDefeat: 0, retryGain: BALANCE.training.retryGain.min, autoRetry: true, bestStage: 1, bestWave: 1 },
     settings: { speed: 1, music: 0.5, sfx: 0.7, ambience: 0.5, muted: false, screenShake: true, damageNumbers: true, autoSkills: true },
@@ -126,7 +132,9 @@ export function migrate(raw: unknown, now: number): SaveData {
   const heroes: Record<string, ChampionProgress> = {};
   for (const [old, p] of Object.entries(save.heroes)) {
     const id = renamed(old);
-    if (CHAMPION_BY_ID[id] && !heroes[id]) heroes[id] = withDefaults(freshHero(id), p);
+    if (!CHAMPION_BY_ID[id] || heroes[id]) continue;
+    heroes[id] = cleanHero(id, withDefaults(freshHero(id), p), savedVersion);
+    save.currencies.soulfire = (Number(save.currencies.soulfire) || 0) + returnBlueStars(id, heroes[id]);
   }
   save.heroes = heroes;
 
@@ -168,13 +176,59 @@ export function migrate(raw: unknown, now: number): SaveData {
   save.gear = cleanGear(save.gear, renamed, heroes);
   save.gearSeq = Math.max(Math.floor(Number(save.gearSeq)) || 0, ...save.gear.map((g) => g.id));
   save.autoSell = Math.max(0, Math.min(3, Math.floor(Number(save.autoSell)) || 0));
+  save.massFilters = { sell: cleanFilter(save.massFilters.sell), salvage: cleanFilter(save.massFilters.salvage) };
   // The enemy curve counts on gear: a save from before gear gets what its cleared waves would have dropped.
   if (savedVersion < 4 && save.flags.started && featureOpen('inventory', save.player.level))
     backfillGear(save, save.run.bestStage, save.run.bestWave, new Rng(hashSeed('gear', save.createdAt, 'backfill')));
   return save;
 }
 
+/**
+ * A champion's numbers within what the rules allow. Before version 8 a champion kept its level when it
+ * ascended (levels ran from 1 to 100 over all stars); it moves to the level of its star that stands for
+ * the same point on the curves (see `starStretch` in engine/stats), its XP carried over as a share of the level.
+ */
+function cleanHero(id: string, p: ChampionProgress, savedVersion: number): ChampionProgress {
+  const def = CHAMPION_BY_ID[id];
+  const stars = int(p.stars, 1, MAX_STARS, BASE_STARS[def.rarity]);
+  const cap = levelCap(stars);
+  let level = int(p.level, 1, cap);
+  let xp = level < cap ? Math.max(0, Math.floor(Number(p.xp)) || 0) : 0;
+  if (savedVersion < 8 && stars > BASE_STARS[def.rarity]) {
+    const now = levelForGrowth(def, stars, level + (level < cap ? Math.min(1, xp / heroXpToNext(level)) : 0));
+    level = Math.floor(now);
+    xp = level < cap ? Math.floor((now - level) * heroXpNeed(def, { stars, level })) : 0;
+  }
+  const skillLv = Array.isArray(p.skillLv) ? [int(p.skillLv[0], 0, 99), int(p.skillLv[1], 0, 99)] : [0, 0];
+  return { level, xp, stars, awaken: int(p.awaken, 0, AWAKEN.max), skillLv };
+}
+
+/** Take back blue stars above a champion's gold ones. Returns the Soulfire they cost. */
+function returnBlueStars(id: string, p: ChampionProgress): number {
+  let soulfire = 0;
+  for (; p.awaken > awakenCap(p); p.awaken--) soulfire += awakenCost(CHAMPION_BY_ID[id].rarity, p.awaken);
+  return soulfire;
+}
+
 const RARITIES: Rarity[] = ['common', 'rare', 'epic', 'legendary'];
+
+const freshFilter = (): GearFilter => ({ ...MASS_FILTER, rarities: [...MASS_FILTER.rarities], slots: [...MASS_FILTER.slots], sets: [...MASS_FILTER.sets], mains: [...MASS_FILTER.mains], keepSubs: [...MASS_FILTER.keepSubs] });
+
+/** A saved Mass Sell or Mass Salvage filter, with only the values today's data knows. */
+function cleanFilter(raw: unknown): GearFilter {
+  if (!isObj(raw)) return freshFilter();
+  const only = <T extends string>(x: unknown, known: readonly T[]): T[] => (Array.isArray(x) ? known.filter((k) => x.includes(k)) : []);
+  return {
+    rarities: only(raw.rarities, RARITIES),
+    maxStars: int(raw.maxStars, 1, GEAR.maxStars, MASS_FILTER.maxStars),
+    maxLevel: int(raw.maxLevel, 0, GEAR.maxLevel, MASS_FILTER.maxLevel),
+    slots: only(raw.slots, GEAR_SLOTS),
+    sets: only(raw.sets, SET_ORDER),
+    mains: only(raw.mains, ALL_MAINS),
+    keepSubs: only(raw.keepSubs, SUB_STATS),
+  };
+}
+
 const int = (x: unknown, min: number, max: number, fallback = min) => (typeof x === 'number' && Number.isFinite(x) ? Math.max(min, Math.min(max, Math.round(x))) : fallback);
 
 /** Keep the items that make sense; worn items follow renamed champions and go back to the bag if their owner is gone. */

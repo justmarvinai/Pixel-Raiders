@@ -940,3 +940,153 @@
   align-items: center;
   gap: 12px;
 }
+
+/* ------------------------------------------------------- mass sell / salvage */
+.mp {
+  gap: 9px;
+}
+
+.mp-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.mp-head h3 {
+  margin: 0;
+  font-size: 40px;
+  line-height: 40px;
+  color: var(--accent4);
+}
+
+.mp-intro {
+  margin: 0 0 6px;
+  font-size: 20px;
+  line-height: 24px;
+  color: var(--muted);
+}
+
+.mp-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 6px 0;
+  box-shadow: inset 0 -3px 0 rgba(42, 50, 69, 0.45);
+}
+
+.mp-label {
+  width: 117px;
+  flex: none;
+  padding-top: 12px;
+  font-size: 20px;
+  line-height: 20px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.mp-chips {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mp-chip {
+  height: 42px;
+  min-width: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 9px 3px;
+  font-size: 20px;
+  color: var(--muted);
+  background: rgba(5, 7, 12, 0.6);
+  box-shadow: inset 0 0 0 3px var(--panel3);
+}
+
+.mp-chip:hover {
+  box-shadow: inset 0 0 0 3px var(--accent2);
+}
+
+.mp-chip:active {
+  transform: translateY(3px);
+}
+
+.mp-chip > .icon,
+.mp-chip > img,
+.mp-chip > .hz-gem {
+  opacity: 0.45;
+}
+
+.mp-chip.is-on {
+  color: var(--ember4);
+  background: rgba(77, 32, 13, 0.75);
+  box-shadow: inset 0 0 0 3px var(--ember2);
+}
+
+.mp-chip.is-on > .icon,
+.mp-chip.is-on > img,
+.mp-chip.is-on > .hz-gem {
+  opacity: 1;
+}
+
+/* "keep" chips guard items, so they glow blue instead of ember */
+.mp-chip.is-keep.is-on {
+  color: var(--accent4);
+  background: rgba(18, 56, 74, 0.75);
+  box-shadow: inset 0 0 0 3px var(--accent2);
+}
+
+.mp-chip.is-icon {
+  width: 42px;
+  padding: 0;
+}
+
+.mp-chip.is-step {
+  min-width: 54px;
+}
+
+.mp-all {
+  flex: none;
+  display: flex;
+}
+
+.mp-all .mn-link {
+  height: 42px;
+  padding: 0 6px 3px;
+  font-size: 20px;
+}
+
+.mp-foot {
+  margin-top: auto;
+  padding-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.mp-sum {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+
+.mp-pay {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 30px;
+  line-height: 30px;
+  color: var(--accent4);
+}
+
+.mp-foot .btn {
+  min-width: 192px;
+}

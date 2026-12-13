@@ -265,7 +265,7 @@ describe('Battle', () => {
 describe('progression', () => {
   it('levels stop at the star cap', () => {
     const p = { level: 1, xp: 0, stars: 1, awaken: 0, skillLv: [0, 0] };
-    addHeroXp(p, 1e9);
+    addHeroXp({ rarity: 'common' }, p, 1e9);
     expect(p.level).toBe(10);
     expect(p.xp).toBe(0);
   });

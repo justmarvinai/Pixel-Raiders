@@ -7,12 +7,15 @@ import { featureOpen } from '@/data/features';
 import type { CampUpgrade, OfferDef } from '@/data/merchant';
 import { COMMANDER_NAME_MAX, DEFAULT_COMMANDER_NAME, STARTERS, STARTER_GIFT } from '@/data/starter';
 import type { ShardId } from '@/data/summon';
+import type { GearFilter } from '@/data/types';
 import {
   addCurrencies,
   arrangeSquad,
   ascend,
   autoEquip,
+  autoEquipSquad,
   awaken,
+  awakenCap,
   awakenGear,
   dropGear,
   enhanceGear,
@@ -114,6 +117,8 @@ interface Actions {
   unequipAll(heroId: string): number;
   /** Strongest gear from the bag for these champions, in order (earlier ones choose first). Returns slots changed. */
   autoEquip(heroIds: string[]): number;
+  /** Auto Equip all: the squad in the gear with the best raw stats. Returns the slots changed. */
+  autoEquipSquad(): number;
   upgradeGear(itemId: number): 'success' | 'fail' | null;
   enhanceGear(itemId: number): boolean;
   awakenGear(itemId: number): boolean;
@@ -123,6 +128,7 @@ interface Actions {
   /** Clear the "new" mark. */
   seeGear(ids: number[]): void;
   setAutoSell(level: number): void;
+  setMassFilter(kind: 'sell' | 'salvage', filter: GearFilter): void;
 
   /** Rewards for time spent away (game closed or tab hidden). */
   applyAway(seconds: number): void;
@@ -381,6 +387,11 @@ export const useGame = create<GameState>()((set, get) => ({
     });
     return n;
   },
+  autoEquipSquad: () => {
+    let n = 0;
+    change(set, get, (acc) => (n = autoEquipSquad(acc)) > 0);
+    return n;
+  },
   upgradeGear: (itemId) => {
     const s = get();
     const item = s.gear.find((g) => g.id === itemId);
@@ -417,6 +428,7 @@ export const useGame = create<GameState>()((set, get) => ({
     set(commit(s, acc));
   },
   setAutoSell: (level) => set({ autoSell: Math.max(0, Math.min(3, Math.round(level))) }),
+  setMassFilter: (kind, filter) => set((s) => ({ massFilters: { ...s.massFilters, [kind]: filter } })),
 
   applyAway: (seconds) => {
     const s = get();
@@ -440,6 +452,7 @@ export const useGame = create<GameState>()((set, get) => ({
       const p = { ...s.heroes[id], ...patch };
       p.stars = Math.max(1, Math.min(MAX_STARS, p.stars));
       p.level = Math.max(1, Math.min(levelCap(p.stars), p.level));
+      p.awaken = Math.min(p.awaken, awakenCap(p));
       p.xp = 0;
       return { heroes: { ...s.heroes, [id]: p } };
     }),
@@ -479,8 +492,8 @@ function change(set: Set, get: () => GameState, rule: (acc: Account) => boolean)
 
 /** The persistent part of the state. */
 export function saveOf(s: GameState): SaveData {
-  const { v, createdAt, lastSeen, player, currencies, pity, heroes, gear, gearSeq, autoSell, team, run, settings, stats, flags, upgrades, quests, shop, tree } = s;
-  return { v, createdAt, lastSeen, player, currencies, pity, heroes, gear, gearSeq, autoSell, team, run, settings, stats, flags, upgrades, quests, shop, tree };
+  const { v, createdAt, lastSeen, player, currencies, pity, heroes, gear, gearSeq, autoSell, massFilters, team, run, settings, stats, flags, upgrades, quests, shop, tree } = s;
+  return { v, createdAt, lastSeen, player, currencies, pity, heroes, gear, gearSeq, autoSell, massFilters, team, run, settings, stats, flags, upgrades, quests, shop, tree };
 }
 
 /** The squad's power, gear and Skill Tree included. */

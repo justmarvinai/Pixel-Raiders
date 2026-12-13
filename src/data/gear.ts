@@ -1,4 +1,4 @@
-import type { GearSetDef, GearSetId, GearSlot, GearStat, GearStatDef, Rarity } from './types';
+import type { GearFilter, GearSetDef, GearSetId, GearSlot, GearStat, GearStatDef, Rarity } from './types';
 
 /**
  * Gear: slots, stats, the fourteen sets and every number of the three upgrade
@@ -47,6 +47,9 @@ export const MAIN_STATS: Record<GearSlot, GearStat[]> = {
   boots: ['spd', 'atkPct', 'hpPct', 'defPct'],
   shield: ['hpPct', 'defPct', 'res'],
 };
+
+/** Every main stat an item can have, in slot order. */
+export const ALL_MAINS: GearStat[] = [...new Set(Object.values(MAIN_STATS).flat())];
 
 /** Substat pool. An item never rolls its main stat or the same substat twice. */
 export const SUB_STATS: GearStat[] = ['hp', 'atk', 'def', 'hpPct', 'atkPct', 'defPct', 'spd', 'critRate', 'critDmg', 'acc', 'res'];
@@ -248,3 +251,18 @@ export const SET_ORDER: GearSetId[] = [
   'retaliation',
   'stunlock',
 ];
+
+/**
+ * What Mass Sell and Mass Salvage take until the player changes it: Common and
+ * Rare items of up to 3 stars that were never upgraded. Unknown values (a set
+ * added later) count as unticked, so a filter never takes more than it shows.
+ */
+export const MASS_FILTER: GearFilter = {
+  rarities: ['common', 'rare'],
+  maxStars: 3,
+  maxLevel: 0,
+  slots: [...GEAR_SLOTS],
+  sets: [...SET_ORDER],
+  mains: [...ALL_MAINS],
+  keepSubs: [],
+};

@@ -238,8 +238,8 @@ five.
 | Might | Warrior's Heart, Deadly Precision, Overwhelm, Elemental Mastery | Executioner (+35% damage below 30% HP), Berserker's Oath (+20% damage dealt, +10% taken), Titan Hunter (+25% against elites and bosses) |
 | Aegis | Thick Skin, Stone Wall, Lifeblood, Warden's Grace | Bulwark (+15% HP and DEF, −10% SPD), Iron Will (immune to Stun and Freeze, −8% ATK), Sanctuary (a 12% shield at the start of each wave) |
 | Tempo | Fleet Foot, Head Start, Riposte, Chain Reaction | Ambush (+30% turn meter at each wave's start), Overdrive (skills ready every wave, +4% SPD), Bloodrush (+20% turn meter per kill, −5% DEF) |
-| Fortune | Lucky Coin, Keen Eye, Quick Study, Trophy Hunter | Treasure Hunter (a piece of gear from every elite and boss wave), Midas Touch (+40% Gold, −15% champion XP), Boss Hunter (+40% Starstones from bosses) |
-| Summoning | Gatekeeper, Fated, Star-Touched, Open Arms | Fated Call (pity 25% sooner), Kindred Souls (double Soulfire from duplicates), Warm Welcome (new champions join at 30% of your best one's level) |
+| Fortune | Lucky Coin, Keen Eye, Quick Study, Trophy Hunter | Treasure Hunter (a piece of gear from every elite and boss wave), Midas Touch (+40% Gold, −15% champion XP), Boss Hunter (+40% Starstones from elites and bosses) |
+| Summoning | Gatekeeper, Fated, Star-Touched, Open Arms | Fated Call (pity 25% sooner), Kindred Souls (double Soulfire from duplicates), Warm Welcome (new champions join at 30% of your best one's level; on an ascended star, level 1 counts as the old cap) |
 | Vigil | Drillmaster, Sparring Partners, Patient Mind, Night Watch | Iron Discipline (a Starstone every training round), Veteran's Patience (retries need half the power gain), Restless Camp (+50% away rewards, 4 hours longer) |
 
 Every branch has the same shape (see the comment at the top of the file), so

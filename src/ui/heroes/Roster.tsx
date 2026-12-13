@@ -3,11 +3,14 @@ import { audio } from '@/audio/audio';
 import { AFFINITIES, AFFINITY_ORDER } from '@/data/affinities';
 import { BALANCE } from '@/data/balance';
 import { CHAMPIONS, CHAMPION_BY_ID } from '@/data/champions';
+import { featureOpen } from '@/data/features';
+import { GEAR_SFX } from '@/data/fx';
 import type { Affinity, ChampionDef, Rarity, Role } from '@/data/types';
 import { championPower } from '@/engine/stats';
 import { fmt } from '@/game/format';
 import { teamPower, useGame } from '@/game/store';
-import { AffinityIcon, ChampionSprite, Icon } from '../kit';
+import { AffinityIcon, Button, ChampionSprite, Icon } from '../kit';
+import { popRewards } from '../rewards';
 import { Tip } from '../tooltip';
 import { live } from '../uiStore';
 import { useWornBy } from '../gear/parts';
@@ -56,7 +59,7 @@ export function useRosterList(view: RosterView): ChampionDef[] {
     const power = (c: ChampionDef) => championPower(c, heroes[c.id] ?? freshProgress(c), worn[c.id], tree);
     const by: Record<SortKey, (a: ChampionDef, b: ChampionDef) => number> = {
       power: (a, b) => power(b) - power(a),
-      level: (a, b) => (heroes[b.id]?.level ?? 0) - (heroes[a.id]?.level ?? 0) || power(b) - power(a),
+      level: (a, b) => (heroes[b.id]?.stars ?? 0) - (heroes[a.id]?.stars ?? 0) || (heroes[b.id]?.level ?? 0) - (heroes[a.id]?.level ?? 0) || power(b) - power(a),
       rarity: (a, b) => rank(a.rarity) - rank(b.rarity) || power(b) - power(a),
       name: (a, b) => a.name.localeCompare(b.name),
     };
@@ -68,6 +71,46 @@ export function useRosterList(view: RosterView): ChampionDef[] {
         (view.affinity === 'all' || c.affinity === view.affinity),
     ).sort((a, b) => Number(!!heroes[b.id]) - Number(!!heroes[a.id]) || (heroes[a.id] ? by[view.sort](a, b) : rank(a.rarity) - rank(b.rarity) || a.name.localeCompare(b.name)));
   }, [heroes, worn, view, tree]);
+}
+
+/** Auto Equip all: every squad champion in the gear with the best raw stats, from the bag and the squad's own. */
+function AutoEquipAll() {
+  // Gear arrives with the Inventory; until then there is nothing to equip.
+  const open = useGame((s) => featureOpen('inventory', s.player.level));
+  if (!open) return null;
+  const run = (el: HTMLElement) => {
+    const g = useGame.getState;
+    const before = teamPower(g());
+    const n = g().autoEquipSquad();
+    if (n === 0) {
+      audio.ui('mark');
+      el.animate([{ filter: 'brightness(1.6)' }, { filter: 'none' }], { duration: 300, easing: 'steps(3)' });
+      popRewards(el, {}, [{ icon: 'check', text: 'Already the best' }]);
+      return;
+    }
+    audio.sfx(GEAR_SFX.equip, { volume: 0.8 });
+    audio.ui('levelUp', 0.4);
+    const gain = teamPower(g()) - before;
+    popRewards(el, {}, [
+      { icon: 'slot_weapon', text: `${n} ${n === 1 ? 'piece' : 'pieces'} changed` },
+      { icon: 'power', text: `${gain >= 0 ? '+' : ''}${fmt(gain)} power` },
+    ]);
+  };
+  return (
+    <Tip
+      tip={
+        <>
+          <b>Auto Equip all</b>
+          <p>Puts the gear with the highest stats on every champion in the squad: the bag and what the squad wears are shared out, the biggest gain first.</p>
+          <p className="dim">Only the raw stats of each piece count, not set effects, so a set can break. Gear on the bench stays where it is.</p>
+        </>
+      }
+    >
+      <Button small silent kind="blue" className="hs-auto" onClick={(e) => run(e.currentTarget)}>
+        Auto Equip all
+      </Button>
+    </Tip>
+  );
 }
 
 /** The squad in formation order, large: click a champion to open it, drag to rearrange, the arrows swap neighbours. */
@@ -91,25 +134,28 @@ function SquadBand({ onOpen, dnd }: { onOpen: (id: string) => void; dnd: SquadDr
 
   return (
     <div className="hs mn-pane">
-      <Tip
-        tip={
-          <>
-            <b>Squad</b>
-            <p>Up to {max} champions fight. Slot 1 stands in the front line; later slots stand further back. Only the squad earns XP.</p>
-            <p className="dim">Squad power adds up the power of everyone in it.</p>
-          </>
-        }
-      >
-        <div className="hs-info">
-          <span className="mn-label">
-            Squad <b>{team.length}</b> / {max}
-          </span>
-          <span className="hs-power">
-            <Icon name="power" scale={2} />
-            {fmt(power)}
-          </span>
-        </div>
-      </Tip>
+      <div className="hs-side">
+        <Tip
+          tip={
+            <>
+              <b>Squad</b>
+              <p>Up to {max} champions fight. Slot 1 stands in the front line; later slots stand further back. Only the squad earns XP.</p>
+              <p className="dim">Squad power adds up the power of everyone in it.</p>
+            </>
+          }
+        >
+          <div className="hs-info">
+            <span className="mn-label">
+              Squad <b>{team.length}</b> / {max}
+            </span>
+            <span className="hs-power">
+              <Icon name="power" scale={2} />
+              {fmt(power)}
+            </span>
+          </div>
+        </Tip>
+        <AutoEquipAll />
+      </div>
       <div className="hs-slots">
         {Array.from({ length: max }, (_, i) => {
           const id = team[i];

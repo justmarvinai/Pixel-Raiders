@@ -343,6 +343,21 @@ export type GearSlot = 'weapon' | 'helmet' | 'chestplate' | 'gauntlets' | 'boots
  */
 export type GearStat = 'hp' | 'atk' | 'def' | 'hpPct' | 'atkPct' | 'defPct' | 'spdPct' | 'spd' | 'critRate' | 'critDmg' | 'acc' | 'res';
 
+/** Which bag items Mass Sell or Mass Salvage takes. Worn and locked items are never taken. */
+export interface GearFilter {
+  rarities: Rarity[];
+  /** Items with at most this many stars. */
+  maxStars: number;
+  /** Items upgraded at most this far (+0..+20). */
+  maxLevel: number;
+  slots: GearSlot[];
+  sets: GearSetId[];
+  /** Main stats that may go. */
+  mains: GearStat[];
+  /** An item with any of these substats is kept. */
+  keepSubs: GearStat[];
+}
+
 export type GearSetId =
   | 'warcry'
   | 'ironhide'

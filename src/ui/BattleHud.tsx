@@ -15,6 +15,7 @@ import { GEAR_PX, GearStars, gearArt } from './gear/parts';
 import { Tip } from './tooltip';
 import { live } from './uiStore';
 import { PathTracker } from './quests/PathTracker';
+import { AffinityInfo } from './AffinityInfo';
 
 /** Gold and hero XP per minute over the last minute of play. */
 function useRates() {
@@ -63,7 +64,7 @@ function StageBanner() {
             <b>
               Wave {run.wave} of {per}
             </b>
-            <p>Every 10th wave is led by an elite. Wave {BALANCE.wave.midbossAt} is a warlord and wave {BALANCE.wave.bossAt} is the stage boss; both drop Starstones.</p>
+            <p>Every 10th wave is led by an elite and drops a few Starstones. Wave {BALANCE.wave.midbossAt} is a warlord and wave {BALANCE.wave.bossAt} is the stage boss; both drop many more.</p>
             <p className="dim">
               Clearing this wave pays {fmt(next.gold)} gold and {fmt(next.heroXp)} XP per champion.
             </p>
@@ -254,6 +255,7 @@ export function BattleHud() {
       <RewardsBox />
       <PathTracker />
       <TrainingBox />
+      <AffinityInfo />
       <Toasts />
       {marked && (
         <div className="focus-tag f-tooltip">

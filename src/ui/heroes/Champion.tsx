@@ -7,11 +7,10 @@ import { TOME_ORDER, type CurrencyId } from '@/data/currencies';
 import { AWAKEN } from '@/data/economy';
 import { featureOpen } from '@/data/features';
 import { SFX } from '@/data/fx';
-import { heroXpToNext } from '@/data/scaling';
 import type { ChampionDef, GearSlot, PassiveDef, SkillDef } from '@/data/types';
-import { ascendCheck, awakenCheck, skillUpCheck, type Check } from '@/engine/account';
+import { ascendCheck, awakenCap, awakenCheck, skillUpCheck, type Check } from '@/engine/account';
 import type { GearItem } from '@/engine/gear';
-import { championPower, championStats, heroStats, levelCap, upgradedSkill, type ChampionProgress } from '@/engine/stats';
+import { championPower, championStats, heroStats, heroXpNeed, levelCap, upgradedSkill, type ChampionProgress } from '@/engine/stats';
 import { fmt, pct } from '@/game/format';
 import { useGame } from '@/game/store';
 import { AffinityIcon, AffinityTip, Bar, Button, ChampionSprite, Icon, SkillIcon } from '../kit';
@@ -157,7 +156,8 @@ function Side({ def, p, owned, fx, worn, slot }: { def: ChampionDef; p: Champion
         tip={
           <>
             <b>Stars</b>
-            <p>Gold stars come from ascending: each one raises the level cap and all base stats. Blue stars come from awakening.</p>
+            <p>Gold stars come from ascending: each one raises the level cap and all base stats, and starts the champion again at level 1, stronger than at the old cap.</p>
+            <p>Blue stars come from awakening: one for every gold star.</p>
           </>
         }
       >
@@ -187,12 +187,12 @@ function Side({ def, p, owned, fx, worn, slot }: { def: ChampionDef; p: Champion
           <>
             <b>Experience</b>
             <p>Earned in battle by the champions in the squad. Training pays a little too.</p>
-            <p className="dim">The level cap depends on stars: {LEVEL_CAP.slice(1).join(' / ')}.</p>
+            <p className="dim">The level cap depends on stars: {LEVEL_CAP.slice(1).join(' / ')}. Ascending starts again at level 1, and the levels of a higher star cost less XP each.</p>
           </>
         }
       >
-        <Bar value={!owned ? 0 : capped ? 1 : p.xp / heroXpToNext(p.level)} color={capped ? 'linear-gradient(#ffd766, #c8892a)' : 'linear-gradient(#6fd0ff, #2f86d8)'} height={24} className="hc-xp">
-          {!owned ? 'Not summoned yet' : capped ? (p.stars >= MAX_STARS ? 'Highest level reached' : 'Level cap: ascend to go further') : `${fmt(p.xp)} / ${fmt(heroXpToNext(p.level))} XP`}
+        <Bar value={!owned ? 0 : capped ? 1 : p.xp / heroXpNeed(def, p)} color={capped ? 'linear-gradient(#ffd766, #c8892a)' : 'linear-gradient(#6fd0ff, #2f86d8)'} height={24} className="hc-xp">
+          {!owned ? 'Not summoned yet' : capped ? (p.stars >= MAX_STARS ? 'Highest level reached' : 'Level cap: ascend to go further') : `${fmt(p.xp)} / ${fmt(heroXpNeed(def, p))} XP`}
         </Bar>
       </Tip>
       {owned ? (
@@ -258,7 +258,7 @@ function Growth({ def, p, onFx }: { def: ChampionDef; p: ChampionProgress; onFx:
         ) : (
           <>
             <p className="hc-grow-text">
-              {to} stars: level cap <b>{LEVEL_CAP[to]}</b> (now {LEVEL_CAP[p.stars]}), HP, ATK and DEF <b>+{pct(starGain)}</b>.
+              {to} stars: HP, ATK and DEF <b>+{pct(starGain)}</b> at once, then back to level 1 with a cap of <b>{LEVEL_CAP[to]}</b>.
             </p>
             <div className="hc-grow-foot">
               <Price cost={asc.cost} />
@@ -266,7 +266,10 @@ function Growth({ def, p, onFx }: { def: ChampionDef; p: ChampionProgress; onFx:
                 tip={
                   <>
                     <b>Ascend to {to} stars</b>
-                    <p>Starstones drop only from the bosses of wave {BALANCE.wave.midbossAt} and {BALANCE.wave.bossAt}.</p>
+                    <p>
+                      The champion starts again at level 1 of {to} stars, already stronger than at level {LEVEL_CAP[p.stars]} now, and can climb to level {LEVEL_CAP[to]}. It can also hold {Math.min(AWAKEN.max, to)} blue stars.
+                    </p>
+                    <p>Starstones: a few from every 10th wave, most from the bosses of waves {BALANCE.wave.midbossAt} and {BALANCE.wave.bossAt}.</p>
                     {!asc.ok && <p className="hz-reason">{asc.reason}</p>}
                   </>
                 }
@@ -286,6 +289,7 @@ function Growth({ def, p, onFx }: { def: ChampionDef; p: ChampionProgress; onFx:
           <>
             <p className="hc-grow-text">
               Blue star {p.awaken + 1} of {AWAKEN.max}: HP, ATK and DEF <b>+{pct(AWAKEN_STAT)}</b>.
+              {p.awaken >= awakenCap(p) && <span className="hc-grow-note"> Needs {p.awaken + 1} gold stars: ascend first.</span>}
             </p>
             <div className="hc-grow-foot">
               <Price cost={awk.cost} />
@@ -293,6 +297,7 @@ function Growth({ def, p, onFx }: { def: ChampionDef; p: ChampionProgress; onFx:
                 tip={
                   <>
                     <b>Awaken</b>
+                    <p>A champion holds one blue star for every gold star: {awakenCap(p)} at {p.stars} stars.</p>
                     <p>Soulfire comes from summoning a champion you already own (the copy turns into Soulfire) and from stage bosses.</p>
                     {!awk.ok && <p className="hz-reason">{awk.reason}</p>}
                   </>
