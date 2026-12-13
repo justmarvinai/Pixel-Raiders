@@ -16,6 +16,8 @@ export interface Settings {
   muted: boolean;
   screenShake: boolean;
   damageNumbers: boolean;
+  /** Champions cast their skills on their own; off, the player arms each cast. */
+  autoSkills: boolean;
 }
 
 export type RunMode = 'push' | 'training';

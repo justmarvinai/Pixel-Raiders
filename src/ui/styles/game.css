@@ -667,6 +667,61 @@
   filter: grayscale(0.85) brightness(0.5);
 }
 
+/* skills by hand (Auto skills off): a ready skill blinks, an armed one is raised and burns */
+.skill-slot.is-manual::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 3px solid transparent;
+  pointer-events: none;
+}
+
+.skill-slot.is-manual.is-ready::after {
+  animation: skill-ready 1s steps(1, end) infinite;
+}
+
+.skill-slot.is-manual.is-armed {
+  transform: translateY(-6px);
+}
+
+.skill-slot.is-manual.is-armed::after {
+  border-color: var(--ember3);
+  box-shadow: 0 6px 0 0 var(--ember2);
+  animation: skill-armed 0.6s steps(1, end) infinite;
+}
+
+.skill-slot.is-manual.is-armed.on-cd::after {
+  animation: none;
+}
+
+.skill-slot.is-manual:hover .skill-icon {
+  filter: brightness(1.25);
+}
+
+.skill-slot.is-manual.on-cd:hover .skill-icon {
+  filter: grayscale(0.85) brightness(0.7);
+}
+
+@keyframes skill-ready {
+  0% {
+    border-color: var(--accent3);
+  }
+  50%,
+  100% {
+    border-color: var(--accent1);
+  }
+}
+
+@keyframes skill-armed {
+  0% {
+    border-color: var(--ember3);
+  }
+  50%,
+  100% {
+    border-color: var(--ember4);
+  }
+}
+
 .skill-cd {
   position: absolute;
   inset: 0;
@@ -732,7 +787,8 @@
   flex: 1;
 }
 
-.pause-btn {
+.pause-btn,
+.auto-btn {
   width: 100%;
 }
 

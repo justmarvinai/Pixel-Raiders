@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { audio } from '@/audio/audio';
 import { CHAMPION_BY_ID } from '@/data/champions';
-import { PATH, type PathStep } from '@/data/quests';
+import { PATH, QUEST_TRAINING_TALLY, type PathStep } from '@/data/quests';
 import type { Account } from '@/engine/account';
 import { msUntil, type Clock } from '@/engine/calendar';
 import { QUEST_SETS, chestReady, measure, pathCurrent, pathReady, questClaimed, questReady, questValue, type Period } from '@/engine/quests';
@@ -14,6 +14,9 @@ import { MenuScreen } from '../menu/Menu';
 import { ChampionReward, Reward, useClock } from '../rewards';
 import { useUi, type QuestTab } from '../uiStore';
 import { GoalBar, GoalRow, claimAllQuests, claimChest, claimPathStep, claimQuest } from './parts';
+
+/** What training adds to a daily or weekly quest (see QUEST_TRAINING_TALLY). */
+const TRAINING_NOTE: Record<string, string> = { trainingRounds: 'Training rounds count too', dummies: 'Training dummies count too' };
 
 const TABS: { id: QuestTab; name: string }[] = [
   { id: 'path', name: 'Path of the Raider' },
@@ -233,7 +236,16 @@ function PeriodPage({ acc, period, clock }: { acc: Account; period: Period; cloc
       </div>
       <div className="qz-list">
         {set.quests.map((q) => (
-          <GoalRow key={q.id} name={q.name} value={questValue(acc, period, q)} target={q.target} reward={q.reward} claimed={questClaimed(acc, period, q.id)} onClaim={(el) => claimQuest(el, period, q.id)} />
+          <GoalRow
+            key={q.id}
+            name={q.name}
+            note={TRAINING_NOTE[QUEST_TRAINING_TALLY[q.tally] ?? '']}
+            value={questValue(acc, period, q)}
+            target={q.target}
+            reward={q.reward}
+            claimed={questClaimed(acc, period, q.id)}
+            onClaim={(el) => claimQuest(el, period, q.id)}
+          />
         ))}
       </div>
     </div>

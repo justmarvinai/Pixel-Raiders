@@ -1,5 +1,4 @@
 import type { ChampionDef } from '../types';
-import { PLACEHOLDER_SPRITE } from './placeholder';
 import { BASIC_UPGRADES } from './upgrades';
 
 /** Rare champions: basic attack only (with one small rider), base 2 stars. */
@@ -56,31 +55,30 @@ export const RARE: ChampionDef[] = [
     },
   },
 
-  // -------------------------------------------------------------- rilka
+  // -------------------------------------------------------------- corvin
   {
-    id: 'rilka',
-    name: 'Rilka',
-    title: 'Icefang Hunter',
+    id: 'corvin',
+    name: 'Corvin',
+    title: 'the Gravekeeper',
     rarity: 'rare',
     affinity: 'arcana',
-    element: 'frost',
+    element: 'shadow',
     role: 'attacker',
-    sprite: PLACEHOLDER_SPRITE,
-    tint: 0xa6c8ff,
-    lore: 'Tracks anything across any snow. Charges extra if it tracks her back.',
+    sprite: 'corvin',
+    lore: 'Digs the graves, fills the graves, and makes very sure they stay filled. Business has picked up lately.',
     statBias: { critRate: 1.3 },
     basic: {
-      id: 'rilka_basic',
-      name: 'Icefang Arrow',
-      desc: 'Shoots one enemy. 25% chance to Slow for 2 turns.',
-      icon: 'gl_arrow',
+      id: 'corvin_basic',
+      name: 'Grave Shovel',
+      desc: 'Brains one enemy with a heavy shovel. 25% chance to Slow for 2 turns.',
+      icon: 'gl_smash',
       cooldown: 0,
       target: 'enemy',
       effects: [
         { type: 'damage', mult: 0.95 },
         { type: 'status', status: 'slow', turns: 2, chance: 0.25 },
       ],
-      fx: { kind: 'ranged', projectile: 'projectiles/ice-shard-flight', impact: 'projectiles/ice-shard-impact', sfxCast: 'bow_attack', sfxHit: 'ice_barrage', shake: 0.15 },
+      fx: { kind: 'melee', impact: 'impacts/crater-impact', sfxCast: 'sword_attack', sfxHit: 'stone_land', shake: 0.25 },
       upgrades: BASIC_UPGRADES,
     },
   },
@@ -193,31 +191,30 @@ export const RARE: ChampionDef[] = [
     },
   },
 
-  // ---------------------------------------------------------------- vex
+  // ------------------------------------------------------------- sashira
   {
-    id: 'vex',
-    name: 'Vex',
-    title: 'Cutpurse',
+    id: 'sashira',
+    name: 'Sashira',
+    title: 'the Dune Dancer',
     rarity: 'rare',
     affinity: 'rift',
-    element: 'shadow',
+    element: 'storm',
     role: 'attacker',
-    sprite: PLACEHOLDER_SPRITE,
-    tint: 0x9a8fb8,
-    lore: 'Joined the company for the pay. Stays for the pockets.',
+    sprite: 'sashira',
+    lore: 'Dances at caravan fires for coins. The chakrams on her hips are for the caravans that do not pay.',
     statBias: { critRate: 1.6 },
     basic: {
-      id: 'vex_basic',
-      name: 'Cheap Shot',
-      desc: 'Stabs one enemy. On a crit, gains 20% turn meter.',
-      icon: 'gl_stab',
+      id: 'sashira_basic',
+      name: 'Twin Chakrams',
+      desc: 'Throws a spinning chakram at one enemy. On a crit, gains 20% turn meter.',
+      icon: 'gl_vortex',
       cooldown: 0,
       target: 'enemy',
       effects: [
         { type: 'damage', mult: 0.95 },
         { type: 'turnMeter', amount: 20, target: 'self', when: 'onCrit' },
       ],
-      fx: { kind: 'melee', impact: 'melee/shadow-claw', sfxCast: 'sword_attack', sfxHit: 'sword_impact_hit', shake: 0.15 },
+      fx: { kind: 'ranged', projectile: 'projectiles/shuriken-flight', impact: 'projectiles/shuriken-impact', sfxCast: 'bow_attack', sfxHit: 'sword_impact_hit', shake: 0.15 },
       upgrades: BASIC_UPGRADES,
     },
   },

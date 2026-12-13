@@ -8,6 +8,7 @@ import { CURRENCIES, type CurrencyId, type Drops } from '@/data/currencies';
 import { STATUSES } from '@/data/statuses';
 import type { Affinity, ChampionDef, Element, StatusId } from '@/data/types';
 import { fmt } from '@/game/format';
+import { unitSpritePath } from '@/game/sprites';
 import { Tip } from './tooltip';
 
 /** One art pixel of the UI kit in stage pixels. */
@@ -116,7 +117,7 @@ const hex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
  * the sprite's colours, exactly as the battle scene does.
  */
 export function UnitSprite({ sprite, dir = 'south', scale = 3, tint, className = '' }: { sprite: string; dir?: string; scale?: number; tint?: number; className?: string }) {
-  const src = asset(`units/${sprite}/${dir}.png`);
+  const src = asset(unitSpritePath(sprite, dir));
   const size = UNIT_SIZE[sprite]?.size ?? 32;
   const box = 32 * scale;
   const px = size * Math.max(1, Math.ceil((scale * 32) / size));

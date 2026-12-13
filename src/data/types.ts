@@ -311,9 +311,11 @@ export interface StageDef {
   /** Debuff used by this stage's Hexers and bosses. */
   signature: StatusId;
   ambience: string;
-  /** Enemy tint for this stage, so the placeholder sprite reads differently per biome. */
+  /** Tint for enemies that still use the placeholder sprite, so they read differently per biome. */
   enemyTint: number;
   pool: string[];
+  /** The enemy at the boss's side in the wave-50 and wave-100 fights. */
+  escort: string;
   elite: string;
   midboss: string;
   boss: string;

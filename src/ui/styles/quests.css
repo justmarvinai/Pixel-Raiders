@@ -181,6 +181,12 @@
   text-overflow: ellipsis;
 }
 
+.qz-row-note {
+  margin-left: 18px;
+  font-size: 20px;
+  color: var(--muted);
+}
+
 .qz-row-reward {
   width: 330px;
   flex: none;

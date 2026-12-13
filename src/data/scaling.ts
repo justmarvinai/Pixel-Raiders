@@ -27,6 +27,13 @@ export const ENEMY_BASE: Stats = { hp: 210, atk: 260, def: 60, spd: 92, critRate
 export const STAGE_START_MULT = [0.55, 3.21, 5.69, 6.49, 8.01, 11.01, 11.53, 16.12, 16.5, 17.66, 21.39];
 /** Growth per stage once the table runs out. */
 export const STAGE_MULT_BEYOND = 1.08;
+/**
+ * HP of the bosses (waves 50 and 100) in the first stages, as a share of the
+ * usual (index 0 = stage 1; later stages 1). The first boss fights introduce
+ * the idea without dragging on; from Stage 4 a boss is a full wall again.
+ */
+export const EARLY_BOSS_HP = [0.6, 0.8, 0.9];
+export const earlyBossHp = (stage: number) => EARLY_BOSS_HP[stage - 1] ?? 1;
 /** ACC and RES enemies gain per stage. */
 export const ENEMY_ACC_RES_PER_STAGE = 12;
 

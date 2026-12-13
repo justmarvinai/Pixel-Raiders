@@ -35,6 +35,7 @@ export function GoalRow({
   claimed,
   onClaim,
   extra,
+  note,
 }: {
   name: string;
   value: number;
@@ -43,12 +44,17 @@ export function GoalRow({
   claimed: boolean;
   onClaim: (el: HTMLElement) => void;
   extra?: ReactNode;
+  /** A small line after the name (what else counts). */
+  note?: string;
 }) {
   const ready = !claimed && value >= target;
   return (
     <div className={`qz-row ${claimed ? 'is-done' : ready ? 'is-ready' : ''}`}>
       <div className="qz-row-main">
-        <div className="qz-row-name">{name}</div>
+        <div className="qz-row-name">
+          {name}
+          {note && <span className="qz-row-note">{note}</span>}
+        </div>
         <GoalBar value={value} target={target} done={claimed} />
       </div>
       <div className="qz-row-reward">

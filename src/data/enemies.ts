@@ -1,14 +1,21 @@
 import type { EnemyDef, SkillDef } from './types';
 
 /**
- * Enemy archetypes. `stat` multiplies the wave's enemy base stats (see scaling.ts).
+ * Enemies. `stat` multiplies the wave's enemy base stats (see scaling.ts).
  * '$signature' resolves to the stage's signature debuff.
- * Only one enemy sprite exists so far; types differ by tint, scale and kit.
+ *
+ * Normal enemies have their own art and come in five roles, which the stage
+ * pools mix: baseline melee (Footsoldier, Wretch), slow heavies (Thrall,
+ * Marauder), fast critters (Skitterfang, Lurker, Archer), the Cultist, who
+ * spreads the stage debuff, and the Husk, who heals. Elites and bosses still
+ * use the placeholder sprite and tell themselves apart by tint and scale.
  */
 
-const SPRITE = 'placeholderenemie';
+/** The enemy art used until an enemy has its own. Only this sprite takes the stage's `enemyTint`. */
+export const PLACEHOLDER_ENEMY_SPRITE = 'placeholderenemie';
+const SPRITE = PLACEHOLDER_ENEMY_SPRITE;
 
-const strike = (id: string, name: string, mult: number, impact = 'impacts/hit-spark'): SkillDef => ({
+const strike = (id: string, name: string, mult: number, impact = 'impacts/hit-spark', sfxHit = 'sword_impact_hit'): SkillDef => ({
   id,
   name,
   desc: 'Attacks one enemy.',
@@ -16,53 +23,117 @@ const strike = (id: string, name: string, mult: number, impact = 'impacts/hit-sp
   cooldown: 0,
   target: 'enemy',
   effects: [{ type: 'damage', mult }],
-  fx: { kind: 'melee', impact, sfxCast: 'sword_attack', sfxHit: 'sword_impact_hit', shake: 0.15 },
+  fx: { kind: 'melee', impact, sfxCast: 'sword_attack', sfxHit, shake: 0.15 },
 });
 
 const list: EnemyDef[] = [
+  // ------------------------------------------------- baseline melee
   {
-    id: 'grunt',
-    name: 'Raider',
+    id: 'footsoldier',
+    name: 'Forsaken Footsoldier',
     rank: 'normal',
-    sprite: SPRITE,
+    sprite: 'forsakenfootsoldier',
     scale: 1,
     stat: { hp: 1, atk: 1, def: 1, spd: 1 },
-    basic: strike('grunt_basic', 'Hack', 1),
+    basic: strike('footsoldier_basic', 'Rusted Blade', 1, 'impacts/hit-spark', 'sword_blocked'),
   },
   {
-    id: 'brute',
-    name: 'Brute',
+    id: 'wretch',
+    name: 'Chain Wretch',
     rank: 'normal',
-    sprite: SPRITE,
-    scale: 1.22,
-    tint: 0xffc9a8,
+    sprite: 'chainwretch',
+    scale: 1,
+    stat: { hp: 0.95, atk: 1, def: 0.95, spd: 1.05 },
+    basic: {
+      ...strike('wretch_basic', 'Hook and Chain', 0.95, 'melee/whip-crack'),
+      desc: 'Attacks one enemy. 15% chance to Slow for 2 turns.',
+      icon: 'gl_chain',
+      effects: [
+        { type: 'damage', mult: 0.95 },
+        { type: 'status', status: 'slow', turns: 2, chance: 0.15 },
+      ],
+    },
+  },
+  // ---------------------------------------------------- slow heavies
+  {
+    id: 'thrall',
+    name: 'Ironbound Thrall',
+    rank: 'normal',
+    sprite: 'ironboundthrall',
+    scale: 1.15,
     stat: { hp: 1.9, atk: 1.25, def: 1.2, spd: 0.82 },
-    basic: strike('brute_basic', 'Crush', 1.15, 'melee/hammer-smash'),
+    basic: { ...strike('thrall_basic', 'Iron Fist', 1.15, 'melee/hammer-smash', 'stone_land'), icon: 'gl_fist' },
   },
   {
-    id: 'stalker',
-    name: 'Stalker',
+    id: 'marauder',
+    name: 'Bloodfang Marauder',
     rank: 'normal',
-    sprite: SPRITE,
-    scale: 0.9,
-    tint: 0xb8c8ff,
+    sprite: 'bloodfangmarauder',
+    scale: 1.15,
+    stat: { hp: 1.75, atk: 1.3, def: 1, spd: 0.88 },
+    basic: { ...strike('marauder_basic', 'Spiked Club', 1.15, 'melee/hammer-smash'), icon: 'gl_smash' },
+  },
+  // --------------------------------------------------- fast critters
+  {
+    id: 'skitterfang',
+    name: 'Skitterfang',
+    rank: 'normal',
+    sprite: 'skitterfang',
+    scale: 0.95,
     stat: { hp: 0.7, atk: 1.1, def: 0.7, spd: 1.3, critRate: 25 },
     basic: {
-      ...strike('stalker_basic', 'Twin Fangs', 0.55, 'melee/dagger-slash'),
+      ...strike('skitterfang_basic', 'Twin Claws', 0.55, 'melee/shadow-claw'),
+      desc: 'Attacks one enemy twice.',
+      icon: 'gl_claw',
       effects: [{ type: 'damage', mult: 0.55, hits: 2 }],
     },
   },
   {
-    id: 'hexer',
-    name: 'Hexer',
+    id: 'lurker',
+    name: 'Mire Lurker',
     rank: 'normal',
-    sprite: SPRITE,
-    scale: 0.95,
-    tint: 0xd9a8ff,
+    sprite: 'mirelurker',
+    scale: 1.05,
+    stat: { hp: 0.8, atk: 1, def: 0.75, spd: 1.2, critRate: 20 },
+    basic: {
+      ...strike('lurker_basic', 'Venom Tongue', 0.95, 'nature/acid-splash', 'waterspray'),
+      desc: 'Attacks one enemy. 25% chance to Poison for 2 turns.',
+      icon: 'gl_poison',
+      effects: [
+        { type: 'damage', mult: 0.95 },
+        { type: 'status', status: 'poison', turns: 2, chance: 0.25 },
+      ],
+    },
+  },
+  {
+    id: 'archer',
+    name: 'Bonebound Archer',
+    rank: 'normal',
+    sprite: 'boneboundarcher',
+    scale: 1,
+    stat: { hp: 0.65, atk: 1.15, def: 0.65, spd: 1.2, critRate: 25 },
+    basic: {
+      id: 'archer_basic',
+      name: 'Bone Bolt',
+      desc: 'Shoots one enemy.',
+      icon: 'gl_arrow',
+      cooldown: 0,
+      target: 'enemy',
+      effects: [{ type: 'damage', mult: 1 }],
+      fx: { kind: 'ranged', projectile: 'projectiles/arrow-flight', impact: 'projectiles/arrow-impact', sfxCast: 'bow_attack', sfxHit: 'sword_impact_hit', shake: 0.12 },
+    },
+  },
+  // ------------------------------------------------- debuff and heal
+  {
+    id: 'cultist',
+    name: 'Ashen Cultist',
+    rank: 'normal',
+    sprite: 'ashencultist',
+    scale: 1,
     stat: { hp: 0.8, atk: 0.9, def: 0.8, spd: 1.05, acc: 30 },
     basic: {
-      id: 'hexer_basic',
-      name: 'Hex Bolt',
+      id: 'cultist_basic',
+      name: 'Ashen Hex',
       desc: 'Attacks one enemy and may apply the stage debuff.',
       icon: 'gl_eye',
       cooldown: 0,
@@ -75,28 +146,28 @@ const list: EnemyDef[] = [
     },
   },
   {
-    id: 'mender',
-    name: 'Mender',
+    id: 'husk',
+    name: 'Rotten Husk',
     rank: 'normal',
-    sprite: SPRITE,
-    scale: 0.95,
-    tint: 0xa8ffcf,
+    sprite: 'rottenhusk',
+    scale: 1,
     stat: { hp: 0.85, atk: 0.7, def: 0.9, spd: 1, res: 20 },
-    basic: strike('mender_basic', 'Staff Jab', 0.7),
+    basic: { ...strike('husk_basic', 'Rotting Claws', 0.7, 'melee/shadow-claw'), icon: 'gl_claw' },
     skills: [
       {
-        id: 'mender_heal',
-        name: 'Mend',
-        desc: 'Heals the most wounded ally.',
+        id: 'husk_heal',
+        name: 'Grave Bloom',
+        desc: 'Bursts with spores that knit the most wounded ally back together.',
         icon: 'gl_heart',
         cooldown: 3,
         target: 'allyLowestHp',
         useWhen: { allyBelowHp: 0.75 },
         effects: [{ type: 'heal', pctMaxHp: 0.18, target: 'allyLowestHp' }],
-        fx: { kind: 'cast', cast: 'nature/nature-cast', ally: 'holy/holy-heal', sfxCast: 'firebuff' },
+        fx: { kind: 'cast', cast: 'nature/spore-burst', ally: 'nature/bloom-heal', sfxCast: 'firebuff' },
       },
     ],
   },
+  // ------------------------------------------- elites and bosses
   {
     id: 'elite',
     name: 'Warleader',

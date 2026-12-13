@@ -97,7 +97,7 @@ src/ui/
   quests/           Quests (Path, Daily, Weekly), Challenges and Events menus,
                     the Path tracker on the battle screen, the reveal when a
                     champion joins from the Path
-  merchant/         Merchant menu: the two shelves and the camp upgrades
+  merchant/         Merchant menu: the three shelves and the camp upgrades
   rewards.tsx       reward rows, the claim pop that rises from a button, a
                     ticking clock for countdowns
   panels/           modal panels (settings, testing tools, away report)
@@ -127,10 +127,11 @@ the save's creation time and counters.
 The goals of Milestone 4 live next to it: `engine/quests.ts` (quests,
 challenges, the Path, events) and `engine/merchant.ts`. A goal reads a
 lifetime counter (`tally` bumps it inside the rules: summons, upgrades,
-purchases...; the battle director bumps kills, waves, elites, bosses and
-wipes) or a measure of the account (waves cleared, owned, squad power). A
-quest counts the part of a counter earned since its day or week began, so
-the save keeps the counters at the start of each period. Nothing in the
+purchases...; the battle director bumps kills, waves, elites, bosses,
+wipes, training rounds and dummies) or a measure of the account (waves
+cleared, owned, squad power). A quest counts the part of a counter earned
+since its day or week began (plus its training share, `QUEST_TRAINING_TALLY`),
+so the save keeps the counters at the start of each period. Nothing in the
 engine reads the time: the calendar rules take a `Clock` (`game/clock.ts`
 makes one from the wall clock and the time zone), and `rollPeriods` /
 `rollShop` start a new day, week, event or shelf when the clock has moved,
@@ -201,6 +202,11 @@ the same code runs:
 
 Pausing is a hold, not a freeze: the director waits before the next turn, the
 scene clock keeps running, so the current move finishes and units keep idling.
+
+Skills cast by hand (Auto skills off) go through the engine too: the director
+arms a hero's skill with `Battle.arm`, the engine casts it on that hero's next
+turn it is ready (a move already on screen was decided before), and the armed
+slots carry into the next wave's battle.
 
 All scene animation runs on the scene clock (`src/render/clock.ts`), which Pixi's
 ticker advances each frame. Browsers stop frames in a hidden tab, so while the
@@ -297,16 +303,21 @@ throws and always returns a complete save:
   tiers stay in range, claimed ids are kept as a set). A save from before
   version 5 starts with zero counters and its first day, week and event begin
   when it is loaded, so quests count from then; goals that read the account
-  (waves cleared, owned, squad power) are met at once and can be claimed.
+  (waves cleared, owned, squad power) are met at once and can be claimed;
+- version 6 renames the last placeholder champions to the champions that
+  took their art (`RENAMED_CHAMPIONS`), and adds the Merchant's wave shelf,
+  the training counters and the Auto skills setting (new fields take their
+  defaults).
 
 A new save has no champions and `flags.started = false`, which is what sends
 the player through the prologue and the starter choice.
 
 ## Development hooks
 
-In a dev build `window.__pr = { game, ui, hud }` exposes the three stores, so
-the screenshot scripts can set up a situation (start a game, grant shards, open
-a window) without clicking through it. It does not exist in production builds.
+In a dev build `window.__pr = { game, ui, hud, live }` exposes the three stores
+and the live battle director and scene, so the screenshot scripts can set up a
+situation (start a game, grant shards, open a window, arm a skill) without
+clicking through it. It does not exist in production builds.
 The in-game testing tools (T) are the player-facing counterpart.
 
 ## Electron readiness (post-0.0.1)

@@ -1,3 +1,5 @@
+import { MERCHANT } from './merchant';
+
 /**
  * The guided tour after the prologue. Steps run in order; the id of the current
  * one is saved, so a reload continues where the player was.
@@ -6,7 +8,7 @@
  * the target is not on screen (one level up in a menu, say). `screen` says where
  * the step makes sense; it waits quietly while the player is somewhere else. A step
  * with `wait` moves on by itself when the player has done the thing; the others
- * show a Next button. Text may use {name}, {x2} and {x3} (stages that unlock the speeds).
+ * show a Next button. Text may use {name}, {x2} and {x3} (the stages to clear for the speeds).
  */
 export type TutorialScreen = 'battle' | 'summon' | 'heroes';
 export type TutorialWait = 'summonOpen' | 'summoned' | 'heroesOpen' | 'squadGrown';
@@ -53,7 +55,7 @@ export const TUTORIAL: TutorialStep[] = [
     target: 'controls',
     place: 'above',
     title: 'Pause, speed and focus',
-    text: 'Pause lets the current move finish, then holds. Speed x2 unlocks at Stage {x2} and x3 at Stage {x3}. Click an enemy on the field to make the squad attack it first.',
+    text: 'Pause lets the current move finish, then holds. Speed x2 unlocks when you clear Stage {x2}, x3 when you clear Stage {x3}. Click an enemy on the field to make the squad attack it first.',
   },
   {
     id: 'summon',
@@ -123,7 +125,12 @@ export const TIPS: Record<string, TipDef> = {
   gear: { id: 'gear', title: 'Gear', text: 'Your first piece of gear dropped. Each champion wears six pieces; matching pieces of a set add a bonus. Open the Inventory to look after it, or open a champion in Raiders and their Gear tab to dress them (Auto-equip picks the strongest).' },
   quests: { id: 'quests', title: 'Quests', text: 'Five daily quests reset at midnight and five weekly ones on Monday. Each pays Gems and materials; claim all of a day or a week to open its chest. The Path of the Raider is in the Quests menu too.' },
   challenges: { id: 'challenges', title: 'Challenges', text: 'A challenge is ready to claim. Challenges are long-term goals in six chapters, from the Campaign to Mastery, and each tier pays out. Open them from the side menu.' },
-  merchant: { id: 'merchant', title: 'The Merchant', text: 'The Merchant has come to camp. One shelf turns over every hour, the other at midnight German time, and each offer sells once. The camp upgrades make time away pay more, and for longer.' },
+  merchant: { id: 'merchant', title: 'The Merchant', text: `The Merchant has come to camp. One shelf restocks every ${MERCHANT.wave.everyWaves} waves you clear, one every hour and one at midnight German time, and each offer sells once. The camp upgrades make time away pay more, and for longer.` },
   events: { id: 'events', title: 'Events', text: 'One event runs at a time on a four-week calendar. Each changes a rule while it runs, like double gold, and pays out along a reward track for points.' },
+  manualSkills: {
+    id: 'manualSkills',
+    title: 'Skills by hand',
+    text: 'Auto skills are off. Click a skill on a raider card to arm it: it glows, and the raider casts it on their next turn it is ready. Save area skills for a full wave. Click it again to take it back; turn Auto skills on to let the squad decide again.',
+  },
   affinity: { id: 'affinity', title: 'Affinities', text: 'The enemies of this stage have an affinity. Might beats Guile, Guile beats Arcana, Arcana beats Might; Rift is neutral. The stronger side deals 25% more damage and crits more often.' },
 };

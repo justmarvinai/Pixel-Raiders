@@ -53,14 +53,50 @@
     "size": 32,
     "rarity": "epic"
   },
+  "garron": {
+    "name": "Garron",
+    "kind": "champion",
+    "size": 32,
+    "rarity": "epic"
+  },
   "grimswick": {
     "name": "Grimswick",
     "kind": "champion",
     "size": 32,
     "rarity": "epic"
   },
+  "inkara": {
+    "name": "Inkara",
+    "kind": "champion",
+    "size": 32,
+    "rarity": "epic"
+  },
   "isolde": {
     "name": "Isolde",
+    "kind": "champion",
+    "size": 32,
+    "rarity": "epic"
+  },
+  "kheprakk": {
+    "name": "Kheprakk",
+    "kind": "champion",
+    "size": 32,
+    "rarity": "epic"
+  },
+  "lyrabelle": {
+    "name": "Lyrabelle",
+    "kind": "champion",
+    "size": 32,
+    "rarity": "epic"
+  },
+  "malviora": {
+    "name": "Malviora",
+    "kind": "champion",
+    "size": 32,
+    "rarity": "epic"
+  },
+  "rhaegor": {
+    "name": "Rhaegor",
     "kind": "champion",
     "size": 32,
     "rarity": "epic"
@@ -77,6 +113,12 @@
     "size": 32,
     "rarity": "legendary"
   },
+  "ilyr": {
+    "name": "Ilyr",
+    "kind": "champion",
+    "size": 32,
+    "rarity": "legendary"
+  },
   "kharzul": {
     "name": "Khar'Zul",
     "kind": "champion",
@@ -85,6 +127,12 @@
   },
   "mordrakk": {
     "name": "Mordrakk",
+    "kind": "champion",
+    "size": 32,
+    "rarity": "legendary"
+  },
+  "morpheth": {
+    "name": "Morpheth",
     "kind": "champion",
     "size": 32,
     "rarity": "legendary"
@@ -137,11 +185,23 @@
     "size": 32,
     "rarity": "legendary"
   },
+  "vhaless": {
+    "name": "Vhaless",
+    "kind": "champion",
+    "size": 32,
+    "rarity": "legendary"
+  },
   "zeroix": {
     "name": "Zero-IX",
     "kind": "champion",
     "size": 32,
     "rarity": "legendary"
+  },
+  "corvin": {
+    "name": "Corvin",
+    "kind": "champion",
+    "size": 32,
+    "rarity": "rare"
   },
   "darius": {
     "name": "Darius",
@@ -178,6 +238,57 @@
     "kind": "champion",
     "size": 32,
     "rarity": "rare"
+  },
+  "sashira": {
+    "name": "Sashira",
+    "kind": "champion",
+    "size": 32,
+    "rarity": "rare"
+  },
+  "ashencultist": {
+    "name": "Ashen Cultist",
+    "kind": "enemy",
+    "size": 32
+  },
+  "bloodfangmarauder": {
+    "name": "Bloodfang Marauder",
+    "kind": "enemy",
+    "size": 32
+  },
+  "boneboundarcher": {
+    "name": "Bonebound Archer",
+    "kind": "enemy",
+    "size": 32
+  },
+  "chainwretch": {
+    "name": "Chain Wretch",
+    "kind": "enemy",
+    "size": 32
+  },
+  "forsakenfootsoldier": {
+    "name": "Forsaken Footsoldier",
+    "kind": "enemy",
+    "size": 32
+  },
+  "ironboundthrall": {
+    "name": "Ironbound Thrall",
+    "kind": "enemy",
+    "size": 32
+  },
+  "mirelurker": {
+    "name": "Mire Lurker",
+    "kind": "enemy",
+    "size": 32
+  },
+  "rottenhusk": {
+    "name": "Rotten Husk",
+    "kind": "enemy",
+    "size": 32
+  },
+  "skitterfang": {
+    "name": "Skitterfang",
+    "kind": "enemy",
+    "size": 32
   },
   "placeholderenemie": {
     "name": "Placeholder Enemie",

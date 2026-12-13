@@ -32,6 +32,9 @@ re-spec until they can push further.
    skips, no energy, no ads. Walls exist to give upgrades meaning.
 5. **Built to be rebalanced.** Hundreds of heroes are planned. Content is data,
    balance is a handful of curves, and a simulator tells us how far a team gets.
+6. **Fun first, with a small challenge, never too hard.** The owner's rule for
+   every open choice: take the way that is most fun while still offering a
+   small challenge, and never one that makes the game too hard.
 
 **The world.** Once a single Gate joined every realm. Then the **Gate of
 Echoes** shattered; its shards rained down across the world, and where they
@@ -136,9 +139,17 @@ buttons, and the buff and debuff icons above every fighter on the field.
 
 ## 4. Combat
 
-Fully automatic, turn-meter based. Positioning follows
+Automatic, turn-meter based. Positioning follows
 `Battle_Screen_Hero_Layout.png`: heroes staggered on the left facing right,
 enemies staggered on the right facing left.
+
+**Auto skills** (on by default; toggle in the battle controls, Settings or
+key **A**): champions cast each skill as soon as it is ready. With it off,
+champions only basic-attack until the player clicks a skill on their card:
+the skill is then *armed* and cast on that champion's next turn it is ready,
+in this wave or a later one (an armed skill waits through Silence). Clicking
+it again disarms it. This lets players hold an area skill for a full wave;
+enemies always decide for themselves.
 
 ### 4.1 Stats
 
@@ -235,6 +246,10 @@ mark it, click again to clear. Marking is optional.
 - **Wave 50:** mid-boss (warlord), about 2 minutes. **Wave 100:** stage boss,
   about 2–4 minutes. Bosses are large, have their own kits, get an intro, and
   are the only source of Starstones.
+- The first bosses ease the player in: in Stages 1, 2 and 3 the bosses have
+  60%, 80% and 90% of their HP (`EARLY_BOSS_HP`), so the very first one, on
+  wave 50 of Stage 1, takes about 1.5 minutes. From Stage 4 they are full
+  walls.
 - Bosses are built the opposite way to normal enemies: huge HP and modest
   hits, so the fight is a race of minutes. After a set number of turns a boss
   **enrages** and its damage climbs every turn (`BALANCE.combat`), which ends a
@@ -253,6 +268,10 @@ If the squad wipes, the battle switches to **Training Mode**:
 - Rewards trickle in at a fraction of the last cleared wave's value
   (`BALANCE.training`: gold and XP rates; no boss drops).
 - A **Retry** button is always available.
+- Training counts for the daily and weekly quests: a round won counts as a
+  wave cleared, a dummy as an enemy defeated (`QUEST_TRAINING_TALLY`), so the
+  dailies keep paying while the squad builds up. Challenges, the Path and
+  events count only the march.
 - **Auto-retry** (toggle, on by default) pushes again once squad power has
   grown enough since the wipe. How much is enough depends on how close the lost
   fight was: if the enemy was nearly dead a few percent will do, if the squad
@@ -287,9 +306,10 @@ earned while away.
 
 - **Pause** does not freeze the picture. The move that is being played
   finishes, then both sides hold their idle stance until the player resumes.
-- **Speed** ×2 and ×3 are earned: each unlocks when the player first reaches a
-  certain stage (`BALANCE.speeds`). Locked speed buttons say which stage
-  unlocks them.
+- **Speed** ×2 and ×3 are earned: ×2 once Stage 1 is cleared, ×3 once Stage 25
+  is cleared (`BALANCE.speeds`). Locked speed buttons say which stage unlocks
+  them, and a toast announces the new speed.
+- **Auto skills** can be turned off to cast skills by hand (§4).
 
 ### 4.12 Presentation rules (see `docs/ART_DIRECTION.md`)
 
@@ -509,11 +529,11 @@ game while each still reads as the original (`docs/ART_DIRECTION.md`).
   the Merchant at 10 and Events at 12 (`FEATURES`). Locked features sit small
   at the foot of the side menu with the level that opens them.
 - The Commander's name is entered at the starter choice.
-- **Merchant**: sells for Gems and Gold, never for money. Two rotating
-  shelves of four offers each: an **hourly** shelf that turns over every full
-  hour and a **daily** shelf that turns over at 0:00 German time
-  (Europe/Berlin). Offers are shards, tomes and materials, each sold once per
-  turnover. Gold prices are counted in waves: one wave of gold is what a
+- **Merchant**: sells for Gems and Gold, never for money. Three rotating
+  shelves: a **wave** shelf of 5 offers that restocks every 20 waves cleared,
+  an **hourly** shelf of 5 that turns over every full hour and a **daily**
+  shelf of 10 that turns over at 0:00 German time (Europe/Berlin). Offers are
+  shards, tomes and materials, each sold once per turnover. Gold prices are counted in waves: one wave of gold is what a
   normal wave pays at the furthest point reached, so prices grow with the
   march and gold always has a use. The shelves are seeded per account and
   period, so a reload shows the same offers. The Merchant also sells the
@@ -533,7 +553,8 @@ milestones, so the waves stay the main source of champions.
   Monday): five short objectives each (clear waves, defeat enemies, beat
   bosses, summon, upgrade gear, sell or salvage). Claiming the full set opens
   a chest. Whatever was finished but left unclaimed is paid out at the reset;
-  nothing is lost. A clock change is not guarded against: it only moves the
+  nothing is lost. Training rounds and dummies count towards the wave and
+  enemy quests (§4.9). A clock change is not guarded against: it only moves the
   reset.
 - **Challenges:** long-term chapters that double as the guide through the game:
   Campaign, Collection, Power, Forge, Summoning, Mastery (68 tiers in

@@ -10,6 +10,7 @@ import { advance, killGold, retryPowerGain, trainingRewards, waveRewards } from 
 import { buildTraining, buildWave, heroSpec, type WavePlan } from '@/engine/waves';
 import { fmt } from './format';
 import { hud, useHud } from './hud';
+import { maxSpeed } from './save';
 import { saveNow, teamPower, useGame, type GrantResult } from './store';
 import type { LevelUp, SceneApi } from './types';
 
@@ -37,6 +38,7 @@ export class BattleDirector {
     scene.setSpeed(useGame.getState().settings.speed);
     this.unsubscribe = useGame.subscribe((s, prev) => {
       if (s.settings.speed !== prev.settings.speed) scene.setSpeed(s.settings.speed);
+      if (s.settings.autoSkills !== prev.settings.autoSkills) this.setAutoSkills(s.settings.autoSkills);
     });
   }
 
@@ -74,6 +76,31 @@ export class BattleDirector {
     b.marked = next;
     hud.setMarked(next);
     this.scene.setMarked(next);
+  }
+
+  /** Auto skills on: the squad decides again and anything armed is dropped. Off: the player arms each cast. */
+  private setAutoSkills(auto: boolean) {
+    if (this.battle) {
+      this.battle.autoSkills = auto;
+      if (auto) this.battle.armed = {};
+    }
+    if (auto) hud.clearArmed();
+    else hud.tip('manualSkills', useGame.getState().seeTip('manualSkills'));
+  }
+
+  /**
+   * Arm a champion's skill, or take it back if it is armed (auto skills off).
+   * The cast happens on the champion's next turn the skill is ready, in this
+   * wave or a later one. Returns whether the skill is armed now.
+   */
+  armSkill(heroId: string, slot: number): boolean {
+    const b = this.battle;
+    const uid = `h:${heroId}`;
+    if (!b || useGame.getState().settings.autoSkills) return false;
+    const on = useHud.getState().armed[uid] !== slot;
+    if (!b.arm(uid, on ? slot : null)) return false;
+    hud.setArmed(uid, on ? slot : null);
+    return on;
   }
 
   /**
@@ -117,7 +144,8 @@ export class BattleDirector {
     const plan: WavePlan = training ? buildTraining(stage, wave, trainingRound) : buildWave(stage, wave);
     const team = g.team;
     const heroes = team.map((id, i) => heroSpec(id, g.heroes[id], i, BALANCE.wave.carryCooldowns ? this.cooldowns[id] : undefined, gearOf(g, id)));
-    const battle = new Battle({ heroes, enemies: plan.enemies, seed: plan.seed + this.attempt });
+    // Skills armed by hand and not cast yet carry into the next wave.
+    const battle = new Battle({ heroes, enemies: plan.enemies, seed: plan.seed + this.attempt, autoSkills: g.settings.autoSkills, armed: this.battle?.armed });
 
     this.battle = battle;
     this.replace = false;
@@ -168,7 +196,7 @@ export class BattleDirector {
       const g = useGame.getState();
       const gold = Math.round(killGold(stage, wave, u.rank) * g.mods().gold);
       if (gold > 0) g.addCurrency('gold', gold);
-      if (u.rank !== 'dummy') g.bump('kills');
+      g.bump(u.rank === 'dummy' ? 'dummies' : 'kills');
       return { gold };
     });
     if (!this.replace) hud.sync(battle);
@@ -216,7 +244,10 @@ export class BattleDirector {
     const next = advance(stage, wave);
     const run = useGame.getState().run;
     const better = next.stage > run.bestStage || (next.stage === run.bestStage && next.wave > run.bestWave);
+    const fastest = maxSpeed(useGame.getState());
     useGame.getState().patchRun({ ...next, ...(better ? { bestStage: next.stage, bestWave: next.wave } : {}) });
+    const faster = maxSpeed(useGame.getState());
+    if (faster > fastest) hud.toast('speed', `Speed x${faster} unlocked`, 'level');
   }
 
   /** Gear from a cleared wave, once the Inventory is open. Returns the rarities kept, for the scene. */
@@ -235,6 +266,7 @@ export class BattleDirector {
     const rewards = trainingRewards(stage, wave);
     const res = g.grant(rewards, team);
     this.announce({}, res);
+    g.bump('trainingRounds');
     const round = g.run.trainingRound + 1;
 
     hud.phase('victory');

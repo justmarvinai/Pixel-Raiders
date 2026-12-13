@@ -18,7 +18,7 @@ function Slider({ label, k }: { label: string; k: 'music' | 'sfx' | 'ambience' }
   );
 }
 
-function Toggle({ label, k, invert = false }: { label: string; k: keyof Pick<Settings, 'muted' | 'screenShake' | 'damageNumbers'>; invert?: boolean }) {
+function Toggle({ label, k, invert = false }: { label: string; k: keyof Pick<Settings, 'muted' | 'screenShake' | 'damageNumbers' | 'autoSkills'>; invert?: boolean }) {
   const value = useGame((s) => s.settings[k]);
   const setSetting = useGame((s) => s.setSetting);
   const on = invert ? !value : value;
@@ -80,6 +80,7 @@ export function SettingsPanel() {
           <h3>Battle</h3>
           <Toggle label="Screen shake" k="screenShake" />
           <Toggle label="Damage numbers" k="damageNumbers" />
+          <Toggle label="Auto skills" k="autoSkills" />
         </section>
         <section>
           <h3>Save</h3>
@@ -96,7 +97,7 @@ export function SettingsPanel() {
           <textarea className="save-text f-inset" value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste an exported save here, then press Import." spellCheck={false} />
           {note && <p className="accent-text">{note}</p>}
           <h3>Keys</h3>
-          <p className="dim">Space pause · 1 2 3 speed · R retry · M mute · F fullscreen · T testing tools · Esc close</p>
+          <p className="dim">Space pause · 1 2 3 speed · A auto skills · R retry · M mute · F fullscreen · T testing tools · Esc close</p>
         </section>
       </div>
     </Modal>

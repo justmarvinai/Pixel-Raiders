@@ -76,7 +76,7 @@ const GEAR_EVERY = 10;
 const RARITY_RANK = { common: 0, rare: 1, epic: 2, legendary: 3 } as const;
 /** What the simulated player buys from the Merchant, most wanted first (anything else stays on the shelf). */
 const SHOP_WANT: CurrencyId[] = ['shard_mythic', 'shard_astral', 'shard_arcane', 'tome_legendary', 'tome_epic', 'aether', 'shard_stone', 'tome_rare', 'star_ore', 'soulfire'];
-/** Gold offers are bought only with this many times their price in the purse (ascensions come first). */
+/** Gold offers are bought only with this many times their price in the purse, and never with the gold a ready ascension needs. */
 const SHOP_GOLD_SLACK = 3;
 /** The simulated calendar starts on a Monday evening: 5 January 2026, 18:00 UTC. */
 const SIM_START = Date.UTC(2026, 0, 5, 18);
@@ -243,9 +243,10 @@ function fight(acc: Account, team: string[], stage: number, wave: number, traini
     actions++;
   }
   // Enemies that fell, and the gold they dropped (training dummies drop none).
-  const fallen = b.units.filter((u) => u.side === 'enemy' && !u.alive && u.rank !== 'dummy');
+  const down = b.units.filter((u) => u.side === 'enemy' && !u.alive);
+  const fallen = down.filter((u) => u.rank !== 'dummy');
   const gold = fallen.reduce((n, u) => n + killGold(stage, wave, u.rank), 0);
-  return { win: b.outcome === 'win', seconds: actions * SECONDS_PER_ACTION + SECONDS_BETWEEN_WAVES, actions, hpLeft: b.enemyHpLeft(), kills: fallen.length, gold };
+  return { win: b.outcome === 'win', seconds: actions * SECONDS_PER_ACTION + SECONDS_BETWEEN_WAVES, actions, hpLeft: b.enemyHpLeft(), kills: fallen.length, dummies: down.length - fallen.length, gold };
 }
 
 /** The calendar at a moment of play: `dayHours` of play a day, starting on a Monday evening. */
@@ -285,10 +286,16 @@ function collect(acc: Account, clock: Clock, t: number, ledger: Ledger) {
 /**
  * The camp upgrades first, the cheaper of the two as soon as it is affordable
  * (away rewards are not simulated, but the gems they cost are). Then what the
- * player wants from both shelves, most wanted first, while the purse allows.
+ * player wants from the three shelves, most wanted first, while the purse allows
+ * and leaves the gold for the ascensions that are ready.
  */
-function shop(acc: Account, clock: Clock, seed: number, ledger: Ledger) {
+function shop(acc: Account, team: string[], clock: Clock, seed: number, ledger: Ledger) {
   if (!featureOpen('merchant', acc.player.level)) return;
+  // Gold for the ascensions that are ready now (the squad's turn comes right after the shop).
+  const reserve = team.reduce((a, id) => {
+    const c = ascendCheck(acc, id);
+    return a + (c.ok ? (c.cost.gold ?? 0) : 0);
+  }, 0);
   for (;;) {
     const next = (['awayCap', 'awayRate'] as const).map((which) => ({ which, check: campCheck(acc, which) })).filter((c) => !c.check.max);
     const cheapest = next.sort((a, b) => (a.check.cost.gems ?? 0) - (b.check.cost.gems ?? 0))[0];
@@ -296,13 +303,14 @@ function shop(acc: Account, clock: Clock, seed: number, ledger: Ledger) {
     ledger.gemsSpent += cheapest.check.cost.gems ?? 0;
     ledger.camp++;
   }
-  for (const id of ['daily', 'hourly'] as const) {
-    const offers = shelf(id, shelfKey(id, clock), seed)
+  for (const id of ['daily', 'hourly', 'wave'] as const) {
+    const offers = shelf(id, shelfKey(id, clock, acc.stats.waves), seed)
       .filter((o) => SHOP_WANT.includes(o.item))
       .sort((a, b) => SHOP_WANT.indexOf(a.item) - SHOP_WANT.indexOf(b.item));
     for (const o of offers) {
       const check = buyCheck(acc, id, o);
-      if (!check.ok || acc.currencies.gold < (check.cost.gold ?? 0) * SHOP_GOLD_SLACK) continue;
+      const gold = check.cost.gold ?? 0;
+      if (!check.ok || (gold > 0 && (acc.currencies.gold < gold * SHOP_GOLD_SLACK || acc.currencies.gold - gold < reserve))) continue;
       if (!buyOffer(acc, id, o.id, clock, seed)) continue;
       ledger.gemsSpent += check.cost.gems ?? 0;
       ledger.bought[o.item] = (ledger.bought[o.item] ?? 0) + o.amount;
@@ -310,7 +318,7 @@ function shop(acc: Account, clock: Clock, seed: number, ledger: Ledger) {
   }
 }
 
-const speedAt = (bestStage: number) => Math.max(...BALANCE.speeds.filter((s) => bestStage >= s.stage).map((s) => s.speed));
+const speedAt = (bestStage: number) => Math.max(...BALANCE.speeds.filter((s) => bestStage > s.after).map((s) => s.speed));
 export const fmtT = (s: number) => (s >= 3600 ? `${(s / 3600).toFixed(2)} h` : `${(s / 60).toFixed(1)} min`);
 
 export function simulate(o: SimOptions): SimReport {
@@ -358,7 +366,7 @@ export function simulate(o: SimOptions): SimReport {
     const clock = playClock(t, dayHours);
     if (o.rewards ?? true) {
       collect(acc, clock, t, ledger);
-      shop(acc, clock, shopSeed, ledger);
+      shop(acc, team, clock, shopSeed, ledger);
     }
     const mods = eventMods(acc);
     if (stage > 1 || wave > soloWaves) team = manage(acc, rng, log, stage, o.gear ?? 'full', mods);
@@ -407,6 +415,9 @@ export function simulate(o: SimOptions): SimReport {
         t1 += tr.seconds;
         training1 += tr.seconds;
         grantRewards(acc, trainingRewards(stage, wave), team);
+        // Training counts for the daily and weekly quests, as in the game.
+        tally(acc, 'dummies', tr.dummies);
+        if (tr.win) tally(acc, 'trainingRounds');
         team = manage(acc, rng, log, stage, o.gear ?? 'full', mods);
         acc.team = team;
         const now = team.reduce((a, id) => a + power(acc, id), 0);

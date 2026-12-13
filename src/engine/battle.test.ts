@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { CHAMPION_BY_ID, CHAMPIONS } from '@/data/champions';
 import { BASE_STARS } from '@/data/balance';
+import { ENEMIES } from '@/data/enemies';
+import { EARLY_BOSS_HP, ENEMY_BASE, enemyMult } from '@/data/scaling';
+import { stageAt } from '@/data/stages';
 import { STATUSES } from '@/data/statuses';
 import type { Affinity, PassiveDef, SkillDef, Stats } from '@/data/types';
-import { Battle, type BattleEvent, type UnitSpec } from './battle';
-import { buildTraining, buildWave, heroSpec } from './waves';
+import { Battle, turnsToReady, type BattleEvent, type UnitSpec } from './battle';
+import { buildScripted, buildTraining, buildWave, heroSpec } from './waves';
 import { addHeroXp, advance } from './progression';
 import { championStats, upgradedSkill } from './stats';
 
@@ -88,6 +91,64 @@ describe('Battle', () => {
     const used: string[] = [];
     for (let i = 0; i < 3; i++) for (const e of b.nextTurn()) if (e.t === 'actionStart') used.push(e.skill.id);
     expect(used).toEqual(['hit', 'big', 'hit']);
+  });
+
+  describe('with auto skills off', () => {
+    const big = hitSkill({ id: 'big', cooldown: 4 });
+    const setup = (o: Partial<UnitSpec> = {}) =>
+      new Battle({
+        heroes: [unit('h', 'hero', { skills: [hitSkill(), big], stats: stats({ atk: 1 }), ...o })],
+        enemies: [unit('e', 'enemy', { skills: [hitSkill(), hitSkill({ id: 'roar', cooldown: 2 })], stats: stats({ atk: 1, hp: 1e6 }) })],
+        seed: 5,
+        autoSkills: false,
+      });
+    const turnsOf = (b: Battle, uid: string, n: number) => {
+      const used: string[] = [];
+      while (used.length < n && b.outcome === 'ongoing') for (const e of b.nextTurn()) if (e.t === 'actionStart' && e.uid === uid) used.push(e.skill.id);
+      return used;
+    };
+
+    it('heroes only attack until the player arms a skill; enemies still cast theirs', () => {
+      const b = setup();
+      b.start();
+      expect(turnsOf(b, 'h', 6)).toEqual(['hit', 'hit', 'hit', 'hit', 'hit', 'hit']);
+      const enemy = new Battle({ heroes: [unit('h', 'hero', { stats: stats({ atk: 1, hp: 1e6 }) })], enemies: [unit('e', 'enemy', { skills: [hitSkill(), hitSkill({ id: 'roar', cooldown: 2 })], stats: stats({ atk: 1 }) })], seed: 5, autoSkills: false });
+      enemy.start();
+      expect(turnsOf(enemy, 'e', 3)).toContain('roar');
+    });
+
+    it('an armed skill is cast on the next turn it is ready, once', () => {
+      const b = setup({ cooldowns: [0, 3] });
+      b.start();
+      expect(b.arm('h', 1)).toBe(true);
+      // Cooldown 3 counts down to 0 on the third own turn.
+      expect(turnsOf(b, 'h', 4)).toEqual(['hit', 'hit', 'big', 'hit']);
+      expect(b.armed).toEqual({});
+      expect(b.units[0].cooldowns[1]).toBe(3);
+    });
+
+    it('an armed skill can be taken back, and only heroes and real skills can be armed', () => {
+      const b = setup();
+      b.start();
+      b.arm('h', 1);
+      b.arm('h', null);
+      expect(turnsOf(b, 'h', 2)).toEqual(['hit', 'hit']);
+      expect(b.arm('e', 1)).toBe(false);
+      expect(b.arm('h', 0)).toBe(false);
+      expect(b.arm('h', 2)).toBe(false);
+    });
+
+    it('a silenced hero keeps the armed skill for later', () => {
+      const b = setup();
+      b.start();
+      b.units[0].statuses.push({ id: 'silence', turns: 1, stacks: 1, sourceAtk: 0, sourceUid: 'e', fresh: false });
+      b.arm('h', 1);
+      expect(turnsOf(b, 'h', 2)).toEqual(['hit', 'big']);
+    });
+  });
+
+  it('turnsToReady counts the own turns a skill still waits', () => {
+    expect([0, 1, 2, 4].map(turnsToReady)).toEqual([0, 0, 1, 3]);
   });
 
   it('burn deals 4% max HP at the start of the turn and stun skips it', () => {
@@ -175,6 +236,22 @@ describe('Battle', () => {
     const b = new Battle({ heroes: [unit('h', 'hero', { skills: [stun], stats: stats({ spd: 500, acc: 9999 }) })], enemies: wave, seed: 1 });
     const events = play(b, 1);
     expect(events.find((e) => e.t === 'status')).toMatchObject({ result: 'immune' });
+  });
+
+  it('the bosses of the first stages have less HP, and only on stage waves', () => {
+    const bossHp = (stage: number, wave: number) => buildWave(stage, wave).enemies.find((e) => e.rank === 'boss' || e.rank === 'midboss')!.stats.hp;
+    const full = (stage: number, wave: number, id: string) => Math.round(ENEMY_BASE.hp * ENEMIES[id].stat.hp * enemyMult(stage, wave));
+    for (const [stage, share] of [[1, EARLY_BOSS_HP[0]], [2, EARLY_BOSS_HP[1]], [EARLY_BOSS_HP.length + 1, 1]]) {
+      const def = stageAt(stage).def;
+      expect(bossHp(stage, 50)).toBe(Math.round(full(stage, 50, def.midboss) * share));
+      expect(bossHp(stage, 100)).toBe(Math.round(full(stage, 100, def.boss) * share));
+    }
+    expect(EARLY_BOSS_HP.every((share, i) => share > 0 && share <= 1 && share >= (EARLY_BOSS_HP[i - 1] ?? 0))).toBe(true);
+    // Escorts and scripted fights (the prologue) are untouched.
+    const escort = buildWave(1, 50).enemies.find((e) => e.rank !== 'midboss')!;
+    expect(escort.stats.hp).toBe(full(1, 50, escort.defId));
+    const scripted = buildScripted(stageAt(1).def, [{ id: 'boss' }], 1, 1).enemies[0];
+    expect(scripted.stats.hp).toBe(Math.round(ENEMY_BASE.hp * ENEMIES.boss.stat.hp));
   });
 
   it('training dummies never act and always lose', () => {

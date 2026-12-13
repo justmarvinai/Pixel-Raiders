@@ -1,7 +1,7 @@
 import type { CurrencyId } from './currencies';
 
 /**
- * The Merchant at the camp: two rotating shelves and the camp upgrades. Paid
+ * The Merchant at the camp: three rotating shelves and the camp upgrades. Paid
  * with Gems or Gold, never with money. Gold prices are counted in waves: one
  * wave of gold is what a normal wave at the furthest point reached pays, so
  * the Merchant stays a gold sink however far the squad has marched.
@@ -24,10 +24,28 @@ export interface ShelfDef {
   offers: OfferDef[];
 }
 
-export const MERCHANT: { hourly: ShelfDef; daily: ShelfDef } = {
+export const MERCHANT: { wave: ShelfDef & { everyWaves: number }; hourly: ShelfDef; daily: ShelfDef } = {
+  /**
+   * Restocks every `everyWaves` waves the squad clears (training rounds do not
+   * count). Small lots, mostly for Gold: what the march just earned buys some
+   * of it, never all of it.
+   */
+  wave: {
+    size: 5,
+    everyWaves: 20,
+    offers: [
+      { id: 'w_stone', item: 'shard_stone', amount: 1, price: { goldWaves: 10 }, weight: 4 },
+      { id: 'w_ore', item: 'star_ore', amount: 10, price: { goldWaves: 8 }, weight: 4 },
+      { id: 'w_soul', item: 'soulfire', amount: 10, price: { goldWaves: 10 }, weight: 3 },
+      { id: 'w_tome', item: 'tome_rare', amount: 1, price: { goldWaves: 16 }, weight: 3 },
+      { id: 'w_aether', item: 'aether', amount: 1, price: { goldWaves: 30 }, weight: 2 },
+      { id: 'w_epic_tome', item: 'tome_epic', amount: 1, price: { goldWaves: 75 }, weight: 1 },
+      { id: 'w_arcane', item: 'shard_arcane', amount: 1, price: { gems: 70 }, weight: 1 },
+    ],
+  },
   /** Turns over every full hour. */
   hourly: {
-    size: 4,
+    size: 5,
     offers: [
       { id: 'h_stone', item: 'shard_stone', amount: 3, price: { goldWaves: 30 }, weight: 4 },
       { id: 'h_ore', item: 'star_ore', amount: 20, price: { goldWaves: 20 }, weight: 4 },
@@ -36,11 +54,13 @@ export const MERCHANT: { hourly: ShelfDef; daily: ShelfDef } = {
       { id: 'h_arcane', item: 'shard_arcane', amount: 1, price: { gems: 75 }, weight: 2 },
       { id: 'h_aether', item: 'aether', amount: 1, price: { gems: 30 }, weight: 2 },
       { id: 'h_epic_tome', item: 'tome_epic', amount: 1, price: { goldWaves: 120 }, weight: 1 },
+      { id: 'h_aether_gold', item: 'aether', amount: 2, price: { goldWaves: 70 }, weight: 2 },
+      { id: 'h_soul_gems', item: 'soulfire', amount: 40, price: { gems: 45 }, weight: 2 },
     ],
   },
   /** Turns over at 0:00 German time (Europe/Berlin). */
   daily: {
-    size: 4,
+    size: 10,
     offers: [
       { id: 'd_arcane', item: 'shard_arcane', amount: 3, price: { gems: 200 }, weight: 4 },
       { id: 'd_astral', item: 'shard_astral', amount: 1, price: { gems: 400 }, weight: 3 },
@@ -50,6 +70,12 @@ export const MERCHANT: { hourly: ShelfDef; daily: ShelfDef } = {
       { id: 'd_ore', item: 'star_ore', amount: 100, price: { goldWaves: 100 }, weight: 3 },
       { id: 'd_soul', item: 'soulfire', amount: 100, price: { gems: 110 }, weight: 3 },
       { id: 'd_mythic', item: 'shard_mythic', amount: 1, price: { gems: 900 }, weight: 1 },
+      { id: 'd_stone', item: 'shard_stone', amount: 10, price: { goldWaves: 90 }, weight: 3 },
+      { id: 'd_tomes', item: 'tome_rare', amount: 3, price: { goldWaves: 100 }, weight: 3 },
+      { id: 'd_soul_gold', item: 'soulfire', amount: 60, price: { goldWaves: 80 }, weight: 2 },
+      { id: 'd_epic_tome_gold', item: 'tome_epic', amount: 1, price: { goldWaves: 160 }, weight: 2 },
+      { id: 'd_arcane_gold', item: 'shard_arcane', amount: 1, price: { goldWaves: 250 }, weight: 2 },
+      { id: 'd_leg_tome_gold', item: 'tome_legendary', amount: 1, price: { goldWaves: 400 }, weight: 1 },
     ],
   },
 };

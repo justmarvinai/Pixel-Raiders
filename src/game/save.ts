@@ -14,12 +14,14 @@ import type { ChampionProgress } from '@/engine/stats';
 import type { SaveData } from './types';
 
 /**
+ * Version 6: the last placeholder champions got their own art (see RENAMED_CHAMPIONS), the Merchant's
+ * wave shelf and the auto-skills setting (before Milestone 5).
  * Version 5: quests, challenges, the Path of the Raider, events and the Merchant (Milestone 4).
  * Version 4: gear (Milestone 3).
  * Version 3: the first champion art replaced placeholders (Milestone 3; see RENAMED_CHAMPIONS).
  * Version 2: champions are collected (Milestone 2). Version 1 was the Milestone 1 test build with every legendary unlocked.
  */
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 const KEY = 'pixel-raiders/save';
 
 /** Where the save lives. The Electron build swaps this for a file on disk. */
@@ -74,7 +76,7 @@ export function newSave(now: number): SaveData {
     autoSell: 0,
     team: [],
     run: { stage: 1, wave: 1, mode: 'push', trainingRound: 0, powerAtDefeat: 0, retryGain: BALANCE.training.retryGain.min, autoRetry: true, bestStage: 1, bestWave: 1 },
-    settings: { speed: 1, music: 0.5, sfx: 0.7, ambience: 0.5, muted: false, screenShake: true, damageNumbers: true },
+    settings: { speed: 1, music: 0.5, sfx: 0.7, ambience: 0.5, muted: false, screenShake: true, damageNumbers: true, autoSkills: true },
     stats: zeroTally(),
     flags: { started: false, tutorial: 'start', tips: [], allSpeeds: false, clockShift: 0 },
     upgrades: { awayCap: 0, awayRate: 0 },
@@ -98,7 +100,7 @@ function withDefaults<T>(base: T, data: unknown): T {
 /** The fastest battle speed a save may use. */
 export function maxSpeed(save: Pick<SaveData, 'run' | 'flags'>): number {
   let best = 1;
-  for (const s of BALANCE.speeds) if (save.flags.allSpeeds || save.run.bestStage >= s.stage) best = Math.max(best, s.speed);
+  for (const s of BALANCE.speeds) if (save.flags.allSpeeds || save.run.bestStage > s.after) best = Math.max(best, s.speed);
   return best;
 }
 
@@ -141,6 +143,7 @@ export function migrate(raw: unknown, now: number): SaveData {
   save.quests.challenges = [...new Set(strings(save.quests.challenges))];
   save.quests.path = int(save.quests.path, 0, PATH_STEPS.length);
   save.quests.event.claimed = int(save.quests.event.claimed, 0, 99);
+  save.shop.wave = strings(save.shop.wave);
   save.shop.hourly = strings(save.shop.hourly);
   save.shop.daily = strings(save.shop.daily);
   save.upgrades.awayCap = int(save.upgrades.awayCap, 0, BALANCE.away.capHours.length - 1);

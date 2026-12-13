@@ -84,12 +84,18 @@ describe('save', () => {
     expect(migrate(JSON.parse(JSON.stringify(raw)), 2).team).toEqual(['elowen']);
   });
 
-  it('unlocks battle speeds by best stage', () => {
+  it('unlocks battle speeds once their stage is cleared', () => {
     const s = newSave(1);
     for (const step of BALANCE.speeds) {
-      s.run.bestStage = step.stage;
+      s.run.bestStage = step.after + 1;
       expect(maxSpeed(s)).toBe(step.speed);
+      if (step.after > 0) {
+        s.run.bestStage = step.after;
+        expect(maxSpeed(s)).toBeLessThan(step.speed);
+      }
     }
+    expect(BALANCE.speeds.find((x) => x.speed === 2)?.after).toBe(1);
+    expect(BALANCE.speeds.find((x) => x.speed === 3)?.after).toBe(25);
     s.run.bestStage = 1;
     s.flags.allSpeeds = true;
     expect(maxSpeed(s)).toBe(Math.max(...BALANCE.speeds.map((x) => x.speed)));
