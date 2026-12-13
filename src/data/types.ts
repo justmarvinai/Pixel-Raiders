@@ -274,6 +274,8 @@ export interface ChampionDef {
   tint?: number;
   /** Per-champion multipliers on the role template. Use sparingly, with a comment. */
   statBias?: Partial<Record<StatKey, number>>;
+  /** Answers no shard: joins only as a questline reward (src/data/quests.ts). */
+  questOnly?: boolean;
   basic: SkillDef;
   skill?: SkillDef;
   passive?: PassiveDef;

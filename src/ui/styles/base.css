@@ -144,6 +144,10 @@ b {
   color: var(--accent3);
 }
 
+.bad-text {
+  color: var(--bad);
+}
+
 .rar-common {
   color: var(--common);
 }

@@ -42,7 +42,17 @@ describe('save', () => {
     expect(s.settings.speed).toBe(1);
     expect(s.flags.tips).toEqual(['a']);
     expect(s.flags.allSpeeds).toBe(false);
+    expect(s.flags.clockShift).toBe(0);
     expect(s.upgrades).toEqual(base.upgrades);
+  });
+
+  it('keeps the testing tools\' calendar shift only when it is a sensible number', () => {
+    const base = newSave(1);
+    const shifted = (clockShift: unknown) => migrate(JSON.parse(JSON.stringify({ ...base, flags: { ...base.flags, clockShift } })), 9).flags.clockShift;
+    expect(shifted(86_400_000)).toBe(86_400_000);
+    expect(shifted(-5)).toBe(0);
+    expect(shifted('soon')).toBe(0);
+    expect(shifted(null)).toBe(0);
   });
 
   it('moves a replaced champion\'s progress to its replacement', () => {

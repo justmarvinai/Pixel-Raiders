@@ -1,9 +1,12 @@
 import { audio } from '@/audio/audio';
 import { CURRENCIES, CURRENCY_ORDER } from '@/data/currencies';
+import { playerLevelGifts } from '@/data/economy';
+import { CURRENT_MILESTONE, FEATURES } from '@/data/features';
 import { PLAYER_LEVEL_CAP, playerXpToNext } from '@/data/scaling';
 import { fmt } from '@/game/format';
 import { useGame } from '@/game/store';
 import { Bar, Icon } from './kit';
+import { Reward } from './rewards';
 import { Tip } from './tooltip';
 import { openModal } from './uiStore';
 
@@ -32,6 +35,8 @@ export function TopBar() {
   const setSetting = useGame((s) => s.setSetting);
   const need = playerXpToNext(player.level);
   const capped = player.level >= PLAYER_LEVEL_CAP;
+  // The next menu a level opens (in this build).
+  const opens = FEATURES.filter((f) => f.milestone <= CURRENT_MILESTONE && (f.level ?? 1) > player.level).sort((a, b) => (a.level ?? 1) - (b.level ?? 1))[0];
 
   const toggleFullscreen = () => {
     if (document.fullscreenElement) void document.exitFullscreen();
@@ -43,9 +48,20 @@ export function TopBar() {
       <Tip
         tip={
           <>
-            <b>Player level {player.level}</b>
-            <p>Earned by clearing waves. Each level will grant a Skill Tree point once the tree opens.</p>
+            <b>Commander level {player.level}</b>
+            <p>Earned by clearing waves. Every level brings gifts, and some open new menus. Each level will also grant a Skill Tree point once the tree opens.</p>
             <p className="dim">{capped ? 'Maximum level reached.' : `${fmt(player.xp)} / ${fmt(need)} XP to the next level`}</p>
+            {!capped && (
+              <div className="tip-gifts">
+                <span className="dim">Level {player.level + 1} brings</span>
+                <Reward drops={playerLevelGifts(player.level + 1)} />
+              </div>
+            )}
+            {opens && (
+              <p className="accent-text">
+                {opens.name} opens at level {opens.level}.
+              </p>
+            )}
           </>
         }
       >

@@ -1,7 +1,8 @@
 import { BALANCE } from '@/data/balance';
 import type { Drops } from '@/data/currencies';
-import { featureOpen } from '@/data/features';
+import { CURRENT_MILESTONE, FEATURES, featureOpen } from '@/data/features';
 import { TRAINING_BACKDROP, stageAt } from '@/data/stages';
+import { TIPS } from '@/data/tutorial';
 import type { Rarity } from '@/data/types';
 import { Battle, type BattleEvent } from '@/engine/battle';
 import { gearOf } from '@/engine/account';
@@ -164,8 +165,8 @@ export class BattleDirector {
       const u = battle.unit(ev.uid);
       if (u.side !== 'enemy') return undefined;
       if (useHud.getState().marked === ev.uid) hud.setMarked(null);
-      const gold = killGold(stage, wave, u.rank);
       const g = useGame.getState();
+      const gold = Math.round(killGold(stage, wave, u.rank) * g.mods().gold);
       if (gold > 0) g.addCurrency('gold', gold);
       if (u.rank !== 'dummy') g.bump('kills');
       return { gold };
@@ -173,10 +174,19 @@ export class BattleDirector {
     if (!this.replace) hud.sync(battle);
   }
 
-  /** Tell the player about materials picked up and commander levels gained. */
+  /** Tell the player about materials picked up, commander levels gained and the features they open. */
   private announce(drops: Drops, res: GrantResult) {
     hud.loot(drops);
-    if (res.playerLevels > 0) hud.toast('xp', `Commander level ${useGame.getState().player.level}`, 'level');
+    if (res.playerLevels > 0) {
+      const g = useGame.getState();
+      hud.toast('xp', `Commander level ${g.player.level}`, 'level');
+      for (const f of FEATURES) {
+        const at = f.level ?? 1;
+        if (f.milestone > CURRENT_MILESTONE || at <= g.player.level - res.playerLevels || at > g.player.level) continue;
+        hud.toast(f.icon, `${f.name} unlocked`, 'level');
+        if (f.id in TIPS) hud.tip(f.id, g.seeTip(f.id));
+      }
+    }
     hud.loot(res.gifts);
   }
 
@@ -188,10 +198,12 @@ export class BattleDirector {
   private async waveCleared(stage: number, wave: number, team: string[], plan: WavePlan) {
     const g = useGame.getState();
     const rewards = waveRewards(stage, wave);
+    rewards.gold = Math.round(rewards.gold * g.mods().gold);
     const res = g.grant(rewards, team);
     this.announce(rewards.drops, res);
     const gear = this.dropGear(stage, plan);
     g.bump('waves');
+    if (plan.kind === 'elite') g.bump('elites');
     const boss = plan.kind === 'boss' || plan.kind === 'midboss';
     if (boss) {
       g.bump('bosses');

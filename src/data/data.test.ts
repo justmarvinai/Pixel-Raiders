@@ -4,9 +4,12 @@ import { CHAMPIONS, CHAMPION_BY_ID, RENAMED_CHAMPIONS } from './champions';
 import { PLACEHOLDER_SPRITE } from './champions/placeholder';
 import { ENEMIES } from './enemies';
 import { CURRENCIES } from './currencies';
+import { EVENTS } from './events';
 import { FEATURES } from './features';
 import { FX, GEAR_SFX, MUSIC, SFX } from './fx';
-import { GEAR_SETS, GEAR_SLOTS, GEAR_STATS, MAIN_STATS, SET_ORDER, SUB_STATS } from './gear';
+import { GEAR, GEAR_SETS, GEAR_SLOTS, GEAR_STATS, MAIN_STATS, SET_ORDER, SUB_STATS } from './gear';
+import { MERCHANT } from './merchant';
+import { CHALLENGES, DAILY, PATH, PATH_STEPS, WEEKLY, type Goal } from './quests';
 import { STAGES } from './stages';
 import { STARTERS } from './starter';
 import { STATUSES } from './statuses';
@@ -64,8 +67,53 @@ describe('content data', () => {
       ...Object.values(CURRENCIES).map((c) => c.icon),
       ...FEATURES.map((f) => f.icon),
       ...Object.values(GEAR_STATS).map((s) => s.icon),
+      ...CHALLENGES.map((c) => c.icon),
+      ...Object.values(EVENTS).map((e) => e.icon),
     ];
     expect(ids.filter((id) => !icons.includes(id))).toEqual([]);
+  });
+
+  it('quests, challenges and the questline have unique ids, real rewards and goals that can be reached', () => {
+    const ids = [...DAILY.quests, ...WEEKLY.quests, ...CHALLENGES.flatMap((c) => c.tiers), ...PATH_STEPS.map((p) => p.step)].map((x) => x.id);
+    expect(ids.length).toBe(new Set(ids).size);
+    const rewards = [
+      DAILY.chest,
+      WEEKLY.chest,
+      ...[...DAILY.quests, ...WEEKLY.quests, ...CHALLENGES.flatMap((c) => c.tiers), ...PATH_STEPS.map((p) => p.step)].map((x) => x.reward),
+      ...Object.values(EVENTS).flatMap((e) => e.track.map((t) => t.reward)),
+    ];
+    for (const r of rewards) for (const [id, n] of Object.entries(r)) expect(id in CURRENCIES && n > 0, id).toBe(true);
+    const of = (rarity: Rarity) => CHAMPIONS.filter((c) => c.rarity === rarity).length;
+    const ceiling: Partial<Record<Goal['measure'], number>> = {
+      owned: CHAMPIONS.length,
+      ownedEpic: of('epic'),
+      ownedLegendary: of('legendary'),
+      squadSize: 5,
+      heroStars: 6,
+      heroAwaken: 6,
+      heroLevel: 100,
+      gearWorn: 30,
+      gearLevel: GEAR.maxLevel,
+      gearStars: GEAR.maxStars,
+      gearAwaken: GEAR.maxAwaken,
+      commander: 1000,
+    };
+    const goals = [...CHALLENGES.flatMap((c) => c.tiers.map((t) => t.goal)), ...PATH_STEPS.map((p) => p.step.goal)];
+    for (const g of goals) expect(g.target, `${g.measure} ${g.target}`).toBeLessThanOrEqual(ceiling[g.measure] ?? Infinity);
+    for (const step of PATH_STEPS.map((p) => p.step)) if (step.champion) expect(CHAMPION_BY_ID[step.champion]?.questOnly, step.champion).toBe(true);
+    expect(PATH[0].steps[PATH[0].steps.length - 1].champion).toBe('raijaku');
+  });
+
+  it('events climb their reward tracks and the Merchant sells real things', () => {
+    for (const e of Object.values(EVENTS)) {
+      expect(e.track.length).toBeGreaterThan(0);
+      e.track.forEach((t, i) => i > 0 && expect(t.points, e.id).toBeGreaterThan(e.track[i - 1].points));
+    }
+    for (const shelf of Object.values(MERCHANT)) {
+      expect(shelf.offers.length).toBeGreaterThanOrEqual(shelf.size);
+      expect(new Set(shelf.offers.map((o) => o.id)).size).toBe(shelf.offers.length);
+      for (const o of shelf.offers) expect(o.item in CURRENCIES && o.amount > 0 && o.weight > 0, o.id).toBe(true);
+    }
   });
 
   it('every gear set has art for all six slots', () => {

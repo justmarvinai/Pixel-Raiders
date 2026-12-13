@@ -86,14 +86,14 @@ in-game purchases, Electron/Steam packaging (kept in mind, done after 0.0.1).
    Commander and receives a few shards.
 4. **Guided tour.** The chosen champion starts the march alone at level 1. A
    step-by-step tour points at the wave tracker, the squad bar and the
-   controls, then leads through the first summons, the Heroes menu and
+   controls, then leads through the first summons, the Raiders menu and
    adding champions to the squad. It can be skipped at any step and its
    position is saved. Later, one-off tips explain training, Starstones and
    affinities the first time each comes up.
 
 No legendary is handed out at the start. The first one is earned: the
-**Path of the Raider** questline (§9) ends its first chapter, about 1.5–2 hours
-in, with a guaranteed Legendary.
+**Path of the Raider** questline (§9) ends its first chapter with Stage 3,
+about 1.2–1.5 hours of play in, with a guaranteed Legendary.
 
 ### 2.2 Rhythm
 
@@ -113,7 +113,7 @@ not a web page. Layout follows `assets/visual_inspiration/Game_Main_Layout_Wiref
 | Region | Content |
 |---|---|
 | **Top bar** | Commander name, level + XP bar, gold, gems, Starstones, Soulfire, sound, fullscreen, help, settings |
-| **Side menu** (left) | Heroes · Summon · Inventory in big rows; Quests · Challenges · Events · Skill Tree small and grey under "Locked" until they open |
+| **Side menu** (left) | Raiders · Summon · Inventory in big rows; Quests · Challenges · Events · Skill Tree small and grey under "Locked" until they open |
 | **Battlefield** (main) | Always-running battle. HUD: stage name, wave track (boss markers at 50/100), reward rate, boss HP bar with the boss's affinity, loot toasts |
 | **Hero bar** (bottom) | The 5 active champions: portrait, affinity, name, level, HP, turn meter, skill cooldowns and statuses (stars, role and stats in the portrait's tooltip); squad power; speed ×1/×2/×3 and pause |
 
@@ -277,9 +277,11 @@ away" report. Both grow in tiers (`BALANCE.away`):
 | Time cap | 1 h | 4 h | 8 h | 12 h | 18 h | 24 h | 32 h | 48 h |
 | Share of active earnings | 5% | 7.5% | 10% | 12.5% | 15% | 20% | | |
 
-A new game starts at tier 0 of both. The upgrades are bought through the player
-progression systems that arrive in Milestone 4. Away rewards are gold and XP
-only; boss materials are never earned while away.
+A new game starts at tier 0 of both. Each tier is a camp upgrade bought with
+Gems at the Merchant (§8): **Longer watch** raises the time cap, **Sharper
+sentries** the share (prices in `CAMP`, `src/data/merchant.ts`; 12,000 Gems
+for every tier). Away rewards are gold and XP only; boss materials are never
+earned while away.
 
 ### 4.11 Pause and speed
 
@@ -364,9 +366,10 @@ rarity tier (Rare Tome for Common/Rare, Epic Tome, Legendary Tome) plus a gold
 fee that rises per step (`SKILL_UP`). The player chooses which skill to
 upgrade; nothing is random. Passives are not upgraded.
 
-### 5.6 Heroes menu
+### 5.6 Raiders menu
 
-The menu opens on the roster: the squad on top, where up to five champions
+The menu of your champions is called **Raiders** (the owner's choice; the
+company you lead is a band of raiders). It opens on the roster: the squad on top, where up to five champions
 are placed and reordered (slot 1 stands in front), and below it the owned
 champions as cards, with drop-downs to filter by rarity, role and affinity and
 to sort. Champions not yet summoned appear on request ("Show unsummoned") as
@@ -498,49 +501,79 @@ game while each still reads as the original (`docs/ART_DIRECTION.md`).
 - Player XP from every wave. Level cap **1000** in 0.0.1.
 - **Each player level grants 1 Skill Point** for the skill tree. This is what
   gives player level real weight.
-- Every level grants a Stone Shard; round levels add better shards and tomes
-  (`PLAYER_LEVEL_GIFTS`). Early levels gate later features to pace onboarding
-  (Gear → Quests → Skill Tree → Events).
+- Every level grants a Stone Shard; every fifth level 20 Gems and an Arcane
+  Shard, and round levels add better shards and tomes (`PLAYER_LEVEL_GIFTS`).
+  The Commander tooltip shows what the next level brings.
+- Early levels gate later features to pace onboarding: Challenges from the
+  start, the Inventory at Commander level 3, Quests at 5, the Skill Tree at 8,
+  the Merchant at 10 and Events at 12 (`FEATURES`). Locked features sit small
+  at the foot of the side menu with the level that opens them.
 - The Commander's name is entered at the starter choice.
-- **Merchant** (Milestone 4): sells for gems and gold, never for money. Two
-  rotating shelves: an **hourly** shop and a **daily** shop. The daily shop
-  turns over at 0:00 German time (Europe/Berlin).
+- **Merchant**: sells for Gems and Gold, never for money. Two rotating
+  shelves of four offers each: an **hourly** shelf that turns over every full
+  hour and a **daily** shelf that turns over at 0:00 German time
+  (Europe/Berlin). Offers are shards, tomes and materials, each sold once per
+  turnover. Gold prices are counted in waves: one wave of gold is what a
+  normal wave pays at the furthest point reached, so prices grow with the
+  march and gold always has a use. The shelves are seeded per account and
+  period, so a reload shows the same offers. The Merchant also sells the
+  **camp upgrades** for away rewards (§4.10).
 
 ---
 
 ## 9. Quests and challenges
 
-- **Daily quests** (reset at local midnight) and **weekly quests**: short
-  objectives (clear waves, beat bosses, upgrade gear, summon). Completing the
-  full set opens a bonus chest.
+Every goal reads a lifetime counter the save keeps (waves, kills, summons,
+upgrades and so on) or the state of the account (waves cleared, champions
+owned, squad power, best gear). Quests count the part of a counter earned in
+their day or week. Rewards are mostly **Gems**; shards come seldom and at
+milestones, so the waves stay the main source of champions.
+
+- **Daily quests** (reset at local midnight) and **weekly quests** (reset on
+  Monday): five short objectives each (clear waves, defeat enemies, beat
+  bosses, summon, upgrade gear, sell or salvage). Claiming the full set opens
+  a chest. Whatever was finished but left unclaimed is paid out at the reset;
+  nothing is lost. A clock change is not guarded against: it only moves the
+  reset.
 - **Challenges:** long-term chapters that double as the guide through the game:
-  Campaign, Collection, Power, Forge, Summoning, Mastery. Each tier pays out
-  and points at what to do next.
-- **Path of the Raider:** the progression questline. Its first chapter walks a
+  Campaign, Collection, Power, Forge, Summoning, Mastery (68 tiers in
+  `CHALLENGES`). Open from the start; tiers can be claimed in any order, and
+  each chapter says what to do for its next tier.
+- **Path of the Raider:** the progression questline, three chapters and 30
+  steps shown one at a time, with a tracker on the battle screen (the step,
+  its progress, Claim, and a hint on where to go). Its first chapter walks a
   new player through the first hours (clear waves and bosses, summon, ascend,
-  fill the squad) and ends with a **guaranteed first Legendary**, so the "my
-  first legendary" moment does not depend on summon luck. The reward is a
-  champion who is a real prize without carrying the squad alone:
+  fill the squad) and ends with Stage 3 and a **guaranteed first Legendary**,
+  about 1.2–1.4 hours of play in, so the "my first legendary" moment does
+  not depend on summon luck. The reward is a champion who is a real prize
+  without carrying the squad alone:
   **Raijaku, Storm Oni**. His lightning is the most visible kit in the game,
   but it lands on random targets, his stuns are chances and he cannot heal,
   so he lifts a squad without replacing it. Most of the new art champions are
   attackers and defenders, so a flashy storm attacker feels new where another
-  defender would not. The champion and the steps are data.
+  defender would not. Raijaku answers no shard: he joins only through the
+  Path. The later chapters end with Mythic Shards. The champion and the steps
+  are data (`PATH`).
 
 ---
 
 ## 10. Events
 
-A deterministic local calendar. No server. A four-week rotation of timed
-modifiers and score events with reward tracks, for example:
+A deterministic local calendar. No server. A four-week rotation that started
+on Monday 5 January 2026 (`EVENT_ROTATION`), in local days. Events open at
+Commander level 12; an account counts points only from then.
 
-- **Gold Rush** — double gold from waves.
-- **Summoner's Tide** — boosted legendary rate on Arcane Shards.
-- **Forge Festival** — cheaper gear upgrades, double gear drops.
-- **Champion Trials** — earn points by levelling/ascending for tiered rewards.
-- **Boss Hunt** — points for boss kills.
+| Event | Days | Rule change | Points for |
+|---|---|---|---|
+| **Gold Rush** | 4 | double gold from waves and enemies | waves, elites, bosses |
+| **Summoner's Tide** | 3 | Arcane Shards call a Legendary twice as often | summons, more for better shards |
+| **Champion Trials** | 7 | — | champion levels, ascensions, awakenings, skill upgrades |
+| **Forge Festival** | 7 | gear upgrades 40% cheaper, twice the gear drops | upgrades, enhancing, gear awakening, selling |
+| **Boss Hunt** | 7 | — | bosses, elites |
 
-Each shows a countdown and the next event in the schedule.
+Each event has a reward track of eight tiers. The menu shows the countdown,
+the rules, the track and the next four events with their dates. Tiers reached
+but not claimed when an event ends are paid out.
 
 ---
 
@@ -554,7 +587,8 @@ and zoomable. Branches:
 - **Tempo** — SPD, turn meter, cooldowns
 - **Fortune** — gold, XP, drop rates, boss loot
 - **Summoning** — shard find, pity, Soulfire from duplicates
-- **Vigil** — training-mode gains and the away-reward tiers of §4.10
+- **Vigil** — training-mode gains and away rewards (on top of the camp
+  upgrades of §4.10)
 
 Node types: minor (multi-rank), notable (one big rank), and **keystones** that
 change rules (for example "start each wave with 20% turn meter"). Refunding one
@@ -566,14 +600,14 @@ node costs gold; a full reset costs gems.
 
 | Currency | Source | Sink |
 |---|---|---|
-| Gold | Waves, selling gear, quests | Gear upgrades, ascension fee, node refunds |
-| Gems | Quests, challenges, events, levels | Merchant, full skill-tree reset |
-| Shards ×4 | Starter gift, player levels, elite waves, bosses, quests, events | Summoning |
+| Gold | Waves, defeated enemies, selling gear | Gear upgrades, ascension fee, Merchant, node refunds |
+| Gems | Quests, challenges, the Path, events, every fifth level | Merchant shelves and camp upgrades, full skill-tree reset |
+| Shards ×4 | Starter gift, player levels, elite waves, bosses, quests, challenges, the Path, events, Merchant | Summoning |
 | Starstones | Bosses (waves 50/100) only | Champion ascension |
-| Soulfire | Duplicate summons, bosses, events | Champion awakening |
-| Tomes ×3 | Bosses, player levels, challenges, events | Skill upgrades |
-| Star Ore | Salvage, elites, bosses | Gear enhancement |
-| Aether Crystals | Bosses, events, salvaging Epic and Legendary gear | Gear awakening |
+| Soulfire | Duplicate summons, bosses, quests, events, Merchant | Champion awakening |
+| Tomes ×3 | Bosses, player levels, quests, challenges, the Path, events, Merchant | Skill upgrades |
+| Star Ore | Salvage, elites, bosses, quests, challenges, events, Merchant | Gear enhancement |
+| Aether Crystals | Bosses, challenges, events, Merchant, salvaging Epic and Legendary gear | Gear awakening |
 | Skill Points | Player levels, challenges | Skill tree |
 
 There is no energy system.

@@ -1,13 +1,43 @@
 import { audio } from '@/audio/audio';
-import { CURRENT_MILESTONE, FEATURES, featureLock, type FeatureDef } from '@/data/features';
+import { CURRENT_MILESTONE, FEATURES, featureLock, featureOpen, type FeatureDef } from '@/data/features';
+import { challengesReady, eventTiersReady, questsReady } from '@/engine/quests';
 import { useGame } from '@/game/store';
+import { useAccount } from './heroes/parts';
 import { Icon } from './kit';
 import { Tip } from './tooltip';
 import { openModal, openWindow, type WindowId } from './uiStore';
 
-const WINDOWS: Record<string, WindowId> = { heroes: 'heroes', summon: 'summon', inventory: 'inventory' };
+const WINDOWS: Record<string, WindowId> = {
+  heroes: 'heroes',
+  summon: 'summon',
+  inventory: 'inventory',
+  quests: 'quests',
+  challenges: 'challenges',
+  merchant: 'merchant',
+  events: 'events',
+};
 
 type Lock = ReturnType<typeof featureLock>;
+
+/** What a badge on a menu counts, in words. */
+const BADGE_TEXT: Record<string, (n: number) => string> = {
+  inventory: (n) => `${n} new item${n > 1 ? 's' : ''}`,
+  quests: (n) => `${n} reward${n > 1 ? 's' : ''} to claim`,
+  challenges: (n) => `${n} challenge${n > 1 ? 's' : ''} to claim`,
+  events: (n) => `${n} event reward${n > 1 ? 's' : ''} to claim`,
+};
+
+/** Badges: new gear in the Inventory, and rewards waiting in Quests, Challenges and Events. */
+function useBadges(): Record<string, number> {
+  const acc = useAccount();
+  const fresh = acc.gear.reduce((n, g) => n + (g.fresh ? 1 : 0), 0);
+  return {
+    inventory: fresh,
+    quests: questsReady(acc, featureOpen('quests', acc.player.level)),
+    challenges: challengesReady(acc),
+    events: eventTiersReady(acc),
+  };
+}
 
 /** Why a feature is closed, in words. */
 export function lockText(lock: Lock): string {
@@ -24,11 +54,7 @@ function Entry({ f, lock, badge = 0 }: { f: FeatureDef; lock: Lock; badge?: numb
           <b>{f.name}</b>
           <p>{f.desc}</p>
           {lock && <p className="dim">{lockText(lock)}</p>}
-          {badge > 0 && (
-            <p className="accent-text">
-              {badge} new item{badge > 1 ? 's' : ''}
-            </p>
-          )}
+          {badge > 0 && <p className="accent-text">{BADGE_TEXT[f.id]?.(badge) ?? `${badge} new`}</p>}
         </>
       }
     >
@@ -60,7 +86,7 @@ function Entry({ f, lock, badge = 0 }: { f: FeatureDef; lock: Lock; badge?: numb
  */
 export function SideMenu() {
   const level = useGame((s) => s.player.level);
-  const fresh = useGame((s) => s.gear.reduce((n, g) => n + (g.fresh ? 1 : 0), 0));
+  const badges = useBadges();
   const rows = FEATURES.map((f) => ({ f, lock: featureLock(f.id, level) }));
   const locked = rows.filter((r) => r.lock);
   return (
@@ -69,7 +95,7 @@ export function SideMenu() {
         {rows
           .filter((r) => !r.lock)
           .map(({ f }) => (
-            <Entry key={f.id} f={f} lock={null} badge={f.id === 'inventory' ? fresh : 0} />
+            <Entry key={f.id} f={f} lock={null} badge={badges[f.id] ?? 0} />
           ))}
       </div>
       {locked.length > 0 && (

@@ -1,0 +1,1049 @@
+/*
+ * Quests, Challenges, Events, the Path tracker and the reveal of a champion who
+ * joins from the Path. Built from the calm menu blocks (menu.css): panes, labels,
+ * tabs. Ember marks only what can be claimed now.
+ */
+
+/* ============================================================ rewards */
+.rw {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+
+.rw-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.rw.is-big {
+  gap: 9px 24px;
+}
+
+.rw.is-big .rw-item {
+  gap: 9px;
+}
+
+.rw-champ {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+/* rewards rising from the button that claimed them */
+.rw-pops {
+  position: absolute;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+}
+
+.rw-pop {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  transform: translate(-50%, -100%);
+  animation: rw-pop-life 1.8s steps(1) forwards;
+}
+
+.rw-pop-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ember4);
+  white-space: nowrap;
+  text-shadow:
+    3px 3px 0 var(--ink),
+    -3px 0 0 var(--ink),
+    0 -3px 0 var(--ink),
+    3px 0 0 var(--ink);
+  animation: rw-rise 1.2s steps(8) both;
+}
+
+@keyframes rw-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  75% {
+    opacity: 1;
+    transform: translateY(-30px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-48px);
+  }
+}
+
+@keyframes rw-pop-life {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* ============================================================ shared */
+/* a count of things to claim, on a tab or a chapter */
+.qz-dot {
+  display: inline-block;
+  min-width: 30px;
+  margin-left: 3px;
+  padding: 0 6px 3px;
+  font-size: 20px;
+  line-height: 24px;
+  text-align: center;
+  color: #2b1704;
+  background: var(--ember3);
+  box-shadow: 0 0 0 3px var(--ink);
+}
+
+.qz-tabs-purse {
+  align-self: center;
+  padding: 0 12px 6px;
+}
+
+.qz-goal {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.qz-goal .bar {
+  flex: 1;
+}
+
+.qz-goal-num {
+  width: 180px;
+  flex: none;
+  text-align: right;
+  font-size: 20px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.qz-goal.is-ready .qz-goal-num {
+  color: var(--ember3);
+}
+
+/* a list of goals: quests, challenge tiers */
+.qz-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.qz-row {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  min-height: 96px;
+  padding: 12px 24px 15px 27px;
+  background: rgba(9, 12, 20, 0.84);
+  box-shadow: inset 0 0 0 3px rgba(42, 50, 69, 0.6);
+}
+
+.qz-row.is-ready {
+  background: rgba(36, 17, 9, 0.88);
+  box-shadow: inset 0 0 0 3px var(--ember2);
+}
+
+.qz-row.is-done {
+  background: rgba(9, 12, 20, 0.6);
+  box-shadow: inset 0 0 0 3px rgba(42, 50, 69, 0.35);
+}
+
+.qz-row.is-done .qz-row-name,
+.qz-row.is-done .qz-row-reward {
+  opacity: 0.5;
+}
+
+.qz-row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.qz-row-name {
+  margin-bottom: 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.qz-row-reward {
+  width: 330px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.qz-row-act {
+  width: 186px;
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.qz-row-act .btn {
+  width: 180px;
+}
+
+.qz-claimed {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 20px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* ============================================================ quests */
+.qz-page {
+  gap: 18px;
+}
+
+/* ------ Path of the Raider */
+.qz-path {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 24px;
+}
+
+.qz-steps {
+  width: 870px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 21px 24px 18px;
+}
+
+.qz-chapter {
+  margin: 6px 0 15px;
+  font-size: 40px;
+  line-height: 44px;
+  color: var(--accent4);
+}
+
+.qz-step-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.qz-step-list li {
+  flex: none;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 0 12px 3px 9px;
+  color: var(--muted);
+}
+
+.qz-step-list li.is-done {
+  color: #59647c;
+}
+
+.qz-step-list li.is-now {
+  color: var(--text);
+  background: rgba(77, 32, 13, 0.42);
+  box-shadow: inset 6px 0 0 var(--ember3);
+}
+
+.qz-step-mark {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 3px;
+  font-size: 20px;
+  box-shadow: inset 0 0 0 3px var(--panel3);
+}
+
+.qz-step-list li.is-done .qz-step-mark {
+  box-shadow: none;
+}
+
+.qz-step-list li.is-now .qz-step-mark {
+  color: #2b1704;
+  background: var(--ember3);
+  box-shadow: none;
+}
+
+.qz-step-name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.qz-step-reward {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.qz-step-list li.is-done .qz-step-reward {
+  opacity: 0.4;
+}
+
+.qz-path-side {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.qz-now {
+  flex: none;
+  padding: 21px 27px 24px;
+}
+
+.qz-now.is-ready {
+  background: rgba(36, 17, 9, 0.88);
+  box-shadow: inset 0 0 0 3px var(--ember2);
+}
+
+.qz-now-name {
+  margin-top: 9px;
+  font-size: 40px;
+  line-height: 44px;
+  color: var(--accent4);
+}
+
+.qz-now-hint {
+  min-height: 48px;
+  margin: 6px 0 18px;
+  font-size: 20px;
+  line-height: 24px;
+  color: var(--muted);
+}
+
+.qz-now-foot {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 24px;
+}
+
+.qz-now-foot .btn {
+  min-width: 180px;
+}
+
+.qz-finale {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 21px 27px 24px;
+}
+
+.qz-road {
+  margin-top: auto;
+  padding-top: 18px;
+  box-shadow: inset 0 3px 0 var(--panel2);
+}
+
+.qz-road .mn-label {
+  margin: 6px 0 9px;
+}
+
+.qz-road-row {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 0 9px 3px;
+  color: var(--muted);
+}
+
+.qz-road-row.is-now {
+  color: var(--text);
+  background: rgba(18, 56, 74, 0.45);
+}
+
+.qz-road-row.is-done {
+  color: #59647c;
+}
+
+.qz-road-num {
+  width: 36px;
+  flex: none;
+  text-align: center;
+  font-size: 20px;
+}
+
+.qz-road-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.qz-road-row.is-done .qz-road-reward {
+  opacity: 0.4;
+}
+
+.qz-finale-body {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  margin-top: 24px;
+}
+
+.qz-plate {
+  position: relative;
+  width: 210px;
+  height: 210px;
+  flex: none;
+  background-size: 204px 204px;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  border: 3px solid var(--ink);
+}
+
+.qz-plate .unit-sprite,
+.jn-plate .unit-sprite {
+  position: absolute;
+  left: 6px;
+  top: 3px;
+  animation: hc-bob 1.4s steps(1) infinite;
+}
+
+.qz-finale-name {
+  font-size: 50px;
+  line-height: 50px;
+}
+
+.qz-finale-title {
+  margin: 6px 0 15px;
+  font-size: 20px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.qz-finale-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.qz-finale-text p {
+  margin: 0 0 9px;
+  font-size: 20px;
+  line-height: 24px;
+}
+
+.qz-finale-reward {
+  flex: none;
+  max-width: 260px;
+}
+
+.qz-path-end {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+/* ------ daily, weekly */
+.qz-period {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.qz-chest {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  padding: 18px 27px 21px 24px;
+}
+
+.qz-chest.is-ready {
+  background: rgba(36, 17, 9, 0.88);
+  box-shadow: inset 0 0 0 3px var(--ember2);
+}
+
+.qz-chest.is-ready .qz-chest-art {
+  animation: qz-chest-shake 1.2s steps(1) infinite;
+}
+
+.qz-chest.is-open .qz-chest-art {
+  filter: grayscale(1) brightness(0.55);
+}
+
+@keyframes qz-chest-shake {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  70% {
+    transform: translate(-3px, -3px) rotate(-6deg);
+  }
+  80% {
+    transform: translate(3px, -6px) rotate(6deg);
+  }
+  90% {
+    transform: translate(0, -3px);
+  }
+}
+
+.qz-chest-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.qz-chest-what {
+  margin: 6px 0 12px;
+}
+
+.qz-chest-bar {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  max-width: 540px;
+}
+
+.qz-chest-bar .bar {
+  flex: 1;
+}
+
+.qz-chest-bar span {
+  font-size: 20px;
+  color: var(--muted);
+}
+
+.qz-chest-act {
+  width: 186px;
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.qz-chest-act .btn {
+  width: 180px;
+}
+
+.qz-period-bar {
+  padding: 0 6px;
+}
+
+.qz-period-bar .mn-label b {
+  font-size: 20px;
+  letter-spacing: 3px;
+  color: var(--accent3);
+}
+
+/* ============================================================ challenges */
+.mn-page.cz-page {
+  flex-direction: row;
+  gap: 24px;
+}
+
+.cz-chapters {
+  width: 396px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.cz-chapter {
+  height: 102px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 21px 3px 24px;
+  text-align: left;
+  color: var(--muted);
+  background: rgba(9, 12, 20, 0.84);
+  box-shadow: inset 0 0 0 3px rgba(42, 50, 69, 0.6);
+}
+
+.cz-chapter:hover {
+  color: var(--text);
+  box-shadow: inset 0 0 0 3px var(--accent1);
+}
+
+.cz-chapter.is-on {
+  color: var(--accent4);
+  background: rgba(18, 56, 74, 0.5);
+  box-shadow:
+    inset 0 0 0 3px var(--accent2),
+    inset 9px 0 0 var(--ember3);
+}
+
+.cz-chapter-icon {
+  width: 72px;
+  flex: none;
+  display: flex;
+  justify-content: center;
+}
+
+.cz-head-icon {
+  width: 96px;
+  flex: none;
+  display: flex;
+  justify-content: center;
+}
+
+.cz-chapter-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cz-chapter-name {
+  line-height: 32px;
+}
+
+.cz-chapter-count {
+  font-size: 20px;
+  line-height: 24px;
+  color: var(--muted);
+}
+
+.cz-chapter.is-complete .cz-chapter-count {
+  color: var(--good);
+}
+
+.cz-tiers {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 21px 24px 24px;
+}
+
+.cz-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 18px;
+  padding: 0 6px 18px;
+  box-shadow: inset 0 -3px 0 var(--panel2);
+}
+
+.cz-head-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.cz-head-name {
+  font-size: 40px;
+  line-height: 44px;
+  color: var(--accent4);
+}
+
+.cz-head-text p {
+  margin: 3px 0 0;
+  font-size: 20px;
+  line-height: 24px;
+}
+
+.cz-list {
+  flex: 1;
+  padding-right: 6px;
+}
+
+.cz-list .qz-row {
+  min-height: 90px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.cz-list .qz-row.is-ready {
+  background: rgba(36, 17, 9, 0.88);
+}
+
+.cz-list .qz-row.is-done {
+  background: none;
+}
+
+/* ============================================================ events */
+.ev-page {
+  gap: 18px;
+}
+
+.ev-now {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 30px;
+  padding: 24px 30px 27px;
+}
+
+.ev-now-art {
+  flex: none;
+  margin-top: 9px;
+}
+
+.ev-now-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.ev-now-text .mn-label b {
+  font-size: 20px;
+  letter-spacing: 3px;
+  color: var(--accent3);
+}
+
+.ev-now-name {
+  margin: 9px 0 6px;
+  font-size: 50px;
+  line-height: 54px;
+  color: var(--accent4);
+}
+
+.ev-now-text p {
+  margin: 0 0 15px;
+}
+
+.ev-mods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ev-mod {
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 15px 3px 12px;
+  font-size: 20px;
+  color: var(--ember4);
+  background: rgba(77, 32, 13, 0.5);
+  box-shadow: inset 0 0 0 3px var(--ember2);
+  white-space: nowrap;
+}
+
+.ev-points {
+  width: 384px;
+  flex: none;
+  padding: 3px 0 6px 30px;
+  box-shadow: inset 3px 0 0 var(--panel2);
+}
+
+.ev-points-num {
+  margin: 9px 0;
+  font-size: 60px;
+  line-height: 60px;
+  color: var(--ember3);
+}
+
+.ev-points p {
+  margin: 0;
+  font-size: 20px;
+  line-height: 24px;
+  color: var(--muted);
+}
+
+.ev-track {
+  flex: none;
+  padding: 18px 30px 24px;
+}
+
+.ev-track-head {
+  display: flex;
+  align-items: center;
+  min-height: 60px;
+}
+
+.ev-track-note {
+  font-size: 20px;
+  color: var(--muted);
+}
+
+.ev-nodes {
+  display: flex;
+  margin-top: 6px;
+}
+
+.ev-node {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+}
+
+.ev-node .ev-node-reward {
+  height: 72px;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: 3px;
+}
+
+.ev-node.is-done .ev-node-reward {
+  opacity: 0.4;
+}
+
+.ev-node-line {
+  position: relative;
+  width: 100%;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* the stretch of track from the previous node to this one */
+.ev-seg {
+  position: absolute;
+  left: -50%;
+  right: 50%;
+  top: 18px;
+  height: 12px;
+  background: var(--ink);
+  box-shadow: 0 0 0 3px var(--panel2);
+}
+
+.ev-node:first-child .ev-seg {
+  left: 0;
+}
+
+.ev-seg i {
+  display: block;
+  height: 100%;
+  background: var(--ember3);
+}
+
+.ev-node.is-done .ev-seg i {
+  background: var(--ember2);
+}
+
+.ev-node-mark {
+  position: relative;
+  z-index: 1;
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 3px;
+  font-size: 20px;
+  color: var(--muted);
+  background: var(--ink2);
+  box-shadow: inset 0 0 0 3px var(--panel3);
+}
+
+.ev-node.is-ready .ev-node-mark {
+  color: #2b1704;
+  background: var(--ember3);
+  box-shadow: inset 0 0 0 3px var(--ember4);
+  animation: hz-ready 1.2s steps(2) infinite;
+}
+
+.ev-node.is-done .ev-node-mark {
+  background: var(--panel2);
+  box-shadow: inset 0 0 0 3px var(--ember2);
+}
+
+.ev-node-points {
+  font-size: 20px;
+  color: var(--muted);
+}
+
+.ev-node.is-ready .ev-node-points {
+  color: var(--ember3);
+}
+
+.ev-next {
+  flex: none;
+  padding: 21px 30px 24px;
+}
+
+.ev-next-list {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-top: 15px;
+}
+
+.ev-next-item {
+  height: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 15px 18px 18px;
+  background: rgba(255, 255, 255, 0.025);
+  box-shadow: inset 0 0 0 3px rgba(42, 50, 69, 0.5);
+}
+
+.ev-next-text {
+  min-width: 0;
+}
+
+.ev-next-name {
+  line-height: 32px;
+}
+
+.ev-next-when {
+  margin-top: 3px;
+  font-size: 20px;
+  line-height: 24px;
+  color: var(--accent3);
+}
+
+.ev-next-mods {
+  margin-top: 6px;
+  font-size: 20px;
+  line-height: 24px;
+  color: var(--muted);
+}
+
+/* ============================================================ the Path on the battle screen */
+.path-host {
+  position: absolute;
+  right: 18px;
+  top: 108px;
+}
+
+/* loot toasts line up under the tracker while it is shown */
+.field:has(.path-host) .toasts {
+  top: 282px;
+}
+
+.path-box {
+  width: 420px;
+  padding: 0 6px 3px;
+}
+
+.path-box.is-link:hover {
+  filter: brightness(1.12);
+}
+
+.path-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: -6px;
+  font-size: 20px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--accent3);
+  text-shadow: 3px 3px 0 var(--ink);
+}
+
+.path-step {
+  margin: 3px 0 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 3px 3px 0 var(--ink);
+}
+
+.path-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.path-progress .bar {
+  flex: 1;
+}
+
+.path-progress span {
+  font-size: 20px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.path-claim {
+  width: 100%;
+  animation: hz-ready 1.2s steps(2) infinite;
+}
+
+/* ============================================================ a champion joins */
+.jn {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  padding: 6px 6px 0;
+}
+
+.jn-plate {
+  position: relative;
+  width: 210px;
+  height: 210px;
+  flex: none;
+  overflow: hidden;
+  background-size: 204px 204px;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  border: 3px solid var(--ink);
+  box-shadow: 0 0 0 3px currentColor;
+}
+
+.jn-rays {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  pointer-events: none;
+  animation: hz-flash 0.55s steps(6) forwards;
+}
+
+.jn-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.jn-name {
+  font-size: 60px;
+  line-height: 60px;
+}
+
+.jn-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 9px 0 18px;
+  font-size: 20px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.jn-lore {
+  margin: 0 0 15px;
+  color: var(--accent3);
+}
+
+.jn-text p:not(.jn-lore) {
+  margin: 0 0 9px;
+  font-size: 20px;
+  line-height: 24px;
+}

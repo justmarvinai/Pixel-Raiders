@@ -1,0 +1,241 @@
+import { useEffect, useState } from 'react';
+import { audio } from '@/audio/audio';
+import { CHAMPION_BY_ID } from '@/data/champions';
+import { PATH, type PathStep } from '@/data/quests';
+import type { Account } from '@/engine/account';
+import { msUntil, type Clock } from '@/engine/calendar';
+import { QUEST_SETS, chestReady, measure, pathCurrent, pathReady, questClaimed, questReady, questValue, type Period } from '@/engine/quests';
+import { fmtUntil, roman } from '@/game/format';
+import { useGame } from '@/game/store';
+import { Purse, plateUrl, useAccount } from '../heroes/parts';
+import { RARITY_INFO } from '../heroes/text';
+import { Bar, Button, ChampionSprite, Icon } from '../kit';
+import { MenuScreen } from '../menu/Menu';
+import { ChampionReward, Reward, useClock } from '../rewards';
+import { useUi, type QuestTab } from '../uiStore';
+import { GoalBar, GoalRow, claimAllQuests, claimChest, claimPathStep, claimQuest } from './parts';
+
+const TABS: { id: QuestTab; name: string }[] = [
+  { id: 'path', name: 'Path of the Raider' },
+  { id: 'day', name: 'Daily' },
+  { id: 'week', name: 'Weekly' },
+];
+
+/** Things to claim on a tab: reached quests and an openable chest, or the Path step. */
+function readyOn(acc: Account, tab: QuestTab): number {
+  if (tab === 'path') return pathReady(acc) ? 1 : 0;
+  return QUEST_SETS[tab].quests.filter((q) => questReady(acc, tab, q)).length + (chestReady(acc, tab) ? 1 : 0);
+}
+
+/**
+ * The Quests menu: the Path of the Raider (the questline that guides the first
+ * hours), five daily quests and five weekly ones, each set with a chest that
+ * opens once all of it is claimed.
+ */
+export function QuestsMenu() {
+  const acc = useAccount();
+  const clock = useClock();
+  const focus = useUi((s) => s.questFocus);
+  const [tab, setTab] = useState<QuestTab>(() => focus ?? TABS.find((t) => readyOn(acc, t.id) > 0)?.id ?? 'path');
+
+  // A new day or week starts on time while the menu is open.
+  useEffect(() => {
+    useGame.getState().tick(clock);
+  }, [clock.day, clock.week]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <MenuScreen id="quests" title="Quests" tone="road">
+      <div className="mn-page qz-page">
+        <div className="mn-tabs">
+          {TABS.map((t) => {
+            const ready = readyOn(acc, t.id);
+            return (
+              <button
+                key={t.id}
+                type="button"
+                className={`mn-tab ${tab === t.id ? 'is-on' : ''}`}
+                onMouseEnter={() => audio.ui('hover')}
+                onClick={() => {
+                  audio.ui('click');
+                  setTab(t.id);
+                }}
+              >
+                {t.name}
+                {ready > 0 && <span className="qz-dot">{ready}</span>}
+              </button>
+            );
+          })}
+          <span className="mn-gap" />
+          <span className="qz-tabs-purse">
+            <Purse id="gems" />
+          </span>
+        </div>
+        {tab === 'path' ? <PathPage acc={acc} /> : <PeriodPage key={tab} acc={acc} period={tab} clock={clock} />}
+      </div>
+    </MenuScreen>
+  );
+}
+
+// ------------------------------------------------------- Path of the Raider
+
+function PathPage({ acc }: { acc: Account }) {
+  const cur = pathCurrent(acc);
+  if (!cur) {
+    return (
+      <div className="mn-empty qz-path-end">
+        <Icon name="gl_crown" scale={6} />
+        <p>You have walked the whole Path of the Raider. New chapters come with later milestones.</p>
+      </div>
+    );
+  }
+  const { chapter, step } = cur;
+  const steps = chapter.steps;
+  const at = steps.indexOf(step);
+  const value = measure(acc, step.goal.measure);
+  const ready = value >= step.goal.target;
+  return (
+    <div className="qz-path">
+      <section className="qz-steps mn-pane">
+        <div className="mn-label">
+          Chapter {roman(PATH.indexOf(chapter) + 1)} of {roman(PATH.length)}
+        </div>
+        <div className="qz-chapter">{chapter.name}</div>
+        <ol className="qz-step-list">
+          {steps.map((s, i) => (
+            <li key={s.id} className={i < at ? 'is-done' : i === at ? 'is-now' : ''}>
+              <span className="qz-step-mark">{i < at ? <Icon name="check" scale={2} /> : i + 1}</span>
+              <span className="qz-step-name">{s.name}</span>
+              <span className="qz-step-reward">
+                {s.champion && <ChampionReward id={s.champion} />}
+                <Reward drops={s.reward} />
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <div className="qz-path-side">
+        <section className={`qz-now mn-pane ${ready ? 'is-ready' : ''}`}>
+          <div className="mn-label">
+            Step {at + 1} of {steps.length}
+          </div>
+          <div className="qz-now-name">{step.name}</div>
+          <p className="qz-now-hint">{step.hint}</p>
+          <GoalBar value={value} target={step.goal.target} />
+          <div className="qz-now-foot">
+            <span className="mn-label">Reward</span>
+            <Reward drops={step.reward} big />
+            {step.champion && <ChampionReward id={step.champion} />}
+            <span className="mn-gap" />
+            <Button silent className={ready ? 'hz-go' : 'is-off'} onClick={(e) => claimPathStep(e.currentTarget)}>
+              {ready ? 'Claim' : 'Not yet'}
+            </Button>
+          </div>
+        </section>
+        <Finale step={steps[steps.length - 1]} left={steps.length - 1 - at} chapter={PATH.indexOf(chapter)} />
+      </div>
+    </div>
+  );
+}
+
+/** What the end of the chapter brings (a champion on a plate, or its reward), and the chapters around it. */
+function Finale({ step, left, chapter }: { step: PathStep; left: number; chapter: number }) {
+  const def = step.champion ? CHAMPION_BY_ID[step.champion] : undefined;
+  const when = left === 0 ? 'This is the last step of the chapter.' : `${left} more step${left === 1 ? '' : 's'} after this one.`;
+  return (
+    <section className="qz-finale mn-pane">
+      <div className="mn-label">End of the chapter</div>
+      {def ? (
+        <div className="qz-finale-body">
+          <div className="qz-plate" style={{ backgroundImage: `url(${plateUrl(def.rarity)})` }}>
+            <ChampionSprite def={def} dir="south" scale={6} />
+          </div>
+          <div className="qz-finale-text">
+            <div className={`qz-finale-name rar-${def.rarity}`}>{def.name}</div>
+            <div className="qz-finale-title">
+              {def.title} · {RARITY_INFO[def.rarity].name}
+            </div>
+            <p>Joins your banner when the chapter ends. No shard can call {def.name}.</p>
+            <p className="dim">{when}</p>
+          </div>
+        </div>
+      ) : (
+        <div className="qz-finale-body">
+          <Reward drops={step.reward} big className="qz-finale-reward" />
+          <div className="qz-finale-text">
+            <p>Waits at the end of the chapter, with the last step: {step.name.toLowerCase()}.</p>
+            <p className="dim">{when}</p>
+          </div>
+        </div>
+      )}
+      <div className="qz-road">
+        <div className="mn-label">The road ahead</div>
+        {PATH.map((c, i) => {
+          const last = c.steps[c.steps.length - 1];
+          return (
+            <div key={c.id} className={`qz-road-row ${i < chapter ? 'is-done' : i === chapter ? 'is-now' : ''}`}>
+              <span className="qz-road-num">{i < chapter ? <Icon name="check" scale={2} /> : roman(i + 1)}</span>
+              <span className="qz-road-name">{c.name}</span>
+              <span className="qz-road-reward">{last.champion ? <ChampionReward id={last.champion} /> : <Reward drops={last.reward} />}</span>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+// ------------------------------------------------------------ daily, weekly
+
+function PeriodPage({ acc, period, clock }: { acc: Account; period: Period; clock: Clock }) {
+  const set = QUEST_SETS[period];
+  const claimed = set.quests.filter((q) => questClaimed(acc, period, q.id)).length;
+  const opened = acc.quests[period].chest;
+  const canOpen = chestReady(acc, period);
+  const ready = set.quests.filter((q) => questReady(acc, period, q)).length;
+  const day = period === 'day';
+  return (
+    <div className="qz-period">
+      <section className={`qz-chest mn-pane ${canOpen ? 'is-ready' : opened ? 'is-open' : ''}`}>
+        <Icon name="chest" scale={6} className="qz-chest-art" />
+        <div className="qz-chest-text">
+          <div className="mn-label">{day ? 'Daily chest' : 'Weekly chest'}</div>
+          <div className="qz-chest-what">{opened ? `Opened. A new chest comes with the next ${day ? 'day' : 'week'}.` : canOpen ? 'Every quest is claimed. Open it!' : `Claim all ${set.quests.length} quests to open it.`}</div>
+          <div className="qz-chest-bar">
+            <Bar value={claimed / set.quests.length} color={opened ? 'var(--panel3)' : 'var(--ember3)'} height={12} />
+            <span>
+              {claimed} / {set.quests.length}
+            </span>
+          </div>
+        </div>
+        <Reward drops={set.chest} big />
+        <div className="qz-chest-act">
+          {opened ? (
+            <span className="qz-claimed">
+              <Icon name="check" scale={2} /> Opened
+            </span>
+          ) : (
+            <Button silent className={canOpen ? 'hz-go' : 'is-off'} onClick={(e) => claimChest(e.currentTarget, period)}>
+              Open
+            </Button>
+          )}
+        </div>
+      </section>
+      <div className="mn-toolbar qz-period-bar">
+        <span className="mn-label">
+          {day ? 'Resets at midnight' : 'Resets on Monday at midnight'} · <b>{fmtUntil(msUntil(clock, period))}</b>
+        </span>
+        <span className="mn-gap" />
+        {ready > 1 && (
+          <Button silent small onClick={(e) => claimAllQuests(e.currentTarget, period)}>
+            Claim all ({ready})
+          </Button>
+        )}
+      </div>
+      <div className="qz-list">
+        {set.quests.map((q) => (
+          <GoalRow key={q.id} name={q.name} value={questValue(acc, period, q)} target={q.target} reward={q.reward} claimed={questClaimed(acc, period, q.id)} onClaim={(el) => claimQuest(el, period, q.id)} />
+        ))}
+      </div>
+    </div>
+  );
+}

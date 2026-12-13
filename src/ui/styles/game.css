@@ -388,7 +388,7 @@
   height: 90px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 6px;
   padding: 0 0 0 9px;
   text-align: left;
   color: var(--text);
@@ -402,7 +402,7 @@
 .menu-icon {
   position: relative;
   line-height: 0;
-  margin-left: -6px;
+  margin-left: -12px;
 }
 
 /* What is still locked: small and quiet, at the foot of the rail. */
@@ -925,4 +925,14 @@
   6% { opacity: 1; transform: translateX(0); }
   85% { opacity: 1; transform: translateX(0); }
   100% { opacity: 0; transform: translateX(0) translateY(-10px); }
+}
+
+/* the gifts of the next Commander level, in the level tooltip */
+.tip-gifts {
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 15px;
+  margin: 6px 0;
 }

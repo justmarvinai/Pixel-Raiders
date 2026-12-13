@@ -4,15 +4,73 @@ All notable changes to Pixel Raiders are recorded here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Sections used:
 **Added**, **Changed**, **Fixed**, **Balance**, **Removed**.
 
-## [Unreleased] — Between Milestone 3 and 4: calmer menus
+## [0.0.1-m4] — Milestone 4: Quests, Challenges, Events and the Merchant
 
-After the Milestone 3 test, Heroes and Inventory felt overwhelming: too much
-at once, everywhere. Every feature in the side menu now opens a full-screen
-menu, as the Summoning Gate did, and each menu opens on an overview with the
-details one level down.
+The march now has goals and a calendar. The **Path of the Raider** leads a
+new player through the first hours one step at a time and ends its first
+chapter with **Raijaku, Storm Oni**: a first Legendary that does not depend
+on summon luck. Daily and weekly quests, six challenge chapters and five
+rotating events pay out Gems, shards and materials, and the **Merchant** sells
+what the drops do not bring, for Gems and Gold only. Time away pays more
+through camp upgrades bought at the Merchant. Saves carry over.
+
+This release also holds the pass made after the Milestone 3 test, when Heroes
+and Inventory felt overwhelming: every feature in the side menu opens a
+full-screen menu with an overview first and the details one level down,
+Heroes became **Raiders**, and the squad can be arranged by drag and drop.
+
+### Added
+
+- **Path of the Raider.** A questline in three chapters (The Broken Banner,
+  Storm over the Wilds, The Echo of the Gate, 30 steps) that shows one step
+  at a time: clear waves and stages, summon, fill the squad, wear and upgrade
+  gear, ascend, awaken, reach a Commander level or a squad power. A box under
+  the income box on the battle screen shows the step, its progress and a
+  Claim button; its tooltip says where to go and how. Chapter I ends with
+  Stage 3 and Raijaku, who arrives with a reveal of his own (Add to squad,
+  See in Raiders, Later); Chapters II and III end with Mythic Shards.
+- **Quests** (Commander level 5): the Path with all its chapters, five daily
+  and five weekly quests, and a chest for each full set. Dailies reset at
+  local midnight and weeklies on Monday, with countdowns; anything finished
+  but left unclaimed is paid out at the reset.
+- **Challenges** (from the start): 68 long-term goals in six chapters —
+  Campaign, Collection, Power, Forge, Summoning and Mastery — claimable in any
+  order, with "Claim all". Each chapter says what to do for its next tier.
+- **Events** (Commander level 12): five events on a fixed four-week local
+  calendar. Gold Rush (double gold), Summoner's Tide (Arcane Shards call a
+  Legendary twice as often), Champion Trials, Forge Festival (gear upgrades
+  40% cheaper, twice the gear drops) and Boss Hunt. Each counts points for
+  its own actions and has a reward track of eight tiers. The menu shows the
+  running event, its rules, the track and the next four events with dates.
+- **Merchant** (Commander level 10): an hourly shelf (turns over every full
+  hour) and a daily shelf (turns over at 0:00 German time) with four offers
+  each: shards, tomes, Star Ore, Aether and Soulfire for Gems or Gold. Gold
+  prices follow what a wave pays where the squad stands, so the Merchant
+  stays worth visiting. Each offer sells once per turnover.
+- **Camp upgrades** at the Merchant, for Gems: "Longer watch" (the camp keeps
+  marching for 1 h, up to 48 h, while the game is closed) and "Sharper
+  sentries" (its share of battle income, 5% up to 20%).
+- **Gems**, the reward currency: from every fifth Commander level, quests,
+  challenges, the Path and events; spent at the Merchant.
+- **Badges** on the side menu count the rewards waiting in Quests,
+  Challenges and Events. Claimed rewards and purchases rise from the button
+  with a sound; chests and the camp have their own.
+- The **Commander tooltip** in the top bar shows what the next level brings
+  and which menu opens next.
+- **Drag and drop in Raiders.** Drag a champion onto a squad slot to put it
+  in the squad (it takes that place, and whoever stood there goes to the
+  bench) or to swap two members. Drop a squad member on a bench card to trade
+  places, or on empty roster space to take it off the squad. The champion
+  follows the pointer, the target lights up, and Esc lets go. A click still
+  opens the champion, and the arrows still swap neighbours.
+- **Affinity and role at a glance.** Every roster card and squad portrait
+  shows its affinity (lower left) and role (lower right).
 
 ### Changed
 
+- **Raijaku answers no shard** any more: he joins only through the Path.
+- **Heroes is now Raiders**: the side menu, the menu title, the tooltips and
+  the tour.
 - **Full-screen menus.** Heroes and Inventory no longer open as windows over
   the battle. Like the Summoning Gate, each menu has its own backdrop and a
   header with its title, a strip that shows the running battle (stage, wave,
@@ -47,6 +105,44 @@ details one level down.
   open Heroes.
 - **Tour.** "Fill the squad" first points at a champion to open, then at
   "Add to squad"; "Growing stronger" points at Ascend on the champion's page.
+
+### Fixed
+
+- Hovering a price shows the currency and what it is for in the game's own
+  tooltip, not the browser's.
+
+### Balance
+
+- **What M4 adds to the pace**, measured with the simulator (every starter,
+  two seeds): a player who claims everything and shops clears Stage 10
+  after about 3.7 hours of play at ×1 instead of 4.05 (about 8% sooner) and,
+  playing at ×2 from Stage 10, stands in Stage 13–14 after four hours
+  instead of Stage 12. Raijaku joins after about 1.2–1.4 hours. The enemy
+  curve is unchanged.
+- **Warlords and stage bosses have 35% more HP** (warlord 55 → 74, stage
+  boss 70 → 95 times the enemy base). With the new rewards the squads came
+  to the bosses stronger and beat them in 1.4 and 1.9 minutes; they now take
+  about 2 and 2.7 minutes again, as asked after Milestone 1 (2–5 minutes).
+  The prologue's fights play exactly as before.
+- **Rewards lean on Gems.** Shards from quests, challenges and the Path are
+  few and come at milestones, so the first hour still runs on the waves:
+  early challenge tiers pay Gems only, the Path's first chapter gives 5 Stone
+  and 2 Arcane Shards. In all, the challenges pay 7,240 Gems, the Path 1,270,
+  a full day of quests 90 and a full week 430.
+- **Merchant prices**: an Arcane Shard 75 Gems (three for 200 on the daily
+  shelf), an Astral Shard 400, a Mythic Shard 900. The camp upgrades cost
+  150–2,500 Gems a tier (12,000 for all of them), so Gems stay scarce for
+  weeks.
+- **Power goals** follow the measured squad power: 10,000 in the Path's first
+  chapter (between Stage 2 and 3), 28,000 in the second (Stage 6–7), and the
+  Power challenge from 1,500 to 95,000. Squads currently top out between
+  about 80,000 and 100,000, somewhere in Stage 19–24, before the skill tree.
+- **Simulator** (`npm run sim`): now pays the gold enemies drop as they fall,
+  as the game always has (about two thirds of all gold; `--no-kill-gold`
+  for the old model), and plays the Milestone 4 systems: claims everything,
+  buys the camp upgrades first and then shards, tomes and materials. Its
+  calendar assumes three hours of play a day (`--day-hours`); `--no-rewards`
+  plays without quests, challenges, Path, events and Merchant.
 
 ### Removed
 

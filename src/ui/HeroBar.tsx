@@ -19,7 +19,7 @@ import { live, openWindow } from './uiStore';
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-function openHeroes() {
+function openRaiders() {
   audio.ui('click');
   openWindow('heroes');
 }
@@ -231,11 +231,11 @@ export function HeroBar() {
             <b>Squad power</b>
             <p>A single rating built from every champion's stats. Compare it with what a wave demands to judge a wall.</p>
             <p className="dim">Strongest champion: {fmt(strongest)}</p>
-            <p className="accent-text">Click to open Heroes.</p>
+            <p className="accent-text">Click to open Raiders.</p>
           </>
         }
       >
-        <button type="button" className="squad-block f-well" onMouseEnter={() => audio.ui('hover')} onClick={openHeroes}>
+        <button type="button" className="squad-block f-well" onMouseEnter={() => audio.ui('hover')} onClick={openRaiders}>
           <Icon name="menu_heroes" scale={2} />
           <div className="squad-title">Squad</div>
           {team.length < BALANCE.team.max && (
@@ -254,8 +254,8 @@ export function HeroBar() {
           <HeroCard key={id} id={id} />
         ))}
         {Array.from({ length: BALANCE.team.max - team.length }, (_, i) => (
-          <Tip key={`empty-${i}`} block className="hero-card-host" tip="A free place in the squad. Click to pick a champion in Heroes.">
-            <button type="button" className="hero-card is-empty f-card_common" onMouseEnter={() => audio.ui('hover')} onClick={openHeroes}>
+          <Tip key={`empty-${i}`} block className="hero-card-host" tip="A free place in the squad. Click to pick a champion in Raiders.">
+            <button type="button" className="hero-card is-empty f-card_common" onMouseEnter={() => audio.ui('hover')} onClick={openRaiders}>
               <span>Empty slot</span>
             </button>
           </Tip>

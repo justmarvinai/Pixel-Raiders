@@ -1,24 +1,49 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE, BASE_STARS, LEVEL_CAP } from '@/data/balance';
 import { CHAMPION_BY_ID } from '@/data/champions';
-import { CURRENCIES, type CurrencyId } from '@/data/currencies';
 import { ASCEND, AWAKEN, SKILL_UP, awakenCost, playerLevelGifts, waveDrops } from '@/data/economy';
 import { playerXpToNext } from '@/data/scaling';
 import { SHARD_ORDER, SHARDS, SUMMON } from '@/data/summon';
-import { ascend, ascendCheck, awaken, awakenCheck, freshHero, grantRewards, rollRarity, skillUpCheck, summonOnce, upgradeSkill, type Account } from './account';
+import { arrangeSquad, ascend, ascendCheck, awaken, awakenCheck, freshAccount, freshHero, grantRewards, rollRarity, skillUpCheck, summonOnce, upgradeSkill, type Account } from './account';
 import { awayRewards, retryPowerGain, waveRewards } from './progression';
 import { Rng } from './rng';
 
 function account(heroes: string[] = []): Account {
-  return {
-    player: { level: 1, xp: 0 },
-    currencies: Object.fromEntries(Object.keys(CURRENCIES).map((id) => [id, 0])) as Record<CurrencyId, number>,
-    heroes: Object.fromEntries(heroes.map((id) => [id, freshHero(id)])),
-    pity: { stone: 0, arcane: 0, astral: 0, mythic: 0 },
-    gear: [],
-    gearSeq: 0,
-  };
+  return { ...freshAccount(), heroes: Object.fromEntries(heroes.map((id) => [id, freshHero(id)])) };
 }
+
+describe('squad arrangement', () => {
+  const team = ['a', 'b', 'c'];
+
+  it('lets a champion from the bench take a free slot at the back', () => {
+    expect(arrangeSquad(team, 'x', 4)).toEqual(['a', 'b', 'c', 'x']);
+    expect(arrangeSquad(team, 'x', 3)).toEqual(['a', 'b', 'c', 'x']);
+  });
+
+  it('sends whoever stood on an occupied slot to the bench', () => {
+    expect(arrangeSquad(team, 'x', 1)).toEqual(['a', 'x', 'c']);
+  });
+
+  it('swaps two squad members, and moves one to the back on a free slot', () => {
+    expect(arrangeSquad(team, 'a', 2)).toEqual(['c', 'b', 'a']);
+    expect(arrangeSquad(team, 'a', 4)).toEqual(['b', 'c', 'a']);
+    expect(arrangeSquad(team, 'c', 4)).toBeNull();
+    expect(arrangeSquad(team, 'b', 1)).toBeNull();
+  });
+
+  it('takes a member off the squad, but never the last one', () => {
+    expect(arrangeSquad(team, 'b', null)).toEqual(['a', 'c']);
+    expect(arrangeSquad(['a'], 'a', null)).toBeNull();
+    expect(arrangeSquad(team, 'x', null)).toBeNull();
+  });
+
+  it('keeps to the squad size', () => {
+    const full = Array.from({ length: BALANCE.team.max }, (_, i) => `m${i}`);
+    expect(arrangeSquad(full, 'x', BALANCE.team.max)).toBeNull();
+    expect(arrangeSquad(full, 'x', -1)).toBeNull();
+    expect(arrangeSquad(full, 'x', 0)?.[0]).toBe('x');
+  });
+});
 
 describe('summoning', () => {
   it('has rates that add up to 100 for every shard', () => {

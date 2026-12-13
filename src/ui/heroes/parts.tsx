@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { audio } from '@/audio/audio';
 import { BASE_STARS } from '@/data/balance';
 import { CURRENCIES, type CurrencyId, type Drops } from '@/data/currencies';
@@ -7,7 +8,7 @@ import type { ChampionDef, Rarity } from '@/data/types';
 import type { Account } from '@/engine/account';
 import type { ChampionProgress } from '@/engine/stats';
 import { fmt } from '@/game/format';
-import { useGame } from '@/game/store';
+import { accountOf, useGame } from '@/game/store';
 import { Icon } from '../kit';
 import { Tip } from '../tooltip';
 
@@ -20,15 +21,25 @@ export function shardsFor(rarity: Rarity): string {
   return list.length ? list.join(', ') : 'no shard yet';
 }
 
-/** The slice of the save the account rules (ascendCheck, awakenCheck, ...) read. */
+/** The account the rules (ascendCheck, goals, prices, ...) read, kept in step with the save. */
 export function useAccount(): Account {
-  const player = useGame((s) => s.player);
-  const currencies = useGame((s) => s.currencies);
-  const heroes = useGame((s) => s.heroes);
-  const pity = useGame((s) => s.pity);
-  const gear = useGame((s) => s.gear);
-  const gearSeq = useGame((s) => s.gearSeq);
-  return useMemo(() => ({ player, currencies, heroes, pity, gear, gearSeq }), [player, currencies, heroes, pity, gear, gearSeq]);
+  const save = useGame(
+    useShallow((s) => ({
+      player: s.player,
+      currencies: s.currencies,
+      heroes: s.heroes,
+      pity: s.pity,
+      gear: s.gear,
+      gearSeq: s.gearSeq,
+      stats: s.stats,
+      team: s.team,
+      run: s.run,
+      quests: s.quests,
+      shop: s.shop,
+      upgrades: s.upgrades,
+    })),
+  );
+  return useMemo(() => accountOf(save), [save]);
 }
 
 /** A refused click: error sound and a quick shake of the button. */

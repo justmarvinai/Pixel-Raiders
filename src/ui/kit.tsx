@@ -8,6 +8,7 @@ import { CURRENCIES, type CurrencyId, type Drops } from '@/data/currencies';
 import { STATUSES } from '@/data/statuses';
 import type { Affinity, ChampionDef, Element, StatusId } from '@/data/types';
 import { fmt } from '@/game/format';
+import { Tip } from './tooltip';
 
 /** One art pixel of the UI kit in stage pixels. */
 export const U = 3;
@@ -176,11 +177,21 @@ export function Cost({ cost, have, scale = 2, sign = '' }: { cost: Drops; have?:
   return (
     <span className="cost">
       {entries.map(([id, n]) => (
-        <span key={id} className={`cost-item ${have && (have[id] ?? 0) < n ? 'is-short' : ''}`} title={CURRENCIES[id].name}>
-          <Icon name={CURRENCIES[id].icon} scale={scale} />
-          {sign}
-          {fmt(n)}
-        </span>
+        <Tip
+          key={id}
+          tip={
+            <>
+              <b>{CURRENCIES[id].name}</b>
+              <p>{CURRENCIES[id].desc}</p>
+            </>
+          }
+        >
+          <span className={`cost-item ${have && (have[id] ?? 0) < n ? 'is-short' : ''}`}>
+            <Icon name={CURRENCIES[id].icon} scale={scale} />
+            {sign}
+            {fmt(n)}
+          </span>
+        </Tip>
       ))}
     </span>
   );

@@ -26,7 +26,7 @@ export interface CurrencyDef {
 
 export const CURRENCIES: Record<CurrencyId, CurrencyDef> = {
   gold: { id: 'gold', name: 'Gold', plural: 'Gold', icon: 'gold', desc: 'Dropped by every enemy. Spent on upgrades of all kinds.' },
-  gems: { id: 'gems', name: 'Gems', icon: 'gem', desc: 'Rare. Earned from quests, challenges and events.' },
+  gems: { id: 'gems', name: 'Gems', plural: 'Gems', icon: 'gem', desc: 'Rare. Earned from Commander levels, quests, challenges, the Path of the Raider and events. Spent at the Merchant.' },
   starstones: { id: 'starstones', name: 'Starstones', plural: 'Starstones', icon: 'starstone', desc: 'Dropped only by the bosses of wave 50 and 100. Used to ascend champions.' },
   soulfire: { id: 'soulfire', name: 'Soulfire', plural: 'Soulfire', icon: 'soulfire', desc: 'What is left when a champion you already own answers the call again. Stage bosses carry some too. Used to awaken champions.' },
   shard_stone: { id: 'shard_stone', name: 'Stone Shard', icon: 'shard_stone', desc: 'A common splinter of the Gate. Calls Common, Rare and sometimes Epic champions.' },
@@ -42,7 +42,7 @@ export const CURRENCIES: Record<CurrencyId, CurrencyDef> = {
 
 /** Shown in the top bar. */
 export const CURRENCY_ORDER: CurrencyId[] = ['gold', 'gems', 'starstones', 'soulfire'];
-/** Shown in the Heroes screen. */
+/** Shown in the Raiders menu. */
 export const TOME_ORDER: CurrencyId[] = ['tome_rare', 'tome_epic', 'tome_legendary'];
 /** Shown in the Inventory. */
 export const GEAR_MATERIALS: CurrencyId[] = ['gold', 'star_ore', 'aether'];

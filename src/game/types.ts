@@ -1,6 +1,8 @@
 import type { CurrencyId } from '@/data/currencies';
+import type { Tally } from '@/data/quests';
 import type { ShardId } from '@/data/summon';
 import type { Affinity, EnemyRank, Rarity, StatusId } from '@/data/types';
+import type { QuestState, ShopState } from '@/engine/account';
 import type { BattleEvent, Side, UnitSpec } from '@/engine/battle';
 import type { GearItem } from '@/engine/gear';
 import type { ChampionProgress } from '@/engine/stats';
@@ -53,10 +55,15 @@ export interface SaveData {
   team: string[];
   run: RunState;
   settings: Settings;
-  stats: { kills: number; waves: number; wipes: number; bosses: number; playSeconds: number; summons: number };
+  /** Lifetime counters (src/data/quests.ts); quests, challenges and events read them. */
+  stats: Tally;
   flags: Flags;
-  /** Tier indices into BALANCE.away. */
+  /** Camp upgrades bought from the Merchant: tier indices into BALANCE.away. */
   upgrades: { awayCap: number; awayRate: number };
+  /** Quests, challenges, the Path of the Raider and the running event. */
+  quests: QuestState;
+  /** What was bought from the Merchant's current shelves. */
+  shop: ShopState;
 }
 
 export interface Flags {
@@ -68,6 +75,8 @@ export interface Flags {
   tips: string[];
   /** Testing override: every battle speed is available. */
   allSpeeds: boolean;
+  /** Testing tools: how far the calendar (quests, events, the Merchant) runs ahead of the real clock, in ms. */
+  clockShift: number;
 }
 
 // ------------------------------------------------------------------ HUD

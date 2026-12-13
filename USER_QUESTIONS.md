@@ -8,7 +8,7 @@ the meantime, and I fold your answers in at the start of the next milestone.
 
 **Status:** sections A–J were answered after Milestone 1, section L after
 Milestone 2; all answers are recorded below. Section M has the questions after
-Milestone 3.
+Milestone 3 (M4 is answered), section N those after Milestone 4.
 
 ---
 
@@ -562,4 +562,66 @@ The Merchant (Milestone 4) and the skill tree (Milestone 5) add growth and
 something to spend gold on, and the curve is refitted with them. Fine to leave
 it until then?
 Default: leave it until the skill tree.
+Answer:
+
+---
+
+## N. Open questions after Milestone 4
+
+**N1 ⭐ Pace with the new rewards.** A player who claims every quest,
+challenge, Path step and event tier and uses the Merchant now reaches Stage 10
+after about 3.7 hours of play at ×1 instead of 4.05 (about 8% sooner) and,
+playing at ×2 from Stage 10, stands in Stage 13–14 after four hours instead of
+Stage 12. The new rewards also made the
+bosses fall in under 2 minutes, so warlords and stage bosses got 35% more HP
+and take about 2 and 2.7 minutes again, within the 2–5 minutes you asked for.
+Is that boost for playing the goals right, or should the enemy curve be refitted
+so the pace stays exactly where Milestone 3 had it?
+Default: keep the boost.
+Answer:
+
+**N2 ⭐ "Champions" inside the menus.** The side menu, the menu title, the
+tooltips and the tour now say **Raiders**. One fighter is still called a
+"champion" ("Own 20 champions", "Summon 5 champions", "the champion's page",
+"Add to squad"). Should every "champion" become "raider" as well, or is
+"Raiders" the name of your band and its menu, and a champion one of them?
+Default: Raiders for the band and the menu, champion for one fighter.
+Answer:
+
+**N3. Raijaku's timing.** He joins at the end of Stage 3, after about
+1.2–1.4 hours of play for the simulated player (a real player takes a little
+longer). The plan said 1.5–2 hours. Keep him at Stage 3, or move him to the end
+of Stage 4 (about 1.6 hours)?
+Default: Stage 3.
+Answer:
+
+**N4. Gems or shards.** Quests, challenges, the Path and events pay mostly
+Gems; shards from them are few and come at milestones, because more early
+shards made the first hours much faster (each one is a chance at an Epic).
+Gems buy shards and materials at the Merchant and the camp upgrades for time
+away (12,000 Gems for every tier). Should goals hand out more shards directly?
+Default: keep Gems as the main reward.
+Answer:
+
+**N5. Merchant unlock.** Your list of unlock levels did not name the Merchant;
+it opens at Commander level 10, around the end of Stage 1. Fine?
+Default: level 10.
+Answer:
+
+**N6. One calendar for everyone.** Every player sees the same event on the
+same day: the rotation started on Monday 5 January 2026 (Gold Rush 4 days,
+Summoner's Tide 3, then Champion Trials, Forge Festival and Boss Hunt a week
+each), so on 12 December 2026 Summoner's Tide is running. Fine, or should a
+new game always start with a particular event?
+Default: one calendar for everyone.
+Answer:
+
+**N7. Quests while stuck at a wall.** When a squad wipes, it trains against
+dummies until the next push. Training rounds count neither as waves nor as
+kills, so a player who is stuck at a boss cannot finish "Clear 30 waves" or
+"Defeat 120 enemies" that day, nor open the daily chest. In the first ten
+stages this almost never happens; past Stage 18 it can last a day. Should
+training rounds and dummies count for the daily and weekly quests (not for the
+challenges), so the dailies keep paying while a player builds up?
+Default: count them for the daily and weekly quests only.
 Answer:

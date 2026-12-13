@@ -6,6 +6,7 @@ import { TRAINING_AMBIENCE, stageAt } from '@/data/stages';
 import { useHud } from '@/game/hud';
 import { maxSpeed } from '@/game/save';
 import { startAutosave, useGame } from '@/game/store';
+import { startTicker } from '@/game/ticker';
 import { startBackgroundBeat } from './background';
 import { BattleCanvas } from './BattleCanvas';
 import { BattleHud } from './BattleHud';
@@ -18,6 +19,12 @@ import { TooltipLayer, hideTip } from './tooltip';
 import { TopBar } from './TopBar';
 import { closeModal, closeWindow, live, openModal, useUi } from './uiStore';
 import { InventoryMenu } from './gear/InventoryMenu';
+import { MerchantMenu } from './merchant/MerchantMenu';
+import { ChallengesMenu } from './quests/ChallengesMenu';
+import { EventsMenu } from './quests/EventsMenu';
+import { JoinedPanel } from './quests/Joined';
+import { QuestsMenu } from './quests/QuestsMenu';
+import { RewardPops } from './rewards';
 import { HeroesMenu } from './heroes/HeroesMenu';
 import { IntroScreen } from './intro/IntroScreen';
 import { startIntro } from './intro/introStore';
@@ -141,7 +148,9 @@ function usePresence(active: boolean) {
       }
     };
     document.addEventListener('visibilitychange', onVisibility);
+    const stopTicker = startTicker();
     return () => {
+      stopTicker();
       clearInterval(tick);
       stopBeat?.();
       document.removeEventListener('visibilitychange', onVisibility);
@@ -162,11 +171,17 @@ function GameScreen() {
       {win === 'heroes' && <HeroesMenu />}
       {win === 'summon' && <SummonScreen />}
       {win === 'inventory' && <InventoryMenu />}
+      {win === 'quests' && <QuestsMenu />}
+      {win === 'challenges' && <ChallengesMenu />}
+      {win === 'merchant' && <MerchantMenu />}
+      {win === 'events' && <EventsMenu />}
       {modal?.kind === 'settings' && <SettingsPanel />}
       {modal?.kind === 'tools' && <ToolsPanel />}
       {modal?.kind === 'locked' && <LockedPanel feature={modal.feature} />}
+      {modal?.kind === 'joined' && <JoinedPanel id={modal.id} soulfire={modal.soulfire} />}
       <AwayPanel />
       <Tutorial />
+      <RewardPops />
     </>
   );
 }
