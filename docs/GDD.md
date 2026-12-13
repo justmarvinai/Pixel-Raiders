@@ -125,7 +125,7 @@ not a web page. Layout follows `assets/visual_inspiration/Game_Main_Layout_Wiref
 | Region | Content |
 |---|---|
 | **Top bar** | Commander name, level + XP bar, gold, gems, Starstones, Soulfire, sound, fullscreen, help, settings |
-| **Side menu** (left) | Raiders · Summon · Inventory in big rows; Quests · Challenges · Events · Skill Tree small and grey under "Locked" until they open |
+| **Side menu** (left) | Raiders · Summon · Inventory · Quests · Challenges · Merchant · Events · Skill Tree · Raids; the ones not yet open sit small and grey under "Locked" with the level that opens them. A badge marks what is ready (rewards to claim, Raid Keys full) |
 | **Battlefield** (main) | Always-running battle. HUD: stage name, wave track (boss markers at 50/100), reward rate, boss HP bar with the boss's affinity, loot toasts |
 | **Hero bar** (bottom) | The 5 active champions: portrait, affinity, name, level, HP, turn meter, skill cooldowns and statuses (stars, role and stats in the portrait's tooltip); squad power; speed ×1/×2/×3 and pause |
 
@@ -516,6 +516,8 @@ battle effect counts once:
 ### 7.2 Item anatomy
 
 - **Rarity** (Common → Legendary): number of starting substats (0–3).
+  **Mythical** (red), the fifth and rarest rarity, drops only from raids
+  (§12): all four substats from the start, main stat and substats ×1.25.
 - **Stars** (1–6): main-stat scale. Later stages drop higher stars.
 - **Main stat** by slot: Weapon ATK · Helmet HP · Chestplate DEF · Gauntlets
   C.RATE/C.DMG/ATK%/ACC · Boots SPD/ATK%/HP%/DEF% · Shield HP%/DEF%/RES.
@@ -585,7 +587,7 @@ game while each still reads as the original (`docs/ART_DIRECTION.md`).
   The Commander tooltip shows what the next level brings.
 - Early levels gate later features to pace onboarding: Challenges from the
   start, the Inventory at Commander level 3, Quests at 5, the Skill Tree at 8,
-  the Merchant at 10 and Events at 12 (`FEATURES`). Locked features sit small
+  the Merchant at 10, Events at 12 and Raids at 50 (`FEATURES`). Locked features sit small
   at the foot of the side menu with the level that opens them.
 - The Commander's name is entered at the starter choice.
 - **Merchant**: sells for Gems and Gold, never for money. Three rotating
@@ -702,30 +704,150 @@ dragged and zoomed (38% to 140%). It opens at Commander level 8.
 
 ---
 
-## 12. Economy overview
+## 12. Raids
 
-| Currency | Source | Sink |
+Raids are giant bosses fought away from the march, one try at a time, for
+chests of the best loot in the game. Two raids for now, opened by Commander
+level: **Ghor’Malag, the Worldbreaker** at level 50 and **Xal’Veryth, the
+Devourer of Souls** at level 100 (`src/data/raids.ts`, rules in
+`src/engine/raids.ts`).
+
+- **Entering.** The Raids menu sits in the side menu. Opening it asks to
+  pause the march; the march waits where it stands (and earns nothing) while
+  the player is in the raids, and resumes on the way out. The menu lists the
+  raids (locked ones with their level), and a raid's page shows its boss,
+  lore, kit, rows, chest ladder, the best try and the formation.
+- **Raid Keys.** A try costs one Raid Key. Keys come only with time: one every
+  2 hours, at most 3 held, so 3 every 6 hours and 12 a day for a player who
+  spends them. Time spent full is lost. All raids share the keys. There is no
+  other source and nothing to buy.
+- **The formation.** Up to 8 champions in three rows, arranged by drag and
+  drop (a first formation is suggested: defenders in front, supports and
+  controllers at the back). The formation is kept per raid. Where a champion
+  stands matters:
+
+| Row | Places | Effect |
 |---|---|---|
-| Gold | Waves, defeated enemies, selling gear | Gear upgrades, ascension fee, Merchant, node refunds |
-| Gems | Quests, challenges, the Path, events, every fifth level | Merchant shelves and camp upgrades, full skill-tree reset |
-| Shards ×4 | Starter gift, player levels, elite waves, bosses, quests, challenges, the Path, events, Merchant | Summoning |
-| Starstones | Bosses (waves 50/100, most), elites (every 10th wave, a few) | Champion ascension |
-| Soulfire | Duplicate summons, bosses, quests, events, Merchant | Champion awakening |
-| Tomes ×3 | Bosses, player levels, quests, challenges, the Path, events, Merchant | Skill upgrades |
-| Star Ore | Salvage, elites, bosses, quests, challenges, events, Merchant | Gear enhancement |
-| Aether Crystals | Bosses, challenges, events, Merchant, salvaging Epic and Legendary gear | Gear awakening |
-| Skill Points | Player levels, challenges | Skill tree |
+| Front | 2 | Takes the boss’s basic attack and the sweeps aimed at the front; DEF +25% |
+| Middle | 3 | Safe from the attacks aimed at the front and the back row; damage +10% |
+| Back | 3 | Out of reach of the basic attack, but some skills sweep it; heals and shields +20% |
 
-There is no energy system.
+  When every champion of a row has fallen, the next row becomes the front.
+- **The fight.** Champions use their skills as soon as they are ready (auto
+  skills are always on in a raid). Each boss has a basic attack, four skills
+  on cooldowns that open one by one, and a passive; several skills strike a
+  whole row. Both bosses shrug off stuns and turn meter pushes, but each has
+  debuffs it does not resist.
+- **Fury.** Every 20 of its turns the boss gains a stack of Fury: its damage
+  ×1.5 per stack (the stacks multiply) and +10% SPD. A raid is a survival race:
+  the longer the squad stands, the more damage it does, until Fury overwhelms
+  it. A try at ×1 lasts about 2 to 9 minutes; speed ×2/×3 and **Skip** (fight
+  to the end at once) work as in the march. A safety net ends any try after
+  6000 turns.
+- **Damage and chests.** Only the damage of the try itself counts; tries never
+  add up. Damage is the HP the boss loses, to hits, reflected damage and damage
+  over time (what its shields absorb does not count). Four thresholds earn the
+  Iron, Silver, Royal and Golden Chest; the kill earns the **Mythic Hoard**.
+  Below the first threshold a try earns nothing. Every try with enough damage
+  pays, as often as there are keys. The raid's page keeps the best try.
+- **The kill** pays the Mythic Hoard and closes that raid until the daily
+  reset at 0:00 German time (Europe/Berlin). The other raid stays open.
+- **Chests** pay the raid’s currencies and 1 to 3 gear pieces of Epic,
+  Legendary or Mythical rarity, at the raid’s stars. Raid gear goes into the
+  bag even when it is full, and auto-sell never takes it.
+
+| Chest | Pieces | Epic | Legendary | Mythical |
+|---|---|---|---|---|
+| Iron | 1 | 79% | 20% | 1% |
+| Silver | 1–2 | 65% | 32% | 3% |
+| Royal | 2 | 45% | 48% | 7% |
+| Golden | 2–3 | 25% | 63% | 12% |
+| Mythic Hoard (kill) | 3 | | 75% | 25% |
+
+- **Mythical gear** (red) is the rarest and strongest gear: main stat and
+  substats ×1.25, and all four substats from the start. Only raids drop it.
+  Selling or salvaging a Mythical piece asks twice.
+- **The arena.** The boss towers on the right of its own arena (backdrop,
+  battle theme and ambience), the formation stands in its three rows on the
+  left. The screen shows the damage of the try against the chest ladder, the
+  turns until the next Fury, and a card per champion with HP, turn meter,
+  statuses and the damage it has done.
+- **Safe from crashes.** The try is saved when its key is spent. If the game
+  closes mid-fight, the try is fought out on the next start with the same
+  formation and seed, and paid; a report shows what it earned.
+
+### 12.1 Ghor’Malag, the Worldbreaker (level 50)
+
+Might (Arcana champions have the edge). HP 8,000,000, ATK 2600, DEF 1300,
+SPD 112. Thresholds 250k / 1M / 3M / 5M, then the kill. Chests pay 15,000 to
+250,000 Gold and 40 to 600 Soulfire, gear of 4★ to 6★.
+
+- **Obsidian Hammer** (basic): a champion in the front row; may Armor Break.
+- **Magma Cleave**: the whole front row; may Burn.
+- **Meteor Rain**: the back row, twice; may Stun.
+- **Worldbreaker Quake**: every champion; turn meters −30%.
+- **Chains of the Forge**: the champion with the highest ATK; Silence and Weaken.
+- **Molten Heart** (passive): immune to Burn, Stun, Freeze, Shock, Provoke,
+  Silence and turn meter pushes. Below half HP it erupts: every champion may
+  Burn and it gains a stack of Fury.
+
+### 12.2 Xal’Veryth, the Devourer of Souls (level 100)
+
+Arcana (Guile champions have the edge). HP 15,000,000, ATK 3400, DEF 1500,
+SPD 124. Thresholds 500k / 1.8M / 4.5M / 9M, then the kill. Chests pay 60 to
+700 Starstones and Skill Tomes (Rare, Epic, Legendary), gear of 5★ to 6★.
+
+- **Soul Reap** (basic): a sweep across the front row; may Curse.
+- **Wailing Dirge**: every champion; may Silence.
+- **Devour**: the weakest champion, much harder below 30% HP; a kill heals him
+  1% and feeds him a Soul.
+- **Grave Tide**: the back row; may Curse, turn meters −25%.
+- **Crown of Night**: throws off up to 3 debuffs and gains Defense Up.
+- **Soul Halo** (passive): immune to Poison, Bleed, Stun, Freeze, Shock,
+  Provoke and turn meter pushes. Every champion that falls gives him a Soul:
+  ATK +10% each, up to 8.
+
+### 12.3 Difficulty
+
+Raids should ask for planning, never for pain: which champions, which rows,
+which sets (shields and DEF in front, Lifedrinker or healers for the long
+haul, Warding and cleansers against the debuffs, revives against Xal’Veryth),
+which affinity, and the debuffs each boss does not resist. Champion pairs with
+a shared synergy, planned for later releases, are meant to shine here. The
+target, measured with `npm run raids` (an automatic formation of the strongest
+champions, `docs/BALANCE.md`): the first chest when a raid opens, Ghor’Malag’s
+Royal or Golden Chest by level 150 to 200, Xal’Veryth’s Silver Chest by then.
+The automatic formation never kills either boss: the kill belongs to a squad
+built for it.
 
 ---
 
-## 13. Audio
+## 13. Economy overview
 
-- Music: fifteen original tracks, written as code scores and rendered by the
+| Currency | Source | Sink |
+|---|---|---|
+| Gold | Waves, defeated enemies, selling gear, Ghor’Malag’s chests | Gear upgrades, ascension fee, Merchant, node refunds |
+| Gems | Quests, challenges, the Path, events, every fifth level | Merchant shelves and camp upgrades, full skill-tree reset |
+| Shards ×4 | Starter gift, player levels, elite waves, bosses, quests, challenges, the Path, events, Merchant | Summoning |
+| Starstones | Bosses (waves 50/100, most), elites (every 10th wave, a few), Xal’Veryth’s chests | Champion ascension |
+| Soulfire | Duplicate summons, bosses, quests, events, Merchant, Ghor’Malag’s chests | Champion awakening |
+| Tomes ×3 | Bosses, player levels, quests, challenges, the Path, events, Merchant, Xal’Veryth’s chests | Skill upgrades |
+| Star Ore | Salvage, elites, bosses, quests, challenges, events, Merchant | Gear enhancement |
+| Aether Crystals | Bosses, challenges, events, Merchant, salvaging Epic, Legendary and Mythical gear | Gear awakening |
+| Skill Points | Player levels, challenges | Skill tree |
+| Raid Keys | Time only: one every 2 hours, at most 3 | Raid tries (§12) |
+
+There is no energy system: the march never waits for anything. Raid Keys
+pace only the raids.
+
+---
+
+## 14. Audio
+
+- Music: seventeen original tracks, written as code scores and rendered by the
   project's own synthesiser (`npm run music`): main menu, prologue, a battle
   theme for each of the ten stage themes, boss waves, camp (training) and
-  summoning, with crossfades between them. The
+  summoning, and one for each raid arena, with crossfades between them. The
   main menu theme is the epic statement of the leitmotif (brass, horns, choir,
   war drums); its opening swell breaks exactly when the sword lands in the
   logo. The two tracks supplied with the repository are not cleared for
@@ -745,18 +867,19 @@ There is no energy system.
 
 ---
 
-## 14. Saving
+## 15. Saving
 
 Local save, versioned with migrations. Autosave on a timer and on key events.
 The save holds the whole account: Commander, currencies, champions, squad,
-summon guarantee counters, run position, settings and tour progress.
+summon guarantee counters, run position, settings, tour progress and the
+raids (Raid Keys, best tries, kills, formations and the try in progress).
 Export/import to a file. Storage sits behind an adapter so the Electron build
 can switch to a save file (and Steam Cloud) without touching game code.
 
 ---
 
-## 15. Release definition for 0.0.1
+## 16. Release definition for 0.0.1
 
-All of sections 3–14 implemented; 40 champions; 14 gear sets; 10 stage themes
+All of sections 3–15 implemented; 40 champions; 14 gear sets; 10 stage themes
 with endless cycles; quests, challenges, events, skill tree; settings;
 onboarding; balance pass with the simulator; runs as a static site on Vercel.

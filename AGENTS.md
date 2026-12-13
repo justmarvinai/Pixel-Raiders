@@ -20,6 +20,7 @@ npm run lint         # eslint
 npm test             # vitest (engine, account rules, save, data validation)
 npm run sim          # headless career simulator of a fresh account
 npm run tune         # fit the enemy curve to the pacing targets (prints a table)
+npm run raids        # raid tuning: simulated accounts against both raid bosses
 npm run assets       # rebuild public/assets from raw assets/ (needs ffmpeg)
 npm run art          # regenerate code-drawn pixel art (backdrops, UI kit, title, summon)
 npm run music        # render the soundtrack from the code scores (needs ffmpeg)

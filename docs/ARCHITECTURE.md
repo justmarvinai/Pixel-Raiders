@@ -56,6 +56,8 @@ src/data/
   skilltree.ts      the Skill Tree: its bonuses, prices and six branches, and
                     the constellation layout built from them
   rules.ts          the account rules that events and the tree change
+  raids.ts          Raid Keys, the three rows, Fury, the raid bosses (stats,
+                    kit, passive), thresholds and chests
   enemies.ts stages.ts statuses.ts currencies.ts features.ts fx.ts
 
 src/engine/
@@ -79,6 +81,10 @@ src/engine/
   skilltree.ts      learning, refunds and the reset, the shortest way to a
                     star, what the learned ranks add up to (stats, a battle
                     passive, power, account rules)
+  raids.ts          Raid Keys over time, when a raid is open, the formation
+                    (suggested, cleaned), the boss and the fight, the damage
+                    of a try (`bossDamage`), its chest, settling a try the game
+                    closed on
 
 src/game/
   store.ts          the Zustand store; every action runs an account rule on a copy
@@ -90,6 +96,9 @@ src/game/
   intro.ts          the prologue director (same engine and scene, no save)
                     and the dry run its test uses (`introBattle`)
   hud.ts            live battle state for the UI, toasts, tips
+  raid.ts           the raid director: plays one try on the battle scene and
+                    keeps its live state (`useRaid`: damage, damage by
+                    champion, Fury, the result)
 
 src/ui/
   App.tsx           routes screens, hotkeys, music, presence
@@ -114,6 +123,10 @@ src/ui/
   skilltree/        Skill Tree menu: the constellation map (drag, zoom, the way
                     to a star) and the side panel (points, branches, totals,
                     reset)
+  raids/            Raids menu (the list, a raid's page with the formation in
+                    three rows, chests and rules) and the raid screen (arena,
+                    damage against the chest ladder, Fury, the squad's cards,
+                    the result)
   rewards.tsx       reward rows, the claim pop that rises from a button, a
                     ticking clock for countdowns
   AffinityInfo.tsx  the Affinities button and card on the battlefield
@@ -123,10 +136,11 @@ src/ui/
 tools/
   assets.ts         raw assets/ -> public/assets/
   art/              code-drawn art: backdrops, ui, title, summon
-  audio/            the synthesiser, the scores of the fifteen music tracks, the
+  audio/            the synthesiser, the scores of the seventeen music tracks, the
                     stings and the loudness check (`check.ts`)
   sim.ts            career simulator of a fresh account
   tune.ts           fits the enemy curve to pacing targets
+  raids.ts          raid tuning: simulated accounts against both raid bosses
   shots.mjs         headless screenshots
 ```
 
@@ -188,15 +202,18 @@ applies from the next wave.
 
 `src/ui/uiStore.ts` has three independent pieces of state:
 
-- **screen**: `title` → `intro` → `starter` → `game`. `enterGame()` leaves the
-  title; a save that has not been started goes to the prologue, a started one
-  straight to the battle.
+- **screen**: `title` → `intro` → `starter` → `game`, and `game` ⇄ `raid`
+  for a raid try. `enterGame()` leaves the title; a save that has not been
+  started goes to the prologue, a started one straight to the battle (after
+  settling a raid try the game closed on, see Raids below).
 - **window**: the full-screen menu opened from the side menu (`heroes`,
-  `summon`, `inventory`, `quests`, `challenges`, `merchant`, `events`), one at
-  a time, while the battle keeps running. `heroFocus`, `itemFocus` and
+  `summon`, `inventory`, `quests`, `challenges`, `merchant`, `events`,
+  `skilltree`, `raids`), one at a time, while the battle keeps running (the
+  Raids menu pauses it first). `heroFocus`, `itemFocus` and
   `questFocus` say which champion, item or tab it should open on.
 - **modal**: a small panel on top of everything (settings, testing tools,
-  credits, locked feature, a champion joining from the Path). Esc closes the
+  credits, locked feature, a champion joining from the Path, the question to
+  pause the march for the raids, the report of a settled raid try). Esc closes the
   modal first, then the menu.
 
 Every menu is a `MenuScreen` (`src/ui/menu/Menu.tsx`): a backdrop (a generated
@@ -256,6 +273,52 @@ tab is hidden `src/ui/background.ts` advances the same clock from a worker
 timer instead and the battle carries on, always at normal speed
 (`BALANCE.hiddenSpeed`). Only if no worker can be started does hidden time fall
 back to away rewards.
+
+## Raids
+
+A raid try is a battle like a wave, with its own director and screen:
+
+```
+Raids menu ─ beginRaid(id) ─▶ key spent, raids.active = { id, seed } (saved)
+   │ fightRaid(id): screen 'raid'
+   ▼
+RaidScreen ─ BattleCanvas ─ RaidDirector (src/game/raid.ts)
+   │  activeRaidBattle(): the formation as units, each with its row's
+   │  passive; the boss with its kit, passive and Fury
+   ├─ battle.nextTurn() → events → scene.play(events)   (as in the march)
+   ├─ bossDamage(events): the damage of the try, by champion
+   └─ at the end: endRaid(id, damage, killed) → chest, raids.active = null
+        │ leaveRaid(): back to the Raids menu; closing it resumes the march
+```
+
+- **Pausing the march.** Opening the Raids menu while the march runs asks
+  first (`raidPause` modal) and pauses the battle director; the march's
+  canvas unmounts while the raid screen owns the scene, and comes back paused
+  where it stood. The scene guards against a director that is still
+  animating when its canvas goes (`clock.stopped`, the `destroyed` checks in
+  `BattleScene`).
+- **The engine.** A raid uses the same `Battle` with a few switches the march
+  does not set: up to eight heroes in rows (the row decides who the targets
+  `enemyFront`, `frontRow` and `backRow` hit; when a row has fallen, the next
+  one is the front), a cap on the turns (`maxTurns`), the rank `raid` (a big
+  unit for `isBig`: percent-of-max-HP damage is capped and boss damage
+  bonuses apply), a status that multiplies damage (`dmgMult`, for Fury) and
+  passives that block turn meter pushes (`immuneTm`). Fury is a passive
+  trigger every 20 of the boss's own turns.
+- **One try, one result.** The fight is deterministic: the try's seed and
+  formation give the same events every time. The engine side counts the
+  damage as the turns are resolved; the screen counts it again as each hit is
+  shown, so the counter and the chest ladder move with the animation. Skip
+  resolves the rest at once (`scene.skip`).
+- **Crash safety.** The key is spent and the try saved as `raids.active`
+  before the fight starts. If the game closes during it, `enterGame()` calls
+  `settleRaid`: the same battle is resolved headless and paid, and the
+  `raidReport` modal shows the result. So closing the tab can neither save a
+  key nor reroll a chest.
+- **Chests** (`finishRaid`): the damage picks the chest (`chestTier`), its
+  drops and gear are rolled with an `Rng` seeded by the save and the try
+  count; raid gear ignores the bag size and auto-sell. A kill records the
+  German day (`Clock.berlinDay`), which closes the raid until it changes.
 
 ## Content as data
 
@@ -330,7 +393,7 @@ masked multiply overlay.
 versioned JSON. The Electron build will add a file-backed implementation
 (Steam Cloud friendly) behind the same interface.
 
-The current format is **version 8** (`src/game/save.ts`). `migrate` never
+The current format is **version 9** (`src/game/save.ts`). `migrate` never
 throws and always returns a complete save:
 
 - anything that is not an object, or has no usable version, becomes a new game;
@@ -365,7 +428,11 @@ throws and always returns a complete save:
   strong as its old one (`levelForGrowth`, the part of a level kept as XP),
   blue stars above the gold ones are taken back with their Soulfire
   returned, and the Mass Sell and Mass Salvage filters are added (unknown
-  values in a saved filter are dropped).
+  values in a saved filter are dropped);
+- version 9 adds the raids (`raids`: keys and when the next one started
+  coming, best try and day of the last kill per raid, formations, the try
+  in progress) and the Mythical rarity. Keys are clamped to the cap, unknown
+  raids dropped, formations keep only owned champions, each once.
 
 A new save has no champions and `flags.started = false`, which is what sends
 the player through the prologue and the starter choice.

@@ -196,7 +196,7 @@ Sprites are stills, so character is conveyed through timing.
 | Idle life | Breathing scale, slight bob, per-unit phase offsets |
 | Camera | Shake scaled to damage; punch-in and backdrop dim for signature skills |
 | Feedback | Damage numbers arc and pop; crits are larger, gold, with a burst |
-| Reward | Coins burst from kills and fly to the counter; gear drops raise a pillar of light in the rarity colour (Common grey, Rare blue, Epic violet, Legendary gold) over the fallen enemies, staggered when several drop |
+| Reward | Coins burst from kills and fly to the counter; gear drops raise a pillar of light in the rarity colour (Common grey, Rare blue, Epic violet, Legendary gold, Mythical red) over the fallen enemies, staggered when several drop |
 
 Rules:
 
@@ -226,6 +226,32 @@ Rules:
   assembles with a flash, then the menu slides in. Any key skips it.
 - **Level-up / ascension / awakening:** dedicated burst, never just a number
   change.
+- **Raid entrance:** the arena does not scroll. The formation stands in its
+  three rows, then the boss lands: dust, a white flash, the ground shakes,
+  a roar and its banner.
+- **Fury:** the boss roars, flashes red, the field flashes and shakes, and a
+  red banner says how many stacks it has and what they do.
+- **Raid chest:** at the end the try's chest stands alone, closed; it bursts
+  open behind slowly turning rays (gold, red for the Mythic Hoard), the loot
+  rises out of it one piece at a time, and a Mythical piece gets its own
+  sound. A kill gets its own title.
+
+### Raids
+
+- **Arenas, not roads.** A raid arena is one composed view (`raid_forge`, The
+  Worldforge: an obsidian forge in a volcano, its furnace behind the boss;
+  `raid_soul`, The Soulthrone: a ruined cathedral in a starless dark, a throne
+  of bone in turquoise soul-fire). Drawn like the stage backdrops, but shown
+  still: the focal point frames the boss's head.
+- **The boss towers.** Raid bosses are 32×32 art shown at 2.6 times a
+  champion's size, and the champions stand a size smaller than in the march
+  (5 screen pixels to the art pixel instead of 6) so eight fit in three rows.
+  Both stay on whole-pixel scales.
+- **Mythical is red.** `#ff4b4b`, hotter than the red of buttons and
+  debuffs, used only for Mythical gear: its tile, its name and its place
+  in a chest's loot. The ladder of chests (Iron, Silver, Royal, Golden, Mythic
+  Hoard) is drawn in code (`raid_chest_<tier>` and `_open`, 32×32), each a
+  step richer than the last.
 
 ## 4. Sound
 

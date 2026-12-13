@@ -292,3 +292,25 @@ and a node that disappears is refunded on load (`cleanTree`).
   rule in `treeRules` and `RuleMods`. Tests cover each.
 - **New notable or keystone:** change the branch record. A keystone should
   change how the game plays, or pay for a big bonus with a downside.
+
+## 8. Raids
+
+The source of truth is `src/data/raids.ts`; the rules are in
+`src/engine/raids.ts`, the design in `docs/GDD.md` §12.
+
+| Raid | Opens at | Affinity | Pays | Arena, music, ambience |
+|---|---|---|---|---|
+| Ghor’Malag, the Worldbreaker | level 50 | Might | Gold, Soulfire, gear 4★–6★ | The Worldforge (`raid_forge`), `music_raid_forge`, `volcano` |
+| Xal’Veryth, the Devourer of Souls | level 100 | Arcana | Starstones, Skill Tomes, gear 5★–6★ | The Soulthrone (`raid_soul`), `music_raid_soul`, `cave` |
+
+**New raid boss.** The owner adds the art as `assets/Raids/<Name>, <title>/`
+with the 8-direction 32×32 stills (`Still/<direction>.png`); `npm run assets`
+ships it as `public/assets/units/<id>/`, where the id is the name before the
+comma without punctuation (`Ghor'Malag, the Worldbreaker` → `ghormalag`). The
+boss faces the formation with its `south-west` still. Then the raid is one
+record in `RAIDS`: the boss (stats, basic attack, four skills, `opening`, a
+passive), the level that opens it, the thresholds, what its chests pay and
+their stars, the tips for its page, and an arena: a backdrop theme in
+`tools/art/backdrops/themes/` (composed for a still view, the focal point
+near x 440), a music track in `tools/audio/tracks/` and an ambience. The
+raid's id is saved: keep it once released.

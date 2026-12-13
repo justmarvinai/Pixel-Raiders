@@ -4,6 +4,128 @@ All notable changes to Pixel Raiders are recorded here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Sections used:
 **Added**, **Changed**, **Fixed**, **Balance**, **Removed**.
 
+## [0.0.1-m6.2] — Raids
+
+Raids are massive bosses fought away from the endless march. Two open with
+the Commander's level: **Ghor'Malag, the Worldbreaker** at level 50 and
+**Xal'Veryth, the Devourer of Souls** at level 100. A try costs a Raid Key
+and is a survival race: eight champions in three rows against a boss that
+grows angrier every 20 of its turns. The damage of one try earns a chest,
+and every chest can hold the new red **Mythical** gear. Saves carry over.
+
+### Added
+
+- **The Raids menu** (side menu, from Commander level 50). Opening it while
+  the march runs asks to pause the march; leaving it marches on.
+  - **The raid list:** each raid shows its boss, best try and what it pays.
+    Its tooltip tells the lore.
+  - **The boss:** affinity, HP and every ability with its cooldown,
+    including the passive.
+  - **Tactics:** what this boss asks of the squad.
+  - **The chest ladder:** what each chest needs and its Mythical chance.
+    Hover a chest for everything it holds.
+  - **The formation:** eight places in three rows. Drag champions in or
+    click them (each goes to its role's row), right-click a place to empty
+    it, or press *Suggest*. Arrows mark the champions whose affinity has
+    the edge on the boss, or is weak against it.
+- **Raid Keys.** One try costs one key. Keys come back by themselves, one
+  every 2 hours, up to 3: three tries per 6 hours. There is no other way to
+  get them. The side menu shows a badge when all three are in, because
+  waiting longer wastes time.
+- **Rows.** Placement matters:
+  - **Front Row** (2 places) takes the boss's blows first: DEF +25%.
+  - **Middle Row** (3 places) is safe from blows aimed at the front and
+    the back: damage +10%.
+  - **Back Row** (3 places) is out of reach of the basic attack: heals and
+    shields +20%.
+
+  Raid bosses aim skills at rows.
+- **Fury.** Every 20 of its turns a raid boss gains a stack of Fury: its
+  damage ×1.5 per stack (the stacks multiply) and SPD +10% per stack. A
+  try ends when the squad falls, so the squad's endurance decides the
+  damage.
+- **Damage chests.** Each try is paid on its own damage; damage never adds
+  up across tries:
+  - four thresholds earn the **Iron**, **Silver**, **Royal** and **Golden
+    Chest**;
+  - the kill earns the **Mythic Hoard**, the best chest with the highest
+    Mythical chance, and closes that raid until midnight, German time;
+  - below the first threshold a try earns nothing.
+- **Mythical gear** (red), the rarest and strongest gear in the game. It
+  drops only from raid chests, has the best base stats (×1.25) and comes
+  with all four substats unlocked. Chests hold one to three pieces of
+  Epic, Legendary or Mythical gear. Raid gear never goes to auto-sell and
+  ignores the bag limit.
+- **Ghor'Malag, the Worldbreaker** (Might) in the Worldforge. It pays Gold
+  and Soulfire.
+  - *Obsidian Hammer* smashes the front row.
+  - *Magma Cleave* burns the front row.
+  - *Meteor Rain* stuns the back row.
+  - *Worldbreaker Quake* hits everyone and pushes turn meters back.
+  - *Chains of the Forge* silences and weakens the strongest attacker.
+  - *Molten Heart*, its passive, erupts below half HP: every champion may
+    Burn, and the boss gains a Fury stack.
+- **Xal'Veryth, the Devourer of Souls** (Arcana) on the Soulthrone. He pays
+  Starstones and Tomes.
+  - *Soul Reap* curses the front row.
+  - *Wailing Dirge* silences the whole squad.
+  - *Devour* hunts the weakest champion and heals him on a kill.
+  - *Grave Tide* curses the back row and pushes its turn meters back.
+  - *Crown of Night* throws off his debuffs.
+  - *Soul Halo*, his passive, takes a Soul from every champion that falls:
+    +10% ATK each.
+- **The raid arena.** The squad takes its rows, and the boss lands with a
+  roar and its title. A Fury stack is announced with a red banner. The
+  arena also shows:
+  - the chest ladder filling as the damage climbs;
+  - the boss's Fury and how soon the next stack comes;
+  - what each champion has dealt to the boss, with their share of the
+    total.
+
+  Speed, pause and *Skip*, which fights the rest at once with the same
+  result. The try ends with its chest opening.
+- **A try is never lost.** If the game closes mid-fight, the try is fought
+  to its end on the next start, with the same seed and formation, and its
+  chest is shown.
+- **Art and sound:**
+  - two code-drawn arenas, the Worldforge (a forge in a volcano) and the
+    Soulthrone (a bone throne in a halo of soul-fire);
+  - the two raid bosses' sprites;
+  - two new battle themes, *The Worldbreaker* and *Devourer of Souls*;
+  - five chests, each closed and open;
+  - icons for the Raid Key, the Raids menu, Fury and Devoured Souls.
+- `npm run raids`: plays fresh accounts to a few Commander levels and fights
+  every raid with the suggested formation, to tune the bosses.
+
+### Changed
+
+- The side menu's rows are a little shorter, so all nine menus fit.
+- Mythical gear asks for a second click before it is sold or salvaged,
+  like Epic and Legendary gear.
+
+### Fixed
+
+- The battle no longer throws an error when its screen closes in the
+  middle of an animation.
+
+### Balance
+
+- **Ghor'Malag:** 8M HP. Chests at 250K, 1M, 3M and 5M damage.
+- **Xal'Veryth:** 15M HP. Chests at 500K, 1.8M, 4.5M and 9M damage.
+- Measured with `npm run raids`: fresh simulated accounts, with the
+  suggested formation, auto-equipped and nothing tuned for the boss.
+  - **Ghor'Malag:** the first chest at Commander level 50 (about 0.3M), the
+    second or third at level 100 (2.5M–3.9M), and the third or fourth from
+    level 150 (4.0M–7.0M).
+  - **Xal'Veryth:** the first chest at level 100 (0.8M–1.3M), and the
+    second by level 150 to 200 (2.1M–3.4M).
+  - Neither boss falls to an untuned squad by level 300. The kill asks for
+    a formation, sets and skills planned for that boss.
+  - A try lasts 1.5 to 9 minutes at ×1.
+- The march is untouched: `npm run sim` plays the same careers, wave for
+  wave, as before the raids. The simulator does not raid, so a raiding
+  player will be a little faster than its tables.
+
 ## [0.0.1-m6.1] — The Prologue, Reworked
 
 The prologue now tells its story in pictures and walks through three
