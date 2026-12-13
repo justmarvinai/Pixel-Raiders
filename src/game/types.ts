@@ -159,3 +159,19 @@ export interface SceneApi {
   /** Prologue finale: the boss tears the room open and the squad is pulled into the rift. Ends on black. */
   cataclysm(bossUid: string, title: string, sub: string): Promise<void>;
 }
+
+/** The extra staging the prologue asks of the scene. */
+export interface IntroSceneApi extends SceneApi {
+  /** Load effects the script uses (emotes) ahead of time. */
+  preloadFx(ids: string[]): Promise<void>;
+  /** Dialogue: the speaker hops and shows `emote` while everyone else waits a shade darker; null ends it. */
+  spotlight(uid: string | null, emote?: string): void;
+  /** A short call in a speech bubble over a unit. */
+  say(uid: string, text: string, ms: number): void;
+  /** A bobbing pointer and click ripples over a unit, for a lesson; null removes it. */
+  pointAt(uid: string | null): void;
+  /** The field darkens while an unseen voice speaks (on) and lifts again (off). */
+  omen(on: boolean): void;
+  /** One booming word: the field shakes and flashes. */
+  quake(): void;
+}

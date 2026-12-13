@@ -27,6 +27,8 @@ export const FX = {
   rift: 'shadow/void-rift',
   riftCollapse: 'shadow/void-implosion',
   blinkOut: 'arcane/blink-out',
+  /** Prologue lessons: "click here" ripples under the pointer. */
+  clickHint: 'ui/click-ripple',
 } as const;
 
 /** Sound families (random numbered variant is picked at play time) for generic moments. */

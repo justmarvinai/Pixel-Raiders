@@ -327,6 +327,11 @@ export class UnitView {
     this.breathing = on;
   }
 
+  /** A shade darker, for a unit that waits while another speaks. */
+  setShade(on: boolean) {
+    this.body.tint = on ? 0x9a9db4 : 0xffffff;
+  }
+
   setOverheadVisible(on: boolean) {
     this.overhead.visible = on && this.alive;
   }

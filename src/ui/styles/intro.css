@@ -28,7 +28,7 @@
   gap: 18px;
 }
 .intro-chapter span {
-  font-size: 26px;
+  font-size: 30px;
   color: var(--muted);
   letter-spacing: 3px;
   text-transform: uppercase;
@@ -113,7 +113,7 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
-  font-size: 28px;
+  font-size: 30px;
   line-height: 28px;
 }
 
@@ -159,18 +159,18 @@
   padding-top: 16px;
 }
 .intro-speaker {
-  font-size: 38px;
+  font-size: 40px;
   line-height: 40px;
   text-shadow: 0 2px 0 #000;
 }
 .intro-speaker small {
   margin-left: 14px;
-  font-size: 26px;
+  font-size: 30px;
   color: var(--muted);
 }
 .intro-speech p {
   margin: 8px 0 0;
-  font-size: 34px;
+  font-size: 30px;
   line-height: 40px;
   color: var(--text);
 }
@@ -181,7 +181,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 24px;
+  font-size: 20px;
   color: var(--muted);
   opacity: 0;
 }
@@ -198,40 +198,284 @@
   50% { opacity: 0.35; }
 }
 
-.intro-narration {
+/* ----------------------------------------------------------- story panels */
+.story {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 50% 40%, #171233 0%, #07070f 62%, #030308 100%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 40px;
+  overflow: hidden;
+  background: #05050c;
   cursor: var(--cursor);
-  animation: intro-fade 0.8s ease-out both;
 }
-@keyframes intro-fade {
+.story-frame {
+  position: absolute;
+  inset: 0;
+}
+.story-frame.is-current {
+  animation: story-in 0.9s steps(9) both;
+}
+.story-frame:not(.is-current) {
+  animation: story-out 0.9s steps(9) both;
+}
+@keyframes story-in {
   from { opacity: 0; }
   to { opacity: 1; }
 }
-.intro-narration-lines {
-  width: 1240px;
-  min-height: 420px;
+@keyframes story-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+.story-panel {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.story-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+  animation-name: story-pan;
+  animation-timing-function: steps(48);
+  animation-fill-mode: forwards;
+}
+.story-panel.is-still .story-layer {
+  animation: none;
+}
+@keyframes story-pan {
+  to { transform: translateX(var(--pan)); }
+}
+.story-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.story-particles i {
+  position: absolute;
+  top: 0;
+  image-rendering: pixelated;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.story-particles.is-motes i {
+  animation-name: story-rise;
+  box-shadow: 0 0 0 4px #ffc85733;
+}
+.story-particles.is-embers i {
+  animation-name: story-rise-fast;
+}
+.story-particles.is-sparks i {
+  animation-name: story-rise-fast;
+  box-shadow: 0 0 0 4px #b07cff44;
+}
+.story-particles.is-snow i {
+  animation-name: story-snow;
+}
+.story-particles.is-shards i {
+  animation-name: story-shard;
+  background-image: linear-gradient(#ffffff 0 4px, transparent 4px);
+  box-shadow: 0 0 0 4px #7a3ff055;
+}
+@keyframes story-rise {
+  from { transform: translate(0, 1100px); opacity: 0; }
+  15% { opacity: 1; }
+  50% { transform: translate(28px, 560px); }
+  85% { opacity: 1; }
+  to { transform: translate(0, 40px); opacity: 0; }
+}
+@keyframes story-rise-fast {
+  from { transform: translate(0, 1100px); opacity: 0; }
+  10% { opacity: 1; }
+  to { transform: translate(-60px, 180px); opacity: 0; }
+}
+@keyframes story-snow {
+  from { transform: translate(0, -20px); }
+  25% { transform: translate(24px, 260px); }
+  50% { transform: translate(0, 540px); }
+  75% { transform: translate(-24px, 820px); }
+  to { transform: translate(0, 1100px); }
+}
+@keyframes story-shard {
+  from { transform: translate(260px, -60px) rotate(20deg); opacity: 0; }
+  8% { opacity: 1; }
+  to { transform: translate(-160px, 1100px) rotate(20deg); opacity: 0.2; }
+}
+.story-fallers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.story-faller {
+  position: absolute;
+  top: 0;
+  margin-left: -80px;
+  animation: story-fall 7.6s linear infinite;
+}
+.story-faller .unit-sprite {
+  filter: drop-shadow(0 0 6px #b07cffaa);
+}
+@keyframes story-fall {
+  from { transform: translateY(-200px); }
+  to { transform: translateY(1000px); }
+}
+.story-caption {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  min-height: 232px;
+  padding: 44px 0 22px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 26px;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  background: linear-gradient(transparent, #05060fd9 34%, #05060ff2);
 }
-.intro-narration-lines p {
+.story-lines {
+  width: 1400px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.story-lines p {
   margin: 0;
-  font-size: 44px;
-  line-height: 54px;
+  font-size: 40px;
+  line-height: 46px;
   text-align: center;
   color: var(--text);
   text-shadow: 0 3px 0 #000;
 }
-.intro-narration-lines p.is-old {
+.story-lines p.is-old {
   color: #8d86a8;
+}
+
+/* ---------------------------------------------------------- chamber card */
+.intro-card {
+  position: absolute;
+  left: 0;
+  top: 110px;
+  width: 100%;
+  height: 210px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  pointer-events: none;
+  background: linear-gradient(transparent, #05060fd9 22%, #05060fd9 78%, transparent);
+  opacity: 0;
+  transition: opacity 0.65s steps(6);
+}
+.intro-card.is-on {
+  opacity: 1;
+  transition-duration: 0.45s;
+}
+.intro-card span {
+  font-size: 30px;
+  letter-spacing: 8px;
+  text-transform: uppercase;
+  color: #c8892a;
+}
+.intro-card b {
+  font-weight: 400;
+  font-size: 60px;
+  line-height: 64px;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: #ffe0b0;
+  text-shadow: 0 4px 0 #000, 0 0 30px #c4581c88;
+}
+.intro-card::before,
+.intro-card::after {
+  content: '';
+  width: 520px;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #c8892a 30%, #ffe0b0 50%, #c8892a 70%, transparent);
+}
+.intro-card.is-on b {
+  animation: intro-card-in 0.6s steps(6) both;
+}
+@keyframes intro-card-in {
+  from { opacity: 0; letter-spacing: 22px; }
+  to { opacity: 1; letter-spacing: 6px; }
+}
+
+/* ------------------------------------------------------------ the voice */
+.intro-voice {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 70px;
+  gap: 10px;
+  cursor: var(--cursor);
+}
+.intro-voice p {
+  margin: 0;
+  font-size: 60px;
+  line-height: 70px;
+  letter-spacing: 6px;
+  color: #d9b8ff;
+  text-shadow: 0 4px 0 #000, 0 0 26px #7a3ff0cc;
+  animation: intro-voice-in 0.5s steps(5) both;
+}
+.intro-voice p.is-old {
+  color: #8a6cb8;
+  font-size: 50px;
+  line-height: 60px;
+  text-shadow: 0 4px 0 #000;
+  animation: none;
+}
+@keyframes intro-voice-in {
+  from { opacity: 0; transform: scale(1.35); }
+  to { opacity: 1; transform: scale(1); }
+}
+.intro-voice .intro-continue {
+  margin-top: 18px;
+  color: #a88ad0;
+}
+
+/* -------------------------------------------------- chamber progress marks */
+.intro-chapter em {
+  font-style: normal;
+  font-size: 30px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #ffe0b0;
+  animation: intro-fade 0.8s ease-out both;
+}
+.intro-progress {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+  margin-right: 30px;
+}
+.intro-progress i {
+  width: 52px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-size: 20px;
+  color: #465170;
+  background: #0b0e16;
+  box-shadow: inset 0 0 0 3px #2a3245;
+}
+.intro-progress i.is-done {
+  color: #7f8aa3;
+  box-shadow: inset 0 0 0 3px #465170;
+}
+.intro-progress i.is-here {
+  color: #ffe0b0;
+  background: #4d200d;
+  box-shadow: inset 0 0 0 3px #ff9438;
+}
+@keyframes intro-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /* ------------------------------------------------------------ starter choice */
@@ -388,7 +632,7 @@
   text-shadow: 0 3px 0 #000;
 }
 .starter-title {
-  font-size: 28px;
+  font-size: 30px;
   line-height: 30px;
   color: var(--muted);
   margin-bottom: 4px;
@@ -397,7 +641,7 @@
   display: flex;
   gap: 26px;
   margin-top: 6px;
-  font-size: 28px;
+  font-size: 30px;
 }
 .starter-tags span {
   display: inline-flex;
@@ -407,7 +651,7 @@
 .starter-note {
   margin: 4px 0 4px;
   height: 84px;
-  font-size: 26px;
+  font-size: 30px;
   line-height: 28px;
   text-align: center;
   color: #d9d0ee;
@@ -452,11 +696,11 @@
 .starter-skill b {
   display: block;
   font-weight: 400;
-  font-size: 28px;
+  font-size: 30px;
   line-height: 26px;
 }
 .starter-skill small {
-  font-size: 22px;
+  font-size: 20px;
   color: var(--muted);
 }
 .starter-foot {
@@ -486,7 +730,7 @@
 }
 .starter-namefield span,
 .starter-gift span {
-  font-size: 24px;
+  font-size: 20px;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -514,7 +758,7 @@
   height: 54px;
   padding: 0 14px;
   font: inherit;
-  font-size: 34px;
+  font-size: 30px;
   color: var(--text);
   background: var(--ink);
   border: 3px solid #3a4275;
