@@ -46,7 +46,7 @@ the affinities, and every 10th wave drops a few Starstones. Saves carry over.
   for what levels 40–65 used to cost. The ascend card, the stars and the XP
   bar say so. A save keeps each champion's strength: an ascended champion
   moves to the level of its star that is as strong as its old one (a 4★ Epic
-  at level 50 is now at level 27 of 65).
+  at level 50 is now about level 27 of 65).
 - **Awakening follows the gold stars:** a champion holds one blue star for
   every gold star, so a 3★ champion can be awakened three times. The awaken
   card says how many gold stars the next blue star needs. A save gets the
