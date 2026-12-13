@@ -1,0 +1,16 @@
+/* Shared base for the UI concept mock-ups (1920x1080, one screen each). Fonts: SIL OFL 1.1, see fonts/. */
+@font-face { font-family: 'Pixelify'; src: url(fonts/pixelify-sans-latin-400-normal.woff2) format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Pixelify'; src: url(fonts/pixelify-sans-latin-700-normal.woff2) format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Silkscreen'; src: url(fonts/silkscreen-latin-400-normal.woff2) format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Jacquarda'; src: url(fonts/jacquarda-bastarda-9-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Doto'; src: url(fonts/doto-latin-900-normal.woff2) format('woff2'); font-weight: 900; }
+@font-face { font-family: 'Jersey25'; src: url(fonts/jersey-25-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Tiny5'; src: url(fonts/tiny5-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Handjet'; src: url(fonts/handjet-latin-400-normal.woff2) format('woff2'); }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+body { -webkit-font-smoothing: none; text-rendering: optimizeSpeed; font-kerning: none; }
+#frame { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+canvas, img, .ico { image-rendering: pixelated; }
+.abs { position: absolute; }
