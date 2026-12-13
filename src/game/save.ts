@@ -208,7 +208,8 @@ function cleanHero(id: string, p: ChampionProgress, savedVersion: number): Champ
 }
 
 /** Raid progress within what the rules allow: keys up to the cap, known raids only, formations of owned champions. */
-function cleanRaids(raw: RaidState, heroes: Record<string, ChampionProgress>, now: number): RaidState {
+function cleanRaids(raw: unknown, heroes: Record<string, ChampionProgress>, now: number): RaidState {
+  if (!isObj(raw)) return freshRaids(now);
   const ids = RAIDS.map((r) => r.id);
   const perRaid = <T>(x: unknown, keep: (v: unknown) => T | null): Partial<Record<RaidId, T>> => {
     const out: Partial<Record<RaidId, T>> = {};
@@ -221,7 +222,7 @@ function cleanRaids(raw: RaidState, heroes: Record<string, ChampionProgress>, no
   const count = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : null);
   return {
     keys: int(raw.keys, 0, RAID_KEYS.max, RAID_KEYS.max),
-    keyAt: Number.isFinite(raw.keyAt) && raw.keyAt <= now ? raw.keyAt : now,
+    keyAt: typeof raw.keyAt === 'number' && Number.isFinite(raw.keyAt) && raw.keyAt <= now ? raw.keyAt : now,
     best: perRaid(raw.best, count),
     killed: perRaid(raw.killed, count),
     lineups: perRaid(raw.lineups, (v) => (Array.isArray(v) ? cleanLineup(heroes, v) : null)),
