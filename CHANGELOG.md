@@ -10,12 +10,23 @@ The owner's batch after Ember. A new kind of gear, the **artifact**, comes
 from raid chests: one per champion, strong boons with banes, made for
 building around. The Path of the Raider grows to seven chapters, four
 challenge chapters join, the daily quest list doubles, the chests pay more,
-and the raid bosses change affinity every day. The prologue and the battle
-screen get fixes, and ascension and gear upgrades cost more. Saves carry over
-(save version 10).
+and the raid bosses change affinity every day. New players get an **Event
+Shard** that calls a Legendary. The prologue and the battle screen get fixes,
+and ascension and gear upgrades cost more. Saves carry over (save version 10).
 
 ### Added
 
+- **Event Shard – Legendary:** a new game gets one with the starter gift,
+  right after the prologue. It calls one Legendary for sure, any the Gate can
+  call (all but Raijaku, who joins only through the Path), and breaks after
+  one use. So a new player's first summon is a Legendary, and Raijaku at the
+  end of the Path's first chapter is the second.
+  - At the Gate it is listed first, marked **Gift**, while it is held, with a
+    single **Summon a Legendary** button. The guided tour has it broken
+    first, and the Summon menu shows a badge while it waits.
+  - It never drops, is never sold and leaves the bad-luck counts alone.
+  - Saves from earlier builds do not get one; the Testing Tools (T) hand one
+    out.
 - **Artifacts** (Inventory → Artifacts, and the seventh slot on a champion's
   Gear tab). Sixteen of them, Rare to Mythical, each with one or two strong
   boons and one or two banes, many of which change how a fight plays: the
@@ -77,6 +88,8 @@ screen get fixes, and ascension and gear upgrades cost more. Saves carry over
   only its own line on.
 - The Inventory's "New" tag no longer covers an item's "+20".
 - The raid rules pane and the raid result fit the screen.
+- The Gate's "Who can answer" no longer counts Raijaku, who answers no shard
+  (Legendary 0 / 14, was 0 / 15).
 
 ### Balance
 

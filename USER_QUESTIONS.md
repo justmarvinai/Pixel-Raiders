@@ -829,3 +829,10 @@ Default: as built.
 daily chest instead of five. There are twelve to choose from, so a day with
 no gear to upgrade or no Merchant visit still opens it.
 Default: twelve, any ten.
+
+**S4. The Event Shard for saves that already exist.** New players get the
+Event Shard – Legendary with the starter gift, as you asked. A save that
+began before this build has already passed the starter pick, so it gets
+none (to test one there, Testing Tools → the Event Shard's +1). Should
+existing saves get one once as well?
+Default: no, it is a welcome gift for new players.
