@@ -43,7 +43,7 @@ const gem = art('gem', 16, 16, `
 ................
 ................`);
 
-/** Shared crystal silhouette for the four summon shards (1 dark .. 4 light). */
+/** Shared crystal silhouette for the summon shards (1 dark .. 4 light). */
 const shardBase = art('shard', 16, 16, `
 ................
 .........KK.....
@@ -95,11 +95,33 @@ function shards(): AtlasEntry[] {
   sparkle(mythic, 13, 4, true);
   sparkle(mythic, 2, 10);
   sparkle(mythic, 10, 14);
+  // the Event Shard: Legendary gold bound with a crimson ribbon, sealed in the middle
+  const event = render(ramped(shardBase, 'shard_event_legendary', ['#7a2c0c', '#d27a24', '#ffc857', '#fff4c8']));
+  for (const [x, y, col] of [
+    [6, 7, '#ff7d7a'],
+    [7, 7, '#e5484d'],
+    [9, 7, '#e5484d'],
+    [10, 7, '#c8303f'],
+    [11, 7, '#7c1a2e'],
+    [6, 8, '#c8303f'],
+    [7, 8, '#c8303f'],
+    [9, 8, '#7c1a2e'],
+    [10, 8, '#7c1a2e'],
+    [8, 7, '#ffffff'],
+    [8, 8, '#ffc857'],
+    [7, 9, '#c8303f'],
+    [9, 9, '#7c1a2e'],
+  ] as [number, number, string][])
+    event.set(x, y, hex(col));
+  sparkle(event, 3, 4, true);
+  sparkle(event, 13, 4);
+  sparkle(event, 2, 10);
   return [
     { name: 'shard_stone', canvas: stone },
     { name: 'shard_arcane', canvas: arcane },
     { name: 'shard_astral', canvas: astral },
     { name: 'shard_mythic', canvas: mythic },
+    { name: 'shard_event_legendary', canvas: event },
   ];
 }
 
