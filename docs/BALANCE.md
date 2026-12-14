@@ -149,16 +149,18 @@ npm run sim -- --no-kill-gold                 # wave gold only (the model before
 npm run sim -- --no-tree                      # never spend Skill Points
 ```
 
-`tools/sim.ts` plays a brand-new account with the real rules and no
-rendering: starter champion alone for the first waves (as in the guided tour),
-then summoning every shard as it arrives, fielding the five champions with the
-highest potential, buying every ascension, awakening and skill upgrade as soon
-as it is affordable, training after a wipe and retrying by the game's own
-rule. Its gear habits: whenever something drops (and every ten waves) it takes
-gear off the bench, auto-equips the squad, salvages the weakest items down to
-40 in the bag, then spends Aether on awakening, Star Ore on enhancing and the
-gold above its next ascension on upgrading the lowest worn items. Gold comes
-from cleared waves and from every enemy that falls, as in the game.
+`tools/sim.ts` plays a brand-new account with the real rules and no rendering:
+starter champion alone for the first waves (as in the guided tour), then
+summoning every shard as it arrives (the starter gift's Event Shard first, so
+it starts with a Legendary as a new player does), fielding the five champions
+with the highest potential, buying every ascension, awakening and skill
+upgrade as soon as it is affordable, training after a wipe and retrying by the
+game's own rule. Its gear habits: whenever something drops (and every ten
+waves) it takes gear off the bench, auto-equips the squad, salvages the
+weakest items down to 40 in the bag, then spends Aether on awakening, Star Ore
+on enhancing and the gold above its next ascension on upgrading the lowest
+worn items. Gold comes from cleared waves and from every enemy that falls, as
+in the game.
 
 Its goal habits (Milestone 4): before every wave it claims whatever is ready —
 quests and their chests, challenge tiers, Path steps, event tiers — with the
@@ -242,66 +244,82 @@ wall should ask for an upgrade or a better squad, not for hours of waiting.
 
 <!-- PACING-TABLE -->
 Measured with `npm run sim -- --table --hours 14`: 16 fresh accounts (four
-starters × four seeds) that work their gear, claim every reward, shop at the
-Merchant and spend their Skill Points; play time at ×1. "Typical" is the
-median account, "slow" the one three quarters are faster than. The first ten
-stages, the ones the curve is fitted to:
+starters × four seeds) that break the starter gift's Event Shard first, work
+their gear, claim every reward, shop at the Merchant and spend their Skill
+Points; play time at ×1. "Typical" is the median account, "slow" the one three
+quarters are faster than. The first ten stages, the ones the curve is fitted
+to:
 
 | Stage | Typical | Slow | Total so far (typical / slow) |
 |---|---|---|---|
-| 1 | 21 min | 26 min | 0.4 h / 0.4 h |
-| 2 | 19 min | 26 min | 0.7 h / 0.9 h |
-| 3 | 19 min | 21 min | 1.0 h / 1.2 h |
-| 4 | 21 min | 24 min | 1.3 h / 1.6 h |
-| 5 | 19 min | 22 min | 1.7 h / 2.0 h |
-| 6 | 21 min | 25 min | 2.0 h / 2.4 h |
-| 7 | 26 min | 30 min | 2.5 h / 2.9 h |
-| 8 | 18 min | 19 min | 2.7 h / 3.2 h |
-| 9 | 22 min | 27 min | 3.1 h / 3.7 h |
-| 10 | 23 min | 27 min | 3.5 h / 4.1 h |
+| 1 | 16 min | 20 min | 0.3 h / 0.3 h |
+| 2 | 17 min | 20 min | 0.6 h / 0.7 h |
+| 3 | 19 min | 21 min | 0.9 h / 1.0 h |
+| 4 | 17 min | 19 min | 1.1 h / 1.3 h |
+| 5 | 16 min | 19 min | 1.4 h / 1.6 h |
+| 6 | 17 min | 19 min | 1.7 h / 2.0 h |
+| 7 | 20 min | 24 min | 2.0 h / 2.4 h |
+| 8 | 17 min | 18 min | 2.3 h / 2.6 h |
+| 9 | 18 min | 21 min | 2.6 h / 3.0 h |
+| 10 | 19 min | 22 min | 2.9 h / 3.4 h |
 
 The endless march after them, as the average stage of each stretch (the slow
 account's hardest stage in brackets). In the 14 hours of real play the slow
-account clears Stage 94, the typical one Stage 105:
+account clears Stage 116, the typical one Stage 124:
 
 | Stages | Typical | Slow | Total at the end (typical / slow) |
 |---|---|---|---|
-| 11–18 | 21 min | 25 min (33) | 6.3 h / 7.5 h |
-| 19–30 | 18 min | 21 min (27) | 9.9 h / 11.8 h |
-| 31–40 | 18 min | 22 min (32) | 13.0 h / 15.4 h |
-| 41–50 | 20 min | 27 min (38) | 16.3 h / 19.9 h |
-| 51–60 | 21 min | 27 min (53) | 19.8 h / 24.4 h |
-| 61–70 | 22 min | 27 min (39) | 23.6 h / 28.9 h |
-| 71–80 | 22 min | 28 min (34) | 27.3 h / 33.6 h |
-| 81–90 | 22 min | 29 min (52) | 30.9 h / 38.5 h |
-| 91–100 | 21 min | 27 min (36) | 34.4 h / 40.3 h (Stage 94) |
-| 101–105 | 22 min | | 36.3 h |
+| 11–18 | 18 min | 21 min (26) | 5.4 h / 6.2 h |
+| 19–30 | 15 min | 17 min (23) | 8.5 h / 9.7 h |
+| 31–40 | 16 min | 18 min (21) | 11.1 h / 12.6 h |
+| 41–50 | 17 min | 20 min (27) | 14.0 h / 15.9 h |
+| 51–60 | 18 min | 20 min (26) | 17.0 h / 19.3 h |
+| 61–70 | 19 min | 22 min (27) | 20.2 h / 22.9 h |
+| 71–80 | 20 min | 24 min (34) | 23.5 h / 26.9 h |
+| 81–90 | 19 min | 23 min (35) | 26.7 h / 30.7 h |
+| 91–100 | 19 min | 22 min (30) | 29.8 h / 34.5 h |
+| 101–110 | 18 min | 30 min (59) | 32.8 h / 39.4 h |
+| 111–120 | 18 min | 26 min (38) | 35.8 h / 41.9 h (Stage 116) |
+| 121–124 | 25 min | | 37.5 h |
 
-- Normal wave: about 9 s. Wave-50 boss: about 1.9 min (1.2–2.8). Stage boss:
-  about 2.5 min (1.5–3.8); medians and the 10–90% range over Stages 1–10.
-- ×2 speed unlocks after Stage 1, about 20 minutes in, so the first ten
-  stages take about 1.9 hours of real time. ×3 comes after Stage 25, about
-  8.4 hours of ×1 play in; from then on a stage takes 4 to 9 minutes of real
-  time.
+- Normal wave: about 8 s. Wave-50 boss: about 1.5 min (0.9–2.3). Stage boss:
+  about 2.1 min (1.1–3.2); medians and the 10–90% range over Stages 1–10.
+- ×2 speed unlocks after Stage 1, about 16 minutes in, so the first ten
+  stages take about 1.6 hours of real time. ×3 comes after Stage 25, about
+  7.3 hours of ×1 play in; from then on a stage takes the typical account 4
+  to 8 minutes of real time.
 - Stages 1–10 cost an account no wipe and no time in training. Over the
-  whole run the typical account wipes 12 times and spends 4% of its time
-  training, the slow one wipes 34 times. The simulated player spends
-  everything at once, claims every reward the moment it is ready and always
-  fields its best squad, so real players will meet walls earlier.
-- **The artifacts batch** (0.0.1-m6.4). Dearer ascensions, Starstones only
-  from the bosses and dearer upgrades for rarer gear cost the first stages a
-  little: Stage 10 after 3.5 hours for the typical account (3.3 before) and
-  4.1 for the slow one (3.8), and the bosses take a little longer (1.9 and
-  2.5 minutes, from 1.7 and 2.0), still inside their targets. Steeper gear
-  factors made the slow accounts wipe on Stages 7 to 10 (see the gear note
-  above). The later march got smoother instead: the weekly chest and the new
-  challenge tiers (Commander levels, Power to 200,000, Campaign to Stage 100)
-  pay Mythic Shards, Legendary Tomes and Skill Points, and late squads turn
-  them into Legendary champions and skill levels. At the Milestone 6
-  measurement the slow account cleared Stage 69 in 14 hours with stages of
-  up to 85 minutes, the typical one Stage 93. Nothing that speeds up the
-  march changed in between, and this batch's costs slow it, so the new
-  rewards are the likely reason.
+  whole run the typical account never wipes, the slow one wipes 9 times. The
+  simulated player spends everything at once, claims every reward the moment
+  it is ready and always fields its best squad, so real players will meet
+  walls earlier.
+- **The Event Shard** (0.0.1-m6.4, question S5). A Legendary from the first
+  summon makes the whole march faster, and the curve was not refitted for it:
+  Stage 10 falls after 2.9 hours for the typical account and 3.4 for the slow
+  one (3.5 and 4.1 without the shard). Each of the first ten stages takes the
+  slow account 2 to 7 minutes less than its target, except Emberfall (Stage
+  7), which is on it; Stage 1 takes the typical account 16 minutes instead of
+  21. The bosses fall sooner: 1.5 minutes on wave 50 and 2.1 on wave 100 (1.9
+  and 2.5), the stage boss at the low end of its 2 to 4 minutes. The lead
+  lasts: in 14 hours of real play the slow account clears Stage 116 and the
+  typical one Stage 124 (94 and 105), and over the whole run the typical
+  account's 12 wipes and the slow one's 34 drop to none and 9. To win the time
+  back, refit Stages 2–10 with `npm run tune`: every new account has the
+  Legendary, so the curve can count on it.
+- **The artifacts batch** (0.0.1-m6.4, measured before the Event Shard).
+  Dearer ascensions, Starstones only from the bosses and dearer upgrades for
+  rarer gear cost the first stages a little: Stage 10 after 3.5 hours for the
+  typical account (3.3 before) and 4.1 for the slow one (3.8), and the bosses
+  take a little longer (1.9 and 2.5 minutes, from 1.7 and 2.0), still inside
+  their targets. Steeper gear factors made the slow accounts wipe on Stages 7
+  to 10 (see the gear note above). The later march got smoother instead: the
+  weekly chest and the new challenge tiers (Commander levels, Power to
+  200,000, Campaign to Stage 100) pay Mythic Shards, Legendary Tomes and Skill
+  Points, and late squads turn them into Legendary champions and skill levels.
+  At the Milestone 6 measurement the slow account cleared Stage 69 in 14 hours
+  with stages of up to 85 minutes, the typical one Stage 93. Nothing that
+  speeds up the march changed in between, and this batch's costs slow it, so
+  the new rewards are the likely reason.
 - **The specials needed no refit** (Milestone 6). The named elites,
   mid-bosses and bosses keep the numbers of their rank, and their kits
   changed a little: Stage 10 falls after 3.3 hours for the typical account
@@ -348,6 +366,7 @@ account clears Stage 94, the typical one Stage 105:
 ```
 npm run raids                                 # Commander levels 50, 100, 150, 200
 npm run raids -- --levels 50,100,300 --seeds 3 --starters 2
+npm run raids -- --levels 150,200 --careers 4 # four careers per starter
 ```
 
 `tools/raids.ts` plays fresh accounts with the career simulator until they
@@ -356,7 +375,10 @@ suggested formation (`suggestLineup`: defenders in front, supports and
 controllers at the back), auto-equips each from the bag and fights every open
 raid with a few seeds. It prints the damage of one try against the chest
 thresholds, the chest it earns, the kills, how many boss turns the squad
-lasted (a Fury every 20) and how long the try takes to watch at ×1.
+lasted (a Fury every 20) and how long the try takes to watch at ×1. Which
+champions the shards called matters a great deal in a raid, so `--careers`
+plays several careers per starter (simulator seeds 1, 2, ...) and sums up,
+per level, the average damage and in how many careers each boss died.
 
 The levers, all in `src/data/raids.ts`:
 
@@ -381,19 +403,37 @@ The target (question R1 in `USER_QUESTIONS.md`): a raid's first chest when
 it opens, then a chest more every 50 to 100 levels for an account that keeps
 growing, and the kill only for a squad built for the boss (sets, rows,
 affinity, debuffs it does not resist). The automatic formation of the tool
-never kills either boss; a player who plans should. Measured with the
-artifacts batch (`--levels 50,100,150,200,300 --seeds 2 --starters 2`,
-Bronzebark / Seraphine; the two seeds fight on the first two days of the
-boss's affinity cycle):
+should never kill either boss; a player who plans should. Measured with the
+Event Shard (`--levels 50,100,150,200,300 --careers 4 --seeds 2
+--starters 2`: four careers each of Bronzebark and Seraphine; the two seeds
+fight on the first two days of the boss's affinity cycle). Each cell gives
+the range of the eight careers' averages, the average of all eight and the
+chests they earn:
 
 | Commander level | Ghor’Malag (8M HP; 100k / 1M / 3M / 5M) | Xal’Veryth (15M HP; 500k / 1.8M / 4.5M / 9M) |
 |---|---|---|
-| 50 (Stage 7) | 200k / 137k: Iron | |
-| 100 (Stages 15–16) | 1.9M / 1.7M: Silver | 1.15M / 0.86M: Iron |
-| 150 (Stages 24–25) | 3.9M / 4.3M: Royal | 2.4M / 2.0M: Silver |
-| 200 (Stage 34) | 4.8M / 4.7M: Royal, Golden on a good day | 2.9M / 2.5M: Silver |
-| 300 (Stages 51–53) | 5.2M / 5.9M: Golden, Royal on a bad day | 3.0M / 3.0M: Silver |
+| 50 (Stage 7) | 183k–901k, 513k: Iron | |
+| 100 (Stages 15–16) | 1.7M–4.8M, 3.5M: Royal, Silver for two | 633k–1.8M, 1.3M: Iron |
+| 150 (Stages 24–25) | 4.2M–kill, 6.6M: Royal or better, **killed in 4 of 8** | 2.0M–4.7M, 3.5M: Silver, Royal for two |
+| 200 (Stage 34) | 4.5M–kill, 7.0M: Royal or better, **killed in 5 of 8** | 2.3M–5.7M, 4.0M: Silver or Royal |
+| 300 (Stages 49–54) | 5.3M–kill, 7.3M: Golden or better, **killed in 6 of 8** | 2.7M–6.1M, 4.7M: Royal, Silver for three |
 
+- **Ghor’Malag falls too soon** for that target. The artifacts batch measured
+  one career per starter, whose squads did 3.9M and 4.3M at level 150 and 5.2M
+  and 5.9M at 300 and never killed it; four careers per starter show that was
+  the low end. Whose roster it is decides: Bronzebark's first career kills it
+  at level 150 with Sylvaris, a Legendary healer, and does 2.9M without her.
+  The Event Shard does not change the picture: the same careers without it
+  (seeds 2–4, three tries each) averaged 6.5M at level 150 and 6.8M at 200,
+  and 3 and 4 of the 6 killed it; with it 6.4M and 6.8M, 2 and 3 of 6. Left as
+  built until the owner's raid test (question R1). If an unplanned squad
+  should never kill it, the lever is its HP. Against a Ghor’Malag that cannot
+  die, the careers that kill it go on to deal up to 14M at level 150 and up to
+  17M at level 300 (104 to 149 boss turns, five to seven Fury stacks): it
+  would take about 18M HP to hold out through level 300, and 12M only puts the
+  kills some 50 levels later.
+- **Xal’Veryth** keeps to the target: no career kills it by level 300, and
+  it pays a chest more about every 100 levels.
 - **The first chest.** Ghor’Malag's first threshold was 250k. Dearer
   ascensions and gear upgrades leave a squad that has just reached level 50
   with fewer 5★ champions and gear at about +15 instead of +18, and the daily
@@ -404,8 +444,8 @@ boss's affinity cycle):
 - **The daily affinity** is a real lever for the player: at level 50 the same
   eight did 180k against an Arcana Ghor’Malag and 300k against a Guile one.
   Which affinity is strong against the boss decides who goes in.
-- The squad lasts 21 to 95 boss turns (one to four Fury stacks): a try takes
-  1.5 to 6 minutes at ×1, the longer ones against Ghor’Malag.
+- The squad lasts 28 to 112 boss turns (one to five Fury stacks): a try takes
+  1.3 to 8.5 minutes at ×1, the longer ones against Ghor’Malag.
 - Past level 200 the damage grows slowly: squads are at their caps by then
   ("The end of growth" under Pacing) and Skill Points add a few percent. The
   rest is the player's planning, which the tool does not do: the formation is
@@ -416,8 +456,8 @@ boss's affinity cycle):
   and now and then an artifact: a raiding player will be somewhat faster than
   the tables.
 - Roster luck matters more than in the march, because eight champions fight
-  and the boss's affinity favours some of them: at level 50 one starter's
-  account did twice another's.
+  and the boss's affinity favours some of them: at level 50 the eight careers
+  did 183k to 901k, at level 150 anything from 4.2M to the kill.
 
 ## 4. Guard rails
 
