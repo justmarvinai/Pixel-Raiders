@@ -437,6 +437,8 @@ export class BattleScene implements SceneApi {
     this.ui('tick', 0.6);
     void this.clock
       .tween(ms, (t) => {
+        // The speaker can leave before the words do (the next chamber brings a fresh squad).
+        if (v.gone) return void (box.visible = false);
         place();
         box.scale.set(t < 0.06 ? lerp(0.6, 1, t / 0.06) : 1);
         box.alpha = !v.alive || t > 0.88 ? Math.max(0, 1 - (t - 0.88) / 0.12) : 1;

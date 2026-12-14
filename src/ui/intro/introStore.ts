@@ -21,16 +21,21 @@ interface IntroState {
 const idle: IntroState = { story: null, talk: null, voice: null, chamber: null, card: false, tip: null, next: null };
 export const useIntro = create<IntroState>()(() => idle);
 
+/**
+ * Shows a story, dialogue or voice and waits for the player to read on. Its `next` works once and
+ * only for its own beat: a fast second click or a held key can still reach the handler of the beat
+ * that just ended, and must not clear the beat that came after it (that left the field dark and
+ * the prologue stuck).
+ */
 const ask = (patch: Partial<IntroState>) =>
-  new Promise<void>((resolve) =>
-    useIntro.setState({
-      ...patch,
-      next: () => {
-        useIntro.setState({ story: null, talk: null, voice: null, next: null });
-        resolve();
-      },
-    }),
-  );
+  new Promise<void>((resolve) => {
+    const next = () => {
+      if (useIntro.getState().next !== next) return;
+      useIntro.setState({ story: null, talk: null, voice: null, next: null });
+      resolve();
+    };
+    useIntro.setState({ ...patch, next });
+  });
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 

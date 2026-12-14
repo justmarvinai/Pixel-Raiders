@@ -4,7 +4,7 @@ import { STATUSES } from '@/data/statuses';
 import type { StatusId } from '@/data/types';
 import type { UnitSpec } from '@/engine/battle';
 import { UNIT_BASE, iconTexture, miscTexture, unitArt, unitSize, type UnitArt } from './assets';
-import { ease, lerp, type Clock } from './clock';
+import { ease, lerp, type Clock, type Ease } from './clock';
 import { ART, COLORS, TIME } from './config';
 import type { FxHandle, FxPlayer } from './fx';
 import { textSprite } from './pixelText';
@@ -146,6 +146,21 @@ export class UnitView {
   get x() {
     return this.root.x;
   }
+  /** Torn down (a fresh wave or chamber replaced it); its sprites must not be touched any more. */
+  get gone() {
+    return this.root.destroyed;
+  }
+
+  /** The unit's own motions: once it is gone they stop touching it (they can outlive it by a moment). */
+  private tween(ms: number, step: (t: number) => void, easing?: Ease): Promise<void> {
+    return this.clock.tween(
+      ms,
+      (t) => {
+        if (!this.gone) step(t);
+      },
+      easing,
+    );
+  }
   get y() {
     return this.root.y;
   }
@@ -153,7 +168,7 @@ export class UnitView {
   moveTo(x: number, y: number, ms: number, easing = ease.outCubic): Promise<void> {
     const sx = this.root.x;
     const sy = this.root.y;
-    return this.clock.tween(ms, (t) => this.place(lerp(sx, x, t), lerp(sy, y, t)), easing);
+    return this.tween(ms, (t) => this.place(lerp(sx, x, t), lerp(sy, y, t)), easing);
   }
 
   goHome(ms = TIME.recover): Promise<void> {
@@ -165,7 +180,7 @@ export class UnitView {
 
   /** Lean back before striking. */
   anticipate(ms = TIME.anticipation): Promise<void> {
-    return this.clock.tween(ms, (t) => {
+    return this.tween(ms, (t) => {
       this.lift.x = -this.dir * 12 * t;
       this.body.scale.set(1 + 0.06 * t, 1 - 0.07 * t);
     });
@@ -173,7 +188,7 @@ export class UnitView {
 
   /** Snap forward into a strike; call `release` afterwards. */
   strike(ms = TIME.strike): Promise<void> {
-    return this.clock.tween(
+    return this.tween(
       ms,
       (t) => {
         this.lift.x = lerp(-this.dir * 12, this.dir * 26, t);
@@ -187,7 +202,7 @@ export class UnitView {
     const sx = this.lift.x;
     const bx = this.body.scale.x;
     const by = this.body.scale.y;
-    return this.clock.tween(
+    return this.tween(
       ms,
       (t) => {
         this.lift.x = lerp(sx, 0, t);
@@ -199,7 +214,7 @@ export class UnitView {
 
   /** Small jump, used for casts and celebrations. */
   hop(height = 22, ms = 260): Promise<void> {
-    return this.clock.tween(ms, (t) => {
+    return this.tween(ms, (t) => {
       const a = ease.yoyo(t);
       this.lift.y = -height * a;
       this.body.scale.set(1 - 0.05 * a, 1 + 0.07 * a);
@@ -208,7 +223,7 @@ export class UnitView {
 
   /** Raise up and hold while channelling; returns a function that lands the unit. */
   async channel(ms = TIME.castWindup): Promise<void> {
-    await this.clock.tween(
+    await this.tween(
       ms,
       (t) => {
         this.lift.y = -14 * t;
@@ -222,7 +237,7 @@ export class UnitView {
     const sy = this.lift.y;
     const bx = this.body.scale.x;
     const by = this.body.scale.y;
-    return this.clock.tween(
+    return this.tween(
       ms,
       (t) => {
         this.lift.y = lerp(sy, 0, t);
@@ -234,7 +249,7 @@ export class UnitView {
 
   /** Recoil from firing a projectile. */
   recoil(ms = 160): Promise<void> {
-    return this.clock.tween(ms, (t) => {
+    return this.tween(ms, (t) => {
       const a = ease.yoyo(t);
       this.lift.x = -this.dir * 10 * a;
       this.body.scale.set(1 - 0.05 * a, 1 + 0.04 * a);
@@ -243,7 +258,7 @@ export class UnitView {
 
   /** Brief pop when the unit's turn starts. */
   pulse(): Promise<void> {
-    return this.clock.tween(140, (t) => {
+    return this.tween(140, (t) => {
       const a = ease.yoyo(t);
       this.body.scale.set(1 + 0.05 * a, 1 + 0.05 * a);
     });
@@ -253,7 +268,7 @@ export class UnitView {
   hurt(from: 1 | -1, power = 1): Promise<void> {
     const push = from * (10 + 14 * power);
     this.flashColor(0xffffff, 1);
-    return this.clock.tween(TIME.hurt, (t) => {
+    return this.tween(TIME.hurt, (t) => {
       const a = t < 0.25 ? t / 0.25 : 1 - (t - 0.25) / 0.75;
       this.lift.x = push * a;
       this.body.scale.set(1 - 0.12 * a * power, 1 + 0.08 * a * power);
@@ -264,7 +279,7 @@ export class UnitView {
   /** Tint the whole sprite briefly (status ticks, heals, buffs). */
   flashColor(color: number, strength = 0.8, ms = 260) {
     this.flash.tint = color;
-    void this.clock.tween(ms, (t) => {
+    void this.tween(ms, (t) => {
       this.flash.alpha = strength * (1 - t);
     });
   }
@@ -274,7 +289,7 @@ export class UnitView {
     this.clearStatuses();
     this.overhead.visible = false;
     this.flash.tint = 0xffffff;
-    this.dying = this.clock.tween(
+    this.dying = this.tween(
       TIME.death,
       (t) => {
         if (this.alive) return;
@@ -286,7 +301,7 @@ export class UnitView {
         this.shadow.alpha = 0.55 * (1 - t);
       },
     ).then(() => {
-      if (!this.alive) this.root.visible = false;
+      if (!this.alive && !this.gone) this.root.visible = false;
     });
     return this.dying;
   }
@@ -313,7 +328,7 @@ export class UnitView {
   /** Fade and slide in (enemies arriving, heroes regrouping). */
   appear(ms = 260): Promise<void> {
     this.body.alpha = 0;
-    return this.clock.tween(ms, (t) => {
+    return this.tween(ms, (t) => {
       this.body.alpha = t;
     });
   }
