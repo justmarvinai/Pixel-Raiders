@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { audio } from '@/audio/audio';
+import { ARTIFACTS } from '@/data/artifacts';
 import { CHAMPION_BY_ID } from '@/data/champions';
 import { PATH, QUEST_TRAINING_TALLY, type PathStep } from '@/data/quests';
 import type { Account } from '@/engine/account';
@@ -8,10 +9,12 @@ import { QUEST_SETS, chestReady, measure, pathCurrent, pathReady, questClaimed, 
 import { fmtUntil, roman } from '@/game/format';
 import { useGame } from '@/game/store';
 import { Purse, plateUrl, useAccount } from '../heroes/parts';
-import { RARITY_INFO } from '../heroes/text';
+import { GEAR_RARITY_NAME, RARITY_INFO } from '../heroes/text';
 import { Bar, Button, ChampionSprite, Icon } from '../kit';
 import { MenuScreen } from '../menu/Menu';
+import { ArtifactEffects, ArtifactReward, ArtifactTip } from '../artifacts/parts';
 import { ChampionReward, Reward, useClock } from '../rewards';
+import { Tip } from '../tooltip';
 import { useUi, type QuestTab } from '../uiStore';
 import { GoalBar, GoalRow, claimAllQuests, claimChest, claimPathStep, claimQuest } from './parts';
 
@@ -110,6 +113,7 @@ function PathPage({ acc }: { acc: Account }) {
               <span className="qz-step-name">{s.name}</span>
               <span className="qz-step-reward">
                 {s.champion && <ChampionReward id={s.champion} />}
+                {s.artifact && <ArtifactReward id={s.artifact} />}
                 <Reward drops={s.reward} />
               </span>
             </li>
@@ -128,6 +132,7 @@ function PathPage({ acc }: { acc: Account }) {
             <span className="mn-label">Reward</span>
             <Reward drops={step.reward} big />
             {step.champion && <ChampionReward id={step.champion} />}
+            {step.artifact && <ArtifactReward id={step.artifact} />}
             <span className="mn-gap" />
             <Button silent className={ready ? 'hz-go' : 'is-off'} onClick={(e) => claimPathStep(e.currentTarget)}>
               {ready ? 'Claim' : 'Not yet'}
@@ -140,10 +145,17 @@ function PathPage({ acc }: { acc: Account }) {
   );
 }
 
-/** What the end of the chapter brings (a champion on a plate, or its reward), and the chapters around it. */
+/** Rows on the road: the finished chapters as one, this chapter, the next ones. */
+const ROAD_ROWS = 4;
+
+/** What the end of the chapter brings (a champion or an artifact on a plate, or its reward), and the chapters around it. */
 function Finale({ step, left, chapter }: { step: PathStep; left: number; chapter: number }) {
   const def = step.champion ? CHAMPION_BY_ID[step.champion] : undefined;
+  const art = step.artifact ? ARTIFACTS[step.artifact] : undefined;
   const when = left === 0 ? 'This is the last step of the chapter.' : `${left} more step${left === 1 ? '' : 's'} after this one.`;
+  // The finished chapters fold into one row, so the road keeps its height as the Path grows.
+  const ahead = PATH.slice(chapter, chapter + ROAD_ROWS - (chapter > 0 ? 1 : 0));
+  const later = PATH.length - chapter - ahead.length;
   return (
     <section className="qz-finale mn-pane">
       <div className="mn-label">End of the chapter</div>
@@ -161,6 +173,20 @@ function Finale({ step, left, chapter }: { step: PathStep; left: number; chapter
             <p className="dim">{when}</p>
           </div>
         </div>
+      ) : art ? (
+        <div className="qz-finale-body">
+          <Tip tip={<ArtifactTip id={art.id} />}>
+            <div className="qz-plate qz-plate-art" style={{ backgroundImage: `url(${plateUrl(art.rarity)})` }}>
+              <Icon name={art.icon} scale={8} />
+            </div>
+          </Tip>
+          <div className="qz-finale-text">
+            <div className={`qz-finale-name rar-${art.rarity}`}>{art.name}</div>
+            <div className="qz-finale-title">{GEAR_RARITY_NAME[art.rarity]} artifact, with the last step’s reward</div>
+            <ArtifactEffects def={art} />
+            <p className="dim">{when}</p>
+          </div>
+        </div>
       ) : (
         <div className="qz-finale-body">
           <Reward drops={step.reward} big className="qz-finale-reward" />
@@ -171,14 +197,25 @@ function Finale({ step, left, chapter }: { step: PathStep; left: number; chapter
         </div>
       )}
       <div className="qz-road">
-        <div className="mn-label">The road ahead</div>
-        {PATH.map((c, i) => {
+        <div className="mn-label">
+          The road ahead{later > 0 && <span className="mn-label-note">then {later} more</span>}
+        </div>
+        {chapter > 0 && (
+          <div className="qz-road-row is-done">
+            <span className="qz-road-num">
+              <Icon name="check" scale={2} />
+            </span>
+            <span className="qz-road-name">{chapter === 1 ? PATH[0].name : `Chapters I–${roman(chapter)}`}</span>
+            <span className="qz-road-reward">Done</span>
+          </div>
+        )}
+        {ahead.map((c, k) => {
           const last = c.steps[c.steps.length - 1];
           return (
-            <div key={c.id} className={`qz-road-row ${i < chapter ? 'is-done' : i === chapter ? 'is-now' : ''}`}>
-              <span className="qz-road-num">{i < chapter ? <Icon name="check" scale={2} /> : roman(i + 1)}</span>
+            <div key={c.id} className={`qz-road-row ${k === 0 ? 'is-now' : ''}`}>
+              <span className="qz-road-num">{roman(chapter + k + 1)}</span>
               <span className="qz-road-name">{c.name}</span>
-              <span className="qz-road-reward">{last.champion ? <ChampionReward id={last.champion} /> : <Reward drops={last.reward} />}</span>
+              <span className="qz-road-reward">{last.champion ? <ChampionReward id={last.champion} /> : last.artifact ? <ArtifactReward id={last.artifact} /> : <Reward drops={last.reward} />}</span>
             </div>
           );
         })}

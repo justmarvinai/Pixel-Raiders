@@ -1,5 +1,7 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { ARTIFACTS, ARTIFACT_ORDER } from './artifacts';
+import { BALANCE } from './balance';
 import { CHAMPIONS, CHAMPION_BY_ID, RENAMED_CHAMPIONS } from './champions';
 import { PLACEHOLDER_SPRITE } from './champions/placeholder';
 import { ENEMIES, PLACEHOLDER_ENEMY_SPRITE } from './enemies';
@@ -7,7 +9,7 @@ import { CURRENCIES } from './currencies';
 import { playerLevelGifts } from './economy';
 import { EVENTS } from './events';
 import { FEATURES } from './features';
-import { FX, GEAR_SFX, MUSIC, REWARD_SFX, SFX, TREE_SFX } from './fx';
+import { ARTIFACT_SFX, FX, GEAR_SFX, MUSIC, REWARD_SFX, SFX, TREE_SFX } from './fx';
 import { INTRO, INTRO_STAGE } from './intro';
 import { GEAR, GEAR_SETS, GEAR_SLOTS, GEAR_STATS, MAIN_STATS, SET_ORDER, SUB_STATS } from './gear';
 import { MERCHANT } from './merchant';
@@ -66,7 +68,7 @@ describe('content data', () => {
     expect(Object.values(SFX).filter((id) => !sfxExists(id))).toEqual([]);
     const gearSfx = Object.values(GEAR_SFX).flatMap((v) => (typeof v === 'string' ? [v] : Object.values(v)));
     expect(gearSfx.filter((id) => !sfxExists(id))).toEqual([]);
-    expect([...Object.values(REWARD_SFX), ...Object.values(TREE_SFX)].filter((id) => !sfxExists(id))).toEqual([]);
+    expect([...Object.values(REWARD_SFX), ...Object.values(TREE_SFX), ...Object.values(ARTIFACT_SFX)].filter((id) => !sfxExists(id))).toEqual([]);
     expect(Object.values(MUSIC).filter((id) => !audio.includes(id))).toEqual([]);
   });
 
@@ -108,10 +110,17 @@ describe('content data', () => {
       gearStars: GEAR.maxStars,
       gearAwaken: GEAR.maxAwaken,
       commander: 1000,
+      // one artifact per squad champion
+      artifactsWorn: BALANCE.team.max,
+      artifactKinds: ARTIFACT_ORDER.length,
     };
     const goals = [...CHALLENGES.flatMap((c) => c.tiers.map((t) => t.goal)), ...PATH_STEPS.map((p) => p.step.goal)];
     for (const g of goals) expect(g.target, `${g.measure} ${g.target}`).toBeLessThanOrEqual(ceiling[g.measure] ?? Infinity);
     for (const step of PATH_STEPS.map((p) => p.step)) if (step.champion) expect(CHAMPION_BY_ID[step.champion]?.questOnly, step.champion).toBe(true);
+    for (const step of PATH_STEPS.map((p) => p.step)) if (step.artifact) expect(ARTIFACTS[step.artifact], step.artifact).toBeDefined();
+    // the Path walks the stages in order: a later stage goal never comes before an earlier one
+    const stages = PATH_STEPS.map((p) => p.step.goal).filter((g) => g.measure === 'cleared').map((g) => g.target);
+    expect(stages).toEqual([...stages].sort((a, b) => a - b));
     expect(PATH[0].steps[PATH[0].steps.length - 1].champion).toBe('raijaku');
   });
 

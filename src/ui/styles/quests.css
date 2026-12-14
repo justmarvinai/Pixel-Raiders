@@ -450,6 +450,18 @@
   animation: hc-bob 1.4s steps(1) infinite;
 }
 
+/* an artifact on the plate, standing in the middle of it */
+.qz-plate-art,
+.ag-plate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ag-fx {
+  margin: 0 0 15px;
+}
+
 .qz-finale-name {
   font-size: 36px;
   font-weight: bold;
@@ -584,11 +596,14 @@
   flex: none;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 6px;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .cz-chapter {
-  height: 102px;
+  flex: none;
+  height: 81px;
   display: flex;
   align-items: center;
   gap: 18px;

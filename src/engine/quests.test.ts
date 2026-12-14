@@ -239,6 +239,21 @@ describe('Path of the Raider', () => {
     for (let i = 0; i < 3000; i++) expect(summonOnce(acc, 'mythic', rng)?.id).not.toBe('raijaku');
   });
 
+  it('hands over an artifact at the end of a chapter that brings one, into the collection and not counted as found', () => {
+    const acc = account();
+    const at = PATH_STEPS.findIndex((p) => p.step.artifact);
+    expect(at).toBeGreaterThan(0);
+    const { step } = PATH_STEPS[at];
+    acc.quests.path = at;
+    acc.cleared = step.goal.target;
+    const before = acc.gearSeq;
+    const res = claimPath(acc)!;
+    expect(res.artifact).toEqual({ id: before + 1, def: step.artifact, fresh: true });
+    expect(acc.artifacts).toEqual([res.artifact]);
+    expect(acc.stats.artifacts).toBe(0);
+    expect(measure(acc, 'artifactKinds')).toBe(1);
+  });
+
   it('ends after its last step', () => {
     const acc = account();
     acc.quests.path = PATH_STEPS.length;

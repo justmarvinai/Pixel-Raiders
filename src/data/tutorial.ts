@@ -1,4 +1,5 @@
 import { MERCHANT } from './merchant';
+import { CHALLENGES, DAILY, WEEKLY } from './quests';
 import { RAID_ENRAGE_EVERY, RAID_KEYS, RAID_SQUAD } from './raids';
 
 /**
@@ -124,8 +125,16 @@ export const TIPS: Record<string, TipDef> = {
   training: { id: 'training', title: 'Back at camp', text: 'The squad was beaten, so it trains here for a trickle of gold and XP. It heads out again by itself once it is stronger, or press Retry. Summon, level, ascend, gear up and spend Skill Points to break through.' },
   starstones: { id: 'starstones', title: 'Starstones', text: 'The bosses of waves 50 and 100 drop Starstones, and raid chests hold more. A champion at its level cap can ascend in the Raiders menu: one more star, better stats and a higher cap, starting again at level 1.' },
   gear: { id: 'gear', title: 'Gear', text: 'Your first piece of gear dropped. Each champion wears six pieces; matching pieces of a set add a bonus. Open the Inventory to look after it, or open a champion in Raiders and their Gear tab to dress them (Auto-equip picks the strongest).' },
-  quests: { id: 'quests', title: 'Quests', text: 'Five daily quests reset at midnight and five weekly ones on Monday. Each pays Gems and materials; claim all of a day or a week to open its chest. The Path of the Raider is in the Quests menu too.' },
-  challenges: { id: 'challenges', title: 'Challenges', text: 'A challenge is ready to claim. Challenges are long-term goals in six chapters, from the Campaign to Mastery, and each tier pays out. Open them from the side menu.' },
+  quests: {
+    id: 'quests',
+    title: 'Quests',
+    text: `${DAILY.quests.length} daily quests reset at midnight German time and ${WEEKLY.quests.length} weekly ones on Monday. Each pays Gems and materials; claim ${DAILY.need} of a day, or all of a week, to open its chest. The Path of the Raider is in the Quests menu too.`,
+  },
+  challenges: {
+    id: 'challenges',
+    title: 'Challenges',
+    text: `A challenge is ready to claim. Challenges are long-term goals in ${CHALLENGES.length} chapters, from the ${CHALLENGES[0].name} to ${CHALLENGES[CHALLENGES.length - 1].name}, and each tier pays out. Open them from the side menu.`,
+  },
   merchant: { id: 'merchant', title: 'The Merchant', text: `The Merchant has come to camp. One shelf restocks every ${MERCHANT.wave.everyWaves} waves you clear, one every hour and one at midnight German time, and each offer sells once. The camp upgrades make time away pay more, and for longer.` },
   events: { id: 'events', title: 'Events', text: 'One event runs at a time on a four-week calendar. Each changes a rule while it runs, like double gold, and pays out along a reward track for points.' },
   manualSkills: {

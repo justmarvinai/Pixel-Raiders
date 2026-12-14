@@ -92,6 +92,7 @@ export function claimPathStep(el: HTMLElement) {
   if (!res) return refuse(el);
   rewardFeedback(el, res.reward, 'chest');
   if (res.joined) openModal({ kind: 'joined', id: res.joined.id, soulfire: res.joined.soulfire });
+  if (res.artifact) openModal({ kind: 'artifactGift', itemId: res.artifact.id });
 }
 
 export function claimQuest(el: HTMLElement, period: Period, id: string) {

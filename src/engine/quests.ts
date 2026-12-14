@@ -13,7 +13,7 @@ import { NO_MODS, type RuleMods } from '@/data/rules';
 import type { Rarity } from '@/data/types';
 import { addCurrencies, heroPower, joinChampion, tally, type Account } from './account';
 export { zeroTally } from './account';
-import { squadGold } from './artifacts';
+import { gainArtifact, squadGold, type ArtifactItem } from './artifacts';
 import { eventAt, type Clock } from './calendar';
 import { treeRules, treeTotals } from './skilltree';
 
@@ -233,6 +233,8 @@ export interface PathClaim {
   reward: Drops;
   /** The champion who joined, if the step brings one. */
   joined?: { id: string; isNew: boolean; soulfire: number };
+  /** The artifact the step brought, if any. */
+  artifact?: ArtifactItem;
 }
 
 export function claimPath(acc: Account): PathClaim | null {
@@ -241,6 +243,7 @@ export function claimPath(acc: Account): PathClaim | null {
   addCurrencies(acc, cur.step.reward);
   const res: PathClaim = { step: cur.step, reward: cur.step.reward };
   if (cur.step.champion) res.joined = { id: cur.step.champion, ...joinChampion(acc, cur.step.champion, ruleMods(acc)) };
+  if (cur.step.artifact) res.artifact = gainArtifact(acc, cur.step.artifact);
   acc.quests.path += 1;
   return res;
 }
