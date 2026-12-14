@@ -196,8 +196,10 @@ overwhelming. These rules apply to every menu, the ones to come included.
   links. Ember pulses only for the one thing the player should do now.
 - **Up one level.** "Back" links and Esc climb one level; the close button
   and Esc at the top return to the battle.
-- **The battle screen shows the fight.** Name, level, health, turn meter,
-  skills and statuses on the hero cards; stars, role and stats in tooltips.
+- **The battle screen shows the fight.** Name, stars, level, health, turn
+  meter, skills and statuses on the hero cards; role and stats in tooltips.
+  The cards' stars are an 8-pixel drawing of the usual star (`star_small`),
+  so six fit beside the level.
   Locked features sit small and grey at the foot of the side menu, and a
   currency you have none of is dimmed.
 - Buttons are blades with four states: idle, hover (brighter, ember glow),
@@ -214,7 +216,8 @@ overwhelming. These rules apply to every menu, the ones to come included.
   are their own art. The battle-scene fonts are drawn at whole multiples of
   their pixel grid so glyph edges stay sharp. Fonts are bundled (no CDN).
 - Every currency, stat, affinity, role and status has its own pixel icon.
-- Rarity is always shown by frame colour *and* a second cue (stars, label).
+- Rarity is always shown by frame colour *and* a second cue: the name in the
+  rarity colour, or a label.
 - No browser defaults visible anywhere: custom cursor, custom scrollbars,
   custom tooltips, no text selection, no context menu.
 

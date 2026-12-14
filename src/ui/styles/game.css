@@ -849,7 +849,7 @@
   justify-content: center;
 }
 
-/* name, rarity and level, then health, then skills: one column beside the portrait */
+/* name, stars and level, then health, then skills: one column beside the portrait */
 .hero-info {
   position: absolute;
   left: 120px;
@@ -872,12 +872,6 @@
   height: 24px;
   font-size: 20px;
   white-space: nowrap;
-}
-
-.hero-rarity {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
 }
 
 .hero-level {
