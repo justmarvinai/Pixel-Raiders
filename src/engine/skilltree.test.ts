@@ -217,9 +217,9 @@ describe('what the tree adds up to', () => {
 
   it('Overdrive starts every wave with the skills ready', () => {
     const p = { ...freshHero('seraphine'), level: 20 };
-    expect(heroSpec('seraphine', p, 0, [3, 2]).cooldowns).toEqual([3, 2]);
-    expect(heroSpec('seraphine', p, 0, [3, 2], [], NO_TREE).cooldowns).toEqual([3, 2]);
-    expect(heroSpec('seraphine', p, 0, [3, 2], [], treeTotals({ 'tempo.overdrive': 1 })).cooldowns).toBeUndefined();
+    expect(heroSpec('seraphine', p, 0, { cooldowns: [3, 2] }).cooldowns).toEqual([3, 2]);
+    expect(heroSpec('seraphine', p, 0, { cooldowns: [3, 2], tree: NO_TREE }).cooldowns).toEqual([3, 2]);
+    expect(heroSpec('seraphine', p, 0, { cooldowns: [3, 2], tree: treeTotals({ 'tempo.overdrive': 1 }) }).cooldowns).toBeUndefined();
   });
 });
 

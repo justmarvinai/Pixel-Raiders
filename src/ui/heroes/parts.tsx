@@ -39,6 +39,7 @@ export function useAccount(): Account {
       shop: s.shop,
       upgrades: s.upgrades,
       tree: s.tree,
+      artifacts: s.artifacts,
     })),
   );
   return useMemo(() => accountOf(save), [save]);

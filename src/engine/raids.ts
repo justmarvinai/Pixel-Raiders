@@ -8,6 +8,7 @@ import type { Drops } from '@/data/currencies';
 import { RAID_BY_ID, RAID_FURY, RAID_KEYS, RAID_MAX_TURNS, RAID_PLACES, RAID_ROWS, RAID_SQUAD, RAIDS, type RaidChestDef, type RaidDef, type RaidId } from '@/data/raids';
 import type { Affinity, PassiveDef } from '@/data/types';
 import { addCurrencies, gearOf, heroPower, tally, type Account } from './account';
+import { artifactOf, placesFilled, placesOf, rollArtifact, type ArtifactItem } from './artifacts';
 import { Battle, type BattleEvent, type UnitSpec } from './battle';
 import type { Clock } from './calendar';
 import { rollItem, weighted, type GearItem } from './gear';
@@ -78,14 +79,15 @@ export function raidAffinity(raid: RaidDef, berlinDay: number): Affinity {
   return cycle[((berlinDay % cycle.length) + cycle.length) % cycle.length];
 }
 
-export type RaidBlock = 'level' | 'killed' | 'keys' | 'squad';
+export type RaidBlock = 'level' | 'killed' | 'keys' | 'squad' | 'places';
 
-/** Why a try cannot start now, or null when it can. */
-export function raidBlock(acc: Pick<Account, 'player'>, r: RaidState, raid: RaidDef, lineup: Lineup, clock: Clock): RaidBlock | null {
+/** Why a try cannot start now, or null when it can. `places`: the formation fills more places than it has (a Warlord's Banner bearer fills two). */
+export function raidBlock(acc: Pick<Account, 'player' | 'artifacts'>, r: RaidState, raid: RaidDef, lineup: Lineup, clock: Clock): RaidBlock | null {
   if (acc.player.level < raid.level) return 'level';
   if (raidClosed(r, raid.id, clock)) return 'killed';
   if (raidKeys(r, clock.now).keys < 1) return 'keys';
   if (!lineup.some(Boolean)) return 'squad';
+  if (placesFilled(acc, lineup) > RAID_SQUAD) return 'places';
   return null;
 }
 
@@ -93,7 +95,7 @@ export function raidBlock(acc: Pick<Account, 'player'>, r: RaidState, raid: Raid
  * Spend a key and count the try (mutates). The formation is kept as the raid's
  * and the try is marked active with the seed its fight runs on. False when it cannot start.
  */
-export function startRaid(acc: Pick<Account, 'player' | 'stats'>, r: RaidState, raid: RaidDef, lineup: Lineup, clock: Clock, seed: number): boolean {
+export function startRaid(acc: Pick<Account, 'player' | 'stats' | 'artifacts'>, r: RaidState, raid: RaidDef, lineup: Lineup, clock: Clock, seed: number): boolean {
   if (raidBlock(acc, r, raid, lineup, clock)) return false;
   refreshKeys(r, clock.now);
   // Spending from full starts the clock on the next key.
@@ -125,9 +127,16 @@ export function cleanLineup(heroes: Account['heroes'], lineup: readonly unknown[
  * the middle. The Suggest button opens once the boss has been beaten
  * (`raidBeaten`); before that a raid starts from the march squad.
  */
-export function suggestLineup(acc: Pick<Account, 'heroes' | 'gear' | 'tree'>, from?: readonly string[]): Lineup {
+export function suggestLineup(acc: Pick<Account, 'heroes' | 'gear' | 'tree' | 'artifacts'>, from?: readonly string[]): Lineup {
   const owned = (from ?? Object.keys(acc.heroes)).filter((id) => acc.heroes[id]).sort((a, b) => heroPower(acc, b) - heroPower(acc, a));
-  const squad = owned.slice(0, RAID_SQUAD);
+  const squad: string[] = [];
+  let places = 0;
+  for (const id of owned) {
+    const need = placesOf(artifactOf(acc, id));
+    if (places + need > RAID_SQUAD) continue;
+    squad.push(id);
+    places += need;
+  }
   const role = (id: string) => CHAMPION_BY_ID[id].role;
   const rows: string[][] = [[], [], []];
   const take = (row: number, pick: (id: string) => boolean) => {
@@ -152,13 +161,13 @@ const rowPassive = (row: number): PassiveDef => {
 };
 
 /** The formation's champions as battle units, each in its row with the row's bonus. */
-export function raidHeroes(acc: Pick<Account, 'heroes' | 'gear' | 'tree'>, lineup: Lineup): UnitSpec[] {
+export function raidHeroes(acc: Pick<Account, 'heroes' | 'gear' | 'tree' | 'artifacts'>, lineup: Lineup): UnitSpec[] {
   const tree = treeTotals(acc.tree);
   const out: UnitSpec[] = [];
   lineup.forEach((id, place) => {
     if (!id || !acc.heroes[id]) return;
     const row = RAID_PLACES[place];
-    const spec = heroSpec(id, acc.heroes[id], place, undefined, gearOf(acc, id), tree);
+    const spec = heroSpec(id, acc.heroes[id], place, { gear: gearOf(acc, id), tree, artifact: artifactOf(acc, id), front: 'raid' });
     out.push({ ...spec, row, passives: [...(spec.passives ?? []), rowPassive(row)] });
   });
   return out;
@@ -244,6 +253,8 @@ export interface RaidResult {
   tier: number;
   drops: Drops;
   gear: GearItem[];
+  /** The artifact the chest held, if any (`ARTIFACT_RULES.chance`). */
+  artifact?: ArtifactItem;
   /** A new best for this raid. */
   best: boolean;
 }
@@ -253,7 +264,7 @@ export interface RaidResult {
  * account (raid gear goes into the bag even when the bag is full), the best
  * damage is kept, and a kill closes the raid for the rest of the German day.
  */
-export function finishRaid(acc: Pick<Account, 'currencies' | 'gear' | 'gearSeq' | 'stats'>, r: RaidState, raid: RaidDef, damage: number, killed: boolean, clock: Pick<Clock, 'berlinDay'>, rng: Rng): RaidResult {
+export function finishRaid(acc: Pick<Account, 'currencies' | 'gear' | 'gearSeq' | 'stats' | 'artifacts'>, r: RaidState, raid: RaidDef, damage: number, killed: boolean, clock: Pick<Clock, 'berlinDay'>, rng: Rng): RaidResult {
   r.active = null;
   const tier = chestTier(raid, damage, killed);
   const best = damage > (r.best[raid.id] ?? 0);
@@ -266,14 +277,20 @@ export function finishRaid(acc: Pick<Account, 'currencies' | 'gear' | 'gearSeq' 
   const loot = rollChest(rng, raid.chests[tier - 1], () => ++acc.gearSeq);
   addCurrencies(acc, loot.drops);
   acc.gear.push(...loot.gear);
-  return { raid: raid.id, damage, killed, tier, drops: loot.drops, gear: loot.gear, best };
+  const found = rollArtifact(rng, tier);
+  const artifact: ArtifactItem | undefined = found ? { id: ++acc.gearSeq, def: found, fresh: true } : undefined;
+  if (artifact) {
+    acc.artifacts.push(artifact);
+    tally(acc, 'artifacts');
+  }
+  return { raid: raid.id, damage, killed, tier, drops: loot.drops, gear: loot.gear, ...(artifact ? { artifact } : {}), best };
 }
 
 /** The affinity the active try is fought against: the one of the day it started (a try saved before affinities changed daily: the cycle's first). */
 const activeAffinity = (raid: RaidDef, active: NonNullable<RaidState['active']>) => active.affinity ?? raid.boss.affinities[0];
 
 /** The fight of the active try, as its formation stands: the same one `settleRaid` resolves. Null when no try is active. */
-export function activeRaidBattle(acc: Pick<Account, 'heroes' | 'gear' | 'tree'>, r: RaidState): { raid: RaidDef; heroes: UnitSpec[]; boss: UnitSpec; battle: Battle } | null {
+export function activeRaidBattle(acc: Pick<Account, 'heroes' | 'gear' | 'tree' | 'artifacts'>, r: RaidState): { raid: RaidDef; heroes: UnitSpec[]; boss: UnitSpec; battle: Battle } | null {
   if (!r.active) return null;
   const raid = RAID_BY_ID[r.active.id];
   const affinity = activeAffinity(raid, r.active);

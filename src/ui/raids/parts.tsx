@@ -3,7 +3,7 @@ import { audio } from '@/audio/audio';
 import { AFFINITIES, AFFINITY_ORDER } from '@/data/affinities';
 import { BALANCE } from '@/data/balance';
 import { GEAR_SFX } from '@/data/fx';
-import { RAID_BY_ID, RAID_KEYS, type RaidChestDef, type RaidDef } from '@/data/raids';
+import { RAID_BY_ID, RAID_KEYS, RAID_SQUAD, type RaidChestDef, type RaidDef } from '@/data/raids';
 import type { Affinity, GearRarity } from '@/data/types';
 import { msUntil, type Clock } from '@/engine/calendar';
 import { chestTier, raidAffinity, raidKeys, type RaidBlock, type RaidResult } from '@/engine/raids';
@@ -167,6 +167,8 @@ export function blockText(block: RaidBlock, raid: RaidDef, clock: Clock): string
       return `No Raid Key left. The next one comes in ${fmtUntil((keys.next ?? clock.now) - clock.now)}.`;
     case 'squad':
       return 'Place at least one champion in the formation.';
+    case 'places':
+      return `The formation fills more than its ${RAID_SQUAD} places: a Warlord's Banner bearer fills two. Take someone out.`;
   }
 }
 

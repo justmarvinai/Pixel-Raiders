@@ -14,6 +14,8 @@ import { GEAR, GEAR_RARITIES, GEAR_SLOTS } from '@/data/gear';
 import { TALLY_IDS, type Tally, type TallyId } from '@/data/quests';
 import { SHARDS, SHARD_ORDER, SUMMON, type ShardId } from '@/data/summon';
 import type { ChampionDef, GearFilter, GearSlot, Rarity } from '@/data/types';
+import { ARTIFACTS, ARTIFACT_RULES, type ArtifactId } from '@/data/artifacts';
+import { artifactOf, artifactStats, placesOf, xpMult, type ArtifactItem } from './artifacts';
 import { applyGear, itemStats, levelUp, matchesFilter, rollDrops, salvageOre, sellValue, upgradeChance, upgradeGold, zeroTotals, type GearItem, type GearTotals } from './gear';
 import { addHeroXp, addPlayerXp, type WaveRewards } from './progression';
 import type { Rng } from './rng';
@@ -42,6 +44,8 @@ export interface Account {
   upgrades: { awayCap: number; awayRate: number };
   /** Skill Tree ranks learned, by node id. */
   tree: TreeRanks;
+  /** Every artifact, worn or not (ids shared with gear: `gearSeq`). */
+  artifacts: ArtifactItem[];
 }
 
 /** A day or week of quests: its number, the counters at its start, what was claimed. */
@@ -94,6 +98,7 @@ export function freshAccount(): Account {
     shop: freshShop(),
     upgrades: { awayCap: 0, awayRate: 0 },
     tree: {},
+    artifacts: [],
   };
 }
 
@@ -112,9 +117,19 @@ export function freshHero(id: string): ChampionProgress {
  * sends whoever stood there to the bench, or joins at the back on a free slot. Two
  * squad members swap places; a member dropped on a free slot moves to the back.
  * Null when nothing would change or the move is not allowed (the last champion
- * cannot leave, a full squad has no free slot). Ownership is the caller's check.
+ * cannot leave, a full squad has no free slot, the squad would fill more places
+ * than it has: `places` tells how many a champion fills, see `placesOf`).
+ * Ownership is the caller's check.
  */
-export function arrangeSquad(team: readonly string[], id: string, slot: number | null): string[] | null {
+export function arrangeSquad(team: readonly string[], id: string, slot: number | null, places: (id: string) => number = () => 1): string[] | null {
+  const next = arrange(team, id, slot);
+  return next && squadFits(next, places) ? next : null;
+}
+
+/** Whether the champions fit in the squad's places (a Warlord's Banner bearer fills two). */
+export const squadFits = (team: readonly string[], places: (id: string) => number = () => 1) => team.reduce((n, id) => n + places(id), 0) <= BALANCE.team.max;
+
+function arrange(team: readonly string[], id: string, slot: number | null): string[] | null {
   const { max, min } = BALANCE.team;
   const at = team.indexOf(id);
   if (slot === null) return at >= 0 && team.length > min ? team.filter((t) => t !== id) : null;
@@ -158,7 +173,7 @@ export function grantRewards(acc: Account, rewards: WaveRewards, team: string[])
     const p = acc.heroes[id];
     const def = CHAMPION_BY_ID[id];
     if (!p || !def) continue;
-    const gained = addHeroXp(def, p, rewards.heroXp);
+    const gained = addHeroXp(def, p, rewards.heroXp * xpMult(acc, id));
     if (gained > 0) {
       heroLevels[id] = gained;
       tally(acc, 'levels', gained);
@@ -361,9 +376,9 @@ export const gearOf = (acc: Pick<Account, 'gear'>, heroId: string) => acc.gear.f
 /** Unworn items: what counts against the bag size. */
 export const bagCount = (acc: Pick<Account, 'gear'>) => acc.gear.reduce((n, g) => n + (g.owner ? 0 : 1), 0);
 
-/** A champion's power with its gear and the Skill Tree. */
-export function heroPower(acc: Pick<Account, 'heroes' | 'gear' | 'tree'>, heroId: string): number {
-  return championPower(CHAMPION_BY_ID[heroId], acc.heroes[heroId], gearOf(acc, heroId), treeTotals(acc.tree));
+/** A champion's power with its gear, the Skill Tree and its artifact. */
+export function heroPower(acc: Pick<Account, 'heroes' | 'gear' | 'tree' | 'artifacts'>, heroId: string): number {
+  return championPower(CHAMPION_BY_ID[heroId], acc.heroes[heroId], gearOf(acc, heroId), treeTotals(acc.tree), artifactOf(acc, heroId));
 }
 
 /** The item, copied in place so the caller's earlier copy of the list stays untouched. */
@@ -462,7 +477,8 @@ export function autoEquip(acc: Account, heroId: string): number {
   const pool = acc.gear.filter((g) => !g.owner || g.owner === heroId);
   const bySlot = Object.fromEntries(GEAR_SLOTS.map((s) => [s, pool.filter((g) => g.slot === s)])) as Record<GearSlot, GearItem[]>;
   const tree = treeTotals(acc.tree);
-  const power = (load: Partial<Record<GearSlot, GearItem>>) => championPower(def, p, Object.values(load) as GearItem[], tree);
+  const artifact = artifactOf(acc, heroId);
+  const power = (load: Partial<Record<GearSlot, GearItem>>) => championPower(def, p, Object.values(load) as GearItem[], tree, artifact);
 
   const improve = (start: Partial<Record<GearSlot, GearItem>>, fixed: GearSlot[] = []) => {
     const load = { ...start };
@@ -542,6 +558,7 @@ export function autoEquipSquad(acc: Account): number {
   const score = (id: string, load: Load) => {
     const t = zeroTotals();
     for (const [k, v] of Object.entries(tree) as [keyof GearTotals, number][]) t[k] += v;
+    for (const [k, v] of Object.entries(artifactStats(artifactOf(acc, id))) as [keyof GearTotals, number][]) t[k] += v;
     for (const item of Object.values(load)) for (const [k, v] of stats.get(item.id) ?? []) t[k] += v;
     return powerScore(applyGear(base[id], t));
   };
@@ -700,4 +717,71 @@ export function salvageGear(acc: Account, ids: number[], rng: Rng): Drops {
   addCurrencies(acc, out);
   tally(acc, 'scrapped', items.length);
   return out;
+}
+
+// ---------------------------------------------------------------- artifacts
+
+/** The artifact, copied in place so the caller's earlier copy of the list stays untouched. */
+function editArtifact(acc: Account, id: number): ArtifactItem | null {
+  const i = acc.artifacts.findIndex((a) => a.id === id);
+  if (i < 0) return null;
+  acc.artifacts[i] = { ...acc.artifacts[i] };
+  return acc.artifacts[i];
+}
+
+/** Places each squad member would fill if `heroId` wore `item` (its last wearer, if another, goes back to one place). */
+const placesWith = (acc: Account, item: ArtifactItem, heroId: string) => (id: string) =>
+  id === heroId ? placesOf(item.def) : id === item.owner ? 1 : placesOf(artifactOf(acc, id));
+
+/** Whether the champion can wear the artifact: enough blue stars, and room in the squad for one that fills more places. */
+export function wearArtifactCheck(acc: Account, itemId: number, heroId: string): Check {
+  const item = acc.artifacts.find((a) => a.id === itemId);
+  const p = acc.heroes[heroId];
+  if (!item || !p) return { ok: false, reason: 'Not owned', cost: {} };
+  if (item.owner === heroId) return { ok: false, reason: 'Already worn', cost: {} };
+  if (p.awaken < ARTIFACT_RULES.awaken) return { ok: false, reason: `Needs ${ARTIFACT_RULES.awaken} blue stars`, cost: {} };
+  if (acc.team.includes(heroId) && !squadFits(acc.team, placesWith(acc, item, heroId)))
+    return { ok: false, reason: `No room in the squad: it fills ${placesOf(item.def)} places. Take someone out of the squad first.`, cost: {} };
+  return { ok: true, cost: {} };
+}
+
+/** Put an artifact on a champion. Whatever it wore goes back to the collection; an artifact worn by someone else moves. */
+export function wearArtifact(acc: Account, itemId: number, heroId: string): boolean {
+  if (!wearArtifactCheck(acc, itemId, heroId).ok) return false;
+  const current = acc.artifacts.find((a) => a.owner === heroId);
+  if (current) delete editArtifact(acc, current.id)!.owner;
+  editArtifact(acc, itemId)!.owner = heroId;
+  return true;
+}
+
+export function removeArtifact(acc: Account, itemId: number): boolean {
+  const item = acc.artifacts.find((a) => a.id === itemId);
+  if (!item?.owner) return false;
+  delete editArtifact(acc, itemId)!.owner;
+  return true;
+}
+
+export function lockArtifact(acc: Account, itemId: number, locked: boolean): boolean {
+  const item = editArtifact(acc, itemId);
+  if (!item) return false;
+  if (locked) item.locked = true;
+  else delete item.locked;
+  return true;
+}
+
+/** Mark artifacts as looked at. */
+export function seeArtifacts(acc: Account, ids: number[]) {
+  for (const id of ids) if (acc.artifacts.find((a) => a.id === id)?.fresh) delete editArtifact(acc, id)!.fresh;
+}
+
+export const artifactSellValue = (def: ArtifactId) => ARTIFACT_RULES.sell[ARTIFACTS[def].rarity];
+
+/** Sell artifacts for gold: never worn or locked ones. Returns the gold. */
+export function sellArtifacts(acc: Account, ids: number[]): number {
+  const items = acc.artifacts.filter((a) => ids.includes(a.id) && !a.owner && !a.locked);
+  const gold = items.reduce((sum, a) => sum + artifactSellValue(a.def), 0);
+  acc.artifacts = acc.artifacts.filter((a) => !items.includes(a));
+  addCurrencies(acc, { gold });
+  tally(acc, 'scrapped', items.length);
+  return gold;
 }

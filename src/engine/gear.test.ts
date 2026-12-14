@@ -123,13 +123,13 @@ describe('gear items', () => {
     const gear = suit('relentless', { stars: 4, level: 12 });
     expect(heroStats(def, p, gear).def).toBeGreaterThan(heroStats(def, p).def);
     expect(gearPassives(gear).map((x) => x.id)).toEqual(['set_relentless']);
-    const spec = heroSpec('bronzebark', p, 0, undefined, gear);
+    const spec = heroSpec('bronzebark', p, 0, { gear });
     expect(spec.passives?.map((x) => x.id)).toContain('set_relentless');
     expect(spec.stats.hp).toBe(heroStats(def, p, gear).hp);
   });
 
   it('a Bulwark set shields its wearer when the wave starts', () => {
-    const spec = heroSpec('bronzebark', freshHero('bronzebark'), 0, undefined, suit('bulwark'));
+    const spec = heroSpec('bronzebark', freshHero('bronzebark'), 0, { gear: suit('bulwark') });
     const b = new Battle({ heroes: [spec], enemies: [{ ...spec, uid: 'e', side: 'enemy', rank: 'normal', passives: [] }], seed: 1 });
     const events = b.start();
     expect(events.some((e) => e.t === 'passive' && e.name === 'Bulwark')).toBe(true);

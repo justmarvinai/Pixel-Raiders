@@ -287,5 +287,59 @@ describe('save', () => {
     expect(s.raids.active).toEqual({ id: 'devourer', seed: 77 });
     const unknown = { ...raw, raids: { ...raw.raids, active: { id: 'nowhere', seed: 1 } } };
     expect(migrate(JSON.parse(JSON.stringify(unknown)), 5000).raids.active).toBeNull();
+    // The day's affinity of a try in progress survives a reload; a made-up one does not.
+    const withAffinity = (affinity: string) => ({ ...raw, raids: { ...raw.raids, active: { id: 'devourer', seed: 77, affinity } } });
+    expect(migrate(JSON.parse(JSON.stringify(withAffinity('guile'))), 5000).raids.active).toEqual({ id: 'devourer', seed: 77, affinity: 'guile' });
+    expect(migrate(JSON.parse(JSON.stringify(withAffinity('cheese'))), 5000).raids.active).toEqual({ id: 'devourer', seed: 77 });
+  });
+
+  it('gives a save from before artifacts none, and keeps saved ones within the rules', () => {
+    const base = newSave(1);
+    const before = JSON.parse(JSON.stringify({ ...base, v: 9 }));
+    delete before.artifacts;
+    expect(migrate(before, 5000).artifacts).toEqual([]);
+
+    const awakened = (id: string, awaken: number) => ({ ...freshHero(id), stars: 4, awaken });
+    const raw = {
+      ...base,
+      flags: { ...base.flags, started: true },
+      heroes: { bronzebark: awakened('bronzebark', 3), seraphine: awakened('seraphine', 2), vaelzhor: awakened('vaelzhor', 4) },
+      team: ['bronzebark', 'seraphine', 'vaelzhor'],
+      gear: [],
+      gearSeq: 3,
+      artifacts: [
+        { id: 10, def: 'glassheart', owner: 'bronzebark', locked: true },
+        // A second one on the same champion goes back to the collection.
+        { id: 11, def: 'echo', owner: 'bronzebark', fresh: true },
+        // Too few blue stars to wear one.
+        { id: 12, def: 'phoenix', owner: 'seraphine' },
+        { id: 13, def: 'nothing' },
+        { id: 10, def: 'ledger' },
+        { id: 14, def: 'locket', owner: 'ghost' },
+        'junk',
+      ],
+    };
+    const s = migrate(JSON.parse(JSON.stringify(raw)), 5000);
+    expect(s.artifacts).toEqual([
+      { id: 10, def: 'glassheart', owner: 'bronzebark', locked: true },
+      { id: 11, def: 'echo', fresh: true },
+      { id: 12, def: 'phoenix' },
+      { id: 14, def: 'locket' },
+    ]);
+    // New items get ids after every artifact, too.
+    expect(s.gearSeq).toBe(14);
+  });
+
+  it("trims a squad that a Warlord's Banner bearer would overfill", () => {
+    const base = newSave(1);
+    const ids = ['bronzebark', 'seraphine', 'vaelzhor', 'solmara', 'mordrakk'];
+    const raw = {
+      ...base,
+      flags: { ...base.flags, started: true },
+      heroes: Object.fromEntries(ids.map((id) => [id, { ...freshHero(id), stars: 4, awaken: 3 }])),
+      team: ids,
+      artifacts: [{ id: 1, def: 'banner', owner: 'seraphine' }],
+    };
+    expect(migrate(JSON.parse(JSON.stringify(raw)), 5000).team).toEqual(ids.slice(0, 4));
   });
 });

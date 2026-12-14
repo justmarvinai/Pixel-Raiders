@@ -40,6 +40,8 @@ export const TALLY_IDS = [
   /** Raid Keys used, and raid bosses killed. */
   'raids',
   'raidKills',
+  /** Artifacts found in raid chests. */
+  'artifacts',
 ] as const;
 export type TallyId = (typeof TALLY_IDS)[number];
 export type Tally = Record<TallyId, number>;
@@ -63,7 +65,10 @@ export type StateMeasure =
   /** Best upgrade level, stars and awakening among your items. */
   | 'gearLevel'
   | 'gearStars'
-  | 'gearAwaken';
+  | 'gearAwaken'
+  /** Artifacts worn by champions in the squad, and kinds of artifact owned. */
+  | 'artifactsWorn'
+  | 'artifactKinds';
 export type MeasureId = TallyId | StateMeasure;
 
 export interface Goal {

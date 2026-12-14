@@ -5,6 +5,7 @@ import type { ShardId } from '@/data/summon';
 import type { Affinity, EnemyRank, GearFilter, GearRarity, StatusId } from '@/data/types';
 import type { QuestState, ShopState } from '@/engine/account';
 import type { BattleEvent, Side, UnitSpec } from '@/engine/battle';
+import type { ArtifactItem } from '@/engine/artifacts';
 import type { GearItem } from '@/engine/gear';
 import type { RaidState } from '@/engine/raids';
 import type { TreeRanks } from '@/engine/skilltree';
@@ -75,6 +76,8 @@ export interface SaveData {
   tree: TreeRanks;
   /** Raid Keys, records, the daily kill locks and the formations (src/engine/raids.ts). */
   raids: RaidState;
+  /** Every artifact, worn (owner set) or not (src/data/artifacts.ts). */
+  artifacts: ArtifactItem[];
 }
 
 export interface Flags {
