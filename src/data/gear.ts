@@ -88,8 +88,8 @@ export const GEAR = {
     /** Gold per attempt = gold[stars] x rarityCost[rarity] x (L + 1) ^ goldExp. */
     gold: [0, 4, 10, 22, 45, 80, 130],
     goldExp: 1.6,
-    /** Rarer gear is dearer to upgrade. */
-    rarityCost: { common: 1, rare: 1.25, epic: 1.6, legendary: 2.2, mythical: 3 } as Record<GearRarity, number>,
+    /** Rarer gear is dearer to upgrade (gold is what a squad spends between ascensions, so the steps stay modest). */
+    rarityCost: { common: 1, rare: 1.15, epic: 1.35, legendary: 1.7, mythical: 2.2 } as Record<GearRarity, number>,
   },
 
   /** Raise the star tier: every value of the item grows with it (index = current stars). */
