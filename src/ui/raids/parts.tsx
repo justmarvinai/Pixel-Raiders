@@ -2,13 +2,15 @@ import { useEffect, useState } from 'react';
 import { audio } from '@/audio/audio';
 import { AFFINITIES, AFFINITY_ORDER } from '@/data/affinities';
 import { BALANCE } from '@/data/balance';
-import { GEAR_SFX } from '@/data/fx';
+import { ARTIFACTS, ARTIFACT_RULES } from '@/data/artifacts';
+import { ARTIFACT_SFX, GEAR_SFX } from '@/data/fx';
 import { RAID_BY_ID, RAID_KEYS, RAID_SQUAD, type RaidChestDef, type RaidDef } from '@/data/raids';
 import type { Affinity, GearRarity } from '@/data/types';
 import { msUntil, type Clock } from '@/engine/calendar';
 import { chestTier, raidAffinity, raidKeys, type RaidBlock, type RaidResult } from '@/engine/raids';
 import { fmt, fmtUntil } from '@/game/format';
 import { useGame } from '@/game/store';
+import { ArtifactTile } from '../artifacts/parts';
 import { GearTile } from '../gear/parts';
 import { GEAR_RARITY_NAME, GEAR_RARITY_ORDER, plural } from '../heroes/text';
 import { Button, Icon, asset } from '../kit';
@@ -53,6 +55,7 @@ export function ChestTip({ raid, chest }: { raid: RaidDef; chest: RaidChestDef }
           </span>
         ))}
       </p>
+      <p className="accent-text">{Math.round((ARTIFACT_RULES.chance[chest.tier - 1] ?? 0) * 100)}% chance of an artifact.</p>
     </>
   );
 }
@@ -181,6 +184,9 @@ const BEST_RARITY = (gear: readonly { rarity: GearRarity }[]) => GEAR_RARITY_ORD
  * currencies and the gear inside. Shown when a try ends, and when a try the
  * game closed on was finished at the next start.
  */
+/** Seconds after the results open when the artifact appears: once the chest is open and the gear is out. */
+const artifactAt = (result: RaidResult) => 0.9 + 0.35 + result.gear.length * 0.18 + 0.3;
+
 export function RaidResults({ result, onDone, done = 'Back to the Raids', note }: { result: RaidResult; onDone: () => void; done?: string; note?: string }) {
   const raid = RAID_BY_ID[result.raid];
   const chest = result.tier > 0 ? raid.chests[result.tier - 1] : null;
@@ -198,8 +204,18 @@ export function RaidResults({ result, onDone, done = 'Back to the Raids', note }
       const top = BEST_RARITY(result.gear);
       audio.ui(top === 'mythical' || top === 'legendary' ? 'victory' : 'levelUp', 0.7);
     }, 900);
-    return () => clearTimeout(t);
-  }, [chest, result.gear]);
+    // An artifact rises after the gear, with a chime of its own.
+    const a = result.artifact
+      ? setTimeout(() => {
+          audio.sfx(ARTIFACT_SFX.found, { volume: 0.9 });
+          audio.ui('victory', 0.8);
+        }, artifactAt(result) * 1000)
+      : undefined;
+    return () => {
+      clearTimeout(t);
+      clearTimeout(a);
+    };
+  }, [chest, result]);
 
   return (
     <div className="rr">
@@ -218,13 +234,26 @@ export function RaidResults({ result, onDone, done = 'Back to the Raids', note }
           <div className="rr-name">{chest.name}</div>
           <div className={`rr-loot ${open ? 'is-open' : ''}`}>
             <Reward drops={result.drops} big />
-            <div className="rr-gear">
-              {result.gear.map((item, i) => (
-                <span key={item.id} className="rr-gear-item" style={{ animationDelay: `${0.25 + i * 0.18}s` }}>
-                  <GearTile item={item} showOwner={false} />
-                  <span className={`rar-${item.rarity}`}>{GEAR_RARITY_NAME[item.rarity]}</span>
-                </span>
-              ))}
+            {/* the gear, and beside it the artifact if the chest held one: one row, so the window keeps its height */}
+            <div className="rr-drops">
+              <div className="rr-gear">
+                {result.gear.map((item, i) => (
+                  <span key={item.id} className="rr-gear-item" style={{ animationDelay: `${0.25 + i * 0.18}s` }}>
+                    <GearTile item={item} showOwner={false} />
+                    <span className={`rar-${item.rarity}`}>{GEAR_RARITY_NAME[item.rarity]}</span>
+                  </span>
+                ))}
+              </div>
+              {result.artifact && (
+                <div className={`rr-artifact is-${ARTIFACTS[result.artifact.def].rarity}`} style={{ animationDelay: `${artifactAt(result) - 0.9}s` }}>
+                  <ArtifactTile item={{ ...result.artifact, fresh: false }} showOwner={false} />
+                  <div className="rr-artifact-text">
+                    <span className="rr-artifact-label">Artifact found!</span>
+                    <b className={`rar-${ARTIFACTS[result.artifact.def].rarity}`}>{ARTIFACTS[result.artifact.def].name}</b>
+                    <span className="dim">In the Inventory, under Artifacts</span>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </>

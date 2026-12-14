@@ -8,7 +8,7 @@ import type { Drops } from '@/data/currencies';
 import { RAID_BY_ID, RAID_FURY, RAID_KEYS, RAID_MAX_TURNS, RAID_PLACES, RAID_ROWS, RAID_SQUAD, RAIDS, type RaidChestDef, type RaidDef, type RaidId } from '@/data/raids';
 import type { Affinity, PassiveDef } from '@/data/types';
 import { addCurrencies, gearOf, heroPower, tally, type Account } from './account';
-import { artifactOf, placesFilled, placesOf, rollArtifact, type ArtifactItem } from './artifacts';
+import { artifactOf, gainArtifact, placesFilled, placesOf, rollArtifact, type ArtifactItem } from './artifacts';
 import { Battle, type BattleEvent, type UnitSpec } from './battle';
 import type { Clock } from './calendar';
 import { rollItem, weighted, type GearItem } from './gear';
@@ -278,11 +278,8 @@ export function finishRaid(acc: Pick<Account, 'currencies' | 'gear' | 'gearSeq' 
   addCurrencies(acc, loot.drops);
   acc.gear.push(...loot.gear);
   const found = rollArtifact(rng, tier);
-  const artifact: ArtifactItem | undefined = found ? { id: ++acc.gearSeq, def: found, fresh: true } : undefined;
-  if (artifact) {
-    acc.artifacts.push(artifact);
-    tally(acc, 'artifacts');
-  }
+  const artifact = found ? gainArtifact(acc, found) : undefined;
+  if (artifact) tally(acc, 'artifacts');
   return { raid: raid.id, damage, killed, tier, drops: loot.drops, gear: loot.gear, ...(artifact ? { artifact } : {}), best };
 }
 

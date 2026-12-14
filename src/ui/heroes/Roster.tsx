@@ -1,18 +1,22 @@
 import { useMemo } from 'react';
 import { audio } from '@/audio/audio';
 import { AFFINITIES, AFFINITY_ORDER } from '@/data/affinities';
+import { ARTIFACTS, type ArtifactId } from '@/data/artifacts';
 import { BALANCE } from '@/data/balance';
 import { CHAMPIONS, CHAMPION_BY_ID } from '@/data/champions';
 import { featureOpen } from '@/data/features';
 import { GEAR_SFX } from '@/data/fx';
 import type { Affinity, ChampionDef, Rarity, Role } from '@/data/types';
+import { artifactOf, placesOf } from '@/engine/artifacts';
 import { championPower } from '@/engine/stats';
 import { fmt } from '@/game/format';
 import { teamPower, useGame } from '@/game/store';
+import type { SaveData } from '@/game/types';
 import { AffinityIcon, Button, ChampionSprite, Icon } from '../kit';
 import { popRewards } from '../rewards';
 import { Tip } from '../tooltip';
 import { live } from '../uiStore';
+import { useArtifactBy } from '../artifacts/parts';
 import { useWornBy } from '../gear/parts';
 import { Select, Toggle, type Option } from '../menu/Select';
 import { dropClass, type SquadDrag } from './drag';
@@ -54,10 +58,11 @@ export function Tags({ def, className }: { def: ChampionDef; className: string }
 export function useRosterList(view: RosterView): ChampionDef[] {
   const heroes = useGame((s) => s.heroes);
   const worn = useWornBy();
+  const arts = useArtifactBy();
   const tree = useTreeTotals();
   return useMemo(() => {
     const rank = (r: Rarity) => RARITY_ORDER.indexOf(r);
-    const power = (c: ChampionDef) => championPower(c, heroes[c.id] ?? freshProgress(c), worn[c.id], tree);
+    const power = (c: ChampionDef) => championPower(c, heroes[c.id] ?? freshProgress(c), worn[c.id], tree, arts[c.id]);
     const by: Record<SortKey, (a: ChampionDef, b: ChampionDef) => number> = {
       power: (a, b) => power(b) - power(a),
       level: (a, b) => (heroes[b.id]?.stars ?? 0) - (heroes[a.id]?.stars ?? 0) || (heroes[b.id]?.level ?? 0) - (heroes[a.id]?.level ?? 0) || power(b) - power(a),
@@ -71,7 +76,7 @@ export function useRosterList(view: RosterView): ChampionDef[] {
         (view.role === 'all' || c.role === view.role) &&
         (view.affinity === 'all' || c.affinity === view.affinity),
     ).sort((a, b) => Number(!!heroes[b.id]) - Number(!!heroes[a.id]) || (heroes[a.id] ? by[view.sort](a, b) : rank(a.rarity) - rank(b.rarity) || a.name.localeCompare(b.name)));
-  }, [heroes, worn, view, tree]);
+  }, [heroes, worn, arts, view, tree]);
 }
 
 /** Auto Equip all: every squad champion in the gear with the best raw stats, from the bag and the squad's own. */
@@ -114,12 +119,29 @@ function AutoEquipAll() {
   );
 }
 
+type Cell = { kind: 'hero'; i: number; id: string } | { kind: 'banner'; id: string; artifact: ArtifactId } | { kind: 'free'; i: number };
+
+/** The squad's places in order: each champion, the extra place of a Warlord's Banner bearer right after it, then the free ones. */
+function squadCells(team: readonly string[], artifacts: SaveData['artifacts']): Cell[] {
+  const cells: Cell[] = [];
+  team.forEach((id, i) => {
+    cells.push({ kind: 'hero', i, id });
+    const artifact = artifactOf({ artifacts }, id);
+    for (let k = 1; k < placesOf(artifact); k++) cells.push({ kind: 'banner', id, artifact: artifact! });
+  });
+  for (let i = team.length; cells.length < BALANCE.team.max; i++) cells.push({ kind: 'free', i });
+  return cells;
+}
+
 /** The squad in formation order, large: click a champion to open it, drag to rearrange, the arrows swap neighbours. */
 function SquadBand({ onOpen, dnd }: { onOpen: (id: string) => void; dnd: SquadDrag }) {
   const team = useGame((s) => s.team);
   const heroes = useGame((s) => s.heroes);
+  const artifacts = useGame((s) => s.artifacts);
   const power = useGame((s) => teamPower(s));
   const max = BALANCE.team.max;
+  const cells = squadCells(team, artifacts);
+  const filled = cells.filter((c) => c.kind !== 'free').length;
 
   const swap = (i: number) => {
     if (!team[i] || !team[i + 1]) {
@@ -140,7 +162,8 @@ function SquadBand({ onOpen, dnd }: { onOpen: (id: string) => void; dnd: SquadDr
           tip={
             <>
               <b>Squad</b>
-              <p>Up to {max} champions fight. Slot 1 stands in the front line; later slots stand further back. Only the squad earns XP.</p>
+              <p>The squad has {max} places. Slot 1 stands in the front line; later slots stand further back. Only the squad earns XP.</p>
+              <p>A champion carrying a Warlord's Banner fills two places.</p>
               <p className="dim">Squad power adds up the power of everyone in it.</p>
             </>
           }
@@ -149,7 +172,7 @@ function SquadBand({ onOpen, dnd }: { onOpen: (id: string) => void; dnd: SquadDr
             <span className="mn-label">
               Squad{' '}
               <span className="num">
-                <b>{team.length}</b> / {max}
+                <b>{filled}</b> / {max}
               </span>
             </span>
             <span className="hs-power">
@@ -161,13 +184,40 @@ function SquadBand({ onOpen, dnd }: { onOpen: (id: string) => void; dnd: SquadDr
         <AutoEquipAll />
       </div>
       <div className="hs-slots">
-        {Array.from({ length: max }, (_, i) => {
-          const id = team[i];
+        {cells.map((cell, n) => {
+          if (cell.kind === 'banner') {
+            const art = ARTIFACTS[cell.artifact];
+            const who = CHAMPION_BY_ID[cell.id];
+            return (
+              <div className="hs-cell" key={`banner-${cell.id}`}>
+                <Tip
+                  tip={
+                    <>
+                      <b className={`rar-${art.rarity}`}>{art.name}</b>
+                      <p>
+                        {who?.name} carries it, so it fills two places. {art.boons[0]}.
+                      </p>
+                      <p className="dim">Take it off on {who?.name}'s Gear tab to free the place.</p>
+                    </>
+                  }
+                >
+                  <span className="hs-slot is-empty is-banner">
+                    <span className="hs-art">
+                      <Icon name={art.icon} scale={4} />
+                    </span>
+                    <span className={`hs-name rar-${art.rarity}`}>Banner</span>
+                  </span>
+                </Tip>
+              </div>
+            );
+          }
+          const i = cell.i;
+          const id = cell.kind === 'hero' ? cell.id : undefined;
           const def = id ? CHAMPION_BY_ID[id] : undefined;
           const p = id ? heroes[id] : undefined;
           return (
-            <div className={`hs-cell ${dropClass(dnd, String(i))}`} key={i} data-drop={i}>
-              {i > 0 && (
+            <div className={`hs-cell ${dropClass(dnd, String(i))}`} key={n} data-drop={i}>
+              {n > 0 && (
                 <Tip tip={team[i] ? `Swap slots ${i} and ${i + 1}` : 'Nothing to swap yet'}>
                   <button type="button" className={`hs-swap ${team[i] ? '' : 'is-off'}`} onMouseEnter={() => audio.ui('hover')} onClick={() => swap(i - 1)}>
                     <Icon name="arrow_left" scale={2} />

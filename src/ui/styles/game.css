@@ -1013,6 +1013,48 @@
   line-height: 0;
 }
 
+/* the artifact a champion wears, in the portrait's top right corner: its icon on a dark tile edged in its rarity */
+.hero-artifact-host {
+  position: absolute;
+  left: 69px;
+  top: 15px;
+  z-index: 2;
+}
+
+.hero-artifact {
+  display: block;
+  padding: 2px;
+  line-height: 0;
+}
+
+.card-artifact {
+  --rar: var(--panel3);
+  background: var(--ink2);
+  box-shadow: inset 0 0 0 2px var(--rar);
+}
+
+.card-artifact.is-rare {
+  --rar: var(--rare);
+}
+.card-artifact.is-epic {
+  --rar: var(--epic);
+}
+.card-artifact.is-legendary {
+  --rar: var(--legendary);
+}
+.card-artifact.is-mythical {
+  --rar: var(--mythical);
+}
+
+/* a Warlord's Banner bearer's second place */
+.hero-card.is-banner {
+  color: var(--legendary);
+}
+
+.hero-card.is-banner:hover {
+  color: var(--accent4);
+}
+
 .skill-slot.on-cd .skill-icon {
   filter: grayscale(0.85) brightness(0.5);
 }

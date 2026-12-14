@@ -948,6 +948,11 @@ body.is-carrying .tooltip {
   color: var(--accent3);
 }
 
+/* an artifact's bane can leave a stat below the champion's own */
+.hc-stat.is-lowered b {
+  color: var(--bad);
+}
+
 .hc-grow {
   display: grid;
   grid-template-columns: 1fr 1fr;

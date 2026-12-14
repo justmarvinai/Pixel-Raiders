@@ -97,6 +97,15 @@ export const MUSIC = {
  */
 export const MENU_SOUND = { music: MUSIC.camp, ambience: TITLE_SOUND.ambience } as const;
 
+/** Artifacts: putting one on (a magic flare), taking it off, and finding one in a raid chest. */
+export const ARTIFACT_SFX = {
+  wear: 'firebuff',
+  remove: 'sword_sheath',
+  lock: 'lock_unlock',
+  sell: 'chest_close',
+  found: 'chest_open',
+} as const;
+
 /** Claiming and buying: quests, challenges, the Path, events and the Merchant. */
 export const REWARD_SFX = {
   /** A chest opens: a day's or a week's quests, an event's reward track, a Path step. */

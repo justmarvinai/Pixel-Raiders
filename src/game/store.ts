@@ -584,10 +584,10 @@ export function raidLineup(s: Pick<SaveData, 'heroes' | 'gear' | 'tree' | 'raids
   return raidBeaten(s.raids, id) ? suggestLineup(s) : suggestLineup(s, s.team);
 }
 
-/** The squad's power, gear and Skill Tree included. */
-export function teamPower(s: Pick<SaveData, 'team' | 'heroes' | 'gear' | 'tree'>): number {
+/** The squad's power, gear, artifacts and Skill Tree included. */
+export function teamPower(s: Pick<SaveData, 'team' | 'heroes' | 'gear' | 'tree' | 'artifacts'>): number {
   const tree = treeTotals(s.tree);
-  return s.team.reduce((sum, id) => sum + championPower(CHAMPION_BY_ID[id], s.heroes[id], gearOf(s, id), tree), 0);
+  return s.team.reduce((sum, id) => sum + championPower(CHAMPION_BY_ID[id], s.heroes[id], gearOf(s, id), tree, artifactOf(s, id)), 0);
 }
 
 export function saveNow() {

@@ -9,6 +9,8 @@ import { RAID_BY_ID, RAID_PLACES, RAID_ROWS, RAID_SQUAD, RAIDS, type RaidDef, ty
 import { STATUSES } from '@/data/statuses';
 import type { Affinity, ChampionDef, PassiveDef, Role, SkillDef } from '@/data/types';
 import { heroPower } from '@/engine/account';
+import { artifactOf, placesFilled, placesOf as artifactPlaces } from '@/engine/artifacts';
+import { ARTIFACTS } from '@/data/artifacts';
 import { chestTier, raidAffinity, raidBeaten, raidBlock, raidClosed, suggestLineup, type Lineup } from '@/engine/raids';
 import { fmt } from '@/game/format';
 import { raidLineup, useGame } from '@/game/store';
@@ -172,10 +174,8 @@ function Rules({ raid, affinity }: { raid: RaidDef; affinity: Affinity }) {
       </ul>
       <div className="mn-label">Every raid</div>
       <ul className="dim">
-        <li>Each try earns its own chest; damage never adds up across tries.</li>
         <li>{STATUSES.raidEnrage.desc}</li>
-        <li>A kill pays the Mythic Hoard and closes the raid until midnight, German time, when the boss also changes affinity.</li>
-        <li>Beat a boss once to unlock Suggest and Skip for it.</li>
+        <li>A kill pays the Mythic Hoard and unlocks Suggest and Skip for that boss. It returns at midnight, German time, with a new affinity.</li>
       </ul>
     </div>
   );
@@ -242,7 +242,9 @@ function BossPane({ raid, affinity, clock }: { raid: RaidDef; affinity: Affinity
         ))}
         <BossSkill raid={raid} passive={b.passive} label="Passive" />
       </div>
-      <div className="mn-label">Chests</div>
+      <div className="mn-label">
+        Chests <span className="mn-label-note">one per try: damage never adds up</span>
+      </div>
       <ChestLadder raid={raid} />
     </div>
   );
@@ -257,11 +259,20 @@ function Formation({ raid, affinity, clock }: { raid: RaidDef; affinity: Affinit
   const [sel, setSel] = useState<number | null>(null);
   const set = (next: Lineup) => useGame.getState().setRaidLineup(raid.id, next);
 
+  /** Whether a formation fits in the raid's places (a Warlord's Banner bearer fills two). */
+  const fits = (next: Lineup) => placesFilled(acc, next) <= RAID_SQUAD;
+
   const dnd = useCarry({
-    allowed: (id, target) => (target?.startsWith('place:') ? lineup[Number(target.slice(6))] !== id : target === 'bench' && lineup.includes(id)),
+    allowed: (id, target) => (target?.startsWith('place:') ? lineup[Number(target.slice(6))] !== id && fits(put(lineup, id, Number(target.slice(6)))) : target === 'bench' && lineup.includes(id)),
     drop: (id, target) => {
       if (target?.startsWith('place:')) {
-        set(put(lineup, id, Number(target.slice(6))));
+        const next = put(lineup, id, Number(target.slice(6)));
+        if (!fits(next)) {
+          audio.ui('error');
+          setSel(null);
+          return;
+        }
+        set(next);
         audio.ui('mark');
       } else if (target === 'bench' && lineup.includes(id)) {
         set(without(lineup, id));
@@ -275,12 +286,16 @@ function Formation({ raid, affinity, clock }: { raid: RaidDef; affinity: Affinit
   const power = lineup.reduce((sum, id) => sum + (id ? heroPower(acc, id) : 0), 0);
   const block = raidBlock(acc, raids, raid, lineup, clock);
   const count = lineup.filter(Boolean).length;
+  const filled = placesFilled(acc, lineup);
+  const banner = lineup.some((id) => !!id && artifactPlaces(artifactOf(acc, id)) > 1);
   const beaten = raidBeaten(raids, raid.id);
 
   const clickCard = (id: string, el: HTMLElement) => {
     if (sel !== null) {
-      set(put(lineup, id, sel));
+      const next = put(lineup, id, sel);
       setSel(null);
+      if (!fits(next)) return refuse(el);
+      set(next);
       audio.ui('mark');
       return;
     }
@@ -290,7 +305,7 @@ function Formation({ raid, affinity, clock }: { raid: RaidDef; affinity: Affinit
       return;
     }
     const at = freePlace(lineup, CHAMPION_BY_ID[id]);
-    if (at < 0) return refuse(el);
+    if (at < 0 || !fits(put(lineup, id, at))) return refuse(el);
     set(put(lineup, id, at));
     audio.ui('mark');
   };
@@ -318,9 +333,18 @@ function Formation({ raid, affinity, clock }: { raid: RaidDef; affinity: Affinit
             <Icon name="power" scale={2} /> {fmt(power)}
           </span>
         </Tip>
-        <span className="rd-count dim">
-          {count} / {RAID_SQUAD}
-        </span>
+        <Tip
+          tip={
+            <>
+              <b>Places</b>
+              <p>The formation has {RAID_SQUAD} places. A champion carrying a Warlord's Banner fills two.</p>
+            </>
+          }
+        >
+          <span className={`rd-count ${filled >= RAID_SQUAD ? 'is-full' : 'dim'}`}>
+            {filled} / {RAID_SQUAD}
+          </span>
+        </Tip>
         <span className="mn-gap" />
         <Tip
           tip={
@@ -407,7 +431,13 @@ function Formation({ raid, affinity, clock }: { raid: RaidDef; affinity: Affinit
         </div>
       </div>
 
-      <p className="rd-hint dim">{sel !== null ? 'Now pick a champion below for the chosen place.' : 'Click a champion to add or remove them, or drag them onto a place. Right-click a place to empty it.'}</p>
+      <p className="rd-hint dim">
+        {sel !== null
+          ? 'Now pick a champion below for the chosen place.'
+          : banner && filled >= RAID_SQUAD
+            ? 'The formation is full: the Banner bearer fills two places, so one place stays open.'
+            : 'Click a champion to add or remove them, or drag them onto a place. Right-click a place to empty it.'}
+      </p>
 
       <div className={`rd-roster ${dropClass(dnd, 'bench')}`} data-drop="bench">
         {owned.map((id) => (
@@ -430,6 +460,8 @@ function Formation({ raid, affinity, clock }: { raid: RaidDef; affinity: Affinit
 
 function Slot({ affinity, id, place, sel, dnd, onClick, onRemove }: { affinity: Affinity; id: string | null; place: number; sel: boolean; dnd: SquadDrag; onClick: () => void; onRemove: () => void }) {
   const def = id ? CHAMPION_BY_ID[id] : null;
+  const artifact = useGame((s) => (id ? artifactOf(s, id) : undefined));
+  const art = artifact ? ARTIFACTS[artifact] : null;
   const drop = `place:${place}`;
   const row = RAID_ROWS[RAID_PLACES[place]];
   const body = (
@@ -449,6 +481,11 @@ function Slot({ affinity, id, place, sel, dnd, onClick, onRemove }: { affinity: 
           <ChampionSprite def={def} dir="south-east" scale={3} className="rd-slot-art" />
           <span className={`rd-slot-name rar-${def.rarity}`}>{def.name}</span>
           <Edge hero={def.affinity} boss={affinity} />
+          {art && (
+            <span className={`rd-slot-artifact card-artifact is-${art.rarity}`}>
+              <Icon name={art.icon} scale={2} />
+            </span>
+          )}
           <button
             type="button"
             className="rd-slot-x"
@@ -476,6 +513,12 @@ function Slot({ affinity, id, place, sel, dnd, onClick, onRemove }: { affinity: 
             {ROLE_INFO[def.role].name} · {row.name}
           </p>
           <p>{row.desc}</p>
+          {art && (
+            <p>
+              Wears <span className={`rar-${art.rarity}`}>{art.name}</span>
+              {(art.places ?? 1) > 1 ? `: fills ${art.places} places.` : '.'}
+            </p>
+          )}
         </>
       }
     >

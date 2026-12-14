@@ -1,9 +1,11 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { audio } from '@/audio/audio';
+import { ARTIFACTS, type ArtifactId } from '@/data/artifacts';
 import { BALANCE } from '@/data/balance';
 import { CHAMPION_BY_ID } from '@/data/champions';
 import { STATUSES } from '@/data/statuses';
 import type { ChampionDef, PassiveDef, SkillDef } from '@/data/types';
+import { artifactOf, placesOf } from '@/engine/artifacts';
 import { turnsToReady } from '@/engine/battle';
 import { heroStats, heroXpNeed, levelCap, upgradedSkill } from '@/engine/stats';
 import { fmt } from '@/game/format';
@@ -12,6 +14,7 @@ import { maxSpeed } from '@/game/save';
 import { useGame } from '@/game/store';
 import type { HudUnit } from '@/game/types';
 import { AffinityIcon, ChampionSprite, Icon, Mask, SkillIcon, StatusTip } from './kit';
+import { ArtifactTip, useArtifact } from './artifacts/parts';
 import { useWorn } from './gear/parts';
 import { ChampionTip } from './heroes/ChampionTip';
 import { RARITY_INFO } from './heroes/text';
@@ -128,6 +131,45 @@ export function PassiveSlot({ def }: { def: ChampionDef }) {
   );
 }
 
+/** The artifact a champion wears: a small tile in the portrait's top right corner, across from its affinity. */
+export function ArtifactBadge({ artifact }: { artifact: ArtifactId | undefined }) {
+  if (!artifact) return null;
+  const def = ARTIFACTS[artifact];
+  return (
+    <Tip tip={<ArtifactTip id={artifact} />} className="hero-artifact-host">
+      <span className={`hero-artifact card-artifact is-${def.rarity}`}>
+        <Icon name={def.icon} scale={2} />
+      </span>
+    </Tip>
+  );
+}
+
+/** The second place a Warlord's Banner bearer fills: the banner itself, raised over the line. */
+function BannerCard({ id, artifact }: { id: string; artifact: ArtifactId }) {
+  const def = ARTIFACTS[artifact];
+  const who = CHAMPION_BY_ID[id];
+  return (
+    <Tip
+      block
+      className="hero-card-host"
+      tip={
+        <>
+          <b className={`rar-${def.rarity}`}>{def.name}</b>
+          <p>
+            {who?.name ?? 'Its bearer'} carries it, so it fills {def.places} places in the squad. {def.boons[0]}.
+          </p>
+          <p className="dim">Take it off in Raiders to free the place.</p>
+        </>
+      }
+    >
+      <button type="button" className="hero-card is-empty is-banner fx-card_empty" onMouseEnter={() => audio.ui('hover')} onClick={openRaiders}>
+        <Icon name={def.icon} scale={4} />
+        <span>{def.name}</span>
+      </button>
+    </Tip>
+  );
+}
+
 /** Below this share of health a card's health bar turns red and the card pulses. */
 const LOW_HP = 0.35;
 /** Status icons that fit in the row on top of a card. */
@@ -141,10 +183,11 @@ function HeroCard({ id }: { id: string }) {
   const armed = useHud((s) => s.armed[`h:${id}`]);
   const manual = useGame((s) => !s.settings.autoSkills);
   const worn = useWorn(id);
+  const artifact = useArtifact(id);
   const tree = useTreeTotals();
   if (!def || !p) return null;
 
-  const stats = heroStats(def, p, worn, tree);
+  const stats = heroStats(def, p, worn, tree, artifact);
   const hp = unit ? unit.hp : stats.hp;
   const maxHp = unit ? unit.maxHp : stats.hp;
   const dead = unit ? !unit.alive : false;
@@ -160,6 +203,7 @@ function HeroCard({ id }: { id: string }) {
       <Tip tip={<ChampionTip def={def} />} className="hero-portrait-host">
         <CardPortrait def={def} dead={dead} />
       </Tip>
+      <ArtifactBadge artifact={artifact} />
       <div className="hero-info">
         <div className={`hero-name rar-${def.rarity}`}>{def.name}</div>
         <div className="hero-meta">
@@ -314,13 +358,19 @@ function Controls() {
 /** The squad along the bottom edge, and the battle controls in the corner. */
 export function HeroBar() {
   const team = useGame((s) => s.team);
+  const artifacts = useGame((s) => s.artifacts);
+  const bearers = team.map((id) => ({ id, artifact: artifactOf({ artifacts }, id) }));
+  const filled = bearers.reduce((n, b) => n + placesOf(b.artifact), 0);
   return (
     <footer className="herobar">
       <div className="hero-cards" data-tut="squad">
-        {team.map((id) => (
-          <HeroCard key={id} id={id} />
+        {bearers.map(({ id, artifact }) => (
+          <Fragment key={id}>
+            <HeroCard id={id} />
+            {artifact && placesOf(artifact) > 1 && Array.from({ length: placesOf(artifact) - 1 }, (_, i) => <BannerCard key={i} id={id} artifact={artifact} />)}
+          </Fragment>
         ))}
-        {Array.from({ length: BALANCE.team.max - team.length }, (_, i) => (
+        {Array.from({ length: Math.max(0, BALANCE.team.max - filled) }, (_, i) => (
           <Tip key={`empty-${i}`} block className="hero-card-host" tip="A free place in the squad. Click to pick a champion in Raiders.">
             <button type="button" className="hero-card is-empty fx-card_empty" onMouseEnter={() => audio.ui('hover')} onClick={openRaiders}>
               <Icon name="plus" scale={2} />

@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
 import { AFFINITIES } from '@/data/affinities';
+import { ARTIFACTS } from '@/data/artifacts';
 import type { ChampionDef } from '@/data/types';
 import { heroStats, heroXpNeed, levelCap } from '@/engine/stats';
 import { fmt } from '@/game/format';
 import { useGame } from '@/game/store';
+import { useArtifact } from '../artifacts/parts';
 import { useWorn } from '../gear/parts';
 import { AffinityIcon, Icon, Stars } from '../kit';
 import { useTreeTotals } from './parts';
@@ -17,9 +19,11 @@ import { RARITY_INFO, ROLE_INFO } from './text';
 export function ChampionTip({ def, note }: { def: ChampionDef; note?: ReactNode }) {
   const p = useGame((s) => s.heroes[def.id]);
   const worn = useWorn(def.id);
+  const artifact = useArtifact(def.id);
   const tree = useTreeTotals();
   const aff = AFFINITIES[def.affinity];
-  const s = p ? heroStats(def, p, worn, tree) : null;
+  const s = p ? heroStats(def, p, worn, tree, artifact) : null;
+  const art = artifact ? ARTIFACTS[artifact] : null;
   const max = p ? levelCap(p.stars) : 0;
   return (
     <>
@@ -67,6 +71,15 @@ export function ChampionTip({ def, note }: { def: ChampionDef; note?: ReactNode 
             Level {p.level} / {max}
             {p.level < max ? ` · ${fmt(p.xp)} / ${fmt(heroXpNeed(def, p))} XP` : ' · level cap for these stars'}
           </p>
+          {art && (
+            <p className="ct-art">
+              <Icon name={art.icon} scale={2} />
+              <span>
+                <span className={`rar-${art.rarity}`}>{art.name}</span>
+                {art.places && art.places > 1 ? <span className="dim"> · fills {art.places} places</span> : null}
+              </span>
+            </p>
+          )}
         </>
       )}
       {note && <p className="tip-note">{note}</p>}

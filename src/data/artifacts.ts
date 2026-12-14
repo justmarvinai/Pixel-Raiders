@@ -35,6 +35,8 @@ export interface ArtifactDef {
   /** UI icon (tools/art/ui/icons-artifacts.ts). */
   icon: string;
   lore: string;
+  /** A word on who wears it well, for building around it. */
+  hint: string;
   /** What it gives and what it takes, in the player's words (one or two of each). */
   boons: string[];
   banes: string[];
@@ -83,7 +85,8 @@ const list: ArtifactDef[] = [
     rarity: 'rare',
     icon: 'ar_ledger',
     lore: 'Every coin the squad earns is written down twice.',
-    boons: ['+25% gold from waves while the wearer marches in the squad (several Ledgers add up)'],
+    hint: 'On a support that deals little damage anyway: the squad earns more and loses little. Several Ledgers add up.',
+    boons: ['+25% gold from waves, training and time away while the wearer is in the squad (several Ledgers add up)'],
     banes: ['The wearer deals 20% less damage'],
     gold: 0.25,
     passive: aura('ledger', "Merchant's Ledger", 'Deals 20% less damage.', { dmgDealtPct: -0.2 }),
@@ -95,6 +98,7 @@ const list: ArtifactDef[] = [
     rarity: 'rare',
     icon: 'ar_lens',
     lore: 'Through it, every fight reads like a lesson.',
+    hint: 'For a champion just ascended back to level 1, or a new one catching up. Swap it for something stronger at the level cap.',
     boons: ['The wearer earns double champion XP: back to its level cap fast after ascending'],
     banes: ['ATK and DEF -15%'],
     stats: { atkPct: -0.15, defPct: -0.15 },
@@ -107,6 +111,7 @@ const list: ArtifactDef[] = [
     rarity: 'rare',
     icon: 'ar_thorns',
     lore: 'Carved from a bramble that bit back.',
+    hint: 'On a sturdy front-liner that is hit often. With a provoker or the Warden\'s Bell, every strike can be answered.',
     boons: ['30% chance to strike back when hit', 'DEF +20%'],
     banes: ['SPD -20%'],
     stats: { defPct: 0.2, spdPct: -0.2 },
@@ -119,6 +124,7 @@ const list: ArtifactDef[] = [
     rarity: 'rare',
     icon: 'ar_hexdoll',
     lore: 'Whoever strikes its bearer feels the pins.',
+    hint: 'On whoever takes the most hits: the front line, or a provoker. Every enemy that strikes it hits softer for a while.',
     boons: ['Enemies that hit the wearer are Weakened for 2 turns (ATK -30%)'],
     banes: ['The wearer takes 20% more damage'],
     passive: {
@@ -139,6 +145,7 @@ const list: ArtifactDef[] = [
     rarity: 'epic',
     icon: 'ar_glassheart',
     lore: 'Beats fast, hits hard, breaks easily.',
+    hint: 'On a damage dealer in the back row, with crit gear. A shield-giver or a healer keeps the glass in one piece.',
     boons: ['ATK +40%', 'Crit Damage +40%'],
     banes: ['HP -35%'],
     stats: { atkPct: 0.4, critDmg: 40, hpPct: -0.35 },
@@ -150,6 +157,7 @@ const list: ArtifactDef[] = [
     rarity: 'epic',
     icon: 'ar_bloodfang',
     lore: "A wolf's tooth that is never quite clean.",
+    hint: 'On a fast attacker that hits many enemies at once: more hits mean more healing and more Bleed.',
     boons: ['Heals for 20% of the damage it deals', 'Its attacks have a 30% chance to cause Bleed for 2 turns'],
     banes: ['The wearer takes 15% more damage'],
     passive: {
@@ -168,6 +176,7 @@ const list: ArtifactDef[] = [
     rarity: 'epic',
     icon: 'ar_hourglass',
     lore: 'The sand runs up for whoever holds it.',
+    hint: 'On the champion whose skill should come first: an opening blow to all, a buff or a shield before the enemy moves.',
     boons: ['Starts every fight with a full turn meter', 'SPD +15%'],
     banes: ['DEF -25%'],
     stats: { spdPct: 0.15, defPct: -0.25 },
@@ -186,6 +195,7 @@ const list: ArtifactDef[] = [
     rarity: 'epic',
     icon: 'ar_brand',
     lore: 'It glows when something is about to die.',
+    hint: 'On a hard hitter in a squad that wears enemies down: it finishes them and is soon ready to act again.',
     boons: ['+60% damage against enemies below 30% HP', 'A kill fills half of its turn meter'],
     banes: ['All its damage -15%'],
     passive: {
@@ -204,6 +214,7 @@ const list: ArtifactDef[] = [
     rarity: 'epic',
     icon: 'ar_bell',
     lore: 'One toll, and every eye turns to the bearer.',
+    hint: 'On the toughest Defender, with DEF and HP gear: it takes the first blows while the rest act. Bosses ignore it.',
     boons: ['Every fight starts with all enemies Provoked for 2 turns: they must attack the wearer (bosses ignore it)', 'DEF +30%'],
     banes: ['ATK -40%'],
     stats: { defPct: 0.3, atkPct: -0.4 },
@@ -224,6 +235,7 @@ const list: ArtifactDef[] = [
     rarity: 'legendary',
     icon: 'ar_banner',
     lore: 'Raise it, and the whole line stands taller.',
+    hint: 'Four champions 20% stronger, or five as they are? In a raid formation it lifts seven others.',
     boons: ['All allies, the wearer too: HP, ATK, DEF and SPD +20%'],
     banes: ['The wearer fills 2 places in the squad and in raid formations'],
     places: 2,
@@ -242,6 +254,7 @@ const list: ArtifactDef[] = [
     rarity: 'legendary',
     icon: 'ar_phoenix',
     lore: 'It has burned before. It will burn again.',
+    hint: 'On the champion that falls first. HP and DEF gear make the second life last.',
     boons: ['Once per fight, when it drops below 25% HP: heals half its HP and cannot fall below 1 HP for 2 turns'],
     banes: ['HP -20%', 'DEF -15%'],
     stats: { hpPct: -0.2, defPct: -0.15 },
@@ -271,6 +284,7 @@ const list: ArtifactDef[] = [
     rarity: 'legendary',
     icon: 'ar_echo',
     lore: 'What it sees, it does again.',
+    hint: 'On a champion with a strong basic attack or a short skill cooldown. Its debuffs land less often, so build it for damage.',
     boons: ['After its own turn: 30% chance to take another turn at once'],
     banes: ['ACC -40: its debuffs are resisted more often'],
     stats: { acc: -40 },
@@ -289,6 +303,7 @@ const list: ArtifactDef[] = [
     rarity: 'legendary',
     icon: 'ar_locket',
     lore: 'Holds a lock of hair from everyone it has saved.',
+    hint: 'On a sturdy support that lives to the end of the fight: the first ally to fall comes back.',
     boons: ['Once per fight, when an ally falls: brings them back with 40% HP'],
     banes: ['HP -15%', 'ATK -25%'],
     stats: { hpPct: -0.15, atkPct: -0.25 },
@@ -307,6 +322,7 @@ const list: ArtifactDef[] = [
     rarity: 'legendary',
     icon: 'ar_storm',
     lore: 'Every third heartbeat, the sky answers.',
+    hint: 'On a fast champion: more turns, more lightning. Strongest against the packs of normal waves.',
     boons: ['Every 3rd turn: lightning hits all enemies for 150% ATK, with a 50% chance to Shock them (40% chance to lose a turn)'],
     banes: ['HP -20%'],
     stats: { hpPct: -0.2 },
@@ -337,6 +353,7 @@ const list: ArtifactDef[] = [
     rarity: 'mythical',
     icon: 'ar_voidcrown',
     lore: "It whispers every enemy's weakness, and drinks its bearer's warmth to do it.",
+    hint: 'On a fast champion behind a shield-giver: it cannot be healed, but every enemy is weakened and marked, turn after turn.',
     boons: ['At the start of each of its turns: every enemy is Weakened (ATK -30%) and Marked (takes 25% more damage) for 2 turns'],
     banes: ['The wearer cannot be healed (shields still work)', 'HP -25%'],
     stats: { hpPct: -0.25 },
@@ -365,6 +382,7 @@ const list: ArtifactDef[] = [
     rarity: 'mythical',
     icon: 'ar_worldheart',
     lore: 'A splinter of the thing the raid bosses guard. Out there, it only hums.',
+    hint: 'For raids only: give it to the formation\'s top damage dealer before a raid, and take it off for the march.',
     boons: ['In raids: damage +50% and Crit Rate +25%'],
     banes: ['On the march: damage -30%'],
     raid: aura('worldheart', 'Worldheart Shard', 'In raids: damage +50%, Crit Rate +25%.', { dmgDealtPct: 0.5, critRate: 25 }),

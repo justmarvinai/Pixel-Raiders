@@ -60,6 +60,13 @@ export const xpMult = (acc: { artifacts: readonly ArtifactItem[] }, heroId: stri
   return a ? (ARTIFACTS[a].xp ?? 1) : 1;
 };
 
+/** A new artifact into the collection, not looked at yet (from a raid chest or the Path). */
+export function gainArtifact(acc: { artifacts: ArtifactItem[]; gearSeq: number }, def: ArtifactId): ArtifactItem {
+  const item: ArtifactItem = { id: ++acc.gearSeq, def, fresh: true };
+  acc.artifacts.push(item);
+  return item;
+}
+
 /** The artifact a raid chest of `tier` (1..5) holds, or null: first the chance, then the rarity, then any one of that rarity. */
 export function rollArtifact(rng: Rng, tier: number): ArtifactId | null {
   const chance = ARTIFACT_RULES.chance[tier - 1] ?? 0;

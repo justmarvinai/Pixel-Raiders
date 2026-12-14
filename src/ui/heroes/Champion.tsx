@@ -1,14 +1,16 @@
 import { useState, type ReactNode } from 'react';
 import { audio } from '@/audio/audio';
 import { AFFINITIES } from '@/data/affinities';
+import { ARTIFACTS } from '@/data/artifacts';
 import { AWAKEN_STAT, BALANCE, LEVEL_CAP, MAX_STARS, STAR_STAT } from '@/data/balance';
 import { CHAMPION_BY_ID } from '@/data/champions';
 import { TOME_ORDER, type CurrencyId } from '@/data/currencies';
 import { AWAKEN } from '@/data/economy';
 import { featureOpen } from '@/data/features';
 import { SFX } from '@/data/fx';
-import type { ChampionDef, GearSlot, PassiveDef, SkillDef } from '@/data/types';
+import type { ChampionDef, PassiveDef, SkillDef } from '@/data/types';
 import { ascendCheck, awakenCap, awakenCheck, skillUpCheck, type Check } from '@/engine/account';
+import { placesFilled, placesOf } from '@/engine/artifacts';
 import type { GearItem } from '@/engine/gear';
 import { championPower, championStats, heroStats, heroXpNeed, levelCap, upgradedSkill, type ChampionProgress } from '@/engine/stats';
 import { fmt, pct } from '@/game/format';
@@ -16,7 +18,9 @@ import { useGame } from '@/game/store';
 import { AffinityIcon, AffinityTip, Bar, Button, ChampionSprite, Icon, SkillIcon } from '../kit';
 import { Tip } from '../tooltip';
 import { live, openWindow } from '../uiStore';
-import { GearPicker, HeroGear } from '../gear/HeroGear';
+import { ArtifactPicker } from '../artifacts/ArtifactPicker';
+import { useArtifact } from '../artifacts/parts';
+import { GearPicker, HeroGear, type Pickable } from '../gear/HeroGear';
 import { useWorn } from '../gear/parts';
 import { BackLink } from '../menu/Menu';
 import { Price, Purse, StarRow, freshProgress, plateUrl, refuse, shardsFor, useAccount, useTreeTotals } from './parts';
@@ -71,9 +75,18 @@ function Plate({ def, p, owned, burst }: { def: ChampionDef; p: ChampionProgress
 /** Add or remove from the squad: the one action every champion has. */
 function SquadAction({ id, slot }: { id: string; slot: number }) {
   const size = useGame((s) => s.team.length);
-  const full = slot < 0 && size >= BALANCE.team.max;
+  const free = useGame((s) => BALANCE.team.max - placesFilled(s, s.team));
+  const artifact = useArtifact(id);
+  const need = placesOf(artifact);
+  const full = slot < 0 && need > free;
   const last = slot >= 0 && size <= BALANCE.team.min;
-  const reason = full ? `The squad is full (${BALANCE.team.max}). Remove someone first.` : last ? 'The squad needs at least one champion.' : null;
+  const reason = full
+    ? need > 1
+      ? `Not enough room: with the ${ARTIFACTS[artifact!].name} it fills ${need} places, and ${free} ${free === 1 ? 'is' : 'are'} free. Remove someone first.`
+      : `The squad is full (${BALANCE.team.max} places). Remove someone first.`
+    : last
+      ? 'The squad needs at least one champion.'
+      : null;
   const toggle = (el: HTMLElement) => {
     if (!useGame.getState().toggleTeam(id)) return refuse(el);
     audio.ui(slot >= 0 ? 'close' : 'open');
@@ -111,6 +124,7 @@ function Side({ def, p, owned, fx, worn, slot }: { def: ChampionDef; p: Champion
   const max = levelCap(p.stars);
   const capped = p.level >= max;
   const tree = useTreeTotals();
+  const artifact = useArtifact(def.id);
   const burst = fx && fx.id === def.id && fx.kind !== 'skill' ? fx : null;
   const aff = AFFINITIES[def.affinity];
   return (
@@ -171,13 +185,13 @@ function Side({ def, p, owned, fx, worn, slot }: { def: ChampionDef; p: Champion
           tip={
             <>
               <b>Power</b>
-              <p>One rating built from all of this champion's stats, skill upgrades, gear (set effects included) and the Skill Tree.</p>
+              <p>One rating built from all of this champion's stats, skill upgrades, gear (set effects included), its artifact and the Skill Tree.</p>
             </>
           }
         >
           <span className="hc-power">
             <Icon name="power" scale={2} />
-            {fmt(championPower(def, p, worn, tree))}
+            {fmt(championPower(def, p, worn, tree, artifact))}
           </span>
         </Tip>
       </div>
@@ -317,9 +331,11 @@ function Growth({ def, p, onFx }: { def: ChampionDef; p: ChampionProgress; onFx:
 
 function Overview({ def, p, owned, worn, onFx }: { def: ChampionDef; p: ChampionProgress; owned: boolean; worn: readonly GearItem[]; onFx: (kind: Fx['kind'], index?: number) => void }) {
   const tree = useTreeTotals();
+  const artifact = useArtifact(def.id);
   const base = championStats(def, p);
   const geared = heroStats(def, p, worn);
-  const stats = heroStats(def, p, worn, tree);
+  const armed = heroStats(def, p, worn, undefined, artifact);
+  const stats = heroStats(def, p, worn, tree, artifact);
   return (
     <div className="hc-tab">
       <h3>Stats{!owned && <small>for a fresh copy at level 1</small>}</h3>
@@ -328,7 +344,8 @@ function Overview({ def, p, owned, worn, onFx }: { def: ChampionDef; p: Champion
           const info = STAT_INFO[k];
           const extra = stats[k] - base[k];
           const fromGear = geared[k] - base[k];
-          const fromTree = stats[k] - geared[k];
+          const fromArtifact = armed[k] - geared[k];
+          const fromTree = stats[k] - armed[k];
           return (
             <Tip
               key={k}
@@ -341,13 +358,14 @@ function Overview({ def, p, owned, worn, onFx }: { def: ChampionDef; p: Champion
                     <p className="dim">
                       {fmt(base[k])} from the champion
                       {fromGear !== 0 && `, ${fromGear > 0 ? '+' : ''}${fmt(fromGear)} from gear`}
+                      {fromArtifact !== 0 && `, ${fromArtifact > 0 ? '+' : ''}${fmt(fromArtifact)} from the artifact`}
                       {fromTree !== 0 && `, ${fromTree > 0 ? '+' : ''}${fmt(fromTree)} from the Skill Tree`}.
                     </p>
                   )}
                 </>
               }
             >
-              <div className={`hc-stat ${extra > 0 ? 'is-geared' : ''}`}>
+              <div className={`hc-stat ${extra > 0 ? 'is-geared' : extra < 0 ? 'is-lowered' : ''}`}>
                 <Icon name={info.icon} scale={2} />
                 <span>{info.name}</span>
                 <b>
@@ -510,8 +528,8 @@ export function ChampionPage({
   id: string;
   tab: ChampionTab;
   onTab: (tab: ChampionTab) => void;
-  picking: GearSlot | null;
-  onPick: (slot: GearSlot | null) => void;
+  picking: Pickable | null;
+  onPick: (slot: Pickable | null) => void;
   onBack: () => void;
   /** Step through the roster's list without going back to it. */
   browse: { pos: number; count: number; go: (step: number) => void } | null;
@@ -581,7 +599,14 @@ export function ChampionPage({
           </div>
           {tab === 'overview' && <Overview def={def} p={p} owned={owned} worn={worn} onFx={onFx} />}
           {tab === 'skills' && <Skills def={def} p={p} owned={owned} fx={fx} onFx={onFx} />}
-          {tab === 'gear' && (picking && owned && gearOpen ? <GearPicker heroId={id} slot={picking} onClose={() => onPick(null)} /> : <HeroGear heroId={id} owned={owned} picking={picking} onPick={onPick} />)}
+          {tab === 'gear' &&
+            (picking === 'artifact' && owned && gearOpen ? (
+              <ArtifactPicker heroId={id} onClose={() => onPick(null)} />
+            ) : picking && picking !== 'artifact' && owned && gearOpen ? (
+              <GearPicker heroId={id} slot={picking} onClose={() => onPick(null)} />
+            ) : (
+              <HeroGear heroId={id} owned={owned} picking={picking} onPick={onPick} />
+            ))}
         </div>
       </div>
     </div>
