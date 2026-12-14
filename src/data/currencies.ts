@@ -8,6 +8,7 @@ export type CurrencyId =
   | 'shard_arcane'
   | 'shard_astral'
   | 'shard_mythic'
+  | 'shard_event_legendary'
   | 'tome_rare'
   | 'tome_epic'
   | 'tome_legendary'
@@ -34,6 +35,7 @@ export const CURRENCIES: Record<CurrencyId, CurrencyDef> = {
   shard_arcane: { id: 'shard_arcane', name: 'Arcane Shard', icon: 'shard_arcane', desc: 'Calls Rare and Epic champions, with a small chance of a Legendary.' },
   shard_astral: { id: 'shard_astral', name: 'Astral Shard', icon: 'shard_astral', desc: 'Calls Epic champions, with a fair chance of a Legendary.' },
   shard_mythic: { id: 'shard_mythic', name: 'Mythic Shard', icon: 'shard_mythic', desc: 'The rarest shard. Calls Epic champions and has the best chance of a Legendary.' },
+  shard_event_legendary: { id: 'shard_event_legendary', name: 'Event Shard – Legendary', plural: 'Event Shards – Legendary', icon: 'shard_event_legendary', desc: 'A gift for a new raider. Calls one Legendary champion for sure, any of those the Gate can call. It breaks after one use.' },
   tome_rare: { id: 'tome_rare', name: 'Rare Tome', icon: 'tome_rare', desc: 'Upgrades a skill of a Common or Rare champion.' },
   tome_epic: { id: 'tome_epic', name: 'Epic Tome', icon: 'tome_epic', desc: 'Upgrades a skill of an Epic champion.' },
   tome_legendary: { id: 'tome_legendary', name: 'Legendary Tome', icon: 'tome_legendary', desc: 'Upgrades a skill of a Legendary champion.' },

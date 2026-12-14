@@ -95,17 +95,19 @@ in-game purchases, Electron/Steam packaging (kept in mind, done after 0.0.1).
 3. **Starter choice.** The banner has strength to call one of them back. The
    player picks one of four **Epic** champions (an attacker, a defender, a
    support and a controller, listed in `src/data/starter.ts`), names the
-   Commander and receives a few shards.
+   Commander and receives a few shards: ten Stone Shards, an Arcane Shard and
+   an **Event Shard – Legendary** (§6).
 4. **Guided tour.** The chosen champion starts the march alone at level 1. A
    step-by-step tour points at the wave tracker, the squad bar and the
-   controls, then leads through the first summons, the Raiders menu and
-   adding champions to the squad. It can be skipped at any step and its
+   controls, then leads through the first summons (the Event Shard first),
+   the Raiders menu and adding champions to the squad. It can be skipped at any step and its
    position is saved. Later, one-off tips explain training, Starstones and
    affinities the first time each comes up.
 
-No legendary is handed out at the start. The first one is earned: the
-**Path of the Raider** questline (§9) ends its first chapter with Stage 3,
-about 1.2–1.5 hours of play in, with a guaranteed Legendary.
+The first Legendary comes at once: the starter gift's Event Shard calls one
+for sure, so the first summon of the game is a Legendary. The second is
+earned: the **Path of the Raider** questline (§9) ends its first chapter with
+Stage 3 and Raijaku, a guaranteed Legendary.
 
 ### 2.2 Rhythm
 
@@ -466,15 +468,25 @@ picker for each slot. Arrow keys browse to the next champion.
 | **Arcane Shard** | — | 79% | 20% | 1% | Legendary within 120 |
 | **Astral Shard** | — | — | 95% | 5% | Legendary within 30 |
 | **Mythic Shard** | — | — | 90% | 10% | Legendary within 12 |
+| **Event Shard – Legendary** | — | — | — | 100% | one use |
 
 Rates and guarantees are data (`src/data/summon.ts`) and are shown in the UI
 together with the saved counter for each shard. Within a rarity every champion
 is equally likely. A champion already owned comes back as Soulfire (§5.4).
 Summon ×1 or ×10.
 
+The **Event Shard – Legendary** is a gift, not a drop: a new game gets one in
+the starter gift. It calls one Legendary for sure, any the Gate can call (all
+but Raijaku, who joins only through the Path), and breaks after one use. It is
+never dropped, sold or boosted and has no bad-luck count. At the Gate it is
+listed first, marked Gift, only while held, and summons one at a time; the
+Summon menu shows a badge while it waits. More gift shards for later events
+are data (`EVENT_SHARDS`).
+
 **Where shards come from** (`src/data/economy.ts`):
 
-- the starter gift after the prologue;
+- the starter gift after the prologue (ten Stone, an Arcane and the Event
+  Shard – Legendary);
 - every player level (a Stone Shard each, better shards on round levels);
 - elite waves (Stone);
 - the wave-50 boss (Stone and Arcane) and the stage boss (Arcane and Astral,
@@ -699,10 +711,10 @@ milestones, so the waves stay the main source of champions.
   steps shown one at a time, with a tracker on the battle screen (the step,
   its progress, Claim, and a hint on where to go). Its first chapter walks a
   new player through the first hours (clear waves and bosses, summon, ascend,
-  fill the squad) and ends with Stage 3 and a **guaranteed first Legendary**,
-  about 1.2–1.4 hours of play in, so the "my first legendary" moment does
-  not depend on summon luck. The reward is a champion who is a real prize
-  without carrying the squad alone:
+  fill the squad) and ends with Stage 3 and a **guaranteed Legendary**, the
+  second after the starter gift's Event Shard, so neither of a new player's
+  first two Legendaries depends on summon luck. The reward is a champion who
+  is a real prize without carrying the squad alone:
   **Raijaku, Storm Oni**. His lightning is the most visible kit in the game,
   but it lands on random targets, his stuns are chances and he cannot heal,
   so he lifts a squad without replacing it. Most of the new art champions are
@@ -919,6 +931,7 @@ built for it.
 | Gold | Waves, defeated enemies, selling gear and artifacts, Ghor’Malag’s chests | Gear upgrades, ascension fee, Merchant, node refunds |
 | Gems | Quests, challenges, the Path, events, every fifth level | Merchant shelves and camp upgrades, full skill-tree reset |
 | Shards ×4 | Starter gift, player levels, elite waves, bosses, quests, challenges, the Path, events, Merchant | Summoning |
+| Event Shard – Legendary | Starter gift only (one) | Summoning |
 | Starstones | Bosses (waves 50/100), Xal’Veryth’s chests | Champion ascension |
 | Soulfire | Duplicate summons, bosses, quests, events, Merchant, Ghor’Malag’s chests | Champion awakening |
 | Tomes ×3 | Bosses, player levels, quests, challenges, the Path, events, Merchant, Xal’Veryth’s chests | Skill upgrades |

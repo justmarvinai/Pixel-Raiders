@@ -4,6 +4,48 @@ All notable changes to Pixel Raiders are recorded here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Sections used:
 **Added**, **Changed**, **Fixed**, **Balance**, **Removed**.
 
+## [0.0.1-m6.5] — The Event Shard
+
+A welcome gift: every new game now starts with an **Event Shard –
+Legendary**, so a new player's first summon is a Legendary. Saves carry over
+(save version 10).
+
+### Added
+
+- **Event Shard – Legendary:** a new game gets one with the starter gift,
+  right after the prologue. It calls one Legendary for sure, any the Gate can
+  call (all but Raijaku, who joins only through the Path), and breaks after
+  one use. So a new player's first summon is a Legendary, and Raijaku at the
+  end of the Path's first chapter is the second.
+  - At the Gate it is listed first, marked **Gift**, while it is held, with a
+    single **Summon a Legendary** button. The guided tour has it broken
+    first, and the Summon menu shows a badge while it waits.
+  - It never drops, is never sold and leaves the bad-luck counts alone.
+  - Saves from earlier builds do not get one; the Testing Tools (T) hand one
+    out.
+
+### Fixed
+
+- The Gate's "Who can answer" no longer counts Raijaku, who answers no shard
+  (Legendary 0 / 14, was 0 / 15).
+
+### Balance
+
+- **The Event Shard** speeds up the whole march, and the enemy curve was not
+  refitted for it (question S5): with a Legendary from the first summon the
+  typical account reaches Stage 10 at 2.9 h and the slow one at 3.4 h (3.5 h
+  and 4.1 h in 0.0.1-m6.4), and the bosses take 1.5 minutes on wave 50 and
+  2.1 on wave 100 (1.9 and 2.5). In 14 hours of real play the slow account
+  clears Stage 116 and the typical one Stage 124 (94 and 105). Raids are no
+  easier with it: careers with and without it deal the same damage on
+  average.
+- **Raids, measured on more careers** (`npm run raids -- --careers 4`, four
+  per starter instead of one): the automatic formation kills Ghor'Malag in 4
+  of 8 careers at Commander level 150 and 6 of 8 at level 300, with or
+  without the Event Shard; the one career per starter measured for
+  0.0.1-m6.4 never did. Xal'Veryth still never falls. Left as built until the
+  owner's raid test (question R1).
+
 ## [0.0.1-m6.4] — Artifacts
 
 The owner's batch after Ember. A new kind of gear, the **artifact**, comes

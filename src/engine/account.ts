@@ -213,7 +213,7 @@ for (const c of CHAMPIONS) if (!c.questOnly) BY_RARITY[c.rarity].push(c);
 export function summonRates(shard: ShardId, mods: RuleMods = NO_MODS): [Rarity, number][] {
   const entries = (Object.entries(SHARDS[shard].rates) as [Rarity, number][]).map(([r, pct]) => [r, pct] as [Rarity, number]);
   const mult = (mods.summon?.shard === shard ? mods.summon.mult : 1) * mods.topRate;
-  if (mult === 1) return entries;
+  if (mult === 1 || entries.length < 2) return entries;
   const top = entries[entries.length - 1];
   const extra = top[1] * (mult - 1);
   top[1] += extra;
@@ -234,7 +234,8 @@ export function rollRarity(shard: ShardId, count: number, rng: Rng, mods: RuleMo
   return { rarity: entries[entries.length - 1][0], pity: false };
 }
 
-const SHARD_TALLY: Record<ShardId, TallyId> = { stone: 'summonStone', arcane: 'summonArcane', astral: 'summonAstral', mythic: 'summonMythic' };
+/** Summons counted per shard, for quests and challenges. Gift shards have no count of their own. */
+const SHARD_TALLY: Partial<Record<ShardId, TallyId>> = { stone: 'summonStone', arcane: 'summonArcane', astral: 'summonAstral', mythic: 'summonMythic' };
 
 /** Summons with a shard until its pity forces the top rarity (0: it has no pity). */
 export function pityAfter(shard: ShardId, mods: RuleMods = NO_MODS): number {
@@ -270,12 +271,13 @@ export function summonOnce(acc: Account, shard: ShardId, rng: Rng, mods: RuleMod
   acc.currencies[def.currency] -= 1;
 
   const { rarity, pity } = rollRarity(shard, acc.pity[shard] ?? 0, rng, mods);
-  acc.pity[shard] = def.pity && rarity !== def.pity.rarity ? (acc.pity[shard] ?? 0) + 1 : 0;
+  if (def.pity) acc.pity[shard] = rarity !== def.pity.rarity ? (acc.pity[shard] ?? 0) + 1 : 0;
 
   const champ = rng.pick(BY_RARITY[rarity]);
   const { isNew, soulfire } = joinChampion(acc, champ.id, mods);
   tally(acc, 'summons');
-  tally(acc, SHARD_TALLY[shard]);
+  const own = SHARD_TALLY[shard];
+  if (own) tally(acc, own);
   return { id: champ.id, rarity, isNew, soulfire, pity };
 }
 

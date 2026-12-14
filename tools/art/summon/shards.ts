@@ -1,4 +1,4 @@
-/** The four Gate shards drawn large, and the crack that runs through them as they break. */
+/** The Gate shards drawn large, and the crack that runs through them as they break. */
 import { Canvas, Rng, darken, hex, mix } from '../lib/canvas.ts';
 import { crack } from '../lib/rift.ts';
 import { type Col, cols, fillPoly, white } from './lib.ts';
@@ -12,7 +12,10 @@ const RAMP = {
   arcane: cols('#16336b', '#1f4f9e', '#4fb3ff', '#b8e4ff'),
   astral: cols('#3a1c70', '#5a2ea0', '#b266ff', '#e0c2ff'),
   mythic: cols('#b0303a', '#c8892a', '#f2c14e', '#fff0b0'),
+  event: cols('#7a2c0c', '#d27a24', '#ffc857', '#fff4c8'),
 };
+/** The crimson ribbon on the Event Shard, dark -> light. */
+const RIBBON = cols('#3d0a17', '#7c1a2e', '#c8303f', '#ff7d7a');
 
 const blank = () => new Canvas(SHARD.w, SHARD.h);
 const shine = (r: Col[]) => mix(r[3], hex('#ffffff'), 0.65);
@@ -173,15 +176,89 @@ function mythic(): Canvas {
   return finish(c, r);
 }
 
-export function shards(): Record<'stone' | 'arcane' | 'astral' | 'mythic', Canvas> {
-  return { stone: stone(), arcane: arcane(), astral: astral(), mythic: mythic() };
+/**
+ * Event – Legendary: a gift of the Gate. A gold gem bound with a crimson ribbon
+ * and sealed at its heart, so breaking it breaks the seal.
+ */
+function eventLegendary(): Canvas {
+  const r = RAMP.event;
+  const rb = RIBBON;
+  const c = blank();
+  const T: P = [20, 1];
+  const B: P = [20, 55];
+  const UL: P = [7, 16];
+  const UR: P = [33, 16];
+  const LL: P = [7, 38];
+  const LR: P = [33, 38];
+  const FL: P = [15, 19];
+  const FR: P = [25, 19];
+  const GL: P = [15, 41];
+  const GR: P = [25, 41];
+  facets(c, r, [
+    [[T, UL, FL], 3],
+    [[T, FL, FR], 3],
+    [[T, FR, UR], 2],
+    [[UL, FL, GL, LL], 2],
+    [[FL, FR, GR, GL], 2],
+    [[FR, UR, LR, GR], 1],
+    [[LL, GL, B], 1],
+    [[GL, GR, B], 1],
+    [[GR, LR, B], 0],
+  ]);
+  ridge(c, T, FL, shine(r));
+  ridge(c, UL, FL, r[3]);
+  ridge(c, FL, FR, r[3]);
+  ridge(c, FL, GL, r[3]);
+  ridge(c, FR, GR, r[1]);
+  ridge(c, T, FR, r[3]);
+  ridge(c, GL, B, r[2]);
+  ridge(c, [11, 21], [11, 36], shine(r));
+  // the ribbon round its waist, following the faces
+  const band: [P[], Col][] = [
+    [[[7, 24], [15, 27], [15, 32], [7, 29]], rb[2]],
+    [[[15, 27], [25, 27], [25, 32], [15, 32]], rb[2]],
+    [[[25, 27], [33, 24], [33, 29], [25, 32]], rb[1]],
+  ];
+  for (const [poly, col] of band) fillPoly(c, poly, col);
+  ridge(c, [7, 24], [15, 27], rb[3]);
+  ridge(c, [15, 27], [25, 27], rb[3]);
+  ridge(c, [25, 27], [33, 24], rb[2]);
+  ridge(c, [7, 29], [15, 32], rb[0]);
+  ridge(c, [15, 32], [25, 32], rb[0]);
+  ridge(c, [25, 32], [33, 29], rb[0]);
+  // two tails hanging from the seal, cut like swallowtails
+  fillPoly(c, [[17, 32], [20, 33], [17, 45], [15, 42], [13, 45]], rb[2]);
+  fillPoly(c, [[20, 33], [23, 32], [27, 45], [25, 42], [23, 45]], rb[1]);
+  ridge(c, [17, 32], [13, 45], rb[3]);
+  ridge(c, [23, 32], [27, 45], rb[0]);
+  // the seal, with the Gate's star pressed into it
+  for (let j = -5; j <= 5; j++)
+    for (let i = -5; i <= 5; i++) {
+      const d = Math.hypot(i, j);
+      if (d > 5.2) continue;
+      c.set(20 + i, 29 + j, d > 4.2 ? rb[0] : i + j < -3 ? rb[3] : i + j > 3 ? rb[1] : rb[2]);
+    }
+  for (let k = -3; k <= 3; k++) {
+    c.set(20 + k, 29, Math.abs(k) < 2 ? r[3] : r[2]);
+    c.set(20, 29 + k, Math.abs(k) < 2 ? r[3] : r[2]);
+  }
+  c.set(20, 29, hex('#ffffff'));
+  sparkle(c, 6, 7, r[3], true);
+  sparkle(c, 34, 9, r[2]);
+  sparkle(c, 34, 47, r[3], true);
+  sparkle(c, 5, 45, r[2]);
+  return finish(c, r);
+}
+
+export function shards(): Record<'stone' | 'arcane' | 'astral' | 'mythic' | 'event_legendary', Canvas> {
+  return { stone: stone(), arcane: arcane(), astral: astral(), mythic: mythic(), event_legendary: eventLegendary() };
 }
 
 export const CRACK_FRAMES = 4;
 
 /**
- * Crack overlay, four frames left to right, white. Drawn only where all four
- * shards have body, so the one strip can sit on any of them.
+ * Crack overlay, four frames left to right, white. Drawn only where every
+ * shard has body, so the one strip can sit on any of them.
  */
 export function crackStrip(all: Canvas[]): Canvas {
   const strip = new Canvas(SHARD.w * CRACK_FRAMES, SHARD.h);

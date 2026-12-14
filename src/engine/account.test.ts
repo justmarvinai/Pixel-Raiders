@@ -3,9 +3,10 @@ import { BALANCE, BASE_STARS, LEVEL_CAP, MAX_STARS, STAR_STAT } from '@/data/bal
 import { CHAMPIONS, CHAMPION_BY_ID } from '@/data/champions';
 import { ASCEND, AWAKEN, SKILL_UP, awakenCost, playerLevelGifts, waveDrops } from '@/data/economy';
 import { heroXpToNext, playerXpToNext } from '@/data/scaling';
+import { NO_MODS } from '@/data/rules';
 import type { Rarity } from '@/data/types';
-import { SHARD_ORDER, SHARDS, SUMMON } from '@/data/summon';
-import { arrangeSquad, ascend, ascendCheck, awaken, awakenCap, awakenCheck, freshAccount, freshHero, grantRewards, heroPower, rollRarity, skillUpCheck, summonOnce, upgradeSkill, type Account } from './account';
+import { SHARDS, SUMMON, type ShardId } from '@/data/summon';
+import { arrangeSquad, ascend, ascendCheck, awaken, awakenCap, awakenCheck, freshAccount, freshHero, grantRewards, heroPower, rollRarity, skillUpCheck, summonOnce, summonRates, upgradeSkill, type Account } from './account';
 import { addHeroXp, awayRewards, retryPowerGain, waveRewards } from './progression';
 import { Rng } from './rng';
 import { championStats, growthLevel, heroXpNeed } from './stats';
@@ -49,7 +50,31 @@ describe('squad arrangement', () => {
 
 describe('summoning', () => {
   it('has rates that add up to 100 for every shard', () => {
-    for (const id of SHARD_ORDER) expect(Object.values(SHARDS[id].rates).reduce((a, b) => a + b, 0)).toBeCloseTo(100);
+    for (const id of Object.keys(SHARDS) as ShardId[]) expect(Object.values(SHARDS[id].rates).reduce((a, b) => a + b, 0), id).toBeCloseTo(100);
+  });
+
+  it('calls one Legendary for sure with the Event Shard, from everyone the Gate can call', () => {
+    const boosted = { ...NO_MODS, topRate: 1.5, summon: { shard: 'event_legendary' as ShardId, mult: 2 } };
+    expect(summonRates('event_legendary', boosted)).toEqual([['legendary', 100]]);
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 200; seed++) {
+      const acc = account(['seraphine']);
+      acc.currencies.shard_event_legendary = 1;
+      const pity = { ...acc.pity };
+      const r = summonOnce(acc, 'event_legendary', new Rng(seed), boosted)!;
+      expect(r.rarity).toBe('legendary');
+      expect(r.isNew).toBe(true);
+      expect(r.pity).toBe(false);
+      expect(acc.heroes[r.id]).toBeDefined();
+      // one use, counted as a summon, and no other shard's bad-luck count moves
+      expect(acc.currencies.shard_event_legendary).toBe(0);
+      expect(summonOnce(acc, 'event_legendary', new Rng(seed))).toBeNull();
+      expect(acc.stats.summons).toBe(1);
+      expect(acc.pity).toEqual(pity);
+      seen.add(r.id);
+    }
+    const pool = CHAMPIONS.filter((c) => c.rarity === 'legendary' && !c.questOnly).map((c) => c.id);
+    expect([...seen].sort()).toEqual(pool.sort());
   });
 
   it('rolls each rarity about as often as the table says', () => {

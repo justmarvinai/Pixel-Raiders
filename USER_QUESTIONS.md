@@ -754,6 +754,16 @@ Chest by 150 to 200. Neither boss falls to that formation at any level: the
 kill (the Mythic Hoard) is meant for a squad built for the boss. A try lasts
 1.5 to 9 minutes at ×1. Too hard, too easy, or right?
 Default: keep it as built until your test (`docs/BALANCE.md`, Raids).
+Update (Event Shard): that was measured on one career per starter. On four
+careers per starter (`npm run raids -- --careers 4`) the formation does kill
+Ghor’Malag: in 4 of 8 careers at level 150, 5 of 8 at 200 and 6 of 8 at
+300, and from level 150 every career earns the Royal Chest or better. Whose
+roster it is decides: one career kills it with Sylvaris and does 2.9M
+without her. The Event Shard is not the cause; without it the same careers
+do as much. Xal’Veryth still never falls. If Ghor’Malag should hold out
+against a squad nobody planned, its HP would have to go from 8M to about
+18M; 12M only moves the kills some 50 levels later.
+Default: still as built until your test.
 
 **R2. One set of keys for all raids.** The 3 keys every 6 hours are shared:
 a key can go to either raid. Or should each raid have its own keys?
@@ -804,7 +814,7 @@ Path (chapters IV to VII) are in. Still no daily raid quest: raids open at
 Commander level 50, and a daily that a newer player cannot finish would make
 ten of twelve harder for them.
 
-## S. Open questions from the artifacts batch
+## S. Open questions from the artifacts batch and the Event Shard
 
 Built on your description; where it left a choice open, I took the default
 below. Each can change with a data edit after your test.
@@ -829,3 +839,21 @@ Default: as built.
 daily chest instead of five. There are twelve to choose from, so a day with
 no gear to upgrade or no Merchant visit still opens it.
 Default: twelve, any ten.
+
+**S4. The Event Shard for saves that already exist.** New players get the
+Event Shard – Legendary with the starter gift, as you asked. A save that
+began before this build has already passed the starter pick, so it gets
+none (to test one there, Testing Tools → the Event Shard's +1). Should
+existing saves get one once as well?
+Default: no, it is a welcome gift for new players.
+
+**S5 ⭐ The faster start.** The Event Shard's Legendary speeds up the whole
+march. In the simulator Stage 10 falls after 2.9 hours for the typical
+account and 3.4 for the slow one (3.5 and 4.1 before), the bosses on waves
+50 and 100 take 1.5 and 2.1 minutes (1.9 and 2.5), and in 14 hours of real
+play the slow account reaches Stage 116 instead of 94. As with Milestone 4's
+rewards (N1), I kept the faster pace and did not refit the enemy curve: a
+first Legendary should feel strong. Keep it, or refit Stages 2–10 so the
+first hours take as long as before (the Legendary then sets the pace instead
+of beating it)?
+Default: keep the faster start.

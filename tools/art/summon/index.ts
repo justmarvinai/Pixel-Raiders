@@ -19,7 +19,7 @@ const OUT = path.join(ROOT, 'public/assets/summon');
 const SHOTS = path.join(ROOT, '.shots/summon');
 
 /** Rarity light colours used for the review composite (the game tints from its own data). */
-const TINT = { stone: '#c2c9d6', arcane: '#4fb3ff', astral: '#b266ff', mythic: '#f2c14e' } as const;
+const TINT = { stone: '#c2c9d6', arcane: '#4fb3ff', astral: '#b266ff', mythic: '#f2c14e', event_legendary: '#ffc857' } as const;
 
 interface Entry {
   file: string;
@@ -119,7 +119,7 @@ export default function summon() {
     shardFloat: SHARD_FLOAT,
     braziers: BRAZIERS,
     /** small 16px icons for the same shards live in the UI icon atlas */
-    icons: { stone: 'shard_stone', arcane: 'shard_arcane', astral: 'shard_astral', mythic: 'shard_mythic' },
+    icons: { stone: 'shard_stone', arcane: 'shard_arcane', astral: 'shard_astral', mythic: 'shard_mythic', event_legendary: 'shard_event_legendary' },
     images,
   };
   fs.writeFileSync(path.join(OUT, 'summon.json'), JSON.stringify(meta));
@@ -153,6 +153,7 @@ export default function summon() {
   scene('arcane', 0.7, 2).scaled(2).save(path.join(SHOTS, 'art_arcane.png'));
   scene('astral', 1, 3).scaled(2).save(path.join(SHOTS, 'art_astral.png'));
   scene('mythic', 1, 4).scaled(2).save(path.join(SHOTS, 'art_mythic.png'));
+  scene('event_legendary', 1, 5).scaled(2).save(path.join(SHOTS, 'art_event_legendary.png'));
   const burstShot = scene(null, 1, 5);
   add(burstShot, frame(canvases.burst, 'burst', 3), SHARD_FLOAT.x - BURST.size / 2, SHARD_FLOAT.y - BURST.size / 2, hex(TINT.mythic));
   burstShot.scaled(2).save(path.join(SHOTS, 'art_burst.png'));
@@ -160,8 +161,8 @@ export default function summon() {
   // sprite sheet review
   const sheet = new Canvas(1040, 470).fill(hex('#15172c'));
   let sy = 4;
-  for (const name of ['shard_stone', 'shard_arcane', 'shard_astral', 'shard_mythic']) sheet.blit(canvases[name].scaled(2), 4 + (Object.keys(set).indexOf(name.slice(6)) * 90), sy);
-  sheet.blit(canvases.shard_crack.scaled(2), 370, sy);
+  Object.keys(set).forEach((id, i) => sheet.blit(canvases[`shard_${id}`].scaled(2), 4 + i * 90, sy));
+  sheet.blit(canvases.shard_crack.scaled(2), 460, sy);
   sy += 120;
   sheet.blit(canvases.flame.scaled(2), 4, sy);
   sheet.blit(canvases.spark.scaled(3), 480, sy);

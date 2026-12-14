@@ -1,24 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { audio } from '@/audio/audio';
-import { SHARDS, SHARD_ORDER, type ShardId } from '@/data/summon';
+import { SHARDS, type ShardId } from '@/data/summon';
 import { useGame } from '@/game/store';
 import { MenuScreen } from '../menu/Menu';
 import { hideTip } from '../tooltip';
-import { RatesPanel, ShardList, SummonBar } from './Panels';
+import { RatesPanel, ShardList, SummonBar, firstShard, isGift } from './Panels';
 import { Board, RevealCard, Summary } from './Results';
 import { RARITY_RANK, useRitual } from './ritual';
 import { Sanctum } from './Sanctum';
 
 /**
  * The Summoning Gate. A full-screen menu over the running battle: pick a shard,
- * read its chances, break one or ten. The summon is rolled first; the ritual then
- * plays it out and can be skipped at any time.
+ * read its chances, break one or ten (a gift shard: one). The summon is rolled
+ * first; the ritual then plays it out and can be skipped at any time.
  */
 export function SummonScreen() {
-  const [selected, setSelected] = useState<ShardId>(() => {
-    const c = useGame.getState().currencies;
-    return SHARD_ORDER.find((id) => (c[SHARDS[id].currency] ?? 0) > 0) ?? SHARD_ORDER[0];
-  });
+  const [selected, setSelected] = useState<ShardId>(() => firstShard(useGame.getState().currencies));
   const shake = useGame((s) => s.settings.screenShake);
   const { state, start, skip, reset } = useRitual();
   const { phase, results } = state;
@@ -54,6 +51,9 @@ export function SummonScreen() {
     }
     hideTip();
     start(selected, rolled);
+    // A gift shard leaves the list once broken: afterwards the first shard held is picked.
+    const left = useGame.getState().currencies;
+    if (isGift(selected) && (left[SHARDS[selected].currency] ?? 0) < 1) setSelected(firstShard(left));
   };
 
   const shard = phase === 'idle' ? selected : state.shard;

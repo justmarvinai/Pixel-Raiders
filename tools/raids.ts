@@ -4,10 +4,13 @@
  * formation (each auto-equipped from the bag) and fights every open raid with
  * a few seeds. Prints the damage of one try against the chest thresholds, how
  * often the boss dies, how many of its turns the squad lasts (Fury every 20)
- * and how long a try takes to watch.
+ * and how long a try takes to watch. Rosters differ a lot between careers
+ * (which champions the shards called), so --careers plays several per starter
+ * (simulator seeds 1, 2, ...) and sums up how many of them kill each boss.
  *
  *   npm run raids                                   # Commander levels 50, 100, 150, 200
  *   npm run raids -- --levels 50,100,300 --seeds 3 --starters 2
+ *   npm run raids -- --levels 150,200 --careers 4 --starters 2
  */
 import { RAIDS, RAID_ENRAGE_EVERY, type RaidDef } from '../src/data/raids';
 import { STARTERS } from '../src/data/starter';
@@ -42,21 +45,26 @@ function main() {
   const levels = arg('levels', '50,100,150,200').split(',').map(Number);
   const seeds = Number(arg('seeds', '3'));
   const starters = STARTERS.slice(0, Number(arg('starters', '2')));
-  console.log(`Raids: ${starters.length} starters x ${seeds} seeds per Commander level. Chest thresholds:`);
+  const careers = Number(arg('careers', '1'));
+  console.log(`Raids: ${starters.length} starters x ${careers} career(s) x ${seeds} seeds per Commander level. Chest thresholds:`);
   for (const r of RAIDS) console.log(`  ${r.short} (lv ${r.level}): ${r.thresholds.map(k).join(' / ')} / kill (${k(r.boss.stats.hp)} HP)`);
   for (const level of levels) {
     const rows: string[] = [];
-    for (const starter of starters) {
-      const run = simulate({ starter, hours: 400, seed: 1, untilLevel: level });
+    const sum = new Map<string, { damage: number; careers: number; killers: number }>();
+    for (const starter of starters) for (let career = 1; career <= careers; career++) {
+      const run = simulate({ starter, hours: 400, seed: career, untilLevel: level });
       const { acc, lineup } = raidReady(run.account);
       const power = lineup.reduce((s, id) => s + (id ? heroPower(acc, id) : 0), 0);
-      rows.push(`  ${starter.padEnd(11)} lv ${run.account.player.level} after ${fmtT(run.seconds)} (stage ${run.stage}), squad of ${lineup.filter(Boolean).length}, power ${Math.round(power)}`);
+      const name = careers > 1 ? `${starter} #${career}` : starter;
+      rows.push(`  ${name.padEnd(11)} lv ${run.account.player.level} after ${fmtT(run.seconds)} (stage ${run.stage}), squad of ${lineup.filter(Boolean).length}, power ${Math.round(power)}`);
       for (const raid of RAIDS) {
         if (level < raid.level) continue;
         const res = fight(raid, acc, lineup, seeds);
         const dmg = res.map((r) => r.damage);
         const tiers = res.map((r) => chestTier(raid, r.damage, r.killed));
         const kills = res.filter((r) => r.killed).length;
+        const tot = sum.get(raid.short) ?? { damage: 0, careers: 0, killers: 0 };
+        sum.set(raid.short, { damage: tot.damage + dmg.reduce((a, b) => a + b, 0) / dmg.length, careers: tot.careers + 1, killers: tot.killers + (kills > 0 ? 1 : 0) });
         const bossTurns = res.map((r) => r.bossTurns);
         const avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
         const watch = avg(res.map((r) => r.turns)) * SECONDS_PER_ACTION;
@@ -67,6 +75,7 @@ function main() {
     }
     console.log(`\nCommander level ${level}`);
     console.log(rows.join('\n'));
+    for (const [short, tot] of sum) console.log(`  ${short}: average ${k(tot.damage / tot.careers)}, killed in ${tot.killers} of ${tot.careers} careers`);
   }
 }
 

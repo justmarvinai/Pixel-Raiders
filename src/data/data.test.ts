@@ -6,7 +6,7 @@ import { CHAMPIONS, CHAMPION_BY_ID, RENAMED_CHAMPIONS } from './champions';
 import { PLACEHOLDER_SPRITE } from './champions/placeholder';
 import { ENEMIES, PLACEHOLDER_ENEMY_SPRITE } from './enemies';
 import { CURRENCIES } from './currencies';
-import { playerLevelGifts } from './economy';
+import { PLAYER_LEVEL_GIFTS, WAVE_DROPS, playerLevelGifts } from './economy';
 import { EVENTS } from './events';
 import { FEATURES } from './features';
 import { ARTIFACT_SFX, FX, GEAR_SFX, MUSIC, REWARD_SFX, SFX, TREE_SFX } from './fx';
@@ -17,7 +17,8 @@ import { BRANCHES, TREE, TREE_BONUS, TREE_BY_ID, TREE_LINKS, TREE_NEIGHBOURS, TR
 import { CHALLENGES, DAILY, PATH, PATH_STEPS, WEEKLY, type Goal } from './quests';
 import { RAIDS, RAID_ENRAGE_EVERY, RAID_FURY, RAID_ROWS } from './raids';
 import { CYCLE_LOOKS, STAGES, cycleLook } from './stages';
-import { STARTERS } from './starter';
+import { STARTERS, STARTER_GIFT } from './starter';
+import { EVENT_SHARDS, SHARDS, SHARD_ORDER } from './summon';
 import { STATUSES } from './statuses';
 import type { Affinity, PassiveDef, Rarity, SkillDef } from './types';
 
@@ -299,6 +300,16 @@ describe('champion roster', () => {
   it('starters exist and are Epic', () => {
     expect(STARTERS).toHaveLength(4);
     for (const id of STARTERS) expect(CHAMPIONS.find((c) => c.id === id)?.rarity, id).toBe('epic');
+  });
+
+  it('hands out gift shards with a new game only, and keeps them apart from the Gate’s own', () => {
+    expect(STARTER_GIFT.shard_event_legendary).toBe(1);
+    const sources = { DAILY, WEEKLY, CHALLENGES, PATH, EVENTS, MERCHANT, WAVE_DROPS, PLAYER_LEVEL_GIFTS, RAIDS };
+    for (const id of EVENT_SHARDS) {
+      expect(SHARD_ORDER, id).not.toContain(id);
+      expect(SHARDS[id].pity, id).toBeUndefined();
+      for (const [name, data] of Object.entries(sources)) expect(JSON.stringify(data), `${id} in ${name}`).not.toContain(SHARDS[id].currency);
+    }
   });
 
   it('affinities are spread evenly within each rarity', () => {
