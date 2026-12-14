@@ -187,10 +187,8 @@
 }
 
 .rd-boss-title {
-  font-size: 18px;
-  line-height: 20px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
+  font-size: 20px;
+  line-height: 22px;
   color: var(--muted);
 }
 
@@ -198,7 +196,6 @@
   font-size: 36px;
   font-weight: bold;
   line-height: 50px;
-  letter-spacing: 2px;
   color: #ffb36a;
   text-shadow: 3px 3px 0 var(--ink);
 }
@@ -226,7 +223,7 @@
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 6px;
   min-height: 0;
   overflow-y: auto;
 }
@@ -387,6 +384,7 @@
 .rd-slot {
   position: relative;
   height: 120px;
+  padding-bottom: 6px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -446,7 +444,7 @@
 }
 
 .rd-slot-art {
-  margin-bottom: -6px;
+  margin-bottom: -9px;
 }
 
 .rd-slot-name {
@@ -455,14 +453,14 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 18px;
-  line-height: 24px;
+  line-height: 22px;
 }
 
 .rd-slot-empty {
   font-size: 36px;
   font-weight: bold;
   line-height: 50px;
-  color: #2f374b;
+  color: var(--panel3);
 }
 
 .rd-slot-x {
@@ -643,58 +641,68 @@
   pointer-events: auto;
 }
 
+/* top left: the raid's name plate, like the menu titles */
 .rs-top {
   position: absolute;
-  left: 0;
-  top: 0;
-  width: 1920px;
-  height: 72px;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 0 12px 0 6px;
-  background: linear-gradient(rgba(13, 10, 8, 0.94), rgba(13, 10, 8, 0.86));
-  box-shadow:
-    0 3px 0 var(--ink),
-    0 6px 0 #5e0c18;
+  inset: 0 0 auto;
+  height: 0;
   z-index: 6;
 }
 
-.rs-tag {
-  width: 204px;
-  height: 66px;
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 30px;
-  font-weight: bold;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  color: #ff8a6a;
-}
-
-.rs-where {
+.rs-title {
+  position: absolute;
+  left: -36px;
+  top: 0;
+  width: 480px;
+  height: 72px;
   display: flex;
   flex-direction: column;
-  line-height: 30px;
+  justify-content: center;
+  padding-left: 54px;
+  pointer-events: auto;
 }
 
-.rs-where-name {
-  font-size: 22px;
-  color: var(--accent4);
+.rs-title::before {
+  filter: drop-shadow(0 0 5px rgba(240, 113, 44, 0.35));
 }
 
-.rs-where-place {
-  font-size: 18px;
-  line-height: 20px;
-  color: var(--muted);
+.rs-tag {
+  font-size: 20px;
+  font-weight: bold;
+  line-height: 22px;
+  color: var(--ember3);
 }
 
+.rs-place {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 26px;
+  font-weight: bold;
+  line-height: 32px;
+  color: var(--text);
+}
+
+/* top right: speed, pause and Skip (the battle screen's blades) */
 .rs-controls {
+  position: absolute;
+  right: 18px;
+  top: 9px;
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.rs-skip {
+  width: 120px;
+  margin-left: 12px;
+}
+
+/* the arena: only the paused tag and the skip banner sit on it */
+.rs-field {
+  position: absolute;
+  pointer-events: none !important;
 }
 
 /* the chest ladder on the left */
@@ -796,72 +804,88 @@
   bottom: 6px;
 }
 
-/* the boss bar at the top of the arena */
+/* the boss banner at the top, like the stage banner of the battle screen */
 .rs-boss {
   position: absolute;
   left: 50%;
-  top: 12px;
+  top: 0;
   width: 840px;
-  transform: translateX(-50%);
+  margin-left: -420px;
+  z-index: 5;
+  pointer-events: none !important;
+}
+
+.rs-banner {
+  height: 138px;
+  padding: 12px 66px 0 60px;
+}
+
+.rs-banner::before {
+  filter: drop-shadow(0 0 5px rgba(240, 113, 44, 0.35));
+}
+
+.rs-banner .tip-host {
+  pointer-events: auto;
+}
+
+.rs-boss-head {
+  height: 48px;
   display: flex;
-  flex-direction: column;
-  gap: 3px;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
 }
 
 .rs-boss-name {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  font-size: 30px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 32px;
   font-weight: bold;
-  line-height: 48px;
-  letter-spacing: 3px;
-  text-transform: uppercase;
+  line-height: 40px;
   color: #ffb36a;
-  text-shadow:
-    3px 3px 0 var(--ink),
-    -3px 0 0 var(--ink),
-    0 -3px 0 var(--ink),
-    3px 0 0 var(--ink);
 }
 
 .rs-fury {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-left: 12px;
-  padding: 0 9px;
-  font-size: 22px;
-  line-height: 36px;
-  letter-spacing: 0;
-  text-transform: none;
+  height: 36px;
+  padding: 0 12px;
+  font-size: 20px;
   color: var(--muted);
-  background: rgba(13, 10, 8, 0.8);
+  background: rgba(13, 10, 8, 0.7);
   box-shadow: inset 0 0 0 3px var(--panel2);
+}
+
+.rs-fury .num {
+  font-size: 25px;
+  color: var(--text);
 }
 
 .rs-fury small {
   font-size: 18px;
-  color: var(--muted);
+}
+
+.rs-fury.is-on,
+.rs-fury.is-on .num {
+  color: #ff5a4a;
 }
 
 .rs-fury.is-on {
-  color: #ff5a4a;
   box-shadow: inset 0 0 0 3px #a3201c;
 }
 
-.rs-boss-hp .bar {
-  margin: -6px -3px;
-  width: calc(100% + 6px);
-  border: none;
+.rs-boss-hp {
+  margin-top: 12px;
 }
 
 .rs-boss-statuses {
   display: flex;
-  justify-content: center;
   gap: 3px;
-  min-height: 24px;
+  height: 24px;
+  margin-top: 6px;
+  pointer-events: auto;
 }
 
 .rs-skipping {
@@ -869,10 +893,14 @@
   left: 50%;
   top: 44%;
   transform: translate(-50%, -50%);
-  padding: 12px 36px 18px;
+  height: 66px;
+  display: flex;
+  align-items: center;
+  padding: 0 36px;
   font-size: 36px;
   font-weight: bold;
   line-height: 50px;
+  white-space: nowrap;
   color: var(--accent4);
   pointer-events: none !important;
 }
@@ -999,13 +1027,10 @@
   animation: mn-open 0.3s steps(5) both;
 }
 
-.rs-end > .rr {
+.rs-end-panel {
   width: 1040px;
-  padding: 24px 36px 30px;
-  background: rgba(20, 16, 13, 0.92);
-  box-shadow:
-    inset 0 0 0 3px var(--panel2),
-    0 0 0 3px var(--ink);
+  padding: 0 12px 6px;
+  filter: drop-shadow(9px 9px 0 rgba(0, 0, 0, 0.5));
 }
 
 .rr {
@@ -1017,11 +1042,13 @@
 }
 
 .rr-title {
-  padding: 6px 36px 12px;
+  height: 66px;
+  display: flex;
+  align-items: center;
+  padding: 0 36px;
   font-size: 36px;
   font-weight: bold;
   line-height: 50px;
-  letter-spacing: 2px;
   color: var(--accent4);
 }
 
@@ -1191,4 +1218,10 @@
   margin-top: 12px;
   display: flex;
   gap: 18px;
+}
+
+/* the raid cards' health: numbers that fit the bar */
+.rs-card-hp .bar-text {
+  font-size: 20px;
+  line-height: 18px;
 }

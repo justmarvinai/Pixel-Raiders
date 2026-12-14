@@ -94,16 +94,27 @@
 /* ============================================================ shared */
 /* a count of things to claim, on a tab or a chapter */
 .qz-dot {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: 30px;
+  height: 30px;
   margin-left: 3px;
-  padding: 0 6px 3px;
-  font-size: 18px;
-  line-height: 24px;
-  text-align: center;
-  color: #2b1704;
+  padding: 0 6px;
+  font-family: var(--num);
+  font-size: 22px;
+  font-weight: normal;
+  color: var(--on-ember);
   background: var(--ember3);
-  box-shadow: 0 0 0 3px var(--ink);
+  box-shadow:
+    0 0 0 3px var(--ink),
+    inset 0 3px 0 var(--ember4);
+}
+
+.mn-tab.is-on .qz-dot {
+  color: var(--ember3);
+  background: var(--ink);
+  box-shadow: 0 0 0 3px var(--ember1);
 }
 
 .qz-tabs-purse {
@@ -125,7 +136,7 @@
   width: 180px;
   flex: none;
   text-align: right;
-  font-size: 18px;
+  font-size: 22px;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -401,7 +412,7 @@
   width: 36px;
   flex: none;
   text-align: center;
-  font-size: 18px;
+  font-size: 22px;
 }
 
 .qz-road-name {
@@ -447,10 +458,9 @@
 
 .qz-finale-title {
   margin: 6px 0 15px;
-  font-size: 18px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--muted);
+  font-size: 20px;
+  font-weight: bold;
+  color: var(--ember3);
 }
 
 .qz-finale-text {
@@ -563,12 +573,6 @@
   padding: 0 6px;
 }
 
-.qz-period-bar .mn-label b {
-  font-size: 18px;
-  letter-spacing: 2px;
-  color: var(--accent3);
-}
-
 /* ============================================================ challenges */
 .mn-page.cz-page {
   flex-direction: row;
@@ -634,7 +638,7 @@
 }
 
 .cz-chapter-count {
-  font-size: 18px;
+  font-size: 22px;
   line-height: 24px;
   color: var(--muted);
 }
@@ -719,12 +723,6 @@
 .ev-now-text {
   flex: 1;
   min-width: 0;
-}
-
-.ev-now-text .mn-label b {
-  font-size: 18px;
-  letter-spacing: 2px;
-  color: var(--accent3);
 }
 
 .ev-now-name {
@@ -980,9 +978,7 @@
   align-items: center;
   gap: 12px;
   margin: 9px 0 18px;
-  font-size: 18px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
+  font-size: 22px;
   color: var(--muted);
 }
 

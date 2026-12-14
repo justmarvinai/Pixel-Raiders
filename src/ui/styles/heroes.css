@@ -360,8 +360,8 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: 30px;
-  font-weight: bold;
+  font-family: var(--num);
+  font-size: 36px;
   line-height: 40px;
   color: var(--accent4);
 }
@@ -410,16 +410,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(13, 10, 8, 0.6);
-  box-shadow: inset 0 0 0 3px var(--rar);
 }
 
 button.hs-slot:hover .hs-art {
-  background: var(--accent1);
   transform: translateY(-3px);
 }
 
+button.hs-slot:hover .hs-art::before {
+  filter: brightness(1.3);
+}
+
 .hs-slot.is-empty .hs-art {
+  background: rgba(13, 10, 8, 0.6);
   box-shadow: inset 0 0 0 3px var(--panel2);
   opacity: 0.6;
 }
@@ -486,7 +488,7 @@ button.hs-slot:hover .hs-art {
   color: var(--muted);
 }
 
-/* champion cards */
+/* champion cards: the forged card plate lit in the rarity colour (fx-card_<rarity>) */
 .hr-card {
   --rar: var(--common);
   position: relative;
@@ -496,10 +498,6 @@ button.hs-slot:hover .hs-art {
   flex-direction: column;
   align-items: center;
   padding-top: 18px;
-  background: rgba(20, 16, 13, 0.84);
-  box-shadow:
-    inset 0 6px 0 var(--rar),
-    inset 0 0 0 3px var(--panel2);
 }
 
 .hr-card.is-rare {
@@ -513,11 +511,15 @@ button.hs-slot:hover .hs-art {
 }
 
 .hr-card:hover {
-  background: rgba(58, 42, 20, 0.55);
-  box-shadow:
-    inset 0 6px 0 var(--rar),
-    inset 0 0 0 3px var(--accent2);
   transform: translateY(-3px);
+}
+
+.hr-card:hover::before {
+  filter: brightness(1.3);
+}
+
+.hr-card.is-locked::before {
+  filter: grayscale(0.85) brightness(0.7);
 }
 
 .hr-card:active {
@@ -636,26 +638,27 @@ body.is-carrying .tooltip {
 .hs-cell.is-drop .hs-art {
   opacity: 1;
   background: rgba(77, 32, 13, 0.6);
-  box-shadow:
-    inset 0 0 0 3px var(--ember3),
-    0 0 0 3px var(--ember2);
+  outline: 3px solid var(--ember3);
+  box-shadow: 0 0 0 6px var(--ember2);
 }
 
 .hs-cell.is-nodrop .hs-art {
-  box-shadow: inset 0 0 0 3px var(--bad);
+  outline: 3px solid var(--bad);
+  outline-offset: -3px;
 }
 
 .hr-card.is-drop {
-  background: rgba(77, 32, 13, 0.5);
-  box-shadow:
-    inset 0 6px 0 var(--rar),
-    inset 0 0 0 3px var(--ember3);
+  outline: 3px solid var(--ember3);
+  outline-offset: -3px;
+}
+
+.hr-card.is-drop::before {
+  filter: brightness(1.3) sepia(0.4);
 }
 
 .hr-card.is-nodrop {
-  box-shadow:
-    inset 0 6px 0 var(--rar),
-    inset 0 0 0 3px var(--bad);
+  outline: 3px solid var(--bad);
+  outline-offset: -3px;
 }
 
 .hr-scroll.is-drop {
@@ -857,6 +860,23 @@ body.is-carrying .tooltip {
 
 .hc-xp {
   margin-top: 9px;
+}
+
+/* a word on the bar instead of numbers: Pixelify, ink on the gold of a full bar */
+.hc-xp.is-full .bar-text,
+.hc-xp.is-none .bar-text {
+  font-family: var(--font);
+  font-size: 18px;
+  font-weight: bold;
+  text-shadow: none;
+}
+
+.hc-xp.is-full .bar-text {
+  color: #3a2408;
+}
+
+.hc-xp.is-none .bar-text {
+  color: var(--muted);
 }
 
 .hc-act {

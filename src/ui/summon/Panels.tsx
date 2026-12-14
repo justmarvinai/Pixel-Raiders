@@ -202,7 +202,7 @@ export function SummonBar({ shard, onSummon }: { shard: ShardId; onSummon: (coun
   return (
     <div key={refused} className={`sm-bar ${refused ? 'is-refused' : ''}`}>
       <Tip tip={tip(1)}>
-        <Button kind="iron" silent className={`sm-go ${none ? 'is-off' : ''}`} onClick={() => press(1)}>
+        <Button kind="iron" large silent className={`sm-go ${none ? 'is-off' : ''}`} onClick={() => press(1)}>
           <span className="sm-go-text">Summon x1</span>
           <span className="sm-go-cost">
             <Icon name={CURRENCIES[def.currency].icon} scale={2} />1
@@ -210,7 +210,7 @@ export function SummonBar({ shard, onSummon }: { shard: ShardId; onSummon: (coun
         </Button>
       </Tip>
       <Tip tip={tip(multi)}>
-        <Button silent className={`sm-go sm-go-multi ${none ? 'is-off' : ''}`} data-tut="summon-multi" onClick={() => press(multi)}>
+        <Button large silent className={`sm-go sm-go-multi ${none ? 'is-off' : ''}`} data-tut="summon-multi" onClick={() => press(multi)}>
           <span className="sm-go-text">Summon x{none ? SUMMON.multi : multi}</span>
           <span className="sm-go-cost">
             <Icon name={CURRENCIES[def.currency].icon} scale={2} />

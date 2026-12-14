@@ -74,17 +74,23 @@ export function BattleStrip() {
         </>
       }
     >
-      <div className={`mb ${training ? 'is-training' : ''} ${fighting ? 'is-fighting' : ''} is-${phase}`}>
+      <div className={`mb fx-iron_24 ${training ? 'is-training' : ''} ${fighting ? 'is-fighting' : ''} is-${phase}`}>
         <div className="mb-where">
-          <span className="mb-stage">Stage {run.stage}</span>
+          <span className="mb-stage">
+            Stage <span className="num">{run.stage}</span>
+          </span>
           <span className="mb-name">
             {stageTitle(run.stage)}
           </span>
         </div>
         <div className="mb-wave">
-          <span>{training ? `Held at wave ${run.wave}` : `Wave ${run.wave} / ${per}`}</span>
-          <div className="wave-bar">
-            <div className="wave-fill" style={{ width: `${((run.wave - 1) / (per - 1)) * 100}%` }} />
+          <span>
+            {training ? 'Held at wave ' : 'Wave '}
+            <span className="num">{run.wave}</span>
+            {!training && <span className="num dim"> / {per}</span>}
+          </span>
+          <div className="mb-bar">
+            <i style={{ width: `${((run.wave - 1) / (per - 1)) * 100}%` }} />
           </div>
         </div>
         <div className="mb-lineup">

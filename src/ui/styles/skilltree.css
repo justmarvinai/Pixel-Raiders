@@ -42,10 +42,9 @@
 .tm-label {
   position: absolute;
   transform: translate(-50%, -50%);
-  font-size: 22px;
+  font-size: 26px;
+  font-weight: bold;
   line-height: 30px;
-  letter-spacing: 3px;
-  text-transform: uppercase;
   white-space: nowrap;
   pointer-events: none;
   opacity: 0.8;
@@ -172,7 +171,8 @@
 .tm-zoom {
   width: 66px;
   text-align: center;
-  font-size: 18px;
+  font-family: var(--num);
+  font-size: 25px;
   color: var(--muted);
 }
 

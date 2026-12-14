@@ -176,7 +176,7 @@ export function Summary({ ready, results, shard, onAgain, onDone }: { ready: boo
               </>
             }
           >
-            <Button kind="iron" silent className="sm-go" onClick={() => onAgain(again)}>
+            <Button kind="iron" large silent className="sm-go" onClick={() => onAgain(again)}>
               <span className="sm-go-text">Summon again</span>
               <span className="sm-go-cost">
                 <Icon name={CURRENCIES[def.currency].icon} scale={2} />
@@ -185,7 +185,7 @@ export function Summary({ ready, results, shard, onAgain, onDone }: { ready: boo
             </Button>
           </Tip>
         )}
-        <Button className="sm-go sm-done" onClick={onDone}>
+        <Button large className="sm-go sm-done" onClick={onDone}>
           <span className="sm-go-text">Done</span>
         </Button>
       </div>

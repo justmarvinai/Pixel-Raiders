@@ -65,7 +65,7 @@ export function MerchantMenu() {
                   <button
                     key={s.id}
                     type="button"
-                    className={`mn-tab ${tab === s.id ? 'is-on' : ''}`}
+                    className={`mn-tab fx-tab ${tab === s.id ? 'is-on' : ''}`}
                     onMouseEnter={() => audio.ui('hover')}
                     onClick={() => {
                       audio.ui('click');

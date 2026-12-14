@@ -297,7 +297,10 @@ export function InventoryMenu() {
                   }
                 >
                   <span className={`mn-label ${bag >= GEAR.bagSize ? 'inv-full' : ''}`}>
-                    Bag <b>{bag}</b> / {GEAR.bagSize}
+                    Bag{' '}
+                    <span className="num">
+                      <b>{bag}</b> / {GEAR.bagSize}
+                    </span>
                   </span>
                 </Tip>
                 <Select

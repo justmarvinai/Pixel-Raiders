@@ -311,7 +311,7 @@ export function ItemPanel({ item, onNotice }: { item: GearItem; onNotice: (n: No
                 <button
                   type="button"
                   key={w.id}
-                  className={`mn-tab ${work === w.id ? 'is-on' : ''}`}
+                  className={`mn-tab fx-tab ${work === w.id ? 'is-on' : ''}`}
                   onMouseEnter={() => audio.ui('hover')}
                   onClick={() => {
                     if (work === w.id) return;

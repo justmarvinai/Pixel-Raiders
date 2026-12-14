@@ -191,7 +191,7 @@ function Side({ def, p, owned, fx, worn, slot }: { def: ChampionDef; p: Champion
           </>
         }
       >
-        <Bar value={!owned ? 0 : capped ? 1 : p.xp / heroXpNeed(def, p)} color={capped ? 'linear-gradient(#ffd766, #c8892a)' : 'linear-gradient(#6fd0ff, #2f86d8)'} height={24} className="hc-xp">
+        <Bar value={!owned ? 0 : capped ? 1 : p.xp / heroXpNeed(def, p)} color={capped ? 'linear-gradient(#ffd766, #c8892a)' : 'linear-gradient(#6fd0ff, #2f86d8)'} height={24} className={`hc-xp ${!owned ? 'is-none' : capped ? 'is-full' : ''}`}>
           {!owned ? 'Not summoned yet' : capped ? (p.stars >= MAX_STARS ? 'Highest level reached' : 'Level cap: ascend to go further') : `${fmt(p.xp)} / ${fmt(heroXpNeed(def, p))} XP`}
         </Bar>
       </Tip>
@@ -565,7 +565,7 @@ export function ChampionPage({
               <button
                 type="button"
                 key={t.id}
-                className={`mn-tab ${tab === t.id ? 'is-on' : ''}`}
+                className={`mn-tab fx-tab ${tab === t.id ? 'is-on' : ''}`}
                 data-tut={`hero-tab-${t.id}`}
                 onMouseEnter={() => audio.ui('hover')}
                 onClick={() => {

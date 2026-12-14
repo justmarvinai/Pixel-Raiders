@@ -745,7 +745,8 @@
 }
 
 .inv-full,
-.inv-full b {
+.inv-full b,
+.inv-full .num {
   color: var(--bad);
 }
 
@@ -989,11 +990,10 @@
   width: 117px;
   flex: none;
   padding-top: 12px;
-  font-size: 18px;
-  line-height: 20px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--muted);
+  font-size: 20px;
+  font-weight: bold;
+  line-height: 24px;
+  color: var(--ember3);
 }
 
 .mp-chips {

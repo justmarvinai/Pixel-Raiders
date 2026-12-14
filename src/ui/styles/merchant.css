@@ -26,11 +26,12 @@
 
 .mc-tab-left {
   font-size: 18px;
+  font-weight: normal;
   color: var(--muted);
 }
 
 .mn-tab.is-on .mc-tab-left {
-  color: var(--accent3);
+  color: var(--ember1);
 }
 
 .mc-purses {

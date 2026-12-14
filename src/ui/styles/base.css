@@ -120,30 +120,60 @@ small {
   font-weight: normal;
 }
 
-/* Section titles: brass capitals on an iron hairline. */
+/* Numbers that stand on their own (rewards, purses, stats, counts) use the number
+   face too, like the battle screen. Classes that set their own size keep it. */
+.rw-item > span,
+.hz-purse,
+.hc-stat b,
+.gs-value,
+.stat-grid span,
+.setting-value,
+.tp-points-n,
+.tp-branch-n,
+.sm-pool-count,
+.rd-key-count,
+.qz-road-num,
+.qz-goal-num,
+.mc-up-value,
+.mc-amount,
+.ev-points-num,
+.cz-chapter-count,
+.hs-num,
+.hr-card-slot {
+  font-family: var(--num);
+  font-weight: normal;
+}
+
+.rw-item > span,
+.hz-purse,
+.hc-stat b,
+.gs-value,
+.stat-grid span,
+.setting-value {
+  font-size: 1.14em;
+}
+
+/* Section titles: bold ember words on an iron hairline that fades out. */
 h3 {
   display: flex;
   align-items: center;
   gap: 12px;
   margin: 18px 0 9px;
   font-weight: bold;
-  font-size: 18px;
-  line-height: 24px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--accent3);
+  font-size: 22px;
+  line-height: 28px;
+  color: var(--ember3);
 }
 
 h3::after {
   content: '';
   flex: 1;
   height: 3px;
-  background: var(--panel3);
+  background: linear-gradient(90deg, var(--panel3), rgba(61, 50, 41, 0));
 }
 
 h3 small {
-  letter-spacing: 0;
-  text-transform: none;
+  font-weight: normal;
 }
 
 h3:first-child {
@@ -379,23 +409,27 @@ div.tip-host {
   filter: drop-shadow(9px 9px 0 rgba(0, 0, 0, 0.5));
 }
 
-/* Window titles: bold capitals over an ember underline, set in the top-left corner. */
+/* Window titles: a forged nameplate (fx-iron_18) pinned across the window's top-left
+   corner, like the title blades of the full-screen menus. */
 .modal-head {
   display: flex;
   justify-content: flex-start;
-  margin: -12px 0 21px;
+  margin: -60px 0 15px -54px;
 }
 
 .modal-title {
-  padding: 0 72px 9px 0;
-  border-bottom: 3px solid var(--ember2);
-  box-shadow: 0 3px 0 var(--ember3);
+  height: 54px;
+  display: flex;
+  align-items: center;
+  padding: 0 54px 0 39px;
   font-size: 30px;
-  line-height: 36px;
   font-weight: bold;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  color: var(--accent4);
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.modal-title::before {
+  filter: drop-shadow(0 0 6px rgba(240, 113, 44, 0.35));
 }
 
 .modal-close {

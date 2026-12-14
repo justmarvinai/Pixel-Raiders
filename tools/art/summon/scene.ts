@@ -5,15 +5,15 @@ import { RIFT, crack, riftLight } from '../lib/rift.ts';
 import { BRAZIERS, CH, CW, type Col, DAIS, GATE, GLYPHS, INK, RUNES, clamp, cols, ditherAlpha, fillPoly, lerp, noise2D, stepMix, white } from './lib.ts';
 
 const SEED = 9100;
-const WALL = cols('#10101f', '#1a1b33', '#262846', '#35385c', '#4a4e78');
-const FLOOR = cols('#131426', '#20223a', '#2e3152', '#3f4368');
-const STEP = cols('#22253f', '#363a5e', '#4e547c', '#666d98', '#858db6');
-const STONE = cols('#1b1e34', '#333956', '#50587e', '#7882a8', '#a4aed0');
+const WALL = cols('#131010', '#1e1814', '#2b221d', '#3b3028', '#524337');
+const FLOOR = cols('#15110f', '#211a16', '#2f2620', '#41352c');
+const STEP = cols('#241d18', '#382d25', '#504236', '#6a5848', '#88745f');
+const STONE = cols('#1d1814', '#352b24', '#524438', '#7a6a59', '#a8987f');
 const FIRE = cols('#8a2a12', '#d85a1e', '#ff9a3c', '#ffd27a', '#fff4c8');
 const CLOTH = cols('#2e0c18', '#541624', '#7c2230', '#a0343a');
 const GOLD = cols('#7a5a1e', '#c8892a', '#f2c14e');
 const WARM = hex('#ff9a48');
-const DARK = hex('#05050c');
+const DARK = hex('#070504');
 /** Vanishing point of the floor. */
 const VP = { x: 320, y: 140 };
 const FLOOR_Y = 236;
@@ -143,14 +143,14 @@ function backWall(c: Canvas, rng: Rng) {
   // rubble spilled from the breach
   const rock = [WALL[0], WALL[1], WALL[2], WALL[4]];
   for (const [x, w, h] of [[226, 30, 16], [252, 20, 10], [398, 34, 18], [424, 18, 9], [204, 16, 8], [448, 14, 7]]) {
-    const b = boulder(rng, w, h, rock, hex('#07070f'));
+    const b = boulder(rng, w, h, rock, hex('#0a0806'));
     c.blit(b, Math.round(x - b.w / 2), FLOOR_Y + 1 - b.h + 1);
   }
 }
 
 /** What is left of the roof: dark vault masses in the top corners, with broken rafters. */
 function roof(c: Canvas) {
-  const mass = hex('#080812');
+  const mass = hex('#0b0907');
   const left: [number, number][] = [[0, 0], [216, 0], [196, 7], [170, 8], [150, 19], [118, 22], [96, 35], [62, 40], [44, 57], [18, 62], [0, 86]];
   const right: [number, number][] = [[640, 0], [428, 0], [452, 9], [472, 9], [486, 21], [520, 23], [548, 31], [574, 45], [600, 51], [622, 67], [640, 80]];
   for (const poly of [left, right]) fillPoly(c, poly, mass);
@@ -160,17 +160,17 @@ function roof(c: Canvas) {
       const here = c.get(x, y);
       if (here[0] !== mass[0] || here[1] !== mass[1] || here[2] !== mass[2]) continue;
       const below = c.get(x, y + 1);
-      if (below[0] !== mass[0] || below[2] !== mass[2]) c.set(x, y, hex('#2a2a58'));
+      if (below[0] !== mass[0] || below[2] !== mass[2]) c.set(x, y, hex('#3a2c26'));
     }
   const beam = (x0: number, y0: number, x1: number, y1: number, chainLen: number) => {
-    for (let k = 0; k < 4; k++) c.line(x0, y0 + k, x1, y1 + k, hex(k === 0 ? '#34366a' : k === 3 ? '#05050c' : '#12132a'));
+    for (let k = 0; k < 4; k++) c.line(x0, y0 + k, x1, y1 + k, hex(k === 0 ? '#4a3c31' : k === 3 ? '#070504' : '#1d1713'));
     for (let y = y1 + 4; y < y1 + 4 + chainLen; y++) {
       const k = (y - y1) % 6;
-      if (k === 0 || k === 3) c.set(x1, y, hex('#3a3c60'));
+      if (k === 0 || k === 3) c.set(x1, y, hex('#43372d'));
       else if (k < 3) {
-        c.set(x1 - 1, y, hex('#3a3c60'));
-        c.set(x1 + 1, y, hex('#1e2038'));
-      } else c.set(x1, y, hex('#1e2038'));
+        c.set(x1 - 1, y, hex('#43372d'));
+        c.set(x1 + 1, y, hex('#211a16'));
+      } else c.set(x1, y, hex('#211a16'));
     }
   };
   beam(112, 18, 178, 44, 34);
@@ -205,7 +205,7 @@ function banner(c: Canvas, rng: Rng, x: number, top: number, w: number, h: numbe
     for (let i = -Math.round(half); i <= Math.round(half); i++) c.set(x + i, ey + j, i < 0 ? GOLD[2] : GOLD[1]);
   }
   // rod and finials
-  c.rect(x0 - 5, top - 3, w + 10, 2, hex('#4a4c72')).rect(x0 - 5, top - 1, w + 10, 1, hex('#14152a'));
+  c.rect(x0 - 5, top - 3, w + 10, 2, hex('#4f4135')).rect(x0 - 5, top - 1, w + 10, 1, hex('#16120f'));
   c.rect(x0 - 7, top - 5, 3, 5, GOLD[1]).rect(x0 + w + 4, top - 5, 3, 5, GOLD[1]);
 }
 
@@ -228,8 +228,8 @@ function floor(c: Canvas) {
     }
   // where the wall meets the floor
   for (let x = 0; x < CW; x++) {
-    c.set(x, FLOOR_Y, hex('#07070f'));
-    c.set(x, FLOOR_Y + 1, mix(c.get(x, FLOOR_Y + 1), hex('#07070f'), 0.5));
+    c.set(x, FLOOR_Y, hex('#0a0806'));
+    c.set(x, FLOOR_Y + 1, mix(c.get(x, FLOOR_Y + 1), hex('#0a0806'), 0.5));
   }
 }
 
@@ -277,7 +277,7 @@ function dais(c: Canvas) {
       const deg = ((Math.atan2(ny, nx) * 180) / Math.PI + 360) % 360;
       if (Math.abs(d - 0.93) < 0.012 + 0.01 * Math.abs(ny)) col = STEP[1];
       else if (d > 0.3 && d < 0.9 && Math.abs(((deg + 11.25) % 22.5) - 11.25) * d < 0.5) col = mix(col, STEP[1], 0.45);
-      col = stepMix(col, hex('#aab4e0'), clamp(1 - d / 0.8) * 0.4, x, y, 3);
+      col = stepMix(col, hex('#c8b89c'), clamp(1 - d / 0.8) * 0.4, x, y, 3);
       c.set(x, y, col);
     }
 }
@@ -295,7 +295,7 @@ function brazier(c: Canvas, x: number, y: number) {
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) c.set(x - w / 2 + i, y + dy + j, j === 0 ? STEP[4] : i === w - 1 || j === h - 1 ? STEP[0] : i < w * 0.4 ? STEP[2] : STEP[1]);
   }
   // iron bowl
-  const iron = cols('#0a0a12', '#1c1c2a', '#3a3848', '#6a5a58');
+  const iron = cols('#0b0908', '#1d1815', '#3a312a', '#6a5a4a');
   [28, 26, 24, 20, 14, 8].forEach((w, j) => {
     for (let i = 0; i < w; i++) c.set(x - w / 2 + i, y + j, j === 0 ? (i % 4 === 1 ? FIRE[1] : iron[3]) : i < w * 0.3 ? iron[2] : i > w * 0.8 ? iron[0] : iron[1]);
   });
@@ -319,20 +319,20 @@ function frame(c: Canvas, rng: Rng) {
     for (let i = 0; i < 34; i++) {
       const x = side ? CW - 1 - i : i;
       for (let y = 0; y < CH; y++) {
-        let col = hex('#06060e');
-        if (i === 33) col = hex('#2a2c56');
-        else if (i === 32 || i === 31) col = hex('#15162e');
-        else if (i % 7 === 3) col = hex('#0c0c1a');
+        let col = hex('#080605');
+        if (i === 33) col = hex('#3a2e26');
+        else if (i === 32 || i === 31) col = hex('#191411');
+        else if (i % 7 === 3) col = hex('#0e0b09');
         c.set(x, y, col);
       }
     }
     for (const [yy, w, h] of [[330, 40, 4], [334, 46, 26]]) {
-      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) c.set(side ? CW - 1 - i : i, yy + j, j === 0 || i === w - 1 ? hex('#2a2c56') : hex('#08080f'));
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) c.set(side ? CW - 1 - i : i, yy + j, j === 0 || i === w - 1 ? hex('#3a2e26') : hex('#0a0806'));
     }
   }
-  const rock = cols('#040409', '#0a0a16', '#14152a', '#24264a');
+  const rock = cols('#060504', '#0e0b09', '#1a1512', '#2c241e');
   for (const [x, w, h] of [[66, 44, 18], [98, 22, 10], [574, 48, 20], [540, 24, 11], [330, 30, 8]]) {
-    const b = boulder(rng, w, h, rock, hex('#020205'));
+    const b = boulder(rng, w, h, rock, hex('#030202'));
     c.blit(b, Math.round(x - b.w / 2), CH + 2 - b.h);
   }
 }
@@ -441,7 +441,7 @@ export function gate(): Canvas {
       else col = joint ? STONE[1] : lit > 0.25 ? STONE[4] : lit > -0.35 ? STONE[2] : STONE[1];
       c.set(x, y, col);
     }
-  for (const [x0, y0, x1, y1] of ringRunes()) c.line(x0, y0, x1, y1, hex('#12142a'));
+  for (const [x0, y0, x1, y1] of ringRunes()) c.line(x0, y0, x1, y1, hex('#16110e'));
   // keystone with its socket, and a boss on either side
   fillPoly(c, [[GATE.x - 14, GATE.y - 98], [GATE.x + 14, GATE.y - 98], [GATE.x + 11, GATE.y - 71], [GATE.x - 11, GATE.y - 71]], STONE[3]);
   for (let y = GATE.y - 98; y < GATE.y - 71; y++) {
@@ -452,17 +452,17 @@ export function gate(): Canvas {
   c.rect(GATE.x - 14, GATE.y - 98, 28, 2, STONE[4]).rect(GATE.x - 11, GATE.y - 72, 22, 1, STONE[0]);
   for (let j = -7; j <= 7; j++) {
     const half = Math.round(4.5 * (1 - Math.abs(j) / 7.5));
-    for (let i = -half; i <= half; i++) c.set(KEY_GEM.x + i, KEY_GEM.y + j, Math.abs(i) === half || Math.abs(j) === 7 ? hex('#0c0d1c') : i < 0 && j < 0 ? hex('#3c4266') : hex('#22263e'));
+    for (let i = -half; i <= half; i++) c.set(KEY_GEM.x + i, KEY_GEM.y + j, Math.abs(i) === half || Math.abs(j) === 7 ? hex('#0e0b09') : i < 0 && j < 0 ? hex('#4a3d32') : hex('#2a221c'));
   }
   for (const bx of BOSSES) {
     for (let j = 0; j < 22; j++)
       for (let i = 0; i < 12; i++) c.set(bx - 6 + i, GATE.y - 11 + j, j < 2 ? STONE[4] : i === 0 ? STONE[3] : i === 11 || j === 21 ? STONE[0] : i < 8 ? STONE[2] : STONE[1]);
-    for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (Math.abs(i) + Math.abs(j) <= 2) c.set(bx + i, GATE.y + j, Math.abs(i) + Math.abs(j) === 2 ? hex('#0c0d1c') : hex('#2a2e4a'));
+    for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (Math.abs(i) + Math.abs(j) <= 2) c.set(bx + i, GATE.y + j, Math.abs(i) + Math.abs(j) === 2 ? hex('#0e0b09') : hex('#33291f'));
   }
   // age: cracks, and bites out of the outer rim
   for (const [deg, dir, len] of [[-52, 2.6, 22], [158, -0.4, 18], [38, -2.2, 16], [-128, 0.9, 14], [102, -1.3, 12]]) {
     const [sx, sy] = onRing(deg, 10, 0);
-    for (const v of crack(rng, sx, sy, dir, len, 0.12)) if (c.get(Math.round(v.x), Math.round(v.y))[3]) c.set(Math.round(v.x), Math.round(v.y), hex('#101226'));
+    for (const v of crack(rng, sx, sy, dir, len, 0.12)) if (c.get(Math.round(v.x), Math.round(v.y))[3]) c.set(Math.round(v.x), Math.round(v.y), hex('#130f0c'));
   }
   for (const deg of [-38, -146, 22, 200, 64]) {
     const [nx, ny] = onRing(deg, 11.5, 0);

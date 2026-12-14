@@ -40,7 +40,7 @@ export function MenuScreen({
       {tone && <div className="mn-bg" style={{ backgroundImage: `url(${menuBackdrop(tone)})` }} />}
       {backdrop}
       <header className="mn-head">
-        <div className="mn-title f-banner">{title}</div>
+        <div className="mn-title fx-iron_24">{title}</div>
         <BattleStrip />
         <Tip tip="Back to the battle (Esc)">
           <button
