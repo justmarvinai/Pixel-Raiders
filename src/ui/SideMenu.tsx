@@ -1,6 +1,7 @@
 import { audio } from '@/audio/audio';
 import { FEATURES, featureLock, featureOpen, type FeatureDef } from '@/data/features';
 import { RAID_KEYS } from '@/data/raids';
+import { EVENT_SHARDS, SHARDS } from '@/data/summon';
 import { challengesReady, eventTiersReady, questsReady } from '@/engine/quests';
 import { raidKeys } from '@/engine/raids';
 import { useHud } from '@/game/hud';
@@ -31,10 +32,11 @@ const BADGE_TEXT: Record<string, (n: number) => string> = {
   challenges: (n) => `${n} challenge${n > 1 ? 's' : ''} to claim`,
   events: (n) => `${n} event reward${n > 1 ? 's' : ''} to claim`,
   skilltree: (n) => `${n} Skill Point${n > 1 ? 's' : ''} to spend`,
+  summon: (n) => `${n} gift shard${n > 1 ? 's' : ''} to break`,
   raids: (n) => `Raid Keys full (${n}/${RAID_KEYS.max}): spend one so the next starts coming`,
 };
 
-/** Badges: new gear and artifacts in the Inventory, rewards waiting in Quests, Challenges and Events, and Skill Points to spend. */
+/** Badges: new gear and artifacts in the Inventory, rewards waiting in Quests, Challenges and Events, Skill Points to spend and gift shards to break. */
 function useBadges(): Record<string, number> {
   const acc = useAccount();
   const raids = useGame((s) => s.raids);
@@ -47,6 +49,7 @@ function useBadges(): Record<string, number> {
     challenges: challengesReady(acc),
     events: eventTiersReady(acc),
     skilltree: featureOpen('skilltree', acc.player.level) ? acc.currencies.skill_point : 0,
+    summon: EVENT_SHARDS.reduce((n, id) => n + (acc.currencies[SHARDS[id].currency] ?? 0), 0),
     // Only when full: that is when waiting starts to waste keys.
     raids: featureOpen('raids', acc.player.level) && keys >= RAID_KEYS.max ? keys : 0,
   };

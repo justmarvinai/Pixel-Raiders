@@ -9,7 +9,7 @@ import { teamPower, useGame } from '@/game/store';
 import { tickOnce } from '@/game/ticker';
 import { ARTIFACTS } from '@/data/artifacts';
 import { CURRENCIES } from '@/data/currencies';
-import { SHARD_ORDER, SHARDS } from '@/data/summon';
+import { EVENT_SHARDS, SHARD_ORDER, SHARDS } from '@/data/summon';
 import { AffinityIcon, Button, ChampionSprite, Icon, Stars } from '../kit';
 import { live } from '../uiStore';
 import { Modal } from './Modal';
@@ -213,6 +213,11 @@ export function ToolsPanel() {
             {SHARD_ORDER.map((id) => (
               <Button small key={id} onClick={() => g().addCurrency(SHARDS[id].currency, 10)}>
                 <Icon name={CURRENCIES[SHARDS[id].currency].icon} scale={2} /> +10
+              </Button>
+            ))}
+            {EVENT_SHARDS.map((id) => (
+              <Button small key={id} onClick={() => g().addCurrency(SHARDS[id].currency, 1)}>
+                <Icon name={CURRENCIES[SHARDS[id].currency].icon} scale={2} /> +1
               </Button>
             ))}
             {(['tome_rare', 'tome_epic', 'tome_legendary'] as const).map((id) => (

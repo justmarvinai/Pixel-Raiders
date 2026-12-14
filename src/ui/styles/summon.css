@@ -607,6 +607,44 @@
   text-shadow: 3px 3px 0 var(--ink);
 }
 
+/* a gift shard: Legendary light and a crimson ribbon tag */
+.sm-shard-row.is-gift {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--legendary) 14%, var(--ink2)), var(--ink2) 70%);
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--legendary) 50%, var(--panel2));
+}
+
+.sm-shard-row.is-gift.is-selected {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--legendary) 30%, var(--ink2)), var(--ink2) 78%);
+  box-shadow:
+    inset 0 0 0 3px var(--legendary),
+    inset 9px 0 0 var(--legendary),
+    0 0 15px rgba(255, 200, 87, 0.4);
+  animation: sm-gift-glow 1.4s steps(2) infinite;
+}
+
+@keyframes sm-gift-glow {
+  50% {
+    box-shadow:
+      inset 0 0 0 3px var(--legendary),
+      inset 9px 0 0 var(--legendary),
+      0 0 27px rgba(255, 200, 87, 0.7);
+  }
+}
+
+.sm-shard-gift {
+  position: absolute;
+  top: -9px;
+  right: 12px;
+  padding: 0 9px 3px;
+  font-size: 18px;
+  line-height: 22px;
+  color: #fff4c8;
+  background: #c8303f;
+  box-shadow:
+    0 0 0 3px var(--ink),
+    inset 0 -3px 0 #7c1a2e;
+}
+
 /* chances */
 .sm-rates-desc {
   margin: 6px -15px 0;
@@ -798,7 +836,8 @@
   gap: 21px;
 }
 
-.sm .btn.sm-go-multi {
+.sm .btn.sm-go-multi,
+.sm .btn.sm-go-gift {
   min-width: 402px;
   animation: sm-ready 1.3s steps(2) infinite;
 }
