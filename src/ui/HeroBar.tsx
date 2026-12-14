@@ -13,11 +13,10 @@ import { useHud } from '@/game/hud';
 import { maxSpeed } from '@/game/save';
 import { useGame } from '@/game/store';
 import type { HudUnit } from '@/game/types';
-import { AffinityIcon, ChampionSprite, Icon, Mask, SkillIcon, StatusTip } from './kit';
+import { AffinityIcon, ChampionSprite, Icon, SkillIcon, Stars, StatusTip } from './kit';
 import { ArtifactTip, useArtifact } from './artifacts/parts';
 import { useWorn } from './gear/parts';
 import { ChampionTip } from './heroes/ChampionTip';
-import { RARITY_INFO } from './heroes/text';
 import { useTreeTotals } from './heroes/parts';
 import { Tip } from './tooltip';
 import { live, openWindow } from './uiStore';
@@ -76,16 +75,6 @@ export function CardPortrait({ def, dead }: { def: ChampionDef; dead: boolean })
         </span>
       )}
     </div>
-  );
-}
-
-/** The rarity on a squad card, as a gem and a word in its colour. */
-export function CardRarity({ def }: { def: ChampionDef }) {
-  return (
-    <span className={`hero-rarity rar-${def.rarity}`}>
-      <Mask name="gl_crystal" color={`var(--${def.rarity})`} scale={2} />
-      {RARITY_INFO[def.rarity].name}
-    </span>
   );
 }
 
@@ -207,7 +196,7 @@ function HeroCard({ id }: { id: string }) {
       <div className="hero-info">
         <div className={`hero-name rar-${def.rarity}`}>{def.name}</div>
         <div className="hero-meta">
-          <CardRarity def={def} />
+          <Stars count={p.stars} awaken={p.awaken} small />
           <span className="hero-level">
             <small>Lv</small> <span className="num">{p.level}</span>
           </span>

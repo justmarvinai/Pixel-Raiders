@@ -4,6 +4,17 @@ All notable changes to Pixel Raiders are recorded here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Sections used:
 **Added**, **Changed**, **Fixed**, **Balance**, **Removed**.
 
+## [0.0.1-m6.6] — Stars on the squad cards
+
+The squad cards on the battle screen show how far each champion has grown.
+Saves carry over (save version 10).
+
+### Changed
+
+- **Squad cards:** under the name, the champion's stars (gold, turning blue
+  as it awakens) take the place of the rarity gem and word. The name and the frame still carry the rarity colour. The stars are
+  an 8-pixel drawing of the usual star, so six fit beside the level.
+
 ## [0.0.1-m6.5] — The Event Shard
 
 A welcome gift: every new game now starts with an **Event Shard –

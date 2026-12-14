@@ -141,11 +141,13 @@ export function SkillIcon({ element, glyph, passive = false, scale = 2 }: { elem
   );
 }
 
-export function Stars({ count, awaken = 0, max = 6, scale = 2 }: { count: number; awaken?: number; max?: number; scale?: number }) {
+/** Star sockets: blue for awakened, gold for ascended, dark for the rest. `small` draws the 8px stars, for narrow rows. */
+export function Stars({ count, awaken = 0, max = 6, scale = 2, small = false }: { count: number; awaken?: number; max?: number; scale?: number; small?: boolean }) {
+  const base = small ? 'star_small' : 'star';
   return (
     <span className="stars">
       {Array.from({ length: max }, (_, i) => (
-        <Icon key={i} name={i < awaken ? 'star_blue' : i < count ? 'star' : 'star_empty'} scale={scale} />
+        <Icon key={i} name={i < awaken ? `${base}_blue` : i < count ? base : `${base}_empty`} scale={scale} />
       ))}
     </span>
   );
