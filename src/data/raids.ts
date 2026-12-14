@@ -240,7 +240,7 @@ const WORLDBREAKER: RaidDef = {
       ],
     },
   },
-  thresholds: [250_000, 1_000_000, 3_000_000, 5_000_000],
+  thresholds: [100_000, 1_000_000, 3_000_000, 5_000_000],
   chests: chests(
     [
       { gold: 15_000, soulfire: 50 },
