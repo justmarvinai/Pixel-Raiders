@@ -149,7 +149,7 @@ function Offer({ acc, shelf, offer, sold, big }: { acc: Account; shelf: ShelfId;
             </>
           }
         >
-          <Button silent kind="blue" className={check.ok ? '' : 'is-off'} onClick={(e) => buy(e.currentTarget, shelf, offer)}>
+          <Button silent kind="iron" className={check.ok ? '' : 'is-off'} onClick={(e) => buy(e.currentTarget, shelf, offer)}>
             <Icon name={CURRENCIES[payWith].icon} scale={2} />
             {fmt(price)}
           </Button>

@@ -13,7 +13,7 @@ export function Modal({ title, children, width = 900, onClose = closeModal }: { 
       <div className="modal f-panel" style={{ width }}>
         <div className="modal-head">
           <div className="modal-title">{title}</div>
-          <button type="button" className="icon-btn modal-close" onClick={close}>
+          <button type="button" className="icon-btn f-plate modal-close" onClick={close}>
             <Icon name="cross" scale={3} />
           </button>
         </div>

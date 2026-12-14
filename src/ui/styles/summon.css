@@ -342,7 +342,7 @@
   inset: 0;
   opacity: 0;
   pointer-events: none;
-  background: radial-gradient(circle at var(--gx) var(--gy), transparent 0 330px, rgba(3, 4, 10, 0.3) 330px 450px, rgba(3, 4, 10, 0.55) 450px 600px, rgba(3, 4, 10, 0.78) 600px);
+  background: radial-gradient(circle at var(--gx) var(--gy), transparent 0 330px, rgba(8, 6, 4, 0.3) 330px 450px, rgba(8, 6, 4, 0.55) 450px 600px, rgba(8, 6, 4, 0.78) 600px);
 }
 
 .sm-scene.is-grand.b-omen .sm-dark,
@@ -450,7 +450,7 @@
 .sm-shade {
   position: absolute;
   inset: 0;
-  background: rgba(3, 4, 8, 0.6);
+  background: rgba(8, 6, 4, 0.6);
   opacity: 0;
   pointer-events: none;
 }
@@ -507,9 +507,9 @@
 .sm-panel-title {
   margin-top: -12px;
   height: 42px;
-  font-size: 30px;
+  font-size: 22px;
   line-height: 36px;
-  letter-spacing: 4px;
+  letter-spacing: 2px;
   text-transform: uppercase;
   color: var(--accent4);
 }
@@ -586,13 +586,13 @@
 }
 
 .sm-shard-name {
-  font-size: 32px;
+  font-size: 24px;
   line-height: 30px;
   color: var(--text);
 }
 
 .sm-shard-best {
-  font-size: 22px;
+  font-size: 18px;
   line-height: 22px;
 }
 
@@ -600,7 +600,8 @@
   flex: none;
   min-width: 54px;
   text-align: right;
-  font-size: 48px;
+  font-size: 44px;
+  font-family: var(--num);
   line-height: 48px;
   color: var(--accent4);
   text-shadow: 3px 3px 0 var(--ink);
@@ -609,14 +610,14 @@
 /* chances */
 .sm-rates-desc {
   margin: 6px -15px 0;
-  font-size: 22px;
+  font-size: 18px;
   line-height: 24px;
   color: var(--muted);
 }
 
 .sm-rates-head {
   margin-top: 12px;
-  font-size: 26px;
+  font-size: 20px;
   line-height: 30px;
   color: var(--accent3);
   box-shadow: 0 3px 0 var(--panel3);
@@ -628,7 +629,7 @@
   align-items: center;
   gap: 12px;
   height: 42px;
-  font-size: 30px;
+  font-size: 22px;
 }
 
 .sm-rate-name {
@@ -667,7 +668,7 @@
   display: flex;
   flex-direction: column;
   gap: 9px;
-  font-size: 24px;
+  font-size: 20px;
   line-height: 26px;
   background: var(--ink2);
   border: 3px solid var(--ink);
@@ -685,7 +686,7 @@
   align-items: center;
   justify-content: space-between;
   height: 33px;
-  font-size: 26px;
+  font-size: 20px;
 }
 
 .sm-pool-count {
@@ -704,7 +705,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 24px;
+  font-size: 20px;
   line-height: 30px;
 }
 
@@ -720,7 +721,7 @@
   align-items: center;
   flex: none;
   gap: 6px;
-  font-size: 28px;
+  font-size: 22px;
   color: var(--text);
 }
 
@@ -729,7 +730,7 @@
   grid-template-columns: auto auto;
   gap: 3px 30px;
   margin-top: 9px;
-  font-size: 22px;
+  font-size: 18px;
   line-height: 32px;
 }
 
@@ -791,7 +792,8 @@
   height: 90px;
   min-width: 330px;
   padding: 0 18px;
-  font-size: 42px;
+  font-size: 30px;
+  font-weight: bold;
   filter: drop-shadow(0 9px 0 rgba(0, 0, 0, 0.45));
 }
 
@@ -815,12 +817,12 @@
   align-items: center;
   gap: 6px;
   padding: 3px 12px 6px 9px;
-  font-size: 30px;
+  font-size: 22px;
   line-height: 30px;
   color: var(--text);
   text-shadow: none;
-  background: rgba(5, 7, 12, 0.82);
-  box-shadow: 0 0 0 3px rgba(5, 7, 12, 0.5);
+  background: rgba(13, 10, 8, 0.82);
+  box-shadow: 0 0 0 3px rgba(13, 10, 8, 0.5);
 }
 
 .sm .btn.sm-go.is-off {
@@ -850,9 +852,9 @@
 
 .sm-skip span {
   padding: 3px 18px 6px;
-  font-size: 26px;
+  font-size: 20px;
   color: var(--muted);
-  background: rgba(5, 7, 12, 0.72);
+  background: rgba(13, 10, 8, 0.72);
   animation: sm-blink 1.4s steps(2) infinite;
 }
 
@@ -881,7 +883,7 @@
 .sm-new {
   display: inline-block;
   padding: 0 9px 3px;
-  font-size: 24px;
+  font-size: 20px;
   line-height: 24px;
   color: #2b1704;
   background: var(--accent3);
@@ -901,7 +903,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 24px;
+  font-size: 20px;
   line-height: 24px;
   color: #9fd8ff;
 }
@@ -1007,9 +1009,9 @@
 .sm-reveal-rarity {
   margin-top: -12px;
   padding: 0 24px 3px;
-  font-size: 39px;
+  font-size: 28px;
   line-height: 36px;
-  letter-spacing: 6px;
+  letter-spacing: 3px;
   text-transform: uppercase;
   color: var(--rar);
   text-shadow: 3px 3px 0 var(--ink);
@@ -1076,7 +1078,8 @@
 .sm-reveal-name {
   margin-top: 6px;
   font-family: 'Jacquard 24', serif;
-  font-size: 66px;
+  font-size: 48px;
+  font-weight: bold;
   line-height: 66px;
   color: var(--accent4);
   text-shadow: 3px 3px 0 var(--ink);
@@ -1084,7 +1087,7 @@
 }
 
 .sm-reveal-title {
-  font-size: 30px;
+  font-size: 22px;
   line-height: 30px;
   color: var(--rar);
   animation-delay: 0.52s;
@@ -1108,13 +1111,13 @@
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  font-size: 30px;
+  font-size: 22px;
   line-height: 32px;
 }
 
 .sm-reveal-kit {
   margin-top: 6px;
-  font-size: 22px;
+  font-size: 18px;
   line-height: 24px;
   color: var(--muted);
   animation-delay: 0.66s;
@@ -1132,7 +1135,7 @@
 
 .sm-new.is-big,
 .sm-dupe.is-big {
-  font-size: 32px;
+  font-size: 24px;
   line-height: 36px;
   padding: 0 18px 3px;
 }
@@ -1142,7 +1145,7 @@
 }
 
 .sm-pity-note {
-  font-size: 20px;
+  font-size: 18px;
   line-height: 20px;
   color: var(--muted);
 }
@@ -1287,7 +1290,7 @@
 
 .sm-card-name {
   margin-top: 6px;
-  font-size: 32px;
+  font-size: 24px;
   line-height: 30px;
   color: var(--text);
   white-space: nowrap;
@@ -1299,7 +1302,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  font-size: 22px;
+  font-size: 18px;
   line-height: 32px;
   color: var(--rar);
 }
@@ -1314,7 +1317,7 @@
   top: 3px;
   margin: 0 !important;
   padding: 3px 6px 6px;
-  background: rgba(5, 7, 12, 0.86);
+  background: rgba(13, 10, 8, 0.86);
   line-height: 0;
 }
 
@@ -1353,9 +1356,9 @@
   align-items: center;
   gap: 21px;
   padding: 3px 24px 6px;
-  font-size: 30px;
+  font-size: 22px;
   line-height: 36px;
-  background: rgba(5, 7, 12, 0.86);
+  background: rgba(13, 10, 8, 0.86);
   box-shadow:
     0 0 0 3px var(--ink),
     inset 0 0 0 3px var(--panel2);

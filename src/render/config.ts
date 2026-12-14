@@ -4,6 +4,13 @@
  */
 export const VIEW = { w: 1704, h: 780 };
 
+/**
+ * The scene paints the whole 1920x1080 screen, under the HUD; the battlefield
+ * (VIEW) sits at FIELD_AT on it, right of the side menu and above the squad cards.
+ */
+export const SCREEN = { w: 1920, h: 1080 };
+export const FIELD_AT = { x: 216, y: 96 };
+
 /** Where the backdrop horizon sits, and the nominal art scales at 1080p. */
 export const HORIZON_Y = 330;
 export const ART = { backdrop: 3, unit: 6, vfx: 4, ui: 3 };
@@ -82,8 +89,8 @@ export const RAID_BOSS_SLOT: Pt = [1290, 690];
 /** Champions in the raid arena are drawn a size smaller (5 screen pixels to the art pixel, not 6): eight fit in three rows and the boss towers over them. */
 export const RAID_HERO_SCALE = 5 / 6;
 
-/** Loot flies here (towards the gold counter in the top bar). */
-export const GOLD_TARGET: Pt = [330, -30];
+/** Loot flies here: the gold counter in the treasury, top right (screen pixels). */
+export const GOLD_TARGET: Pt = [1478 - FIELD_AT.x, 27 - FIELD_AT.y];
 
 /** Floating numbers and labels: pixels risen over their life, and the minimum gap between two of them. */
 export const FLOAT = { rise: 58, popRise: 46, gap: 30 };

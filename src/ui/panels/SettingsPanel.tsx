@@ -87,7 +87,7 @@ export function SettingsPanel() {
           <p className="dim">The game saves by itself every few seconds, in this browser. Export a copy to back it up or move it to another device.</p>
           <div className="settings-buttons">
             <Button onClick={doExport}>Export</Button>
-            <Button kind="blue" onClick={doImport} disabled={!text.trim()}>
+            <Button kind="iron" onClick={doImport} disabled={!text.trim()}>
               Import
             </Button>
             <Button kind="red" onClick={doReset}>

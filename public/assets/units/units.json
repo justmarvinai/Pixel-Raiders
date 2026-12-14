@@ -3,306 +3,359 @@
     "name": "Aldric",
     "kind": "champion",
     "size": 32,
+    "top": 1,
     "rarity": "common"
   },
   "borik": {
     "name": "Borik",
     "kind": "champion",
     "size": 32,
+    "top": 1,
     "rarity": "common"
   },
   "flint": {
     "name": "Flint",
     "kind": "champion",
     "size": 32,
+    "top": 3,
     "rarity": "common"
   },
   "murruk": {
     "name": "Murruk",
     "kind": "champion",
     "size": 32,
+    "top": 5,
     "rarity": "common"
   },
   "nemi": {
     "name": "Nemi",
     "kind": "champion",
     "size": 32,
+    "top": 0,
     "rarity": "common"
   },
   "runa": {
     "name": "Runa",
     "kind": "champion",
     "size": 32,
+    "top": 1,
     "rarity": "common"
   },
   "tink": {
     "name": "Tink",
     "kind": "champion",
     "size": 32,
+    "top": 1,
     "rarity": "common"
   },
   "azhara": {
     "name": "Azhara",
     "kind": "champion",
     "size": 32,
+    "top": 1,
     "rarity": "epic"
   },
   "bronzebark": {
     "name": "Bronzebark",
     "kind": "champion",
     "size": 32,
+    "top": 2,
     "rarity": "epic"
   },
   "garron": {
     "name": "Garron",
     "kind": "champion",
     "size": 32,
+    "top": 1,
     "rarity": "epic"
   },
   "grimswick": {
     "name": "Grimswick",
     "kind": "champion",
     "size": 32,
+    "top": 1,
     "rarity": "epic"
   },
   "inkara": {
     "name": "Inkara",
     "kind": "champion",
     "size": 32,
+    "top": 2,
     "rarity": "epic"
   },
   "isolde": {
     "name": "Isolde",
     "kind": "champion",
     "size": 32,
+    "top": 1,
     "rarity": "epic"
   },
   "kheprakk": {
     "name": "Kheprakk",
     "kind": "champion",
     "size": 32,
+    "top": 0,
     "rarity": "epic"
   },
   "lyrabelle": {
     "name": "Lyrabelle",
     "kind": "champion",
     "size": 32,
+    "top": 1,
     "rarity": "epic"
   },
   "malviora": {
     "name": "Malviora",
     "kind": "champion",
     "size": 32,
+    "top": 1,
     "rarity": "epic"
   },
   "rhaegor": {
     "name": "Rhaegor",
     "kind": "champion",
     "size": 32,
+    "top": 1,
     "rarity": "epic"
   },
   "seraphine": {
     "name": "Seraphine",
     "kind": "champion",
     "size": 32,
+    "top": 0,
     "rarity": "epic"
   },
   "aetheryn": {
     "name": "Aetheryn",
     "kind": "champion",
     "size": 32,
+    "top": 1,
     "rarity": "legendary"
   },
   "ilyr": {
     "name": "Ilyr",
     "kind": "champion",
     "size": 32,
+    "top": 0,
     "rarity": "legendary"
   },
   "kharzul": {
     "name": "Khar'Zul",
     "kind": "champion",
     "size": 32,
+    "top": 1,
     "rarity": "legendary"
   },
   "mordrakk": {
     "name": "Mordrakk",
     "kind": "champion",
     "size": 32,
+    "top": 1,
     "rarity": "legendary"
   },
   "morpheth": {
     "name": "Morpheth",
     "kind": "champion",
     "size": 32,
+    "top": 1,
     "rarity": "legendary"
   },
   "nyxara": {
     "name": "Nyxara",
     "kind": "champion",
     "size": 32,
+    "top": 0,
     "rarity": "legendary"
   },
   "ossyrian": {
     "name": "Ossyrian",
     "kind": "champion",
     "size": 32,
+    "top": 1,
     "rarity": "legendary"
   },
   "raijaku": {
     "name": "Raijaku",
     "kind": "champion",
     "size": 32,
+    "top": 0,
     "rarity": "legendary"
   },
   "solmara": {
     "name": "Solmara",
     "kind": "champion",
     "size": 32,
+    "top": 0,
     "rarity": "legendary"
   },
   "sylvaris": {
     "name": "Sylvaris",
     "kind": "champion",
     "size": 32,
+    "top": 1,
     "rarity": "legendary"
   },
   "thalkor": {
     "name": "Thal'Kor",
     "kind": "champion",
     "size": 32,
+    "top": 1,
     "rarity": "legendary"
   },
   "vaelzhor": {
     "name": "Vael'Zhor",
     "kind": "champion",
     "size": 32,
+    "top": 1,
     "rarity": "legendary"
   },
   "vesperion": {
     "name": "Vesperion",
     "kind": "champion",
     "size": 32,
+    "top": 0,
     "rarity": "legendary"
   },
   "vhaless": {
     "name": "Vhaless",
     "kind": "champion",
     "size": 32,
+    "top": 2,
     "rarity": "legendary"
   },
   "zeroix": {
     "name": "Zero-IX",
     "kind": "champion",
     "size": 32,
+    "top": 1,
     "rarity": "legendary"
   },
   "corvin": {
     "name": "Corvin",
     "kind": "champion",
     "size": 32,
+    "top": 1,
     "rarity": "rare"
   },
   "darius": {
     "name": "Darius",
     "kind": "champion",
     "size": 32,
+    "top": 1,
     "rarity": "rare"
   },
   "elowen": {
     "name": "Elowen",
     "kind": "champion",
     "size": 32,
+    "top": 1,
     "rarity": "rare"
   },
   "fenrik": {
     "name": "Fenrik",
     "kind": "champion",
     "size": 32,
+    "top": 1,
     "rarity": "rare"
   },
   "kaida": {
     "name": "Kaida",
     "kind": "champion",
     "size": 32,
+    "top": 1,
     "rarity": "rare"
   },
   "myrr": {
     "name": "Myrr",
     "kind": "champion",
     "size": 32,
+    "top": 1,
     "rarity": "rare"
   },
   "rikkit": {
     "name": "Rikkit",
     "kind": "champion",
     "size": 32,
+    "top": 1,
     "rarity": "rare"
   },
   "sashira": {
     "name": "Sashira",
     "kind": "champion",
     "size": 32,
+    "top": 1,
     "rarity": "rare"
   },
   "ashencultist": {
     "name": "Ashen Cultist",
     "kind": "enemy",
-    "size": 32
+    "size": 32,
+    "top": 1
   },
   "bloodfangmarauder": {
     "name": "Bloodfang Marauder",
     "kind": "enemy",
-    "size": 32
+    "size": 32,
+    "top": 1
   },
   "boneboundarcher": {
     "name": "Bonebound Archer",
     "kind": "enemy",
-    "size": 32
+    "size": 32,
+    "top": 1
   },
   "chainwretch": {
     "name": "Chain Wretch",
     "kind": "enemy",
-    "size": 32
+    "size": 32,
+    "top": 2
   },
   "forsakenfootsoldier": {
     "name": "Forsaken Footsoldier",
     "kind": "enemy",
-    "size": 32
+    "size": 32,
+    "top": 0
   },
   "ironboundthrall": {
     "name": "Ironbound Thrall",
     "kind": "enemy",
-    "size": 32
+    "size": 32,
+    "top": 1
   },
   "mirelurker": {
     "name": "Mire Lurker",
     "kind": "enemy",
-    "size": 32
+    "size": 32,
+    "top": 2
   },
   "rottenhusk": {
     "name": "Rotten Husk",
     "kind": "enemy",
-    "size": 32
+    "size": 32,
+    "top": 1
   },
   "skitterfang": {
     "name": "Skitterfang",
     "kind": "enemy",
-    "size": 32
+    "size": 32,
+    "top": 3
   },
   "placeholderenemie": {
     "name": "Placeholder Enemie",
     "kind": "enemy",
-    "size": 32
+    "size": 32,
+    "top": 2
   },
   "ghormalag": {
     "name": "Ghor'Malag",
     "kind": "raid",
-    "size": 32
+    "size": 32,
+    "top": 1
   },
   "xalveryth": {
     "name": "Xal'Veryth",
     "kind": "raid",
-    "size": 32
+    "size": 32,
+    "top": 2
   }
 }

@@ -3,14 +3,14 @@ import { BattleDirector } from '@/game/director';
 import { useHud } from '@/game/hud';
 import { useGame } from '@/game/store';
 import { BattleScene } from '@/render/scene';
-import { VIEW } from '@/render/config';
+import { FIELD_AT, SCREEN, VIEW } from '@/render/config';
 import { StatusTip } from './kit';
 import { useStage } from './stage';
 import { hideTip, showTipAt } from './tooltip';
 import { live, useUi } from './uiStore';
 
-/** Where the battlefield sits on the 1920x1080 stage. */
-export const FIELD = { x: 216, y: 72, w: VIEW.w, h: VIEW.h };
+/** Where the battlefield sits on the 1920x1080 stage (the scene itself paints the whole stage). */
+export const FIELD = { x: FIELD_AT.x, y: FIELD_AT.y, w: VIEW.w, h: VIEW.h };
 
 /** Something that runs the scene: the endless battle, or the prologue. */
 export interface SceneDriver {
@@ -33,19 +33,20 @@ export function startBattle(scene: BattleScene): SceneDriver {
 }
 
 /**
- * Hosts the Pixi canvas. It lives outside the scaled stage and is sized in
- * device pixels, so the battle renders 1:1 instead of being resampled by CSS.
+ * Hosts the Pixi canvas. It covers the whole stage, under the HUD, but lives
+ * outside the scaled stage and is sized in device pixels, so the battle renders
+ * 1:1 instead of being resampled by CSS.
  */
 export function BattleCanvas({ start = startBattle }: { start?: (scene: BattleScene) => SceneDriver }) {
   const stage = useStage();
   const host = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<BattleScene | null>(null);
-  const sizeRef = useRef({ w: FIELD.w, h: FIELD.h });
+  const sizeRef = useRef({ w: SCREEN.w, h: SCREEN.h });
   const stageRef = useRef(stage);
   stageRef.current = stage;
 
-  const wPx = Math.max(1, Math.round(FIELD.w * stage.scale * stage.dpr));
-  const hPx = Math.max(1, Math.round(FIELD.h * stage.scale * stage.dpr));
+  const wPx = Math.max(1, Math.round(SCREEN.w * stage.scale * stage.dpr));
+  const hPx = Math.max(1, Math.round(SCREEN.h * stage.scale * stage.dpr));
   sizeRef.current = { w: wPx, h: hPx };
 
   useEffect(() => {
@@ -98,7 +99,7 @@ export function BattleCanvas({ start = startBattle }: { start?: (scene: BattleSc
     <div
       ref={host}
       className="battle-canvas"
-      style={{ left: snap(stage.left + FIELD.x * stage.scale), top: snap(stage.top + FIELD.y * stage.scale), width: wPx / stage.dpr, height: hPx / stage.dpr }}
+      style={{ left: snap(stage.left), top: snap(stage.top), width: wPx / stage.dpr, height: hPx / stage.dpr }}
     />
   );
 }

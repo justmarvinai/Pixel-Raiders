@@ -176,7 +176,7 @@ export function Summary({ ready, results, shard, onAgain, onDone }: { ready: boo
               </>
             }
           >
-            <Button kind="blue" silent className="sm-go" onClick={() => onAgain(again)}>
+            <Button kind="iron" silent className="sm-go" onClick={() => onAgain(again)}>
               <span className="sm-go-text">Summon again</span>
               <span className="sm-go-cost">
                 <Icon name={CURRENCIES[def.currency].icon} scale={2} />

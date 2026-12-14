@@ -1,146 +1,162 @@
-import { useEffect, useState } from 'react';
 import { audio } from '@/audio/audio';
 import { BALANCE } from '@/data/balance';
-import { featureOpen } from '@/data/features';
+import { CURRENT_MILESTONE, featureOpen } from '@/data/features';
+import { cycleLook, stageAt } from '@/data/stages';
 import { GEAR_SFX } from '@/data/fx';
 import { GEAR_SLOTS } from '@/data/gear';
 import { waveRewards } from '@/engine/progression';
-import { fmt, stageTitle } from '@/game/format';
+import { fmt, roman, stageTitle } from '@/game/format';
 import { hud, useHud } from '@/game/hud';
 import { teamPower, useGame } from '@/game/store';
-import { FIELD } from './BattleCanvas';
-import { AffinityIcon, AffinityTip, Bar, Button, Icon } from './kit';
+import { AffinityIcon, AffinityTip, Bar, Button, Icon, Mask } from './kit';
 import { GEAR_PX, GearStars, gearArt } from './gear/parts';
 import { Tip } from './tooltip';
 import { live } from './uiStore';
 import { PathTracker } from './quests/PathTracker';
 import { AffinityInfo } from './AffinityInfo';
 
-/** Gold and hero XP per minute over the last minute of play. */
-function useRates() {
-  const [rates, setRates] = useState({ gold: 0, xp: 0 });
-  useEffect(() => {
-    const samples: { t: number; gold: number; xp: number }[] = [];
-    const sample = () => {
-      const s = useGame.getState().session;
-      const now = performance.now();
-      samples.push({ t: now, gold: s.gold, xp: s.heroXp });
-      while (samples.length > 2 && now - samples[0].t > 60000) samples.shift();
-      const minutes = (now - samples[0].t) / 60000;
-      if (minutes > 0.08) setRates({ gold: (s.gold - samples[0].gold) / minutes, xp: (s.heroXp - samples[0].xp) / minutes });
-    };
-    sample();
-    const id = setInterval(sample, 2000);
-    return () => clearInterval(id);
-  }, []);
-  return rates;
+const { perStage, eliteEvery, midbossAt, bossAt } = BALANCE.wave;
+
+type Special = 'boss' | 'warlord' | 'elite';
+const SPECIAL_NAME: Record<Special, string> = { boss: 'Boss', warlord: 'Warlord', elite: 'Elite' };
+
+/** Who leads wave `n`: the stage boss, the warlord, an elite, or a plain wave. */
+function special(n: number): Special | undefined {
+  if (n === bossAt) return 'boss';
+  if (n === midbossAt) return 'warlord';
+  return n % eliteEvery === 0 ? 'elite' : undefined;
 }
 
+/** The last wave of the ten that `wave` is in: an elite, the warlord or the boss. */
+const decadeEnd = (wave: number) => Math.min(perStage, Math.ceil(wave / eliteEvery) * eliteEvery);
+
+/** The special waves ahead: the end of these ten, then the next warlord or boss after it. */
+function ahead(wave: number): { n: number; kind: Special }[] {
+  const end = decadeEnd(wave);
+  const list = [{ n: end, kind: special(end) ?? 'elite' }];
+  const big = end < midbossAt ? midbossAt : end < bossAt ? bossAt : undefined;
+  if (big) list.push({ n: big, kind: special(big) ?? 'boss' });
+  return list;
+}
+
+/** These ten waves on one forged track: a notch per wave, a gold diamond where the squad is, and who waits at the end. */
+function WaveTrack({ wave, training }: { wave: number; training: boolean }) {
+  const end = decadeEnd(wave);
+  const first = end - eliteEvery + 1;
+  const at = (n: number) => `calc(15px + (100% - 66px) * ${(n - first) / (eliteEvery - 1)})`;
+  const kind = special(end) ?? 'elite';
+  return (
+    <div className="wt fx-track_10">
+      <div className={`wt-fill fx-fill_8${training ? '_training' : ''}`} style={{ width: `calc(${at(wave)} + 6px)` }} />
+      {Array.from({ length: eliteEvery - 2 }, (_, i) => first + i + 1).map((n) => (
+        <span key={n} className={`wt-notch ${n <= wave ? 'is-done' : ''}`} style={{ left: at(n) }} />
+      ))}
+      <span className="wt-end">{kind === 'elite' ? <Mask name="gl_crown" color="var(--gold)" scale={2} /> : <Mask name="gl_skull" color={kind === 'boss' ? 'var(--bad)' : 'var(--ember3)'} scale={2} />}</span>
+      <span className="wt-marker fx-marker" style={{ left: at(wave) }} />
+    </div>
+  );
+}
+
+/** Top centre: the stage on a forged banner, these ten waves, and what waits ahead; the boss's health while one is up. */
 function StageBanner() {
   const run = useGame((s) => s.run);
   const bossUp = useHud((s) => s.phase !== 'travel' && s.phase !== 'boot' && s.enemies.some((uid) => s.units[uid]?.rank === 'boss' || s.units[uid]?.rank === 'midboss'));
   const training = run.mode === 'training';
-  const per = BALANCE.wave.perStage;
-  const marks = Array.from({ length: per / BALANCE.wave.eliteEvery - 1 }, (_, i) => (i + 1) * BALANCE.wave.eliteEvery);
+  const { cycle } = stageAt(run.stage);
   const next = waveRewards(run.stage, run.wave);
   return (
-    <div className="stage-banner">
-      <div className="stage-title f-banner">
-        <span className="stage-num">Stage {run.stage}</span>
-        <span className="stage-name">
-          {stageTitle(run.stage)}
+    <div className={`stage-banner fx-iron_46 ${training ? 'is-training' : ''}`} data-tut="wave-track">
+      <div className="sb-id">
+        <span className="sb-label">Stage</span>
+        <span className="sb-num num">{run.stage}</span>
+      </div>
+      <div className="sb-title">
+        <b>{stageTitle(run.stage)}</b>
+        <span>
+          {cycleLook(cycle).name} · Cycle {roman(cycle)}
         </span>
       </div>
       {bossUp ? (
         <BossBar />
       ) : (
-      <Tip
-        block
-        tip={
-          <>
-            <b>
-              Wave {run.wave} of {per}
-            </b>
-            <p>Every 10th wave is led by an elite and drops a few Starstones. Wave {BALANCE.wave.midbossAt} is a warlord and wave {BALANCE.wave.bossAt} is the stage boss; both drop many more.</p>
-            <p className="dim">
-              Clearing this wave pays {fmt(next.gold)} gold and {fmt(next.heroXp)} XP per champion.
-            </p>
-          </>
-        }
-      >
-        <div className={`wave-track ${training ? 'is-training' : ''}`} data-tut="wave-track">
-          <div className="wave-label">{training ? `Held at wave ${run.wave}` : `Wave ${run.wave} / ${per}`}</div>
-          <div className="wave-bar">
-            <div className="wave-fill" style={{ width: `${((run.wave - 1) / (per - 1)) * 100}%` }} />
-            {marks.map((m) => (
-              <span key={m} className={`wave-mark ${m === BALANCE.wave.midbossAt ? 'is-boss' : ''} ${m < run.wave ? 'is-done' : ''}`} style={{ left: `${((m - 1) / (per - 1)) * 100}%` }} />
-            ))}
-            <span className="wave-skull" style={{ left: `${((BALANCE.wave.midbossAt - 1) / (per - 1)) * 100}%` }}>
-              <Icon name="skull" scale={2} />
+        <Tip
+          block
+          className="sb-waves"
+          tip={
+            <>
+              <b>
+                Wave {run.wave} of {perStage}
+              </b>
+              <p>
+                Every {eliteEvery}th wave is led by an elite and drops a few Starstones. Wave {midbossAt} is a warlord and wave {bossAt} is the stage boss; both drop many more.
+              </p>
+              {training ? (
+                <p className="accent-text">The squad is training: the march waits at wave {run.wave} until it heads out again.</p>
+              ) : (
+                <p className="dim">
+                  Clearing this wave pays {fmt(next.gold)} gold and {fmt(next.heroXp)} XP per champion.
+                </p>
+              )}
+            </>
+          }
+        >
+          <WaveTrack wave={run.wave} training={training} />
+          <div className="sb-foot">
+            <span className="sb-wave">
+              {training ? (
+                <>
+                  Held at wave <span className="num">{run.wave}</span>
+                </>
+              ) : (
+                <>
+                  Wave <span className="num">{run.wave}</span>
+                  <span className="num dim"> / {perStage}</span>
+                </>
+              )}
             </span>
-            <span className="wave-skull is-end">
-              <Icon name="skull" scale={2} />
+            <span className="sb-ahead">
+              {training ? (
+                <span className="sb-training">Training Grounds</span>
+              ) : (
+                ahead(run.wave).map((a, i) => (
+                  <span key={a.n} className={`is-${a.kind}`}>
+                    {i > 0 && <span className="dim"> · </span>}
+                    {SPECIAL_NAME[a.kind]} <span className="num">{a.n}</span>
+                  </span>
+                ))
+              )}
             </span>
           </div>
-        </div>
-      </Tip>
+        </Tip>
       )}
     </div>
   );
 }
 
+/** In the banner while a warlord or the boss is up: its health on the track, its name and affinity under it. */
 function BossBar() {
   const boss = useHud((s) => s.enemies.map((uid) => s.units[uid]).find((u) => u && (u.rank === 'boss' || u.rank === 'midboss')));
   if (!boss) return null;
   return (
     <div className="boss-bar">
-      <div className="boss-name">
-        <Icon name="skull" scale={3} />
-        <span>{boss.name}</span>
-        <Tip tip={<AffinityTip affinity={boss.affinity} />}>
-          <AffinityIcon affinity={boss.affinity} />
-        </Tip>
-      </div>
-      <div className="boss-hp f-bar">
-        <Bar value={boss.hp / boss.maxHp} color="linear-gradient(#ffb04a, #e2531f)" height={24}>
+      <div className="boss-hp fx-track_10">
+        <div className="boss-fill fx-fill_8_boss" style={{ width: `calc((100% - 6px) * ${Math.max(0, Math.min(1, boss.hp / boss.maxHp))})` }} />
+        <div className="boss-text num">
           {fmt(boss.hp)} / {fmt(boss.maxHp)}
-        </Bar>
-      </div>
-    </div>
-  );
-}
-
-function RewardsBox() {
-  const rates = useRates();
-  const mode = useGame((s) => s.run.mode);
-  return (
-    <Tip
-      block
-      className="rewards-box-host"
-      tip={
-        <>
-          <b>Battle income</b>
-          <p>What the squad has been earning per minute, measured over the last minute.</p>
-          <p className="dim">{mode === 'training' ? 'Training pays a fraction of real waves.' : 'Game speed raises income: faster fights, more waves.'}</p>
-        </>
-      }
-    >
-      <div className="rewards-box f-hud">
-        <Icon name="chest" scale={3} />
-        <div className="rewards-lines">
-          <div>
-            <Icon name="gold" scale={2} />
-            <span>+{fmt(rates.gold)}</span>
-            <small>/min</small>
-          </div>
-          <div>
-            <Icon name="xp" scale={2} />
-            <span>+{fmt(rates.xp)}</span>
-            <small>/min</small>
-          </div>
         </div>
       </div>
-    </Tip>
+      <div className="sb-foot">
+        <span className="boss-name">
+          <Icon name="skull" scale={2} />
+          <span>{boss.name}</span>
+        </span>
+        <Tip tip={<AffinityTip affinity={boss.affinity} />}>
+          <span className="boss-affinity">
+            <AffinityIcon affinity={boss.affinity} />
+          </span>
+        </Tip>
+      </div>
+    </div>
   );
 }
 
@@ -180,11 +196,22 @@ function TrainingBox() {
   const roundsLeft = Math.max(0, t.autoRetryRounds - run.trainingRound);
   return (
     <div className="training-box f-hud">
-      <div className="training-head">
-        <Icon name="target" scale={2} />
-        <span>Training Grounds</span>
-      </div>
-      <p>The squad was beaten on wave {run.wave}. It trains here for a slow trickle of gold and XP until it is ready to go again.</p>
+      <Tip
+        block
+        tip={
+          <>
+            <b>Training Grounds</b>
+            <p>The squad was beaten on wave {run.wave}. It trains here against dummies for a slow trickle of gold and XP until it is ready to go again.</p>
+            <p className="dim">Level up, gear up or change the squad meanwhile, then retry.</p>
+          </>
+        }
+      >
+        <div className="training-head">
+          <Icon name="target" scale={2} />
+          <span>Training Grounds</span>
+          <small>beaten on wave {run.wave}</small>
+        </div>
+      </Tip>
       <Tip
         block
         tip={
@@ -198,12 +225,12 @@ function TrainingBox() {
       >
         <div className="training-power">
           <Icon name="power" scale={2} />
-          <span>
+          <span className="num">
             {fmt(power)} / {fmt(target)}
           </span>
           <small>{run.autoRetry ? `or ${roundsLeft} more round${roundsLeft === 1 ? '' : 's'}` : 'auto-retry off'}</small>
         </div>
-        <Bar value={progress} color="var(--ember3)" height={12} />
+        <Bar value={progress} color="var(--ember3)" back="var(--panel3)" height={9} />
       </Tip>
       {openSlots > 0 && (
         <div className="training-gear">
@@ -211,18 +238,20 @@ function TrainingBox() {
           <span>
             {openSlots} empty gear slot{openSlots === 1 ? '' : 's'} in the squad, and the bag has gear for {openSlots === 1 ? 'it' : 'them'}.
           </span>
-          <Button small kind="blue" onClick={(e) => gearUp(e.currentTarget)}>
+          <Button small kind="iron" onClick={(e) => gearUp(e.currentTarget)}>
             Auto-equip
           </Button>
         </div>
       )}
       <div className="training-actions">
-        <Button kind="blue" onClick={() => live.director?.retry()}>
+        <Button small kind="iron" onClick={() => live.director?.retry()}>
           <Icon name="retry" scale={2} /> Retry now
         </Button>
-        <Button small className={run.autoRetry ? 'is-down' : ''} onClick={() => patchRun({ autoRetry: !run.autoRetry })}>
-          <Icon name={run.autoRetry ? 'check' : 'cross'} scale={2} /> Auto
-        </Button>
+        <Tip tip={run.autoRetry ? 'Auto-retry is on: the squad heads out by itself when it is ready. Click to turn it off.' : 'Auto-retry is off: the squad stays until you click Retry now. Click to turn it on.'}>
+          <Button small kind={run.autoRetry ? 'ember' : 'iron'} onClick={() => patchRun({ autoRetry: !run.autoRetry })}>
+            <Icon name={run.autoRetry ? 'check' : 'cross'} scale={2} /> Auto-retry
+          </Button>
+        </Tip>
       </div>
     </div>
   );
@@ -243,24 +272,36 @@ function Toasts() {
   );
 }
 
+/** The battle screen's own layer: shading at the edges, the stage banner, the next goal, training, toasts and tags. */
 export function BattleHud() {
   const paused = useHud((s) => s.paused);
   const marked = useHud((s) => (s.marked ? s.units[s.marked] : undefined));
   return (
-    <div className="field" style={{ left: FIELD.x, top: FIELD.y, width: FIELD.w, height: FIELD.h }}>
+    <div className="hud">
+      <div className="hud-shade is-bottom" />
+      <div className="hud-shade is-left" />
       <StageBanner />
-      <RewardsBox />
       <PathTracker />
       <TrainingBox />
       <AffinityInfo />
       <Toasts />
       {marked && (
-        <div className="focus-tag f-tooltip">
-          <Icon name="target" scale={2} /> Focus: {marked.name}
+        <div className="focus-tag fx-iron_18">
+          <Icon name="target" scale={2} />
+          <span>
+            Focus: <b>{marked.name}</b>
+          </span>
         </div>
       )}
-      {paused && <div className="paused-tag">Paused</div>}
-      <div className="field-frame" />
+      <div className="hud-version">
+        v0.0.1 · M{CURRENT_MILESTONE}
+      </div>
+      {paused && (
+        <div className="paused-tag">
+          <span>Paused</span>
+          <small>Space to resume</small>
+        </div>
+      )}
     </div>
   );
 }

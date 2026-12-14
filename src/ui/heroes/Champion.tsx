@@ -201,7 +201,7 @@ function Side({ def, p, owned, fx, worn, slot }: { def: ChampionDef; p: Champion
         <div className="hc-act">
           <p>Answers to {shardsFor(def.rarity)}.</p>
           <Button
-            kind="blue"
+            kind="iron"
             onClick={() => {
               audio.ui('open');
               openWindow('summon');
@@ -303,7 +303,7 @@ function Growth({ def, p, onFx }: { def: ChampionDef; p: ChampionProgress; onFx:
                   </>
                 }
               >
-                <Button silent kind="blue" className={awk.ok ? 'hz-go' : 'is-off'} onClick={(e) => awaken(e.currentTarget)}>
+                <Button silent kind="iron" className={awk.ok ? 'hz-go' : 'is-off'} onClick={(e) => awaken(e.currentTarget)}>
                   Awaken
                 </Button>
               </Tip>
@@ -435,7 +435,7 @@ function SkillRow({ def, skill, index, label, p, check, fx, onUpgrade }: { def: 
                   </>
                 }
               >
-                <Button small silent kind="blue" className={check.ok ? '' : 'is-off'} onClick={(e) => onUpgrade(index, e.currentTarget)}>
+                <Button small silent kind="iron" className={check.ok ? '' : 'is-off'} onClick={(e) => onUpgrade(index, e.currentTarget)}>
                   Upgrade
                 </Button>
               </Tip>
@@ -542,7 +542,7 @@ export function ChampionPage({
         {browse && browse.count > 1 && (
           <span className="hc-browse">
             <Tip tip="Previous champion (←)">
-              <button type="button" className="icon-btn" onMouseEnter={() => audio.ui('hover')} onClick={() => step(-1)}>
+              <button type="button" className="icon-btn f-plate" onMouseEnter={() => audio.ui('hover')} onClick={() => step(-1)}>
                 <Icon name="arrow_left" scale={2} />
               </button>
             </Tip>
@@ -550,7 +550,7 @@ export function ChampionPage({
               {browse.pos + 1} / {browse.count}
             </span>
             <Tip tip="Next champion (→)">
-              <button type="button" className="icon-btn" onMouseEnter={() => audio.ui('hover')} onClick={() => step(1)}>
+              <button type="button" className="icon-btn f-plate" onMouseEnter={() => audio.ui('hover')} onClick={() => step(1)}>
                 <Icon name="arrow_right" scale={2} />
               </button>
             </Tip>

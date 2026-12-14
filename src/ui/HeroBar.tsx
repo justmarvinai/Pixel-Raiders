@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { audio } from '@/audio/audio';
 import { AFFINITIES } from '@/data/affinities';
 import { BALANCE } from '@/data/balance';
@@ -6,14 +7,14 @@ import { STATUSES } from '@/data/statuses';
 import type { ChampionDef, PassiveDef, SkillDef } from '@/data/types';
 import { turnsToReady } from '@/engine/battle';
 import type { GearItem } from '@/engine/gear';
-import { championPower, heroStats, heroXpNeed, levelCap, upgradedSkill, type ChampionProgress } from '@/engine/stats';
+import { heroStats, heroXpNeed, levelCap, upgradedSkill, type ChampionProgress } from '@/engine/stats';
 import { fmt } from '@/game/format';
 import { useHud } from '@/game/hud';
 import { maxSpeed } from '@/game/save';
-import { teamPower, useGame } from '@/game/store';
+import { useGame } from '@/game/store';
 import type { HudUnit } from '@/game/types';
-import { AffinityIcon, Bar, Button, ChampionSprite, Icon, SkillIcon, Stars, StatusTip } from './kit';
-import { useWorn, useWornBy } from './gear/parts';
+import { AffinityIcon, ChampionBust, Icon, SkillIcon, Stars, StatusTip } from './kit';
+import { useWorn } from './gear/parts';
 import { useTreeTotals } from './heroes/parts';
 import { Tip } from './tooltip';
 import { live, openWindow } from './uiStore';
@@ -102,6 +103,11 @@ function PassiveTip({ passive }: { passive: PassiveDef }) {
   );
 }
 
+/** Below this share of health a card turns its top edge red and says so. */
+const LOW_HP = 0.35;
+/** Status icons that fit on a card. */
+const STATUS_ROOM = 6;
+
 function HeroCard({ id }: { id: string }) {
   const def = CHAMPION_BY_ID[id];
   const p = useGame((s) => s.heroes[id]);
@@ -117,100 +123,133 @@ function HeroCard({ id }: { id: string }) {
   const hp = unit ? unit.hp : stats.hp;
   const maxHp = unit ? unit.maxHp : stats.hp;
   const dead = unit ? !unit.alive : false;
+  const low = !dead && hp / maxHp < LOW_HP;
   const max = levelCap(p.stars);
   const skills = [upgradedSkill(def.basic, p.skillLv[0] ?? 0), ...(def.skill ? [upgradedSkill(def.skill, p.skillLv[1] ?? 0)] : [])];
   const statuses = unit?.statuses ?? [];
+  // two rows of three beside the skills: all six, or five and a count of the rest
+  const shown = statuses.length > STATUS_ROOM ? statuses.slice(0, STATUS_ROOM - 1) : statuses;
+  const frame = low ? 'squad_low' : def.rarity === 'legendary' ? 'squad_legendary' : 'squad';
+  const share = (v: number) => `calc((100% - 6px) * ${Math.max(0, Math.min(1, v))})`;
 
   return (
-    <div className={`hero-card f-card_${def.rarity} ${dead ? 'is-dead' : ''} ${active ? 'is-active' : ''}`}>
-      <div className="hero-top">
-        <Tip tip={<ChampionTip def={def} p={p} worn={worn} />}>
-          <div className="hero-portrait">
-            <ChampionSprite def={def} scale={3} />
-            <span className="hero-el">
-              <AffinityIcon affinity={def.affinity} />
+    <div className={`hero-card fx-${frame} ${dead ? 'is-dead' : ''} ${active ? 'is-active' : ''}`}>
+      <Tip tip={<ChampionTip def={def} p={p} worn={worn} />} className="hero-portrait-host">
+        <div className="hero-portrait">
+          <ChampionBust def={def} />
+          <span className="hero-el">
+            <AffinityIcon affinity={def.affinity} />
+          </span>
+          {dead && (
+            <span className="hero-skull">
+              <Icon name="skull" scale={3} />
             </span>
-            {dead && (
-              <span className="hero-skull">
-                <Icon name="skull" scale={3} />
-              </span>
-            )}
-          </div>
-        </Tip>
-        <div className="hero-info">
-          <div className={`hero-name rar-${def.rarity}`}>{def.name}</div>
-          <div className="hero-level">Lv {p.level}</div>
-          <Bar value={p.level >= max ? 1 : p.xp / heroXpNeed(def, p)} color="#4fb8ff" height={6} className="hero-xp" />
-        </div>
-      </div>
-
-      <Bar value={hp / maxHp} color="linear-gradient(#7af05c, #3fae36)" height={21} className="hero-hp">
-        {fmt(hp)} / {fmt(maxHp)}
-        {unit && unit.shield > 0 ? <span className="shield-text"> +{fmt(unit.shield)}</span> : null}
-      </Bar>
-      <Bar value={(unit?.tm ?? 0) / 100} color="#f2c14e" height={6} className="hero-tm" />
-
-      <div className="hero-bottom">
-        <div className="hero-skills">
-          {skills.map((sk, i) => {
-            const wait = turnsToReady(unit?.cooldowns[i] ?? 0);
-            const inner = (
-              <>
-                <SkillIcon element={def.element} glyph={sk.icon} scale={2} />
-                {wait > 0 && <span className="skill-cd">{wait}</span>}
-              </>
-            );
-            if (!manual || i === 0) {
-              return (
-                <Tip key={sk.id} tip={<SkillTip skill={sk} label={i === 0 ? 'Basic attack' : 'Skill'} />}>
-                  <span className={`skill-slot ${wait > 0 ? 'on-cd' : ''}`}>{inner}</span>
-                </Tip>
-              );
-            }
-            const isArmed = armed === i;
-            return (
-              <Tip key={sk.id} tip={<SkillTip skill={sk} label="Skill" note={manualNote(def.name, wait, isArmed)} />}>
-                <button
-                  type="button"
-                  className={`skill-slot is-manual ${wait > 0 ? 'on-cd' : dead ? '' : 'is-ready'} ${isArmed ? 'is-armed' : ''}`}
-                  data-tut="manual-skill"
-                  onMouseEnter={() => audio.ui('hover')}
-                  onClick={() => {
-                    const on = live.director?.armSkill(id, i);
-                    if (on === undefined) return audio.ui('error');
-                    audio.ui(on ? 'arm' : 'close');
-                  }}
-                >
-                  {inner}
-                </button>
-              </Tip>
-            );
-          })}
-          {def.passive && (
-            <Tip tip={<PassiveTip passive={def.passive} />}>
-              <span className="skill-slot">
-                <SkillIcon element={def.element} glyph={def.passive.icon} passive scale={2} />
-              </span>
-            </Tip>
           )}
         </div>
-        <div className="hero-statuses">
-          {statuses.slice(0, 6).map((s) => {
-            const sd = STATUSES[s.id];
-            return (
-              <Tip
-                key={s.id}
-                tip={<StatusTip id={s.id} stacks={s.stacks} turns={s.turns} />}
-              >
-                <span className="status-chip">
-                  <Icon name={sd.icon} scale={2} />
-                  {s.stacks > 1 && <span className="status-stacks">{s.stacks}</span>}
-                </span>
-              </Tip>
-            );
-          })}
+      </Tip>
+      <div className="hero-info">
+        <div className={`hero-name rar-${def.rarity}`}>{def.name}</div>
+        <div className="hero-level">
+          <small>Lv</small> <span className="num">{p.level}</span>
+          {low && <span className="hero-low">Low HP</span>}
+        </div>
+        <div className="hero-xp">
+          <i style={{ width: `${(p.level >= max ? 1 : p.xp / heroXpNeed(def, p)) * 100}%` }} />
         </div>
       </div>
+
+      <div className="hero-vitals">
+        <div className="hv-hp" style={{ width: share(hp / maxHp) }} />
+        <div className="hv-tm" style={{ width: share((unit?.tm ?? 0) / 100) }} />
+        <div className="hv-text num">
+          {fmt(hp)} / {fmt(maxHp)}
+          {unit && unit.shield > 0 ? <span className="shield-text">+{fmt(unit.shield)}</span> : null}
+        </div>
+      </div>
+
+      <div className="hero-skills">
+        {skills.map((sk, i) => {
+          const wait = turnsToReady(unit?.cooldowns[i] ?? 0);
+          const inner = (
+            <>
+              <SkillIcon element={def.element} glyph={sk.icon} scale={2} />
+              {wait > 0 && <span className="skill-cd num">{wait}</span>}
+            </>
+          );
+          if (!manual || i === 0) {
+            return (
+              <Tip key={sk.id} tip={<SkillTip skill={sk} label={i === 0 ? 'Basic attack' : 'Skill'} />}>
+                <span className={`skill-slot ${wait > 0 ? 'on-cd' : ''}`}>{inner}</span>
+              </Tip>
+            );
+          }
+          const isArmed = armed === i;
+          return (
+            <Tip key={sk.id} tip={<SkillTip skill={sk} label="Skill" note={manualNote(def.name, wait, isArmed)} />}>
+              <button
+                type="button"
+                className={`skill-slot is-manual ${wait > 0 ? 'on-cd' : dead ? '' : 'is-ready'} ${isArmed ? 'is-armed' : ''}`}
+                data-tut="manual-skill"
+                onMouseEnter={() => audio.ui('hover')}
+                onClick={() => {
+                  const on = live.director?.armSkill(id, i);
+                  if (on === undefined) return audio.ui('error');
+                  audio.ui(on ? 'arm' : 'close');
+                }}
+              >
+                {inner}
+              </button>
+            </Tip>
+          );
+        })}
+        {def.passive && (
+          <Tip tip={<PassiveTip passive={def.passive} />}>
+            <span className="skill-slot">
+              <SkillIcon element={def.element} glyph={def.passive.icon} passive scale={2} />
+            </span>
+          </Tip>
+        )}
+      </div>
+      <div className="hero-statuses">
+        {shown.map((s) => {
+          const sd = STATUSES[s.id];
+          return (
+            <Tip key={s.id} tip={<StatusTip id={s.id} stacks={s.stacks} turns={s.turns} />}>
+              <span className="status-chip">
+                <Icon name={sd.icon} scale={2} />
+                {s.stacks > 1 && <span className="status-stacks num">{s.stacks}</span>}
+              </span>
+            </Tip>
+          );
+        })}
+        {statuses.length > shown.length && (
+          <Tip
+            tip={
+              <>
+                <b>More effects</b>
+                {statuses.slice(shown.length).map((s) => (
+                  <p key={s.id}>
+                    <span style={{ color: STATUSES[s.id].color }}>{STATUSES[s.id].name}</span>
+                    {s.stacks > 1 ? ` x${s.stacks}` : ''}
+                  </p>
+                ))}
+              </>
+            }
+          >
+            <span className="status-more num">+{statuses.length - shown.length}</span>
+          </Tip>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** One control with its small label above it (Speed, Skills, Pause). */
+function Control({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="ctl">
+      <div className="ctl-label">{label}</div>
+      <div className="ctl-row">{children}</div>
     </div>
   );
 }
@@ -221,92 +260,79 @@ function Controls() {
   const setSetting = useGame((s) => s.setSetting);
   const fastest = useGame((s) => maxSpeed(s));
   const paused = useHud((s) => s.paused);
+  const press = (fn: () => void) => () => {
+    audio.ui('click');
+    fn();
+  };
   return (
-    <div className="controls f-well" data-tut="controls">
-      <div className="speed-row">
+    <div className="controls" data-tut="controls">
+      <Control label="Speed">
         {BALANCE.speeds.map(({ speed: sp, after }) => {
           const locked = sp > fastest;
           return (
             <Tip key={sp} tip={locked ? `Speed x${sp} unlocks when you clear Stage ${after}.` : `Game speed x${sp} (key ${sp})`}>
-              <Button small disabled={locked} className={speed === sp ? 'is-down is-selected' : ''} onClick={() => setSetting('speed', sp)}>
-                {locked ? <Icon name="lock" scale={2} /> : `x${sp}`}
-              </Button>
+              <button
+                type="button"
+                disabled={locked}
+                className={`ctl-btn ctl-speed fx-tab ${speed === sp ? 'is-on' : ''}`}
+                onMouseEnter={() => audio.ui('hover')}
+                onClick={press(() => setSetting('speed', sp))}
+              >
+                {locked ? <Icon name="lock" scale={2} /> : <span>×{sp}</span>}
+              </button>
             </Tip>
           );
         })}
+      </Control>
+      <div className="ctl-pair">
+        <Control label="Skills">
+          <Tip
+            tip={
+              <>
+                <b>Auto skills: {autoSkills ? 'on' : 'off'} (A)</b>
+                <p>{autoSkills ? 'Raiders cast their skills as soon as they are ready.' : 'Raiders only attack until you click a skill on their card; they cast it on their next turn it is ready.'}</p>
+                <p className="dim">{autoSkills ? 'Turn it off to choose the moment yourself, like saving an area skill for a full wave.' : 'Turn it on to let the squad decide again.'}</p>
+              </>
+            }
+          >
+            <button type="button" className={`ctl-btn ctl-auto ${autoSkills ? 'fx-tab_ash is-lit' : 'fx-tab'}`} onMouseEnter={() => audio.ui('hover')} onClick={press(() => setSetting('autoSkills', !autoSkills))}>
+              <span>{autoSkills ? 'Auto' : 'Manual'}</span>
+            </button>
+          </Tip>
+        </Control>
+        <Control label={paused ? 'Resume' : 'Pause'}>
+          <Tip
+            tip={
+              <>
+                <b>{paused ? 'Resume' : 'Pause'} (Space)</b>
+                <p>Pause lets the current move finish, then holds the battle.</p>
+                <p className="dim">To pick a target, click an enemy on the field: the squad attacks it first.</p>
+              </>
+            }
+          >
+            <button type="button" className={`ctl-btn ctl-pause fx-tab ${paused ? 'is-on' : ''}`} onMouseEnter={() => audio.ui('hover')} onClick={press(() => live.director?.setPaused(!paused))}>
+              <Icon name={paused ? 'play' : 'pause'} scale={2} />
+            </button>
+          </Tip>
+        </Control>
       </div>
-      <Tip
-        block
-        tip={
-          <>
-            <b>Auto skills: {autoSkills ? 'on' : 'off'} (A)</b>
-            <p>{autoSkills ? 'Raiders cast their skills as soon as they are ready.' : 'Raiders only attack until you click a skill on their card; they cast it on their next turn it is ready.'}</p>
-            <p className="dim">{autoSkills ? 'Turn it off to choose the moment yourself, like saving an area skill for a full wave.' : 'Turn it on to let the squad decide again.'}</p>
-          </>
-        }
-      >
-        <Button small className={`auto-btn ${autoSkills ? 'is-down is-selected' : ''}`} onClick={() => setSetting('autoSkills', !autoSkills)}>
-          <Icon name={autoSkills ? 'check' : 'cross'} scale={2} /> Auto skills
-        </Button>
-      </Tip>
-      <Tip
-        block
-        tip={
-          <>
-            <b>{paused ? 'Resume' : 'Pause'} (Space)</b>
-            <p>Pause lets the current move finish, then holds the battle.</p>
-            <p className="dim">To pick a target, click an enemy on the field: the squad attacks it first.</p>
-          </>
-        }
-      >
-        <Button kind={paused ? 'blue' : 'ember'} className="pause-btn" onClick={() => live.director?.setPaused(!paused)}>
-          <Icon name={paused ? 'play' : 'pause'} scale={2} /> {paused ? 'Resume' : 'Pause'}
-        </Button>
-      </Tip>
     </div>
   );
 }
 
+/** The squad along the bottom edge, and the battle controls in the corner. */
 export function HeroBar() {
   const team = useGame((s) => s.team);
-  const power = useGame((s) => teamPower(s));
-  const heroes = useGame((s) => s.heroes);
-  const worn = useWornBy();
-  const tree = useTreeTotals();
-  const strongest = team.reduce((best, id) => Math.max(best, championPower(CHAMPION_BY_ID[id], heroes[id], worn[id], tree)), 0);
   return (
-    <footer className="herobar f-tray" data-tut="squad">
-      <Tip
-        tip={
-          <>
-            <b>Squad power</b>
-            <p>A single rating built from every champion's stats. Compare it with what a wave demands to judge a wall.</p>
-            <p className="dim">Strongest champion: {fmt(strongest)}</p>
-            <p className="accent-text">Click to open Raiders.</p>
-          </>
-        }
-      >
-        <button type="button" className="squad-block f-well" onMouseEnter={() => audio.ui('hover')} onClick={openRaiders}>
-          <Icon name="menu_heroes" scale={2} />
-          <div className="squad-title">Squad</div>
-          {team.length < BALANCE.team.max && (
-            <div className="squad-count">
-              {team.length} / {BALANCE.team.max}
-            </div>
-          )}
-          <div className="squad-power">
-            <Icon name="power" scale={2} />
-            <span>{fmt(power)}</span>
-          </div>
-        </button>
-      </Tip>
-      <div className="hero-cards">
+    <footer className="herobar">
+      <div className="hero-cards" data-tut="squad">
         {team.map((id) => (
           <HeroCard key={id} id={id} />
         ))}
         {Array.from({ length: BALANCE.team.max - team.length }, (_, i) => (
           <Tip key={`empty-${i}`} block className="hero-card-host" tip="A free place in the squad. Click to pick a champion in Raiders.">
-            <button type="button" className="hero-card is-empty f-card_common" onMouseEnter={() => audio.ui('hover')} onClick={openRaiders}>
+            <button type="button" className="hero-card is-empty fx-squad_empty" onMouseEnter={() => audio.ui('hover')} onClick={openRaiders}>
+              <Icon name="plus" scale={2} />
               <span>Empty slot</span>
             </button>
           </Tip>

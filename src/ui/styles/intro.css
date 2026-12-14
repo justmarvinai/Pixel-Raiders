@@ -17,7 +17,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 24px 0 30px;
-  background: linear-gradient(#0d0f20, #080914);
+  background: linear-gradient(#120e0b, #080914);
   border-bottom: 3px solid #23284a;
   /* Above the narration, so the prologue can be skipped at any moment. */
   z-index: 3;
@@ -28,15 +28,15 @@
   gap: 18px;
 }
 .intro-chapter span {
-  font-size: 30px;
+  font-size: 22px;
   color: var(--muted);
-  letter-spacing: 3px;
+  letter-spacing: 2px;
   text-transform: uppercase;
 }
 .intro-chapter b {
   font-weight: 400;
-  font-size: 40px;
-  letter-spacing: 6px;
+  font-size: 30px;
+  letter-spacing: 3px;
   text-transform: uppercase;
   color: var(--accent3);
 }
@@ -64,7 +64,7 @@
   align-items: center;
   gap: 12px;
   padding: 6px 18px;
-  font-size: 30px;
+  font-size: 22px;
   line-height: 34px;
   color: var(--text);
   animation: intro-tip-in 0.4s steps(6) both;
@@ -82,7 +82,7 @@
   top: 852px;
   width: 1920px;
   height: 228px;
-  background: linear-gradient(#0d0f20, #07080f);
+  background: linear-gradient(#120e0b, #07080f);
   border-top: 3px solid #23284a;
   display: flex;
   align-items: center;
@@ -113,7 +113,7 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
-  font-size: 30px;
+  font-size: 22px;
   line-height: 28px;
 }
 
@@ -159,18 +159,19 @@
   padding-top: 16px;
 }
 .intro-speaker {
-  font-size: 40px;
+  font-size: 30px;
+  font-weight: bold;
   line-height: 40px;
   text-shadow: 0 2px 0 #000;
 }
 .intro-speaker small {
   margin-left: 14px;
-  font-size: 30px;
+  font-size: 22px;
   color: var(--muted);
 }
 .intro-speech p {
   margin: 8px 0 0;
-  font-size: 30px;
+  font-size: 22px;
   line-height: 40px;
   color: var(--text);
 }
@@ -181,7 +182,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 20px;
+  font-size: 18px;
   color: var(--muted);
   opacity: 0;
 }
@@ -203,7 +204,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: #05050c;
+  background: #0a0807;
   cursor: var(--cursor);
 }
 .story-frame {
@@ -330,7 +331,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: 14px;
-  background: linear-gradient(transparent, #05060fd9 34%, #05060ff2);
+  background: linear-gradient(transparent, #0e0b09d9 34%, #05060ff2);
 }
 .story-lines {
   width: 1400px;
@@ -340,7 +341,8 @@
 }
 .story-lines p {
   margin: 0;
-  font-size: 40px;
+  font-size: 30px;
+  font-weight: bold;
   line-height: 46px;
   text-align: center;
   color: var(--text);
@@ -363,7 +365,7 @@
   justify-content: center;
   gap: 2px;
   pointer-events: none;
-  background: linear-gradient(transparent, #05060fd9 22%, #05060fd9 78%, transparent);
+  background: linear-gradient(transparent, #0e0b09d9 22%, #0e0b09d9 78%, transparent);
   opacity: 0;
   transition: opacity 0.65s steps(6);
 }
@@ -372,16 +374,16 @@
   transition-duration: 0.45s;
 }
 .intro-card span {
-  font-size: 30px;
-  letter-spacing: 8px;
+  font-size: 22px;
+  letter-spacing: 4px;
   text-transform: uppercase;
   color: #c8892a;
 }
 .intro-card b {
   font-weight: 400;
-  font-size: 60px;
+  font-size: 44px;
   line-height: 64px;
-  letter-spacing: 6px;
+  letter-spacing: 3px;
   text-transform: uppercase;
   color: #ffe0b0;
   text-shadow: 0 4px 0 #000, 0 0 30px #c4581c88;
@@ -397,8 +399,8 @@
   animation: intro-card-in 0.6s steps(6) both;
 }
 @keyframes intro-card-in {
-  from { opacity: 0; letter-spacing: 22px; }
-  to { opacity: 1; letter-spacing: 6px; }
+  from { opacity: 0; letter-spacing: 11px; }
+  to { opacity: 1; letter-spacing: 3px; }
 }
 
 /* ------------------------------------------------------------ the voice */
@@ -415,16 +417,18 @@
 }
 .intro-voice p {
   margin: 0;
-  font-size: 60px;
+  font-size: 44px;
+  font-weight: bold;
   line-height: 70px;
-  letter-spacing: 6px;
+  letter-spacing: 3px;
   color: #d9b8ff;
   text-shadow: 0 4px 0 #000, 0 0 26px #7a3ff0cc;
   animation: intro-voice-in 0.5s steps(5) both;
 }
 .intro-voice p.is-old {
   color: #8a6cb8;
-  font-size: 50px;
+  font-size: 36px;
+  font-weight: bold;
   line-height: 60px;
   text-shadow: 0 4px 0 #000;
   animation: none;
@@ -441,8 +445,8 @@
 /* -------------------------------------------------- chamber progress marks */
 .intro-chapter em {
   font-style: normal;
-  font-size: 30px;
-  letter-spacing: 3px;
+  font-size: 22px;
+  letter-spacing: 2px;
   text-transform: uppercase;
   color: #ffe0b0;
   animation: intro-fade 0.8s ease-out both;
@@ -459,14 +463,14 @@
   display: grid;
   place-items: center;
   font-style: normal;
-  font-size: 20px;
-  color: #465170;
-  background: #0b0e16;
-  box-shadow: inset 0 0 0 3px #2a3245;
+  font-size: 18px;
+  color: #5a4a3b;
+  background: #16110e;
+  box-shadow: inset 0 0 0 3px #3d3229;
 }
 .intro-progress i.is-done {
-  color: #7f8aa3;
-  box-shadow: inset 0 0 0 3px #465170;
+  color: #a8987f;
+  box-shadow: inset 0 0 0 3px #5a4a3b;
 }
 .intro-progress i.is-here {
   color: #ffe0b0;
@@ -484,7 +488,7 @@
   inset: 0;
   overflow: hidden;
   pointer-events: auto;
-  background: #05050c;
+  background: #0a0807;
   animation: intro-fade 0.9s ease-out both;
 }
 .starter-bg {
@@ -535,9 +539,9 @@
 .starter-head h1 {
   margin: 0;
   font-weight: 400;
-  font-size: 60px;
+  font-size: 44px;
   line-height: 90px;
-  letter-spacing: 8px;
+  letter-spacing: 4px;
   text-transform: uppercase;
   color: var(--accent4);
   text-shadow: 0 5px 0 #000, 0 0 40px #3b8fae88;
@@ -545,7 +549,7 @@
 .starter-head p {
   margin: 6px auto 0;
   width: 1200px;
-  font-size: 30px;
+  font-size: 22px;
   line-height: 34px;
   color: #b9b2d6;
 }
@@ -561,7 +565,7 @@
 .starter-card {
   width: 420px;
   height: 716px;
-  padding: 0 18px 6px;
+  padding: 0 18px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -627,12 +631,13 @@
 }
 .starter-name {
   position: relative;
-  font-size: 50px;
+  font-size: 36px;
+  font-weight: bold;
   line-height: 46px;
   text-shadow: 0 3px 0 #000;
 }
 .starter-title {
-  font-size: 30px;
+  font-size: 22px;
   line-height: 30px;
   color: var(--muted);
   margin-bottom: 4px;
@@ -641,7 +646,7 @@
   display: flex;
   gap: 26px;
   margin-top: 6px;
-  font-size: 30px;
+  font-size: 22px;
 }
 .starter-tags span {
   display: inline-flex;
@@ -651,7 +656,7 @@
 .starter-note {
   margin: 4px 0 4px;
   height: 84px;
-  font-size: 30px;
+  font-size: 22px;
   line-height: 28px;
   text-align: center;
   color: #d9d0ee;
@@ -696,11 +701,11 @@
 .starter-skill b {
   display: block;
   font-weight: 400;
-  font-size: 30px;
+  font-size: 22px;
   line-height: 26px;
 }
 .starter-skill small {
-  font-size: 20px;
+  font-size: 18px;
   color: var(--muted);
 }
 .starter-foot {
@@ -715,7 +720,7 @@
   align-items: center;
   justify-content: center;
   gap: 40px;
-  font-size: 30px;
+  font-size: 22px;
 }
 .starter-hint {
   display: inline-flex;
@@ -730,7 +735,7 @@
 }
 .starter-namefield span,
 .starter-gift span {
-  font-size: 20px;
+  font-size: 18px;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -758,7 +763,7 @@
   height: 54px;
   padding: 0 14px;
   font: inherit;
-  font-size: 30px;
+  font-size: 22px;
   color: var(--text);
   background: var(--ink);
   border: 3px solid #3a4275;

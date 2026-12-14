@@ -45,7 +45,7 @@ export function MenuScreen({
         <Tip tip="Back to the battle (Esc)">
           <button
             type="button"
-            className="icon-btn mn-close"
+            className="icon-btn f-plate mn-close"
             data-tut={`${id}-close`}
             onMouseEnter={() => audio.ui('hover')}
             onClick={() => {

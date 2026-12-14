@@ -49,9 +49,9 @@ export function frameSheet(file: string, frames: FrameDef[], sizes: Record<strin
     x += it.canvas.w + 16;
     rowH = Math.max(rowH, it.canvas.h);
   }
-  const sheet = new Canvas(W, y + rowH + 16).fill(hex('#0b0d1a'));
+  const sheet = new Canvas(W, y + rowH + 16).fill(hex('#0e0b09'));
   // a strip of mid-tone so frames are judged on both dark and lighter ground
-  sheet.rect(0, 0, W, Math.floor(sheet.h / 2), hex('#141833'));
+  sheet.rect(0, 0, W, Math.floor(sheet.h / 2), hex('#4a5a3a'));
   for (const p of placed) sheet.blit(p.canvas, p.x, p.y);
   sheet.save(path.join(OUT, file));
 }

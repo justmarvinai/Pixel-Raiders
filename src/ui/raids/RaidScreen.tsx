@@ -117,7 +117,7 @@ function TopBar({ raid }: { raid: RaidDef }) {
         >
           <Button
             small
-            kind="blue"
+            kind="iron"
             silent
             className={over ? 'is-off' : ''}
             onClick={() => {
@@ -319,7 +319,7 @@ export function RaidScreen() {
             <div className="rr">
               <div className="rr-title f-banner">No try in progress</div>
               <div className="rr-actions">
-                <Button kind="blue" onClick={leaveRaid}>
+                <Button kind="iron" onClick={leaveRaid}>
                   Back to the Raids
                 </Button>
               </div>

@@ -140,7 +140,7 @@ export function Tutorial() {
             ) : (
               <Button
                 small
-                kind="blue"
+                kind="iron"
                 onClick={() => {
                   if (last) audio.ui('levelUp');
                   go(index + 1);
@@ -168,7 +168,7 @@ export function Tutorial() {
           text={tipDef.text}
           box={null}
           action={
-            <Button small kind="blue" onClick={() => hud.dismissTip()}>
+            <Button small kind="iron" onClick={() => hud.dismissTip()}>
               Got it
             </Button>
           }

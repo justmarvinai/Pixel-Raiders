@@ -63,8 +63,15 @@ function unitFolder(folder: string): { id: string; name: string; rarity?: UnitRa
   return { id: slug(name).replace(/_/g, ''), name, rarity };
 }
 
+/** The first row of a still with an opaque pixel: where the head starts, so portraits can show the bust. */
+async function firstOpaqueRow(file: string): Promise<number> {
+  const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  for (let y = 0; y < info.height; y++) for (let x = 0; x < info.width; x++) if (data[(y * info.width + x) * 4 + 3] > 0) return y;
+  return 0;
+}
+
 async function sprites() {
-  const index: Record<string, { name: string; kind: 'champion' | 'enemy' | 'raid'; size: number; rarity?: string }> = {};
+  const index: Record<string, { name: string; kind: 'champion' | 'enemy' | 'raid'; size: number; top: number; rarity?: string }> = {};
   // Units whose folder is gone (renamed or replaced) must not linger in the build.
   await fs.rm(path.join(OUT, 'units'), { recursive: true, force: true });
   for (const [kind, sub] of [
@@ -85,7 +92,8 @@ async function sprites() {
         size = meta.width ?? size;
         await fs.copyFile(src, path.join(outDir, `${dir}.png`));
       }
-      index[id] = { name, kind, size, ...(rarity ? { rarity } : {}) };
+      const top = await firstOpaqueRow(path.join(outDir, 'south.png'));
+      index[id] = { name, kind, size, top, ...(rarity ? { rarity } : {}) };
     }
   }
   await fs.writeFile(path.join(OUT, 'units', 'units.json'), JSON.stringify(index, null, 2));

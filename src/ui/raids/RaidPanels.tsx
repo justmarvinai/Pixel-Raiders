@@ -19,7 +19,7 @@ export function RaidPausePanel() {
       <div className="modal-actions">
         <Button onClick={closeModal}>Stay</Button>
         <Button
-          kind="blue"
+          kind="iron"
           onClick={() => {
             audio.ui('click');
             enterRaids();

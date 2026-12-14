@@ -106,7 +106,7 @@ function AutoEquipAll() {
         </>
       }
     >
-      <Button small silent kind="blue" className="hs-auto" onClick={(e) => run(e.currentTarget)}>
+      <Button small silent kind="iron" className="hs-auto" onClick={(e) => run(e.currentTarget)}>
         Auto Equip all
       </Button>
     </Tip>

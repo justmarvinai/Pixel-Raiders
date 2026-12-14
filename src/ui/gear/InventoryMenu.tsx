@@ -279,7 +279,7 @@ export function InventoryMenu() {
                 </button>
                 <span className="mn-gap" />
                 <span className="dim">{mass === 'sell' ? `Worth ${fmt(chosenGold)} Gold` : `Worth ${fmt(chosenOre)} Star Ore`}</span>
-                <Button small kind="blue" onClick={endBulk}>
+                <Button small kind="iron" onClick={endBulk}>
                   Done
                 </Button>
               </>
@@ -333,7 +333,7 @@ export function InventoryMenu() {
                     </>
                   }
                 >
-                  <Button small silent kind="blue" onClick={() => startMass('salvage')}>
+                  <Button small silent kind="iron" onClick={() => startMass('salvage')}>
                     Mass Salvage
                   </Button>
                 </Tip>
@@ -345,7 +345,7 @@ export function InventoryMenu() {
                     </>
                   }
                 >
-                  <Button small kind="blue" silent onClick={(e) => autoSquad(e.currentTarget)}>
+                  <Button small kind="iron" silent onClick={(e) => autoSquad(e.currentTarget)}>
                     Auto-equip squad
                   </Button>
                 </Tip>

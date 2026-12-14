@@ -360,7 +360,8 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: 40px;
+  font-size: 30px;
+  font-weight: bold;
   line-height: 40px;
   color: var(--accent4);
 }
@@ -382,7 +383,7 @@
   flex-direction: column;
   align-items: center;
   line-height: 24px;
-  font-size: 20px;
+  font-size: 18px;
 }
 
 .hs-slot.is-common {
@@ -409,7 +410,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(5, 7, 12, 0.6);
+  background: rgba(13, 10, 8, 0.6);
   box-shadow: inset 0 0 0 3px var(--rar);
 }
 
@@ -432,8 +433,7 @@ button.hs-slot:hover .hs-art {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding-bottom: 3px;
-  font-size: 20px;
+  font-size: 18px;
   color: var(--ink);
   background: var(--rar);
 }
@@ -480,7 +480,7 @@ button.hs-slot:hover .hs-art {
 
 .hs-hint {
   margin: 0 0 0 auto;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 24px;
   text-align: right;
   color: var(--muted);
@@ -496,7 +496,7 @@ button.hs-slot:hover .hs-art {
   flex-direction: column;
   align-items: center;
   padding-top: 18px;
-  background: rgba(9, 12, 20, 0.84);
+  background: rgba(20, 16, 13, 0.84);
   box-shadow:
     inset 0 6px 0 var(--rar),
     inset 0 0 0 3px var(--panel2);
@@ -513,7 +513,7 @@ button.hs-slot:hover .hs-art {
 }
 
 .hr-card:hover {
-  background: rgba(18, 56, 74, 0.55);
+  background: rgba(58, 42, 20, 0.55);
   box-shadow:
     inset 0 6px 0 var(--rar),
     inset 0 0 0 3px var(--accent2);
@@ -576,7 +576,7 @@ button.hs-slot:hover .hs-art {
   position: absolute;
   right: 12px;
   top: 12px;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 24px;
   color: var(--muted);
 }
@@ -590,8 +590,7 @@ button.hs-slot:hover .hs-art {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding-bottom: 3px;
-  font-size: 20px;
+  font-size: 18px;
   color: #2b1704;
   background: var(--ember3);
   box-shadow: 0 0 0 3px var(--ink);
@@ -599,7 +598,7 @@ button.hs-slot:hover .hs-art {
 
 .hr-card-note {
   margin-top: 6px;
-  font-size: 20px;
+  font-size: 18px;
   color: var(--muted);
 }
 
@@ -618,7 +617,7 @@ button.hs-slot:hover .hs-art {
   z-index: 40;
   pointer-events: none;
   transform: translate(-50%, -58%) scale(1.1);
-  filter: drop-shadow(0 12px 0 rgba(5, 7, 12, 0.55));
+  filter: drop-shadow(0 12px 0 rgba(13, 10, 8, 0.55));
 }
 
 .hz-ghost.is-no {
@@ -805,14 +804,15 @@ body.is-carrying .tooltip {
 .hc-name {
   margin-top: 21px;
   max-width: 100%;
-  font-size: 40px;
+  font-size: 30px;
+  font-weight: bold;
   line-height: 40px;
   text-align: center;
 }
 
 .hc-title {
   margin-top: 6px;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 24px;
   color: var(--muted);
 }
@@ -821,7 +821,7 @@ body.is-carrying .tooltip {
   margin-top: 15px;
   display: flex;
   gap: 24px;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 24px;
 }
 
@@ -871,7 +871,7 @@ body.is-carrying .tooltip {
 
 .hc-act p {
   margin: 0;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 24px;
   color: var(--muted);
 }
@@ -916,8 +916,8 @@ body.is-carrying .tooltip {
   display: flex;
   align-items: center;
   gap: 15px;
-  padding: 0 12px 3px;
-  box-shadow: inset 0 -3px 0 rgba(42, 50, 69, 0.55);
+  padding: 0 12px;
+  box-shadow: inset 0 -3px 0 rgba(61, 50, 41, 0.55);
 }
 
 .hc-stat b {
@@ -977,7 +977,7 @@ body.is-carrying .tooltip {
 .hc-lore {
   margin: 36px 0 0;
   max-width: 960px;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 24px;
   color: var(--muted);
 }
@@ -994,7 +994,7 @@ body.is-carrying .tooltip {
 
 .hc-skills-head p {
   margin: 0;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 24px;
 }
 
@@ -1038,12 +1038,12 @@ body.is-carrying .tooltip {
 }
 
 .hc-skill-head .dim {
-  font-size: 20px;
+  font-size: 18px;
 }
 
 .hc-skill-text p {
   margin: 6px 0 0;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 24px;
 }
 
@@ -1060,13 +1060,13 @@ body.is-carrying .tooltip {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 24px;
 }
 
 .hc-skill-next {
   margin: 0;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 24px;
   text-align: right;
   color: var(--muted);
