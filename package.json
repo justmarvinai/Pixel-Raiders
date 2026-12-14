@@ -1,6 +1,6 @@
 {
   "name": "pixel-raiders",
-  "version": "0.0.1-m6.3",
+  "version": "0.0.1-m6.4",
   "private": true,
   "type": "module",
   "description": "Pixel Raiders - endless-wave auto-battler and hero collection RPG",
@@ -23,7 +23,6 @@
     "@fontsource/jacquard-24": "^5.3.1",
     "@fontsource/jersey-10": "^5.3.1",
     "@fontsource/jersey-25": "^5.3.1",
-    "@fontsource/pixelify-sans": "^5.3.1",
     "howler": "^2.2.4",
     "pixi.js": "^8.23.0",
     "react": "^19.3.1",

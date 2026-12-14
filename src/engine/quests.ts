@@ -13,6 +13,7 @@ import { NO_MODS, type RuleMods } from '@/data/rules';
 import type { Rarity } from '@/data/types';
 import { addCurrencies, heroPower, joinChampion, tally, type Account } from './account';
 export { zeroTally } from './account';
+import { gainArtifact, squadGold, type ArtifactItem } from './artifacts';
 import { eventAt, type Clock } from './calendar';
 import { treeRules, treeTotals } from './skilltree';
 
@@ -20,7 +21,7 @@ const ownedOf = (acc: Account, rarity: Rarity) => Object.keys(acc.heroes).filter
 const best = (values: number[]) => values.reduce((a, b) => Math.max(a, b), 0);
 
 /** The squad's power, gear and Skill Tree included. */
-export const squadPower = (acc: Pick<Account, 'team' | 'heroes' | 'gear' | 'tree'>) => acc.team.reduce((n, id) => n + (acc.heroes[id] ? heroPower(acc, id) : 0), 0);
+export const squadPower = (acc: Pick<Account, 'team' | 'heroes' | 'gear' | 'tree' | 'artifacts'>) => acc.team.reduce((n, id) => n + (acc.heroes[id] ? heroPower(acc, id) : 0), 0);
 
 /** The number a goal compares with its target. */
 export function measure(acc: Account, id: MeasureId): number {
@@ -54,6 +55,10 @@ export function measure(acc: Account, id: MeasureId): number {
       return best(acc.gear.map((g) => g.stars));
     case 'gearAwaken':
       return best(acc.gear.map((g) => g.awaken));
+    case 'artifactsWorn':
+      return acc.artifacts.filter((a) => a.owner && acc.team.includes(a.owner)).length;
+    case 'artifactKinds':
+      return new Set(acc.artifacts.map((a) => a.def)).size;
     default:
       return acc.stats[id] ?? 0;
   }
@@ -85,8 +90,11 @@ export function claimQuest(acc: Account, period: Period, id: string): Drops | nu
   return q.reward;
 }
 
-/** The chest of a day or week opens once every quest of it has been claimed. */
-export const chestReady = (acc: Account, period: Period) => !acc.quests[period].chest && QUEST_SETS[period].quests.every((q) => questClaimed(acc, period, q.id));
+/** Quests of a day or week claimed so far. */
+export const questsClaimed = (acc: Account, period: Period) => QUEST_SETS[period].quests.filter((q) => questClaimed(acc, period, q.id)).length;
+
+/** The chest of a day or week opens once enough of its quests (`need`) have been claimed. */
+export const chestReady = (acc: Account, period: Period) => !acc.quests[period].chest && questsClaimed(acc, period) >= QUEST_SETS[period].need;
 
 export function claimChest(acc: Account, period: Period): Drops | null {
   if (!chestReady(acc, period)) return null;
@@ -123,11 +131,11 @@ export function eventMods(acc: Account): RuleMods {
   return def?.mods ? { ...NO_MODS, ...def.mods } : NO_MODS;
 }
 
-/** The rules as they stand: the running event and the Skill Tree together. */
+/** The rules as they stand: the running event, the Skill Tree and the squad's artifacts (Merchant's Ledger) together. */
 export function ruleMods(acc: Account): RuleMods {
   const e = eventMods(acc);
   const t = treeRules(treeTotals(acc.tree));
-  return { ...t, gold: e.gold * t.gold, summon: e.summon, upgradeGold: e.upgradeGold, gearRolls: e.gearRolls };
+  return { ...t, gold: e.gold * t.gold * (1 + squadGold(acc)), summon: e.summon, upgradeGold: e.upgradeGold, gearRolls: e.gearRolls };
 }
 
 export function eventPoints(acc: Account): number {
@@ -225,6 +233,8 @@ export interface PathClaim {
   reward: Drops;
   /** The champion who joined, if the step brings one. */
   joined?: { id: string; isNew: boolean; soulfire: number };
+  /** The artifact the step brought, if any. */
+  artifact?: ArtifactItem;
 }
 
 export function claimPath(acc: Account): PathClaim | null {
@@ -233,6 +243,7 @@ export function claimPath(acc: Account): PathClaim | null {
   addCurrencies(acc, cur.step.reward);
   const res: PathClaim = { step: cur.step, reward: cur.step.reward };
   if (cur.step.champion) res.joined = { id: cur.step.champion, ...joinChampion(acc, cur.step.champion, ruleMods(acc)) };
+  if (cur.step.artifact) res.artifact = gainArtifact(acc, cur.step.artifact);
   acc.quests.path += 1;
   return res;
 }

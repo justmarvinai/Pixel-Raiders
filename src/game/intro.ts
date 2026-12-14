@@ -27,7 +27,7 @@ export interface IntroUi {
 /** The squad as it fights in the prologue: veterans, whose cooldowns carry from fight to fight. */
 export function introSquad(cooldowns: Record<string, number[]> = {}): UnitSpec[] {
   const progress: ChampionProgress = { level: INTRO.level, xp: 0, stars: INTRO.stars, awaken: 0, skillLv: [0, 0] };
-  return INTRO.squad.map((id, i) => heroSpec(id, progress, i, cooldowns[id]));
+  return INTRO.squad.map((id, i) => heroSpec(id, progress, i, { cooldowns: cooldowns[id] }));
 }
 
 /** A prologue fight, ready to run. `index` is the beat's place in the script (it seeds the fight). */

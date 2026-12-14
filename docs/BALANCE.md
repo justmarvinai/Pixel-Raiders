@@ -109,20 +109,25 @@ Things to know before pulling a lever:
   lose every time at ×3. Move the curve in small steps.
 - Bosses are the walls. A stage's normal waves are comfortable for a squad
   that can beat its boss.
-- Starstones come mostly from the bosses of waves 50 and 100: elites bring a
-  few (`WAVE_DROPS.elite`: 16 in Stage 1, 48 in Stage 10, against 50 and 185
-  from the bosses), about a fifth of the income. A squad held at a boss earns
-  none while it trains, so if a boss cannot be beaten by a squad at its level
-  caps, only better champions, awakening, skill upgrades, gear and the Skill
-  Tree can break the wall. The tree keeps
+- Starstones come only from the bosses of waves 50 and 100 (`WAVE_DROPS`:
+  the warlord 24 + 8 per stage, two fifths; the stage boss 36 + 12, three
+  fifths: 60 in Stage 1, 240 in Stage 10) and from Xal’Veryth's chests. The
+  warlord's share is meant to buy an ascension before the stage boss. A squad
+  held at a boss earns none while it trains, so if a boss cannot be beaten by
+  a squad at its level caps, only better champions, awakening, skill
+  upgrades, gear and the Skill Tree can break the wall. The tree keeps
   growing while the squad trains (a point per Commander level) and has the
   Starstone nodes: Trophy Hunter and Boss Hunter for more from bosses, Iron
   Discipline for one per training round.
 - The curve is fitted to a player who uses gear, claims the goals and spends
   Skill Points: one who ignores gear or the tree falls behind within a few
   stages (numbers under Pacing). Gear is where gold goes, so a change to gear
-  prices moves the whole pace. Refit after changing `GEAR_STATS`,
-  `starScale`, `GEAR_DROPS`, the upgrade prices or what the tree gives.
+  prices moves the whole pace: the upgrade price grows with the item's
+  rarity (`GEAR.upgrade.rarityCost`, ×1 to ×2.2), and steeper factors
+  (×1.25 / ×1.6 / ×2.2 / ×3 for Rare to Mythical, tried with this batch's
+  dearer ascensions) left the slow accounts wiping on Stages 7 to 10 and an
+  hour behind by Stage 10. Refit after changing `GEAR_STATS`, `starScale`,
+  `GEAR_DROPS`, the upgrade prices or what the tree gives.
 - The prologue uses the same enemy base and boss multipliers with its own
   pack multipliers (`src/data/intro.ts`). After changing `ENEMY_BASE` or the
   boss stats, check that its fights still play as scripted.
@@ -244,43 +249,59 @@ stages, the ones the curve is fitted to:
 
 | Stage | Typical | Slow | Total so far (typical / slow) |
 |---|---|---|---|
-| 1 | 21 min | 26 min | 0.3 h / 0.4 h |
-| 2 | 20 min | 24 min | 0.7 h / 0.8 h |
-| 3 | 20 min | 23 min | 1.0 h / 1.2 h |
-| 4 | 19 min | 23 min | 1.3 h / 1.6 h |
-| 5 | 19 min | 21 min | 1.6 h / 1.9 h |
-| 6 | 19 min | 19 min | 2.0 h / 2.3 h |
-| 7 | 22 min | 26 min | 2.3 h / 2.7 h |
-| 8 | 17 min | 19 min | 2.6 h / 3.0 h |
-| 9 | 20 min | 21 min | 2.9 h / 3.4 h |
-| 10 | 22 min | 25 min | 3.3 h / 3.8 h |
+| 1 | 21 min | 26 min | 0.4 h / 0.4 h |
+| 2 | 19 min | 26 min | 0.7 h / 0.9 h |
+| 3 | 19 min | 21 min | 1.0 h / 1.2 h |
+| 4 | 21 min | 24 min | 1.3 h / 1.6 h |
+| 5 | 19 min | 22 min | 1.7 h / 2.0 h |
+| 6 | 21 min | 25 min | 2.0 h / 2.4 h |
+| 7 | 26 min | 30 min | 2.5 h / 2.9 h |
+| 8 | 18 min | 19 min | 2.7 h / 3.2 h |
+| 9 | 22 min | 27 min | 3.1 h / 3.7 h |
+| 10 | 23 min | 27 min | 3.5 h / 4.1 h |
 
 The endless march after them, as the average stage of each stretch (the slow
-account's hardest stage in brackets). The slow account ends the 14 hours of
-real play in Stage 69, the typical one in Stage 93:
+account's hardest stage in brackets). In the 14 hours of real play the slow
+account clears Stage 94, the typical one Stage 105:
 
 | Stages | Typical | Slow | Total at the end (typical / slow) |
 |---|---|---|---|
-| 11–18 | 20 min | 24 min (31) | 6.0 h / 7.0 h |
-| 19–30 | 20 min | 25 min (40) | 9.9 h / 12.0 h |
-| 31–40 | 19 min | 23 min (30) | 13.1 h / 15.8 h |
-| 41–50 | 22 min | 31 min (66) | 16.8 h / 20.9 h |
-| 51–60 | 24 min | 40 min (85) | 20.9 h / 27.5 h |
-| 61–70 | 25 min | 48 min (76) | 25.0 h / 34.7 h (Stage 69) |
-| 71–80 | 27 min | | 29.6 h |
-| 81–90 | 29 min | | 34.3 h |
+| 11–18 | 21 min | 25 min (33) | 6.3 h / 7.5 h |
+| 19–30 | 18 min | 21 min (27) | 9.9 h / 11.8 h |
+| 31–40 | 18 min | 22 min (32) | 13.0 h / 15.4 h |
+| 41–50 | 20 min | 27 min (38) | 16.3 h / 19.9 h |
+| 51–60 | 21 min | 27 min (53) | 19.8 h / 24.4 h |
+| 61–70 | 22 min | 27 min (39) | 23.6 h / 28.9 h |
+| 71–80 | 22 min | 28 min (34) | 27.3 h / 33.6 h |
+| 81–90 | 22 min | 29 min (52) | 30.9 h / 38.5 h |
+| 91–100 | 21 min | 27 min (36) | 34.4 h / 40.3 h (Stage 94) |
+| 101–105 | 22 min | | 36.3 h |
 
-- Normal wave: about 10 s. Wave-50 boss: about 1.7 min (1.0–2.5). Stage boss:
-  about 2.0 min (1.3–3.4); medians and the 10–90% range over Stages 1–10.
+- Normal wave: about 9 s. Wave-50 boss: about 1.9 min (1.2–2.8). Stage boss:
+  about 2.5 min (1.5–3.8); medians and the 10–90% range over Stages 1–10.
 - ×2 speed unlocks after Stage 1, about 20 minutes in, so the first ten
-  stages take about 1.8 hours of real time. ×3 comes after Stage 25, about
-  8.4 hours of ×1 play in; from then on a stage takes 7 to 10 minutes of
-  real time.
+  stages take about 1.9 hours of real time. ×3 comes after Stage 25, about
+  8.4 hours of ×1 play in; from then on a stage takes 4 to 9 minutes of real
+  time.
 - Stages 1–10 cost an account no wipe and no time in training. Over the
-  whole run the typical account wipes 6 times and spends 2% of its time
-  training, the slow one wipes 58 times. The simulated player spends
+  whole run the typical account wipes 12 times and spends 4% of its time
+  training, the slow one wipes 34 times. The simulated player spends
   everything at once, claims every reward the moment it is ready and always
   fields its best squad, so real players will meet walls earlier.
+- **The artifacts batch** (0.0.1-m6.4). Dearer ascensions, Starstones only
+  from the bosses and dearer upgrades for rarer gear cost the first stages a
+  little: Stage 10 after 3.5 hours for the typical account (3.3 before) and
+  4.1 for the slow one (3.8), and the bosses take a little longer (1.9 and
+  2.5 minutes, from 1.7 and 2.0), still inside their targets. Steeper gear
+  factors made the slow accounts wipe on Stages 7 to 10 (see the gear note
+  above). The later march got smoother instead: the weekly chest and the new
+  challenge tiers (Commander levels, Power to 200,000, Campaign to Stage 100)
+  pay Mythic Shards, Legendary Tomes and Skill Points, and late squads turn
+  them into Legendary champions and skill levels. At the Milestone 6
+  measurement the slow account cleared Stage 69 in 14 hours with stages of
+  up to 85 minutes, the typical one Stage 93. Nothing that speeds up the
+  march changed in between, and this batch's costs slow it, so the new
+  rewards are the likely reason.
 - **The specials needed no refit** (Milestone 6). The named elites,
   mid-bosses and bosses keep the numbers of their rank, and their kits
   changed a little: Stage 10 falls after 3.3 hours for the typical account
@@ -360,30 +381,43 @@ The target (question R1 in `USER_QUESTIONS.md`): a raid's first chest when
 it opens, then a chest more every 50 to 100 levels for an account that keeps
 growing, and the kill only for a squad built for the boss (sets, rows,
 affinity, debuffs it does not resist). The automatic formation of the tool
-never kills either boss; a player who plans should. Measured after the
-tuning (`--seeds 2 --starters 2`, Bronzebark / Seraphine):
+never kills either boss; a player who plans should. Measured with the
+artifacts batch (`--levels 50,100,150,200,300 --seeds 2 --starters 2`,
+Bronzebark / Seraphine; the two seeds fight on the first two days of the
+boss's affinity cycle):
 
-| Commander level | Ghor’Malag (8M HP; 250k / 1M / 3M / 5M) | Xal’Veryth (15M HP; 500k / 1.8M / 4.5M / 9M) |
+| Commander level | Ghor’Malag (8M HP; 100k / 1M / 3M / 5M) | Xal’Veryth (15M HP; 500k / 1.8M / 4.5M / 9M) |
 |---|---|---|
-| 50 (Stage 7) | 315k / 388k: Iron | |
-| 100 (Stage 16) | 2.5M / 3.9M: Silver / Royal | 0.84M / 1.34M: Iron |
-| 150 (Stages 23–25) | 4.0M / 5.3M: Royal / Golden | 1.5M / 2.5M: Iron / Silver |
-| 200 (Stages 30–34) | 4.6M / 6.4M: Royal / Golden | 2.2M / 3.4M: Silver |
-| 300 (Stages 43–54) | 4.9M / 7.0M: Royal / Golden | 2.1M / 3.4M: Silver |
+| 50 (Stage 7) | 200k / 137k: Iron | |
+| 100 (Stages 15–16) | 1.9M / 1.7M: Silver | 1.15M / 0.86M: Iron |
+| 150 (Stages 24–25) | 3.9M / 4.3M: Royal | 2.4M / 2.0M: Silver |
+| 200 (Stage 34) | 4.8M / 4.7M: Royal, Golden on a good day | 2.9M / 2.5M: Silver |
+| 300 (Stages 51–53) | 5.2M / 5.9M: Golden, Royal on a bad day | 3.0M / 3.0M: Silver |
 
-- The squad lasts 21 to 120 boss turns (one to five Fury stacks): a try takes
-  1.5 to 9 minutes at ×1, the longer ones against Ghor’Malag.
+- **The first chest.** Ghor’Malag's first threshold was 250k. Dearer
+  ascensions and gear upgrades leave a squad that has just reached level 50
+  with fewer 5★ champions and gear at about +15 instead of +18, and the daily
+  affinity moves a try by up to half: the four starters' march squads (the
+  formation before a first kill, five champions) did 90k to 540k over the
+  four affinities, so the first chest opens at 100k. Xal’Veryth needed no
+  change: the same five-champion squads did 690k to 3.6M at level 100.
+- **The daily affinity** is a real lever for the player: at level 50 the same
+  eight did 180k against an Arcana Ghor’Malag and 300k against a Guile one.
+  Which affinity is strong against the boss decides who goes in.
+- The squad lasts 21 to 95 boss turns (one to four Fury stacks): a try takes
+  1.5 to 6 minutes at ×1, the longer ones against Ghor’Malag.
 - Past level 200 the damage grows slowly: squads are at their caps by then
   ("The end of growth" under Pacing) and Skill Points add a few percent. The
   rest is the player's planning, which the tool does not do: the formation is
-  chosen by power, the sets by Auto-equip.
+  chosen by power, the sets by Auto-equip, and nobody wears an artifact.
 - The career simulator does not raid, so the pacing tables leave out what
   the chests pay. From level 50 they add Gold and Soulfire (Ghor’Malag), from
-  level 100 Starstones and Tomes (Xal’Veryth), and gear of Epic rarity and up:
-  a raiding player will be somewhat faster than the tables.
+  level 100 Starstones and Tomes (Xal’Veryth), gear of Epic rarity and up,
+  and now and then an artifact: a raiding player will be somewhat faster than
+  the tables.
 - Roster luck matters more than in the march, because eight champions fight
-  and the boss's affinity favours some of them: Seraphine's accounts did 30
-  to 60% more damage than Bronzebark's.
+  and the boss's affinity favours some of them: at level 50 one starter's
+  account did twice another's.
 
 ## 4. Guard rails
 

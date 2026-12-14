@@ -8,7 +8,8 @@ import { fmt, roman } from '@/game/format';
 import { useGame } from '@/game/store';
 import { useAccount } from '../heroes/parts';
 import { Icon } from '../kit';
-import { Reward } from '../rewards';
+import { ArtifactReward } from '../artifacts/parts';
+import { ChampionReward, Reward } from '../rewards';
 import { Tip } from '../tooltip';
 import { openQuests } from '../uiStore';
 import { claimPathStep } from './parts';
@@ -39,6 +40,8 @@ export function PathTracker() {
           <div className="tip-gifts">
             <span className="dim">Reward</span>
             <Reward drops={step.reward} />
+            {step.champion && <ChampionReward id={step.champion} />}
+            {step.artifact && <ArtifactReward id={step.artifact} />}
           </div>
           <p className="dim">
             Chapter {roman(PATH.indexOf(chapter) + 1)}, {chapter.name}: step {chapter.steps.indexOf(step) + 1} of {chapter.steps.length}.

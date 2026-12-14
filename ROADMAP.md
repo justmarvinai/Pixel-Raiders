@@ -228,6 +228,14 @@ New content before the polish milestone, one feature per pull request.
   round of concepts (`docs/design/ui-concepts/`, C2 · Ember): forged iron
   blades with ember edges, Pixelify Sans for words and Jersey 25 for numbers,
   the battle across the whole screen with the HUD floating on it
+- **Artifacts and the owner's batch after Ember** 🧪: sixteen artifacts from
+  raid chests (one per champion from 3 blue stars on, strong boons with
+  banes, the Warlord's Banner filling two places), Path of the Raider
+  chapters IV–VII, four new challenge chapters, twelve daily quests (any ten
+  open the chest) and richer chests, a new raid affinity every day, Skip and
+  Suggest after a first kill, the boss's abilities under its bar; dearer
+  ascension and gear upgrades, Starstones only from the two bosses; prologue
+  fixes, round menu badges, Jersey 25 for all text, rarity squad cards
 
 ## M7 — Polish and 0.0.1 ⬜
 

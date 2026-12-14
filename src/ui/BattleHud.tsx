@@ -51,7 +51,7 @@ function WaveTrack({ wave, training }: { wave: number; training: boolean }) {
       {Array.from({ length: eliteEvery - 2 }, (_, i) => first + i + 1).map((n) => (
         <span key={n} className={`wt-notch ${n <= wave ? 'is-done' : ''}`} style={{ left: at(n) }} />
       ))}
-      <span className="wt-end">{kind === 'elite' ? <Mask name="gl_crown" color="var(--gold)" scale={2} /> : <Mask name="gl_skull" color={kind === 'boss' ? 'var(--bad)' : 'var(--ember3)'} scale={2} />}</span>
+      <span className="wt-end">{kind === 'elite' ? <Mask name="gl_crown" color="var(--gold)" scale={2} /> : <Icon name="skull" scale={2} />}</span>
       <span className="wt-marker fx-marker" style={{ left: at(wave) }} />
     </div>
   );
@@ -88,7 +88,7 @@ function StageBanner() {
                 Wave {run.wave} of {perStage}
               </b>
               <p>
-                Every {eliteEvery}th wave is led by an elite and drops a few Starstones. Wave {midbossAt} is a warlord and wave {bossAt} is the stage boss; both drop many more.
+                Every {eliteEvery}th wave is led by an elite. Wave {midbossAt} is a warlord and wave {bossAt} is the stage boss; only these two drop Starstones.
               </p>
               {training ? (
                 <p className="accent-text">The squad is training: the march waits at wave {run.wave} until it heads out again.</p>

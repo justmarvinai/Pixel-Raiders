@@ -33,7 +33,9 @@ const k = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : `${Math.round(
 
 function fight(raid: RaidDef, acc: Account, lineup: (string | null)[], seeds: number) {
   const heroes = raidHeroes(acc, lineup);
-  return Array.from({ length: seeds }, (_, i) => resolveRaid(raid, heroes, 1000 + i));
+  // The boss's affinity changes daily: the seeds walk through its cycle.
+  const cycle = raid.boss.affinities;
+  return Array.from({ length: seeds }, (_, i) => resolveRaid(raid, heroes, 1000 + i, cycle[i % cycle.length]));
 }
 
 function main() {

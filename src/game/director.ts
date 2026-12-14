@@ -6,6 +6,7 @@ import { TIPS } from '@/data/tutorial';
 import type { GearRarity } from '@/data/types';
 import { Battle, type BattleEvent } from '@/engine/battle';
 import { gearOf } from '@/engine/account';
+import { artifactOf } from '@/engine/artifacts';
 import { advance, applyRules, killGold, retryPowerGain, trainingRewards, waveRewards } from '@/engine/progression';
 import { Rng, hashSeed } from '@/engine/rng';
 import { treeTotals } from '@/engine/skilltree';
@@ -146,7 +147,7 @@ export class BattleDirector {
     const plan: WavePlan = training ? buildTraining(stage, wave, trainingRound) : buildWave(stage, wave);
     const team = g.team;
     const tree = treeTotals(g.tree);
-    const heroes = team.map((id, i) => heroSpec(id, g.heroes[id], i, BALANCE.wave.carryCooldowns ? this.cooldowns[id] : undefined, gearOf(g, id), tree));
+    const heroes = team.map((id, i) => heroSpec(id, g.heroes[id], i, { cooldowns: BALANCE.wave.carryCooldowns ? this.cooldowns[id] : undefined, gear: gearOf(g, id), tree, artifact: artifactOf(g, id) }));
     // Skills armed by hand and not cast yet carry into the next wave.
     const battle = new Battle({ heroes, enemies: plan.enemies, seed: plan.seed + this.attempt, autoSkills: g.settings.autoSkills, armed: this.battle?.armed });
 

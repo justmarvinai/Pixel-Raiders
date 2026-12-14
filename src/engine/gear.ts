@@ -88,17 +88,22 @@ export function gearTotals(items: readonly GearItem[]): GearTotals {
   return t;
 }
 
-/** A champion's stats with gear: percentages scale the champion's own stat, flat values add on top. */
+/**
+ * A champion's stats with gear: percentages scale the champion's own stat, flat
+ * values add on top. Artifacts can take some away; nothing goes below a tenth
+ * of the champion's own value, or below 0 for the flat stats.
+ */
 export function applyGear(base: Stats, t: GearTotals): Stats {
+  const scale = (pct: number) => Math.max(0.1, 1 + pct);
   return {
-    hp: Math.round(base.hp * (1 + t.hpPct) + t.hp),
-    atk: Math.round(base.atk * (1 + t.atkPct) + t.atk),
-    def: Math.round(base.def * (1 + t.defPct) + t.def),
-    spd: Math.round(base.spd * (1 + t.spdPct) + t.spd),
-    critRate: Math.round(base.critRate + t.critRate),
-    critDmg: Math.round(base.critDmg + t.critDmg),
-    acc: Math.round(base.acc + t.acc),
-    res: Math.round(base.res + t.res),
+    hp: Math.round(base.hp * scale(t.hpPct) + t.hp),
+    atk: Math.round(base.atk * scale(t.atkPct) + t.atk),
+    def: Math.round(base.def * scale(t.defPct) + t.def),
+    spd: Math.round(base.spd * scale(t.spdPct) + t.spd),
+    critRate: Math.max(0, Math.round(base.critRate + t.critRate)),
+    critDmg: Math.max(0, Math.round(base.critDmg + t.critDmg)),
+    acc: Math.max(0, Math.round(base.acc + t.acc)),
+    res: Math.max(0, Math.round(base.res + t.res)),
   };
 }
 
@@ -132,8 +137,8 @@ export function upgradeChance(item: Pick<GearItem, 'level' | 'fails'>): number {
   return Math.min(1, base * (1 + item.fails));
 }
 
-export function upgradeGold(item: Pick<GearItem, 'stars' | 'level'>): number {
-  return Math.round(GEAR.upgrade.gold[item.stars] * (item.level + 1) ** GEAR.upgrade.goldExp);
+export function upgradeGold(item: Pick<GearItem, 'stars' | 'level' | 'rarity'>): number {
+  return Math.round(GEAR.upgrade.gold[item.stars] * GEAR.upgrade.rarityCost[item.rarity] * (item.level + 1) ** GEAR.upgrade.goldExp);
 }
 
 export function sellValue(item: Pick<GearItem, 'stars' | 'rarity' | 'level'>): number {

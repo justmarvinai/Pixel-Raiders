@@ -37,7 +37,7 @@ export const FEATURES: FeatureDef[] = [
     icon: 'menu_raids',
     milestone: 6,
     level: RAIDS[0].level,
-    desc: `Giant bosses for a formation of up to ${RAID_SQUAD} champions. Each try costs a Raid Key (one every ${RAID_KEYS.everyMs / 3_600_000} hours, up to ${RAID_KEYS.max}); the more damage it does, the better its chest. Mythical gear drops here. Entering pauses the march.`,
+    desc: `Giant bosses for a formation of up to ${RAID_SQUAD} champions. Each try costs a Raid Key (one every ${RAID_KEYS.everyMs / 3_600_000} hours, up to ${RAID_KEYS.max}); the more damage it does, the better its chest. Mythical gear and artifacts drop here. Entering pauses the march.`,
   },
 ];
 

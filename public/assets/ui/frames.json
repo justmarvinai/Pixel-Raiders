@@ -508,49 +508,31 @@
   "slice": 9,
   "repeat": true
  },
- "squad": {
-  "w": 44,
-  "h": 50,
-  "slice": [
-   0,
-   18,
-   0,
-   18
-  ],
+ "card_empty": {
+  "w": 26,
+  "h": 26,
+  "slice": 9,
   "repeat": true
  },
- "squad_legendary": {
-  "w": 44,
-  "h": 50,
-  "slice": [
-   0,
-   18,
-   0,
-   18
-  ],
-  "repeat": true
+ "portrait_common": {
+  "w": 32,
+  "h": 42,
+  "slice": 8
  },
- "squad_low": {
-  "w": 44,
-  "h": 50,
-  "slice": [
-   0,
-   18,
-   0,
-   18
-  ],
-  "repeat": true
+ "portrait_rare": {
+  "w": 32,
+  "h": 42,
+  "slice": 8
  },
- "squad_empty": {
-  "w": 44,
-  "h": 50,
-  "slice": [
-   0,
-   18,
-   0,
-   18
-  ],
-  "repeat": true
+ "portrait_epic": {
+  "w": 32,
+  "h": 42,
+  "slice": 8
+ },
+ "portrait_legendary": {
+  "w": 32,
+  "h": 42,
+  "slice": 8
  },
  "iron_18": {
   "w": 22,
@@ -667,10 +649,10 @@
   "h": 22,
   "slice": 11
  },
- "coal": {
-  "w": 16,
-  "h": 16,
-  "slice": 8
+ "badge": {
+  "w": 13,
+  "h": 13,
+  "slice": 6
  },
  "marker": {
   "w": 9,

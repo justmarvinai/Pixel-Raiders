@@ -1,27 +1,26 @@
 /*
  * Pixel Raiders - base look, "Ember" (docs/ART_DIRECTION.md).
  * Forged iron plates with a lit top edge; a glowing ember line marks what matters and
- * ember orange marks what the player acts on. Words are set in Pixelify Sans, numbers
- * in Jersey 25 (.num). Sizes are stage pixels (1920x1080); one UI art pixel = 3px.
+ * ember orange marks what the player acts on. Words and numbers are set in Jersey 25
+ * (numbers a touch larger, .num). Sizes are stage pixels (1920x1080); one UI art pixel = 3px.
  * Frames: tools/art/ui/frames.ts
  */
 
 /*
- * Pixelify Sans draws its 5 exactly like an S ("Summon 25" read "Summon 2S"), so the digits
- * in running text come from Jersey 25 instead: scaled to Pixelify's cap height, with
- * Pixelify's line metrics (the overrides are scaled by size-adjust, hence divided by 1.025)
- * so a line with numbers is exactly as tall as one without. Covers every weight, so bold
- * text never gets a smeared fake-bold digit.
+ * The text face: Jersey 25, a clear pixel face that stays easy to read in long lines. It is
+ * set 4% larger than its own size, and keeps the line metrics the layout was built on
+ * (ascent 92%, descent 28%; overrides are scaled by size-adjust, hence divided by 1.04), so
+ * text sits where it always sat. Covers every weight: Jersey has one, and bold text must
+ * never get a smeared fake bold.
  */
 @font-face {
-  font-family: 'Pixelify Digits';
+  font-family: 'Raider Text';
   src: url('@fontsource/jersey-25/files/jersey-25-latin-400-normal.woff2') format('woff2');
-  unicode-range: U+0030-0039;
   font-weight: 100 900;
   font-display: swap;
-  size-adjust: 102.5%;
-  ascent-override: 89.76%;
-  descent-override: 27.32%;
+  size-adjust: 104%;
+  ascent-override: 88.46%;
+  descent-override: 26.92%;
   line-gap-override: 0%;
 }
 
@@ -58,8 +57,8 @@
   --good: #8fe36a;
   --bad: #ff6b5a;
   --glow: drop-shadow(0 0 6px rgba(240, 113, 44, 0.55));
-  --font: 'Pixelify Digits', 'Pixelify Sans', 'Courier New', monospace;
-  --num: 'Jersey 25', 'Pixelify Sans', monospace;
+  --font: 'Raider Text', 'Courier New', monospace;
+  --num: 'Jersey 25', 'Raider Text', monospace;
   --cursor: auto;
 }
 

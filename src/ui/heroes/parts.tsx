@@ -39,6 +39,7 @@ export function useAccount(): Account {
       shop: s.shop,
       upgrades: s.upgrades,
       tree: s.tree,
+      artifacts: s.artifacts,
     })),
   );
   return useMemo(() => accountOf(save), [save]);
@@ -149,7 +150,7 @@ function rgb(hex: string): [number, number, number] {
  * a stone dais. Drawn once per rarity on a 68px canvas and shown at 3x, so it sits
  * on the same pixel grid as the rest of the UI.
  */
-export function plateUrl(rarity: Rarity): string {
+export function plateUrl(rarity: Rarity | 'mythical'): string {
   const cached = plates.get(rarity);
   if (cached) return cached;
   const canvas = document.createElement('canvas');

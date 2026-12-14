@@ -34,13 +34,13 @@ const BADGE_TEXT: Record<string, (n: number) => string> = {
   raids: (n) => `Raid Keys full (${n}/${RAID_KEYS.max}): spend one so the next starts coming`,
 };
 
-/** Badges: new gear in the Inventory, rewards waiting in Quests, Challenges and Events, and Skill Points to spend. */
+/** Badges: new gear and artifacts in the Inventory, rewards waiting in Quests, Challenges and Events, and Skill Points to spend. */
 function useBadges(): Record<string, number> {
   const acc = useAccount();
   const raids = useGame((s) => s.raids);
   const clock = useClock();
   const keys = raidKeys(raids, clock.now).keys;
-  const fresh = acc.gear.reduce((n, g) => n + (g.fresh ? 1 : 0), 0);
+  const fresh = acc.gear.reduce((n, g) => n + (g.fresh ? 1 : 0), 0) + acc.artifacts.reduce((n, a) => n + (a.fresh ? 1 : 0), 0);
   return {
     inventory: fresh,
     quests: questsReady(acc, featureOpen('quests', acc.player.level)),
@@ -100,7 +100,7 @@ function Entry({ f, lock, badge = 0 }: { f: FeatureDef; lock: Lock; badge?: numb
           {lock && <span className="menu-when">{'level' in lock ? `Opens at Lv ${lock.level}` : `Milestone ${lock.milestone}`}</span>}
         </span>
         {badge > 0 && (
-          <span className="menu-badge fx-coal">
+          <span className="menu-badge fx-badge">
             <span className="num">{badge > 99 ? '99+' : badge}</span>
           </span>
         )}
@@ -118,8 +118,8 @@ const GROUPS: string[][] = [
 
 /**
  * Every menu on a forged blade along the left edge, in three groups. What is still
- * locked stays in its place, hatched, with the level that opens it; a coal on a
- * blade's tip counts what waits inside.
+ * locked stays in its place, hatched, with the level that opens it; a round badge
+ * on a blade's tip counts what waits inside.
  */
 export function SideMenu() {
   const level = useGame((s) => s.player.level);

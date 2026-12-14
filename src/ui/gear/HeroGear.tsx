@@ -2,10 +2,12 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { audio } from '@/audio/audio';
 import { CHAMPION_BY_ID } from '@/data/champions';
 import { featureLock } from '@/data/features';
+import { ARTIFACTS, ARTIFACT_RULES } from '@/data/artifacts';
 import { GEAR_SFX } from '@/data/fx';
 import { GEAR_SETS, GEAR_SLOTS, SLOT_NAMES } from '@/data/gear';
 import type { GearSlot } from '@/data/types';
 import { gearTotals, type GearItem } from '@/engine/gear';
+import { artifactOf } from '@/engine/artifacts';
 import { useGame } from '@/game/store';
 import { lockText } from '../SideMenu';
 import { Button, Icon } from '../kit';
@@ -15,7 +17,11 @@ import { refuse, useTreeTotals } from '../heroes/parts';
 import { GEAR_RARITY_ORDER } from '../heroes/text';
 import { BackLink } from '../menu/Menu';
 import { Select, Toggle } from '../menu/Select';
+import { ArtifactEffects, ArtifactSlotEmpty, ArtifactTile, useArtifactSource } from '../artifacts/parts';
 import { Compare, Delta, EmptySlot, GearTile, ItemStats, SetList, TotalsList, itemName, powerDelta, setChanges, useWorn, withItem } from './parts';
+
+/** What a click on the Gear tab can open a picker for: a gear slot or the artifact. */
+export type Pickable = GearSlot | 'artifact';
 
 /** A quiet text button for secondary actions. */
 export function LinkButton({ tip, onClick, children }: { tip: ReactNode; onClick: (el: HTMLElement) => void; children: ReactNode }) {
@@ -29,12 +35,15 @@ export function LinkButton({ tip, onClick, children }: { tip: ReactNode; onClick
 }
 
 /**
- * A champion's Gear tab: six slots, the sets they make and everything the gear
- * adds. Clicking a slot swaps the tab for the picker of that slot.
+ * A champion's Gear tab: six slots and the artifact, the sets they make and
+ * everything they add. Clicking a slot swaps the tab for the picker of that slot.
  */
-export function HeroGear({ heroId, owned, picking, onPick }: { heroId: string; owned: boolean; picking: GearSlot | null; onPick: (slot: GearSlot | null) => void }) {
+export function HeroGear({ heroId, owned, picking, onPick }: { heroId: string; owned: boolean; picking: Pickable | null; onPick: (slot: Pickable | null) => void }) {
   const level = useGame((s) => s.player.level);
   const worn = useWorn(heroId);
+  const artifact = useGame((s) => s.artifacts.find((a) => a.owner === heroId));
+  const awaken = useGame((s) => s.heroes[heroId]?.awaken ?? 0);
+  const source = useArtifactSource();
   const lock = featureLock('inventory', level);
   const def = CHAMPION_BY_ID[heroId];
   const bySlot = Object.fromEntries(worn.map((g) => [g.slot, g])) as Partial<Record<GearSlot, GearItem>>;
@@ -63,6 +72,13 @@ export function HeroGear({ heroId, owned, picking, onPick }: { heroId: string; o
     if (useGame.getState().unequipAll(heroId) === 0) return refuse(el);
     audio.sfx(GEAR_SFX.unequip, { volume: 0.8 });
   };
+  const canWear = awaken >= ARTIFACT_RULES.awaken;
+  const pickArtifact = (el: HTMLElement) => {
+    if (!canWear) return refuse(el);
+    audio.ui('open');
+    onPick('artifact');
+  };
+  const art = artifact ? ARTIFACTS[artifact.def] : null;
 
   return (
     <div className="hc-tab hg">
@@ -109,6 +125,29 @@ export function HeroGear({ heroId, owned, picking, onPick }: { heroId: string; o
             </Tip>
           );
         })}
+        <span className="hg-sep" />
+        {artifact ? (
+          <ArtifactTile item={artifact} showOwner={false} selected={picking === 'artifact'} onClick={pickArtifact} />
+        ) : (
+          <Tip
+            tip={
+              <>
+                <b>Artifact</b>
+                <p>One artifact per champion: one or two strong boons, paid for with one or two banes.</p>
+                {canWear ? (
+                  <p className="accent-text">Empty: pick an artifact to wear.</p>
+                ) : (
+                  <p className="hz-reason">
+                    Needs {ARTIFACT_RULES.awaken} blue stars: {def.name} has {awaken}. Awaken it on the Overview tab.
+                  </p>
+                )}
+                <p className="dim">{source}</p>
+              </>
+            }
+          >
+            <ArtifactSlotEmpty locked={!canWear} selected={picking === 'artifact'} onClick={pickArtifact} />
+          </Tip>
+        )}
       </div>
       <div className="hg-info">
         <div className="hg-col">
@@ -118,6 +157,17 @@ export function HeroGear({ heroId, owned, picking, onPick }: { heroId: string; o
         <div className="hg-col">
           <h3>Gear adds</h3>
           <TotalsList totals={totals} />
+        </div>
+        <div className="hg-col">
+          <h3>Artifact</h3>
+          {art ? (
+            <div className="hg-art">
+              <b className={`rar-${art.rarity}`}>{art.name}</b>
+              <ArtifactEffects def={art} />
+            </div>
+          ) : (
+            <p className="dim gs-none">{canWear ? `None worn. ${source}` : `Opens at ${ARTIFACT_RULES.awaken} blue stars (${def.name} has ${awaken}).`}</p>
+          )}
         </div>
       </div>
     </div>
@@ -138,6 +188,7 @@ export function GearPicker({ heroId, slot, onClose }: { heroId: string; slot: Ge
   const def = CHAMPION_BY_ID[heroId];
   const p = useGame((s) => s.heroes[heroId]);
   const gear = useGame((s) => s.gear);
+  const artifact = useGame((s) => artifactOf(s, heroId));
   const worn = useWorn(heroId);
   const tree = useTreeTotals();
   const [withOthers, setWithOthers] = useState(false);
@@ -146,7 +197,7 @@ export function GearPicker({ heroId, slot, onClose }: { heroId: string; slot: Ge
 
   const rows = useMemo(() => {
     if (!def || !p) return [];
-    const list = gear.filter((g) => g.slot === slot && g.owner !== heroId && (withOthers || !g.owner)).map((item) => ({ item, gain: powerDelta(def, p, worn, item, tree) }));
+    const list = gear.filter((g) => g.slot === slot && g.owner !== heroId && (withOthers || !g.owner)).map((item) => ({ item, gain: powerDelta(def, p, worn, item, tree, artifact) }));
     const by: Record<PickSort, (a: (typeof list)[number], b: (typeof list)[number]) => number> = {
       power: (a, b) => b.gain - a.gain,
       rarity: (a, b) => rank(b.item) - rank(a.item) || b.gain - a.gain,
@@ -154,7 +205,7 @@ export function GearPicker({ heroId, slot, onClose }: { heroId: string; slot: Ge
       level: (a, b) => b.item.level - a.item.level || b.gain - a.gain,
     };
     return list.sort(by[sort]);
-  }, [gear, slot, heroId, withOthers, def, p, worn, sort, tree]);
+  }, [gear, slot, heroId, withOthers, def, p, worn, sort, tree, artifact]);
 
   if (!def || !p) return null;
 
@@ -218,7 +269,7 @@ export function GearPicker({ heroId, slot, onClose }: { heroId: string; slot: Ge
           const owner = item.owner ? CHAMPION_BY_ID[item.owner] : null;
           return (
             <div key={item.id} className="gp-row">
-              <GearTile item={item} tip={<Compare def={def} p={p} before={worn} after={after} title={`${def.name} with ${itemName(item)}`} />} onClick={() => equip(item)} />
+              <GearTile item={item} tip={<Compare def={def} p={p} before={worn} after={after} artifact={artifact} title={`${def.name} with ${itemName(item)}`} />} onClick={() => equip(item)} />
               <div className="gp-stats">
                 <ItemStats item={item} upcoming={false} />
               </div>

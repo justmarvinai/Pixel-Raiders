@@ -58,6 +58,7 @@ import {
   upgradeSkill,
   type Account,
 } from '../src/engine/account';
+import { artifactOf } from '../src/engine/artifacts';
 import { Battle } from '../src/engine/battle';
 import { DAY, clockAt, type Clock } from '../src/engine/calendar';
 import { buyCamp, buyCheck, buyOffer, campCheck, rollShop, shelf, shelfKey } from '../src/engine/merchant';
@@ -174,7 +175,7 @@ function bestTeam(acc: Account, stage: number): string[] {
     const def = CHAMPION_BY_ID[id];
     const edge = beats[def.affinity] === foe ? AFFINITY_LEAN : beats[foe] === def.affinity ? 1 / AFFINITY_LEAN : 1;
     const level = Math.max(h.level, Math.floor(levelForGrowth(def, h.stars, top)));
-    return championPower(def, { ...h, level }, gearOf(acc, id), treeTotals(acc.tree)) * edge;
+    return championPower(def, { ...h, level }, gearOf(acc, id), treeTotals(acc.tree), artifactOf(acc, id)) * edge;
   };
   return Object.keys(acc.heroes)
     .sort((a, b) => potential(b) - potential(a))
@@ -291,7 +292,7 @@ function spendPoints(acc: Account) {
 
 function fight(acc: Account, team: string[], stage: number, wave: number, training: boolean, attempt: number) {
   const plan = training ? buildTraining(stage, wave, attempt) : buildWave(stage, wave);
-  const b = new Battle({ heroes: team.map((id, i) => heroSpec(id, acc.heroes[id], i, undefined, gearOf(acc, id), treeTotals(acc.tree))), enemies: plan.enemies, seed: plan.seed + attempt });
+  const b = new Battle({ heroes: team.map((id, i) => heroSpec(id, acc.heroes[id], i, { gear: gearOf(acc, id), tree: treeTotals(acc.tree), artifact: artifactOf(acc, id) })), enemies: plan.enemies, seed: plan.seed + attempt });
   b.start();
   let actions = 0;
   while (b.outcome === 'ongoing') {

@@ -214,19 +214,9 @@ describe('levels and ascension', () => {
 });
 
 describe('rewards', () => {
-  it('pays a few Starstones on every 10th wave and most of them on waves 50 and 100', () => {
-    for (let wave = 1; wave <= 100; wave++) expect(Boolean(waveDrops(1, wave).starstones)).toBe(wave % 10 === 0);
-    for (const stage of [1, 2, 5, 10, 20, 40]) {
-      let elites = 0;
-      let bosses = 0;
-      for (let wave = 10; wave <= 100; wave += 10) {
-        const n = waveDrops(stage, wave).starstones ?? 0;
-        expect(Number.isInteger(n)).toBe(true);
-        if (wave === 50 || wave === 100) bosses += n;
-        else elites += n;
-      }
-      expect(bosses).toBeGreaterThan(elites * 3);
-    }
+  it('pays Starstones only on waves 50 and 100', () => {
+    for (const stage of [1, 2, 5, 10, 20, 40])
+      for (let wave = 1; wave <= 100; wave++) expect(Boolean(waveDrops(stage, wave).starstones)).toBe(wave === 50 || wave === 100);
   });
 
   it('grants XP, levels, gold, drops and player-level gifts', () => {

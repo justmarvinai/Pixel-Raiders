@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, ty
 import { audio } from '@/audio/audio';
 import { CHAMPION_BY_ID } from '@/data/champions';
 import { arrangeSquad } from '@/engine/account';
-import { useGame } from '@/game/store';
+import { squadPlaces, useGame } from '@/game/store';
 import { ChampionSprite } from '../kit';
 import { useStage } from '../stage';
 import { live } from '../uiStore';
@@ -53,8 +53,8 @@ export function dropMove(team: readonly string[], id: string, target: string | n
   return Number.isInteger(slot) ? { who: id, slot } : null;
 }
 
-function allowed(team: readonly string[], move: ReturnType<typeof dropMove>): boolean {
-  return !!move && arrangeSquad(team, move.who, move.slot) !== null;
+function allowed(team: readonly string[], move: ReturnType<typeof dropMove>, places: (id: string) => number): boolean {
+  return !!move && arrangeSquad(team, move.who, move.slot, places) !== null;
 }
 
 /** What carrying means to one screen: whether `id` may be dropped on `target`, and the drop itself. */
@@ -68,8 +68,8 @@ export interface CarryRules {
 export function useSquadDrag(): SquadDrag {
   return useCarry({
     allowed: (id, target) => {
-      const team = useGame.getState().team;
-      return allowed(team, dropMove(team, id, target));
+      const s = useGame.getState();
+      return allowed(s.team, dropMove(s.team, id, target), squadPlaces(s));
     },
     drop: (id, target) => {
       const m = dropMove(useGame.getState().team, id, target);

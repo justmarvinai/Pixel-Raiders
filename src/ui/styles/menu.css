@@ -366,6 +366,14 @@
   color: var(--muted);
 }
 
+/* a quiet aside after a label */
+.mn-label-note {
+  margin-left: 12px;
+  font-size: 18px;
+  font-weight: normal;
+  color: var(--muted);
+}
+
 /* ============================================================ toolbar */
 .mn-toolbar {
   flex: none;

@@ -10,7 +10,10 @@ import { RAID_KEYS, RAIDS, type RaidId } from '@/data/raids';
 import { PLAYER_LEVEL_CAP, heroXpToNext } from '@/data/scaling';
 import { SHARD_ORDER } from '@/data/summon';
 import type { GearFilter, GearRarity, GearSlot, GearStat } from '@/data/types';
-import { awakenCap, backfillGear, freshHero, freshQuests, freshShop, zeroTally } from '@/engine/account';
+import { AFFINITY_ORDER } from '@/data/affinities';
+import { ARTIFACTS, ARTIFACT_RULES, type ArtifactId } from '@/data/artifacts';
+import { awakenCap, backfillGear, freshHero, freshQuests, freshShop, squadFits, zeroTally } from '@/engine/account';
+import { artifactOf, placesOf, type ArtifactItem } from '@/engine/artifacts';
 import { CHALLENGE_TIERS } from '@/engine/quests';
 import { cleanLineup, freshRaids, type RaidState } from '@/engine/raids';
 import { cleanTree } from '@/engine/skilltree';
@@ -20,6 +23,9 @@ import { heroXpNeed, levelCap, levelForGrowth, type ChampionProgress } from '@/e
 import type { SaveData } from './types';
 
 /**
+ * Version 10: artifacts (worn from 3 blue stars on, found in raid chests). A squad that would fill more places
+ * than it has (a Warlord's Banner bearer fills two) is trimmed from the back.
+ * Version 9: raids.
  * Version 8: ascending starts a champion again at level 1, and a champion holds no more blue stars than gold
  * ones (before Milestone 6). Champions past their first star move to the level of the new curve that is as
  * strong as their old one; blue stars above the gold ones are taken back and their Soulfire returned. Adds
@@ -33,7 +39,7 @@ import type { SaveData } from './types';
  * Version 3: the first champion art replaced placeholders (Milestone 3; see RENAMED_CHAMPIONS).
  * Version 2: champions are collected (Milestone 2). Version 1 was the Milestone 1 test build with every legendary unlocked.
  */
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 10;
 const KEY = 'pixel-raiders/save';
 
 /** Where the save lives. The Electron build swaps this for a file on disk. */
@@ -97,6 +103,7 @@ export function newSave(now: number): SaveData {
     shop: freshShop(),
     tree: {},
     raids: freshRaids(now),
+    artifacts: [],
   };
 }
 
@@ -177,7 +184,11 @@ export function migrate(raw: unknown, now: number): SaveData {
   }
 
   save.gear = cleanGear(save.gear, renamed, heroes);
-  save.gearSeq = Math.max(Math.floor(Number(save.gearSeq)) || 0, ...save.gear.map((g) => g.id));
+  save.artifacts = cleanArtifacts(save.artifacts, renamed, heroes, new Set(save.gear.map((g) => g.id)));
+  save.gearSeq = Math.max(Math.floor(Number(save.gearSeq)) || 0, ...save.gear.map((g) => g.id), ...save.artifacts.map((a) => a.id));
+  // Milestone 7: a Warlord's Banner bearer fills two places; the squad keeps what fits, from the front.
+  const places = (id: string) => placesOf(artifactOf(save, id));
+  while (save.team.length > 1 && !squadFits(save.team, places)) save.team = save.team.slice(0, -1);
   save.autoSell = Math.max(0, Math.min(3, Math.floor(Number(save.autoSell)) || 0));
   save.massFilters = { sell: cleanFilter(save.massFilters.sell), salvage: cleanFilter(save.massFilters.salvage) };
   save.raids = cleanRaids(save.raids, heroes, now);
@@ -208,6 +219,12 @@ function cleanHero(id: string, p: ChampionProgress, savedVersion: number): Champ
 }
 
 /** Raid progress within what the rules allow: keys up to the cap, known raids only, formations of owned champions. */
+/** The try being fought, with the affinity of the day it started (when the save knows it). */
+function cleanActive(raw: Json): RaidState['active'] {
+  const affinity = AFFINITY_ORDER.find((a) => a === raw.affinity);
+  return { id: raw.id as RaidId, seed: Number(raw.seed), ...(affinity ? { affinity } : {}) };
+}
+
 function cleanRaids(raw: unknown, heroes: Record<string, ChampionProgress>, now: number): RaidState {
   if (!isObj(raw)) return freshRaids(now);
   const ids = RAIDS.map((r) => r.id);
@@ -227,7 +244,7 @@ function cleanRaids(raw: unknown, heroes: Record<string, ChampionProgress>, now:
     killed: perRaid(raw.killed, count),
     lineups: perRaid(raw.lineups, (v) => (Array.isArray(v) ? cleanLineup(heroes, v) : null)),
     tries: int(raw.tries, 0, Number.MAX_SAFE_INTEGER),
-    active: isObj(raw.active) && ids.includes(raw.active.id as RaidId) && Number.isFinite(raw.active.seed) ? { id: raw.active.id as RaidId, seed: Number(raw.active.seed) } : null,
+    active: isObj(raw.active) && ids.includes(raw.active.id as RaidId) && Number.isFinite(raw.active.seed) ? cleanActive(raw.active) : null,
   };
 }
 
@@ -258,6 +275,29 @@ function cleanFilter(raw: unknown): GearFilter {
 const int = (x: unknown, min: number, max: number, fallback = min) => (typeof x === 'number' && Number.isFinite(x) ? Math.max(min, Math.min(max, Math.round(x))) : fallback);
 
 /** Keep the items that make sense; worn items follow renamed champions and go back to the bag if their owner is gone. */
+/** Artifacts with a known kind and a unique id (`taken`: gear ids); each champion wears at most one, and only from 3 blue stars on. */
+function cleanArtifacts(raw: unknown, renamed: (id: string) => string, heroes: Record<string, ChampionProgress>, taken: Set<number>): ArtifactItem[] {
+  if (!Array.isArray(raw)) return [];
+  const out: ArtifactItem[] = [];
+  const worn = new Set<string>();
+  for (const x of raw) {
+    if (!isObj(x)) continue;
+    const id = int(x.id, 1, Number.MAX_SAFE_INTEGER, 0);
+    if (!id || taken.has(id) || !(String(x.def) in ARTIFACTS)) continue;
+    const item: ArtifactItem = { id, def: x.def as ArtifactId };
+    const owner = typeof x.owner === 'string' ? renamed(x.owner) : undefined;
+    if (owner && heroes[owner] && heroes[owner].awaken >= ARTIFACT_RULES.awaken && !worn.has(owner)) {
+      item.owner = owner;
+      worn.add(owner);
+    }
+    if (x.locked === true) item.locked = true;
+    if (x.fresh === true) item.fresh = true;
+    taken.add(id);
+    out.push(item);
+  }
+  return out;
+}
+
 function cleanGear(raw: unknown, renamed: (id: string) => string, heroes: Record<string, ChampionProgress>): GearItem[] {
   if (!Array.isArray(raw)) return [];
   const out: GearItem[] = [];

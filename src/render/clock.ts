@@ -49,16 +49,30 @@ export class Clock {
       dt *= 0.04;
     }
     this.now += dt;
-    for (const fn of this.tickers) fn(dt);
+    for (const fn of this.tickers) if (!this.run(fn, dt)) this.tickers.delete(fn);
 
     const running = this.tweens;
     this.tweens = [];
     for (const tw of running) {
       tw.elapsed += dt;
       const t = this.skipping || tw.duration <= 0 ? 1 : Math.min(1, tw.elapsed / tw.duration);
-      tw.step(tw.ease(t));
-      if (t >= 1) tw.done();
+      if (!this.run(tw.step, tw.ease(t)) || t >= 1) tw.done();
       else this.tweens.push(tw);
+    }
+  }
+
+  /**
+   * One animation step. A step that throws (it touched something already torn down) ends its own
+   * animation and nothing else: before, it dropped every animation queued behind it, and whatever
+   * waited on those (a fade back from black, the squad walking in) waited forever.
+   */
+  private run<T>(step: (v: T) => void, v: T): boolean {
+    try {
+      step(v);
+      return true;
+    } catch (err) {
+      console.error('[clock] an animation failed and was stopped', err);
+      return false;
     }
   }
 
@@ -66,12 +80,12 @@ export class Clock {
   tween(ms: number, step: (t: number) => void, easing: Ease = ease.linear): Promise<void> {
     if (this.stopped) return Promise.resolve();
     if (this.skipping) {
-      step(easing(1));
+      this.run(step, easing(1));
       return Promise.resolve();
     }
     return new Promise((done) => {
-      step(easing(0));
-      this.tweens.push({ elapsed: 0, duration: ms, step, ease: easing, done });
+      if (this.run(step, easing(0))) this.tweens.push({ elapsed: 0, duration: ms, step, ease: easing, done });
+      else done();
     });
   }
 

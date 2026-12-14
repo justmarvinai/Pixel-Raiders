@@ -13,6 +13,8 @@ export type Modal =
   | { kind: 'locked'; feature: string }
   /** A champion joined from the Path of the Raider (`soulfire` > 0: a duplicate, turned into Soulfire). */
   | { kind: 'joined'; id: string; soulfire: number }
+  /** An artifact from the Path of the Raider (the item's id). */
+  | { kind: 'artifactGift'; itemId: number }
   /** The Raids pause the march: asked before entering while it runs. */
   | { kind: 'raidPause' }
   /** A try cut short when the game closed, fought to its end on this start. */
@@ -24,6 +26,8 @@ export type Screen = 'title' | 'intro' | 'starter' | 'game' | 'raid';
 export type WindowId = 'heroes' | 'summon' | 'inventory' | 'quests' | 'challenges' | 'merchant' | 'events' | 'skilltree' | 'raids';
 /** The tabs of the Quests menu. */
 export type QuestTab = 'path' | 'day' | 'week';
+/** The tabs of the Inventory menu. */
+export type InventoryTab = 'gear' | 'artifacts';
 
 interface UiState {
   screen: Screen;
@@ -31,19 +35,23 @@ interface UiState {
   window: WindowId | null;
   /** Champion the Raiders menu should show when it opens. */
   heroFocus: string | null;
-  /** Item the Inventory should show when it opens. */
+  /** Item the Inventory should show when it opens (gear and artifacts share ids). */
   itemFocus: number | null;
+  /** Tab the Inventory should show when it opens. */
+  invTab: InventoryTab;
   /** Tab the Quests menu should show when it opens (null: the first with something to claim). */
   questFocus: QuestTab | null;
   /** The raid picked in the Raids menu, kept while a try is fought. */
   raidFocus: RaidId | null;
 }
 
-export const useUi = create<UiState>()(() => ({ screen: 'title', modal: null, window: null, heroFocus: null, itemFocus: null, questFocus: null, raidFocus: null }));
+export const useUi = create<UiState>()(() => ({ screen: 'title', modal: null, window: null, heroFocus: null, itemFocus: null, invTab: 'gear', questFocus: null, raidFocus: null }));
 export const openModal = (modal: Modal) => useUi.setState({ modal });
 export const closeModal = () => useUi.setState({ modal: null });
-export const openWindow = (window: WindowId, heroFocus: string | null = null) => useUi.setState({ window, heroFocus, itemFocus: null, questFocus: null, modal: null });
-export const openInventory = (itemFocus: number | null = null) => useUi.setState({ window: 'inventory', itemFocus, heroFocus: null, questFocus: null, modal: null });
+export const openWindow = (window: WindowId, heroFocus: string | null = null) => useUi.setState({ window, heroFocus, itemFocus: null, invTab: 'gear', questFocus: null, modal: null });
+export const openInventory = (itemFocus: number | null = null) => useUi.setState({ window: 'inventory', itemFocus, invTab: 'gear', heroFocus: null, questFocus: null, modal: null });
+/** The Inventory on its Artifacts tab, showing one artifact if given. */
+export const openArtifacts = (itemFocus: number | null = null) => useUi.setState({ window: 'inventory', itemFocus, invTab: 'artifacts', heroFocus: null, questFocus: null, modal: null });
 export const openQuests = (questFocus: QuestTab | null = null) => useUi.setState({ window: 'quests', questFocus, heroFocus: null, itemFocus: null, modal: null });
 export const closeWindow = () => useUi.setState({ window: null, heroFocus: null, itemFocus: null, questFocus: null });
 

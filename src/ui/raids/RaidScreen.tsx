@@ -1,10 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { audio } from '@/audio/audio';
 import { BALANCE } from '@/data/balance';
 import { CHAMPION_BY_ID } from '@/data/champions';
 import { RAID_BY_ID, RAID_ENRAGE_EVERY, RAID_PLACES, RAID_ROWS, type RaidDef } from '@/data/raids';
 import { STATUSES } from '@/data/statuses';
-import { chestTier, turnsToFury } from '@/engine/raids';
+import { chestTier, raidBeaten, turnsToFury } from '@/engine/raids';
 import { fmt } from '@/game/format';
 import { useHud } from '@/game/hud';
 import { RaidDirector, useRaid } from '@/game/raid';
@@ -13,10 +13,11 @@ import { useGame } from '@/game/store';
 import type { HudStatus } from '@/game/types';
 import type { BattleScene } from '@/render/scene';
 import { FIELD, type SceneDriver } from '../BattleCanvas';
-import { AffinityIcon, AffinityTip, Bar, Button, ChampionSprite, Icon, StatusTip } from '../kit';
+import { plural } from '../heroes/text';
+import { AffinityIcon, Bar, Button, ChampionSprite, Icon, SkillIcon, StatusTip } from '../kit';
 import { Tip } from '../tooltip';
 import { leaveRaid, live, useUi } from '../uiStore';
-import { ChestArt, ChestTip, RaidResults, chestNeed } from './parts';
+import { ChestArt, ChestTip, RaidAffinityTip, RaidResults, chestNeed } from './parts';
 
 /** The raid screen's scene driver: plays the active try (see RaidDirector). */
 export function startRaid(scene: BattleScene): SceneDriver {
@@ -64,6 +65,7 @@ function TopBar({ raid }: { raid: RaidDef }) {
   const paused = useRaid((s) => s.paused);
   const phase = useRaid((s) => s.phase);
   const skipping = useRaid((s) => s.skipping);
+  const beaten = useGame((s) => raidBeaten(s.raids, raid.id));
   const over = phase === 'end' || skipping;
   return (
     <header className="rs-top">
@@ -107,22 +109,31 @@ function TopBar({ raid }: { raid: RaidDef }) {
         </Tip>
         <Tip
           tip={
-            <>
-              <b>Skip to the end</b>
-              <p>Fights the rest of the try at once. The result is the same as watching it: the try is already decided by your formation.</p>
-            </>
+            beaten ? (
+              <>
+                <b>Skip to the end</b>
+                <p>Fights the rest of the try at once. The result is the same as watching it: the try is already decided by your formation.</p>
+              </>
+            ) : (
+              <>
+                <b>Skip is locked</b>
+                <p>Beat {raid.boss.name} once and you can skip its fights from then on. The first kill is fought out in full.</p>
+              </>
+            )
           }
         >
           <button
             type="button"
             disabled={over}
-            className="ctl-btn rs-skip fx-tab"
+            className={`ctl-btn rs-skip fx-tab ${beaten ? '' : 'is-locked'}`}
             onMouseEnter={() => audio.ui('hover')}
             onClick={() => {
+              if (!beaten) return audio.ui('error');
               audio.ui('click');
               live.raid?.skip();
             }}
           >
+            {!beaten && <Icon name="lock" scale={2} />}
             <span>Skip</span>
           </button>
         </Tip>
@@ -169,8 +180,75 @@ function Ladder({ raid }: { raid: RaidDef }) {
   );
 }
 
-/** The boss banner at the top: name, affinity, Fury and health, and its statuses under it. */
-function BossBar() {
+/**
+ * The boss's abilities under its banner, to read during the fight: each with
+ * its turns until ready (hover for the whole text), the one it just used lit,
+ * and its passive last.
+ */
+function BossAbilities({ raid }: { raid: RaidDef }) {
+  const cooldowns = useHud((s) => s.units[s.enemies[0] ?? '']?.cooldowns);
+  const b = raid.boss;
+  const skills = [b.basic, ...b.skills];
+  // The skill whose cooldown just went up is the one the boss used (n replays the flash).
+  const before = useRef(cooldowns);
+  const [used, setUsed] = useState({ i: -1, n: 0 });
+  useEffect(() => {
+    const prev = before.current;
+    before.current = cooldowns;
+    const i = prev && cooldowns ? cooldowns.findIndex((cd, k) => cd > (prev[k] ?? 0)) : -1;
+    if (i > 0) setUsed((u) => ({ i, n: u.n + 1 }));
+  }, [cooldowns]);
+  return (
+    <div className="rs-abilities">
+      {skills.map((sk, i) => {
+        const cd = cooldowns?.[i] ?? 0;
+        const basic = i === 0;
+        const lit = used.i === i;
+        return (
+          <Tip
+            key={lit ? `${sk.id}:${used.n}` : sk.id}
+            tip={
+              <>
+                <b>{sk.name}</b>
+                <p className="dim">{basic ? 'Basic attack' : `Cooldown ${plural(sk.cooldown, 'turn')}`}</p>
+                <p>{sk.desc}</p>
+                {!basic && <p className="dim">{cd > 0 ? `Ready in ${plural(cd, 'turn')} of the boss.` : 'Ready: the boss may use it on its next turn.'}</p>}
+              </>
+            }
+          >
+            <span className={`rs-ab ${lit ? 'is-used' : ''} ${!basic && cd === 0 ? 'is-ready' : ''}`}>
+              <SkillIcon element={b.element} glyph={sk.icon} scale={2} />
+              <span className="rs-ab-text">
+                <span className="rs-ab-name">{sk.name}</span>
+                <span className="rs-ab-cd">{basic ? 'Basic' : cd > 0 ? <>in <span className="num">{cd}</span></> : 'Ready'}</span>
+              </span>
+            </span>
+          </Tip>
+        );
+      })}
+      <Tip
+        tip={
+          <>
+            <b>{b.passive.name}</b>
+            <p className="dim">Passive</p>
+            <p>{b.passive.desc}</p>
+          </>
+        }
+      >
+        <span className="rs-ab is-passive">
+          <SkillIcon element={b.element} glyph={b.passive.icon} passive scale={2} />
+          <span className="rs-ab-text">
+            <span className="rs-ab-name">{b.passive.name}</span>
+            <span className="rs-ab-cd">Passive</span>
+          </span>
+        </span>
+      </Tip>
+    </div>
+  );
+}
+
+/** The boss banner at the top: name, affinity, Fury and health, its statuses, and its abilities under it. */
+function BossBar({ raid }: { raid: RaidDef }) {
   const boss = useHud((s) => s.units[s.enemies[0] ?? '']);
   const fury = useRaid((s) => s.fury);
   const bossTurns = useRaid((s) => s.bossTurns);
@@ -185,7 +263,7 @@ function BossBar() {
         <div className="rs-boss-head">
           <Icon name="skull" scale={2} />
           <span className="rs-boss-name">{boss.name}</span>
-          <Tip tip={<AffinityTip affinity={boss.affinity} />}>
+          <Tip tip={<RaidAffinityTip raid={raid} affinity={boss.affinity} />}>
             <span className="boss-affinity">
               <AffinityIcon affinity={boss.affinity} />
             </span>
@@ -222,6 +300,7 @@ function BossBar() {
           <Statuses list={others} max={10} />
         </div>
       </div>
+      <BossAbilities raid={raid} />
     </div>
   );
 }
@@ -312,7 +391,7 @@ export function RaidScreen() {
     <div className="rs">
       <TopBar raid={raid} />
       <Ladder raid={raid} />
-      <BossBar />
+      <BossBar raid={raid} />
       <div className="rs-field" style={{ left: FIELD.x, top: FIELD.y, width: FIELD.w, height: FIELD.h }}>
         {paused && phase !== 'end' && (
           <div className="paused-tag">

@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react';
 import { audio } from '@/audio/audio';
-import { GEAR_SFX } from '@/data/fx';
-import { RAID_BY_ID, RAID_KEYS, type RaidChestDef, type RaidDef } from '@/data/raids';
-import type { GearRarity } from '@/data/types';
+import { AFFINITIES, AFFINITY_ORDER } from '@/data/affinities';
+import { BALANCE } from '@/data/balance';
+import { ARTIFACTS, ARTIFACT_RULES } from '@/data/artifacts';
+import { ARTIFACT_SFX, GEAR_SFX } from '@/data/fx';
+import { RAID_BY_ID, RAID_KEYS, RAID_SQUAD, type RaidChestDef, type RaidDef } from '@/data/raids';
+import type { Affinity, GearRarity } from '@/data/types';
 import { msUntil, type Clock } from '@/engine/calendar';
-import { chestTier, raidKeys, type RaidBlock, type RaidResult } from '@/engine/raids';
+import { chestTier, raidAffinity, raidKeys, type RaidBlock, type RaidResult } from '@/engine/raids';
 import { fmt, fmtUntil } from '@/game/format';
 import { useGame } from '@/game/store';
+import { ArtifactTile } from '../artifacts/parts';
 import { GearTile } from '../gear/parts';
 import { GEAR_RARITY_NAME, GEAR_RARITY_ORDER, plural } from '../heroes/text';
 import { Button, Icon, asset } from '../kit';
@@ -51,6 +55,7 @@ export function ChestTip({ raid, chest }: { raid: RaidDef; chest: RaidChestDef }
           </span>
         ))}
       </p>
+      <p className="accent-text">{Math.round((ARTIFACT_RULES.chance[chest.tier - 1] ?? 0) * 100)}% chance of an artifact.</p>
     </>
   );
 }
@@ -107,6 +112,52 @@ export function KeyRow({ clock }: { clock: Clock }) {
   );
 }
 
+// ------------------------------------------------------------- affinity
+
+/** Who has the upper and the lower hand against a boss of this affinity (none against Rift). */
+export function affinitySides(affinity: Affinity): { strong?: Affinity; weak?: Affinity } {
+  const beats = BALANCE.affinity.beats;
+  return { strong: AFFINITY_ORDER.find((a) => beats[a] === affinity), weak: beats[affinity] };
+}
+
+/** The boss's affinity today, in one line for the Tactics list. */
+export function affinityTactic(affinity: Affinity): string {
+  const { strong, weak } = affinitySides(affinity);
+  const name = AFFINITIES[affinity].name;
+  if (!strong || !weak) return `${name} today: no champion has the upper hand, and none the lower.`;
+  return `${name} today: ${AFFINITIES[strong].name} champions have the upper hand, ${AFFINITIES[weak].name} champions the lower.`;
+}
+
+const pctOf = (x: number) => `${Math.round(Math.abs(x - 1) * 100)}%`;
+
+/** Tooltip body for a raid boss's affinity: today's, what it means, and (with a clock) when it changes and what comes next. */
+export function RaidAffinityTip({ raid, affinity, clock }: { raid: RaidDef; affinity: Affinity; clock?: Clock }) {
+  const a = AFFINITIES[affinity];
+  const { strong, weak } = affinitySides(affinity);
+  const b = BALANCE.affinity;
+  const next = clock ? [1, 2, 3].map((d) => AFFINITIES[raidAffinity(raid, clock.berlinDay + d)].name) : [];
+  return (
+    <>
+      <b style={{ color: a.color }}>{a.name} today</b>
+      {strong && weak ? (
+        <>
+          <p>
+            <span style={{ color: AFFINITIES[strong].color }}>{AFFINITIES[strong].name}</span> champions deal {pctOf(b.advantageDmg)} more damage to {raid.boss.name}, with +{b.advantageCrit}% crit chance, and take {pctOf(b.disadvantageDmg)} less from {raid.boss.name}.
+          </p>
+          <p>
+            <span style={{ color: AFFINITIES[weak].color }}>{AFFINITIES[weak].name}</span> champions deal {pctOf(b.disadvantageDmg)} less and take {pctOf(b.advantageDmg)} more.
+          </p>
+        </>
+      ) : (
+        <p>Rift is neutral: every champion fights {raid.boss.name} on even terms.</p>
+      )}
+      <p className="dim">
+        Raid bosses change affinity every day at midnight, German time{clock ? ` (in ${fmtUntil(msUntil(clock, 'berlinDay'))})` : ''}.{next.length > 0 && ` Next: ${next.join(', then ')}.`}
+      </p>
+    </>
+  );
+}
+
 /** Why a try cannot start, in words. */
 export function blockText(block: RaidBlock, raid: RaidDef, clock: Clock): string {
   const keys = raidKeys(useGame.getState().raids, clock.now);
@@ -119,6 +170,8 @@ export function blockText(block: RaidBlock, raid: RaidDef, clock: Clock): string
       return `No Raid Key left. The next one comes in ${fmtUntil((keys.next ?? clock.now) - clock.now)}.`;
     case 'squad':
       return 'Place at least one champion in the formation.';
+    case 'places':
+      return `The formation fills more than its ${RAID_SQUAD} places: a Warlord's Banner bearer fills two. Take someone out.`;
   }
 }
 
@@ -131,6 +184,9 @@ const BEST_RARITY = (gear: readonly { rarity: GearRarity }[]) => GEAR_RARITY_ORD
  * currencies and the gear inside. Shown when a try ends, and when a try the
  * game closed on was finished at the next start.
  */
+/** Seconds after the results open when the artifact appears: once the chest is open and the gear is out. */
+const artifactAt = (result: RaidResult) => 0.9 + 0.35 + result.gear.length * 0.18 + 0.3;
+
 export function RaidResults({ result, onDone, done = 'Back to the Raids', note }: { result: RaidResult; onDone: () => void; done?: string; note?: string }) {
   const raid = RAID_BY_ID[result.raid];
   const chest = result.tier > 0 ? raid.chests[result.tier - 1] : null;
@@ -148,8 +204,18 @@ export function RaidResults({ result, onDone, done = 'Back to the Raids', note }
       const top = BEST_RARITY(result.gear);
       audio.ui(top === 'mythical' || top === 'legendary' ? 'victory' : 'levelUp', 0.7);
     }, 900);
-    return () => clearTimeout(t);
-  }, [chest, result.gear]);
+    // An artifact rises after the gear, with a chime of its own.
+    const a = result.artifact
+      ? setTimeout(() => {
+          audio.sfx(ARTIFACT_SFX.found, { volume: 0.9 });
+          audio.ui('victory', 0.8);
+        }, artifactAt(result) * 1000)
+      : undefined;
+    return () => {
+      clearTimeout(t);
+      clearTimeout(a);
+    };
+  }, [chest, result]);
 
   return (
     <div className="rr">
@@ -168,13 +234,26 @@ export function RaidResults({ result, onDone, done = 'Back to the Raids', note }
           <div className="rr-name">{chest.name}</div>
           <div className={`rr-loot ${open ? 'is-open' : ''}`}>
             <Reward drops={result.drops} big />
-            <div className="rr-gear">
-              {result.gear.map((item, i) => (
-                <span key={item.id} className="rr-gear-item" style={{ animationDelay: `${0.25 + i * 0.18}s` }}>
-                  <GearTile item={item} showOwner={false} />
-                  <span className={`rar-${item.rarity}`}>{GEAR_RARITY_NAME[item.rarity]}</span>
-                </span>
-              ))}
+            {/* the gear, and beside it the artifact if the chest held one: one row, so the window keeps its height */}
+            <div className="rr-drops">
+              <div className="rr-gear">
+                {result.gear.map((item, i) => (
+                  <span key={item.id} className="rr-gear-item" style={{ animationDelay: `${0.25 + i * 0.18}s` }}>
+                    <GearTile item={item} showOwner={false} />
+                    <span className={`rar-${item.rarity}`}>{GEAR_RARITY_NAME[item.rarity]}</span>
+                  </span>
+                ))}
+              </div>
+              {result.artifact && (
+                <div className={`rr-artifact is-${ARTIFACTS[result.artifact.def].rarity}`} style={{ animationDelay: `${artifactAt(result) - 0.9}s` }}>
+                  <ArtifactTile item={{ ...result.artifact, fresh: false }} showOwner={false} />
+                  <div className="rr-artifact-text">
+                    <span className="rr-artifact-label">Artifact found!</span>
+                    <b className={`rar-${ARTIFACTS[result.artifact.def].rarity}`}>{ARTIFACTS[result.artifact.def].name}</b>
+                    <span className="dim">In the Inventory, under Artifacts</span>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </>

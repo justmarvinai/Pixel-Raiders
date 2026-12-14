@@ -50,6 +50,7 @@ These rules apply to everything drawn in code and every animation.
 | Rare | `#6bb8ff` |
 | Epic | `#c79bff` |
 | Legendary | `#ffc857` |
+| Mythical (gear and artifacts) | `#ff4b4b` |
 | Awakened (blue star) | `#4fe0ff` |
 
 | Affinity | Colour | Icon |
@@ -145,11 +146,19 @@ applied to every screen after the Raids milestone. Frames are drawn by
   tutorial ring), progress bars and headings. Iron buttons are for secondary
   actions, red for destructive ones. Brass is for sub-headings and
   information.
-- **Glow means "look here".** A menu blade with something waiting carries a
-  glowing coal with the count on its tip. Few things glow at once.
+- **Glow means "look here".** A menu blade with something waiting gets an
+  ember edge and a round ember badge on its tip, the count centred in ink.
+  Few things glow at once.
 - **Rarity lights the card.** Champion cards are iron plates lit in the rarity
   colour; Legendary squad cards have a gold edge, and a card on low health
   turns its top edge red.
+- **Artifacts are objects, framed by rarity.** Each of the sixteen artifact
+  icons is a 16×16 drawing of the thing it is named after
+  (`tools/art/ui/icons-artifacts.ts`), shown at 2× in a small frame of its
+  rarity colour wherever it is worn (squad cards, roster tiles, raid places)
+  and at 8–9× on a rarity plate when one is revealed. The rarest carry their
+  rarity in the drawing too: the Crown of the Void in deep purple, the
+  Worldheart Shard in Mythical red.
 - **The battlefield is the whole screen.** The battle is drawn edge to edge
   and the HUD floats on it in forged pieces: the commander and the menu blades
   down the left, the stage banner (stage number, name, wave bar, next elite
@@ -193,12 +202,13 @@ overwhelming. These rules apply to every menu, the ones to come included.
   currency you have none of is dimmed.
 - Buttons are blades with four states: idle, hover (brighter, ember glow),
   pressed (the label drops 3 px) and disabled (grey iron, faint label).
-- Type: **Pixelify Sans** for words, in normal case: 22 px body text, bold for
-  names, headings and buttons; headings are bold ember, sub-headings brass.
-  **Jersey 25** for numbers (`.num`), a touch larger than the words around
-  them. Pixelify draws its 5 exactly like an S, so the digits inside running
-  text come from Jersey 25 too (the `Pixelify Digits` face in `base.css`,
-  scaled to Pixelify's capitals, with its line metrics). No spaced capitals. In the battle scene, labels and damage numbers use
+- Type: **Jersey 25** for words and numbers, in normal case: 22 px body
+  text; names, headings and buttons are set apart by colour (headings ember,
+  sub-headings brass), not by a fake bold. It replaced Pixelify Sans, which
+  was hard to read in long lines. The text face (`Raider Text` in
+  `base.css`) is Jersey 25 set 4% larger, with the line metrics the layout
+  was built on. Numbers (`.num`) are a touch larger than the words around
+  them. No spaced capitals. In the battle scene, labels and damage numbers use
   **Jersey 10** and the skill call-outs **Jacquard 24** (blackletter), which
   also names the champion in a summon reveal; the logo and the studio ident
   are their own art. The battle-scene fonts are drawn at whole multiples of

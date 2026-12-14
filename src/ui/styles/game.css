@@ -739,23 +739,23 @@
   filter: grayscale(1) brightness(0.5);
 }
 
+/* a round ember token pinned to the blade's tip, the count centred in it */
 .menu-badge {
   position: absolute;
-  left: 282px;
-  top: 3px;
-  width: 48px;
-  height: 48px;
+  left: 264px;
+  top: 6px;
+  min-width: 39px;
+  height: 39px;
+  padding: 0 9px;
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.menu-badge::before {
-  filter: drop-shadow(0 0 5px rgba(240, 113, 44, 0.8));
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.5));
 }
 
 .menu-badge .num {
-  font-size: 25px;
+  font-size: 24px;
+  line-height: 1;
   color: var(--ink);
 }
 
@@ -810,22 +810,30 @@
   filter: brightness(1.3);
 }
 
+/* the portrait: the champion standing in a well lit in its rarity colour */
 .hero-portrait-host {
   position: absolute;
-  left: 36px;
-  top: -36px;
+  left: 12px;
+  top: 12px;
 }
 
 .hero-portrait {
   position: relative;
   width: 96px;
-  height: 66px;
+  height: 126px;
+}
+
+.hero-figure {
+  position: absolute;
+  left: 0;
+  bottom: 3px;
+  line-height: 0;
 }
 
 .hero-el {
   position: absolute;
-  left: -3px;
-  top: 33px;
+  left: 3px;
+  top: 3px;
   line-height: 0;
   background: var(--ink);
 }
@@ -833,56 +841,61 @@
 .hero-skull {
   position: absolute;
   left: 0;
-  top: 18px;
+  top: 27px;
   width: 96px;
-  height: 48px;
+  height: 96px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
+/* name, rarity and level, then health, then skills: one column beside the portrait */
 .hero-info {
   position: absolute;
-  left: 142px;
-  top: 4px;
-  width: 150px;
+  left: 120px;
+  top: 8px;
+  width: 168px;
 }
 
 .hero-name {
   overflow: hidden;
   white-space: nowrap;
-  font-size: 24px;
-  font-weight: bold;
+  text-overflow: ellipsis;
+  font-size: 25px;
   line-height: 27px;
 }
 
-.hero-level {
+.hero-meta {
   display: flex;
   align-items: center;
-  gap: 6px;
-  height: 27px;
+  gap: 12px;
+  height: 24px;
   font-size: 20px;
+  white-space: nowrap;
+}
+
+.hero-rarity {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hero-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--muted);
 }
 
 .hero-level .num {
-  font-size: 25px;
+  font-size: 24px;
   color: var(--text);
 }
 
-.hero-low {
-  position: absolute;
-  left: 72px;
-  top: 27px;
-  font-size: 18px;
-  line-height: 27px;
-  color: #ff7a5c;
-}
-
 .hero-xp {
-  width: 96px;
+  width: 100%;
   height: 3px;
-  margin-top: 0;
+  margin-top: 3px;
   background: var(--panel3);
 }
 
@@ -894,9 +907,9 @@
 
 .hero-vitals {
   position: absolute;
-  left: 34px;
-  top: 62px;
-  width: 226px;
+  left: 120px;
+  top: 69px;
+  width: 168px;
   height: 27px;
   background: var(--ink);
 }
@@ -917,6 +930,34 @@
     inset 0 -3px 0 rgba(0, 0, 0, 0.22);
 }
 
+/* low health: the bar turns red and the card pulses */
+.hero-vitals.is-low .hv-hp {
+  background: linear-gradient(#ff8a66, #c4482e);
+}
+
+.hero-card.is-low::before {
+  animation: card-low 1.2s steps(1, end) infinite;
+}
+
+@keyframes card-low {
+  0% {
+    filter: drop-shadow(0 0 6px rgba(255, 90, 60, 0.95));
+  }
+  50%,
+  100% {
+    filter: none;
+  }
+}
+
+/* a shield: a pale band along the top of the health bar */
+.hv-shield {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  height: 6px;
+  background: #b8ecff;
+}
+
 .hv-tm {
   top: 21px;
   height: 3px;
@@ -932,7 +973,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 25px;
+  font-size: 24px;
   white-space: nowrap;
   color: #fff;
   text-shadow:
@@ -948,8 +989,8 @@
 
 .hero-skills {
   position: absolute;
-  left: 20px;
-  top: 96px;
+  left: 120px;
+  top: 99px;
   display: flex;
   gap: 6px;
 }
@@ -970,6 +1011,48 @@
   position: relative;
   display: inline-block;
   line-height: 0;
+}
+
+/* the artifact a champion wears, in the portrait's top right corner: its icon on a dark tile edged in its rarity */
+.hero-artifact-host {
+  position: absolute;
+  left: 69px;
+  top: 15px;
+  z-index: 2;
+}
+
+.hero-artifact {
+  display: block;
+  padding: 2px;
+  line-height: 0;
+}
+
+.card-artifact {
+  --rar: var(--panel3);
+  background: var(--ink2);
+  box-shadow: inset 0 0 0 2px var(--rar);
+}
+
+.card-artifact.is-rare {
+  --rar: var(--rare);
+}
+.card-artifact.is-epic {
+  --rar: var(--epic);
+}
+.card-artifact.is-legendary {
+  --rar: var(--legendary);
+}
+.card-artifact.is-mythical {
+  --rar: var(--mythical);
+}
+
+/* a Warlord's Banner bearer's second place */
+.hero-card.is-banner {
+  color: var(--legendary);
+}
+
+.hero-card.is-banner:hover {
+  color: var(--accent4);
 }
 
 .skill-slot.on-cd .skill-icon {
@@ -1047,17 +1130,18 @@
 }
 
 /* up to six effects in two rows, right-aligned beside the skills */
+/* what is on a champion right now, in a row on top of its card */
 .hero-statuses {
   position: absolute;
-  right: 50px;
-  top: 92px;
-  width: 76px;
-  height: 48px;
+  left: 12px;
+  bottom: calc(100% - 3px);
   display: flex;
-  flex-wrap: wrap-reverse;
-  justify-content: flex-end;
-  align-content: flex-start;
-  gap: 0 2px;
+  gap: 3px;
+}
+
+.hero-statuses:not(:empty) {
+  padding: 3px;
+  background: rgba(13, 10, 8, 0.8);
 }
 
 .status-chip {

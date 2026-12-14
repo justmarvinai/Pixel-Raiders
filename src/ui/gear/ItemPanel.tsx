@@ -14,6 +14,7 @@ import { Tip } from '../tooltip';
 import { Price, Purse, refuse, useAccount, useTreeTotals } from '../heroes/parts';
 import { GEAR_RARITY_NAME } from '../heroes/text';
 import { BackLink } from '../menu/Menu';
+import { useArtifactBy } from '../artifacts/parts';
 import { LinkButton } from './HeroGear';
 import { Compare, Delta, GEAR_PX, ItemStats, SetLine, gearArt, itemName, statParts, useWornBy, withItem } from './parts';
 
@@ -40,13 +41,14 @@ function ChooseChampion({ item, onDone }: { item: GearItem; onDone: () => void }
   const heroes = useGame((s) => s.heroes);
   const team = useGame((s) => s.team);
   const worn = useWornBy();
+  const arts = useArtifactBy();
   const tree = useTreeTotals();
   const rows = CHAMPIONS.filter((c) => heroes[c.id] && c.id !== item.owner)
     .map((def) => {
       const p = heroes[def.id];
       const mine = worn[def.id] ?? [];
-      const now = championPower(def, p, mine, tree);
-      return { def, p, mine, now, gain: championPower(def, p, withItem(mine, item), tree) - now, slot: team.indexOf(def.id) };
+      const now = championPower(def, p, mine, tree, arts[def.id]);
+      return { def, p, mine, now, gain: championPower(def, p, withItem(mine, item), tree, arts[def.id]) - now, slot: team.indexOf(def.id) };
     })
     .sort((a, b) => Number(b.slot >= 0) - Number(a.slot >= 0) || (a.slot >= 0 && b.slot >= 0 ? a.slot - b.slot : b.gain - a.gain));
 
@@ -66,7 +68,7 @@ function ChooseChampion({ item, onDone }: { item: GearItem; onDone: () => void }
       </div>
       <div className="ip-choose-list">
         {rows.map(({ def, p, mine, now, gain, slot }) => (
-          <Tip key={def.id} block tip={<Compare def={def} p={p} before={mine} after={withItem(mine, item)} title={`${def.name} with ${itemName(item)}`} />}>
+          <Tip key={def.id} block tip={<Compare def={def} p={p} before={mine} after={withItem(mine, item)} artifact={arts[def.id]} title={`${def.name} with ${itemName(item)}`} />}>
             <button
               type="button"
               className="ip-choose-row"
@@ -363,6 +365,9 @@ export function ItemPanel({ item, onNotice }: { item: GearItem; onNotice: (n: No
                         <>
                           <b>Upgrade</b>
                           <p>A failure costs the gold but never harms the item, and raises the chance of the next try.</p>
+                          <p className="dim">
+                            Rarer gear is dearer to upgrade: {GEAR_RARITY_NAME[item.rarity]} items cost ×{GEAR.upgrade.rarityCost[item.rarity]} the gold of Common ones.
+                          </p>
                           {!up.ok && <p className="hz-reason">{up.reason}</p>}
                         </>
                       }

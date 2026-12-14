@@ -23,7 +23,7 @@ export interface RuleMods {
   gearChance: number;
   /** Extra pieces of gear from elite and boss waves. */
   bossGear: number;
-  /** Starstones from elite and boss waves. */
+  /** Starstones from the boss waves. */
   starstones: number;
   /** Summoning shards from elite and boss waves. */
   shards: number;

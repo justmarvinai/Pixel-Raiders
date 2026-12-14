@@ -7,6 +7,8 @@ import { stageAt } from '@/data/stages';
 import type { EnemyDef, StageDef } from '@/data/types';
 import type { UnitSpec } from './battle';
 import { Rng, hashSeed } from './rng';
+import type { ArtifactId } from '@/data/artifacts';
+import { artifactPassives, type Front } from './artifacts';
 import { gearPassives, type GearItem } from './gear';
 import { freshSkills, treePassive, type TreeTotals } from './skilltree';
 import { heroStats, upgradedSkill, type ChampionProgress } from './stats';
@@ -20,8 +22,21 @@ export function waveKind(wave: number): WaveKind {
   return 'normal';
 }
 
-/** A champion as the battle sees it (`gear` = the items it wears): stats with gear and the Skill Tree, upgraded skills, passives (its own, gear sets, the tree). */
-export function heroSpec(id: string, progress: ChampionProgress, slot: number, cooldowns?: number[], gear: readonly GearItem[] = [], tree?: TreeTotals): UnitSpec {
+/** What a champion brings into a fight besides itself. */
+export interface HeroKit {
+  /** Skill cooldowns carried over from the last wave. */
+  cooldowns?: number[];
+  /** The items it wears. */
+  gear?: readonly GearItem[];
+  tree?: TreeTotals;
+  /** The artifact it wears, and where the fight is (some artifacts work only on the march or only in raids). */
+  artifact?: ArtifactId;
+  front?: Front;
+}
+
+/** A champion as the battle sees it: stats with gear, the Skill Tree and its artifact, upgraded skills, passives (its own, gear sets, the tree, the artifact). */
+export function heroSpec(id: string, progress: ChampionProgress, slot: number, kit: HeroKit = {}): UnitSpec {
+  const { cooldowns, gear = [], tree, artifact, front = 'march' } = kit;
   const def = CHAMPION_BY_ID[id];
   if (!def) throw new Error(`Unknown champion ${id}`);
   const skills = [upgradedSkill(def.basic, progress.skillLv[0] ?? 0)];
@@ -35,9 +50,9 @@ export function heroSpec(id: string, progress: ChampionProgress, slot: number, c
     slot,
     affinity: def.affinity,
     rank: 'hero',
-    stats: heroStats(def, progress, gear, tree),
+    stats: heroStats(def, progress, gear, tree, artifact),
     skills,
-    passives: [...(def.passive ? [def.passive] : []), ...gearPassives(gear), ...(treeBonus ? [treeBonus] : [])],
+    passives: [...(def.passive ? [def.passive] : []), ...gearPassives(gear), ...(treeBonus ? [treeBonus] : []), ...artifactPassives(artifact, front)],
     cooldowns: tree && freshSkills(tree) ? undefined : cooldowns,
     view: { sprite: def.sprite, scale: 1, tint: def.tint },
   };

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { audio } from '@/audio/audio';
 import { CHAMPION_BY_ID } from '@/data/champions';
-import type { GearSlot } from '@/data/types';
+import type { Pickable } from '../gear/HeroGear';
 import { useUi } from '../uiStore';
 import { MenuScreen, useEscapeBack } from '../menu/Menu';
 import { ChampionPage, type ChampionTab } from './Champion';
@@ -19,7 +19,7 @@ export function HeroesMenu() {
   const [seen, setSeen] = useState(focus);
   const [view, setView] = useState<RosterView>(ROSTER_VIEW);
   const [tab, setTab] = useState<ChampionTab>('overview');
-  const [picking, setPicking] = useState<GearSlot | null>(null);
+  const [picking, setPicking] = useState<Pickable | null>(null);
   const list = useRosterList(view);
   const dnd = useSquadDrag();
 

@@ -5,6 +5,7 @@ import { CHAMPION_BY_ID } from '@/data/champions';
 import { REWARD_SFX } from '@/data/fx';
 import { fmt } from '@/game/format';
 import { useGame } from '@/game/store';
+import { placesFilled } from '@/engine/artifacts';
 import { plateUrl, refuse } from '../heroes/parts';
 import { RARITY_INFO, ROLE_INFO } from '../heroes/text';
 import { AffinityIcon, Button, ChampionSprite, Icon } from '../kit';
@@ -18,7 +19,8 @@ import { closeModal, live, openWindow } from '../uiStore';
 export function JoinedPanel({ id, soulfire }: { id: string; soulfire: number }) {
   const def = CHAMPION_BY_ID[id];
   const inSquad = useGame((s) => s.team.includes(id));
-  const full = useGame((s) => s.team.length >= BALANCE.team.max);
+  // A new champion wears no artifact: it needs one free place.
+  const full = useGame((s) => placesFilled(s, s.team) >= BALANCE.team.max);
 
   useEffect(() => {
     audio.sfx(REWARD_SFX.joined, { volume: 0.9 });

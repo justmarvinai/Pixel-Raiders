@@ -9,9 +9,16 @@ import { COMMANDER_NAME_MAX, DEFAULT_COMMANDER_NAME, STARTERS, STARTER_GIFT } fr
 import type { ShardId } from '@/data/summon';
 import type { GearFilter } from '@/data/types';
 import { RAID_BY_ID, type RaidId } from '@/data/raids';
+import { ARTIFACT_ORDER, ARTIFACT_RULES } from '@/data/artifacts';
 import {
   addCurrencies,
   arrangeSquad,
+  lockArtifact,
+  removeArtifact,
+  seeArtifacts,
+  sellArtifacts,
+  squadFits,
+  wearArtifact,
   ascend,
   autoEquip,
   autoEquipSquad,
@@ -42,7 +49,8 @@ import type { Clock } from '@/engine/calendar';
 import { buyCamp, buyOffer, rollShop, type ShelfId } from '@/engine/merchant';
 import { awayRewards, type WaveRewards } from '@/engine/progression';
 import { claimChallenge, claimChest, claimEvent, claimPath, claimQuest, rollPeriods, ruleMods, type PathClaim, type Period, type Rollover } from '@/engine/quests';
-import { cleanLineup, finishRaid, settleRaid, startRaid, suggestLineup, type Lineup, type RaidResult, type RaidState } from '@/engine/raids';
+import { artifactOf, gainArtifact, placesOf } from '@/engine/artifacts';
+import { cleanLineup, finishRaid, raidBeaten, settleRaid, startRaid, suggestLineup, type Lineup, type RaidResult, type RaidState } from '@/engine/raids';
 import { learn, resetTree, treeTotals, unlearn } from '@/engine/skilltree';
 import { Rng, hashSeed } from '@/engine/rng';
 import { championPower, levelCap, type ChampionProgress } from '@/engine/stats';
@@ -129,6 +137,12 @@ interface Actions {
   lockGear(itemId: number, locked: boolean): boolean;
   /** Clear the "new" mark. */
   seeGear(ids: number[]): void;
+  /** Artifacts: wear one (from 3 blue stars on), take it off, lock, sell (gold), mark as seen. */
+  wearArtifact(itemId: number, heroId: string): boolean;
+  removeArtifact(itemId: number): boolean;
+  lockArtifact(itemId: number, locked: boolean): boolean;
+  sellArtifacts(ids: number[]): number;
+  seeArtifacts(ids: number[]): void;
   setAutoSell(level: number): void;
   setMassFilter(kind: 'sell' | 'salvage', filter: GearFilter): void;
 
@@ -151,6 +165,8 @@ interface Actions {
   /** Testing helpers (Testing Tools panel). */
   devSetHero(id: string, patch: Partial<Pick<ChampionProgress, 'level' | 'stars' | 'awaken'>>): void;
   devUnlockAll(): void;
+  /** Testing: one of each artifact into the collection. */
+  devGiveArtifacts(): void;
   devSetCommander(level: number): void;
   /** Move the calendar forward by `ms`, or back to real time with null. */
   devShiftClock(ms: number | null): void;
@@ -170,7 +186,7 @@ const initial = (): SaveData => loadSave(Date.now()) ?? newSave(Date.now());
 export const clearedOf = (run: Pick<SaveData['run'], 'bestStage' | 'bestWave'>) => (run.bestStage - 1) * BALANCE.wave.perStage + run.bestWave - 1;
 
 /** The parts of the save that make up the account. */
-export type AccountSave = Pick<SaveData, 'player' | 'currencies' | 'heroes' | 'pity' | 'gear' | 'gearSeq' | 'stats' | 'team' | 'run' | 'quests' | 'shop' | 'upgrades' | 'tree'>;
+export type AccountSave = Pick<SaveData, 'player' | 'currencies' | 'heroes' | 'pity' | 'gear' | 'gearSeq' | 'stats' | 'team' | 'run' | 'quests' | 'shop' | 'upgrades' | 'tree' | 'artifacts'>;
 
 /** The account the rules read, straight from the save (no copies: read only). */
 export const accountOf = (s: AccountSave): Account => ({
@@ -187,6 +203,7 @@ export const accountOf = (s: AccountSave): Account => ({
   shop: s.shop,
   upgrades: s.upgrades,
   tree: s.tree,
+  artifacts: s.artifacts,
 });
 
 /** A private copy of the parts of the state the account rules may change (gear items are copied on write, see editItem). */
@@ -208,6 +225,7 @@ const draft = (s: SaveData): Account => ({
   },
   shop: { ...s.shop },
   upgrades: { ...s.upgrades },
+  artifacts: [...s.artifacts],
 });
 const sameList = <T>(a: T[], b: T[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 /** Write a changed account back, keeping fields the rules do not know about (the player's name). */
@@ -223,6 +241,7 @@ const commit = (s: SaveData, acc: Account) => ({
   shop: acc.shop,
   upgrades: acc.upgrades,
   tree: acc.tree,
+  artifacts: sameList(acc.artifacts, s.artifacts) ? s.artifacts : acc.artifacts,
 });
 /** Seed of the Merchant's shelves: the same offers after a reload, different ones in another game. */
 export const shopSeed = (s: Pick<SaveData, 'createdAt'>) => hashSeed('shop', s.createdAt);
@@ -265,20 +284,21 @@ export const useGame = create<GameState>()((set, get) => ({
   setTeam: (team) =>
     set((s) => {
       const next = [...new Set(team)].filter((id) => s.heroes[id]).slice(0, BALANCE.team.max);
-      return next.length >= BALANCE.team.min ? { team: next } : {};
+      return next.length >= BALANCE.team.min && squadFits(next, squadPlaces(s)) ? { team: next } : {};
     }),
   toggleTeam: (id) => {
     const s = get();
     if (!s.heroes[id]) return false;
     const inTeam = s.team.includes(id);
     if (inTeam && s.team.length <= BALANCE.team.min) return false;
-    if (!inTeam && s.team.length >= BALANCE.team.max) return false;
-    set({ team: inTeam ? s.team.filter((t) => t !== id) : [...s.team, id] });
+    const next = inTeam ? s.team.filter((t) => t !== id) : [...s.team, id];
+    if (!squadFits(next, squadPlaces(s))) return false;
+    set({ team: next });
     return true;
   },
   placeInSquad: (id, slot) => {
     const s = get();
-    const next = s.heroes[id] ? arrangeSquad(s.team, id, slot) : null;
+    const next = s.heroes[id] ? arrangeSquad(s.team, id, slot, squadPlaces(s)) : null;
     if (!next) return false;
     set({ team: next });
     return true;
@@ -438,6 +458,21 @@ export const useGame = create<GameState>()((set, get) => ({
     seeGear(acc, ids);
     set(commit(s, acc));
   },
+  wearArtifact: (itemId, heroId) => change(set, get, (acc) => wearArtifact(acc, itemId, heroId)),
+  removeArtifact: (itemId) => change(set, get, (acc) => removeArtifact(acc, itemId)),
+  lockArtifact: (itemId, locked) => change(set, get, (acc) => lockArtifact(acc, itemId, locked)),
+  sellArtifacts: (ids) => {
+    let gold = 0;
+    change(set, get, (acc) => (gold = sellArtifacts(acc, ids)) > 0);
+    return gold;
+  },
+  seeArtifacts: (ids) => {
+    const s = get();
+    if (!s.artifacts.some((a) => a.fresh && ids.includes(a.id))) return;
+    const acc = draft(s);
+    seeArtifacts(acc, ids);
+    set(commit(s, acc));
+  },
   setAutoSell: (level) => set({ autoSell: Math.max(0, Math.min(3, Math.round(level))) }),
   setMassFilter: (kind, filter) => set((s) => ({ massFilters: { ...s.massFilters, [kind]: filter } })),
 
@@ -458,21 +493,32 @@ export const useGame = create<GameState>()((set, get) => ({
     set({ ...newSave(Date.now()), away: null, session: { gold: 0, heroXp: 0 } });
   },
 
-  devSetHero: (id, patch) =>
+  devSetHero: (id, patch) => {
     set((s) => {
       const p = { ...s.heroes[id], ...patch };
       p.stars = Math.max(1, Math.min(MAX_STARS, p.stars));
       p.level = Math.max(1, Math.min(levelCap(p.stars), p.level));
-      p.awaken = Math.min(p.awaken, awakenCap(p));
+      p.awaken = Math.max(0, Math.min(p.awaken, awakenCap(p)));
       p.xp = 0;
       return { heroes: { ...s.heroes, [id]: p } };
-    }),
+    });
+    // Below the blue stars an artifact needs, the worn one goes back to the collection, as a save is mended on load.
+    const s = get();
+    const worn = s.artifacts.find((a) => a.owner === id);
+    if (worn && s.heroes[id].awaken < ARTIFACT_RULES.awaken) s.removeArtifact(worn.id);
+  },
   devUnlockAll: () =>
     set((s) => {
       const heroes = { ...s.heroes };
       for (const c of CHAMPIONS) heroes[c.id] ??= freshHero(c.id);
       return { heroes };
     }),
+  devGiveArtifacts: () => {
+    change(set, get, (acc) => {
+      for (const id of ARTIFACT_ORDER) gainArtifact(acc, id);
+      return true;
+    });
+  },
   devSetCommander: (level) => {
     // Skill Points follow the levels, as if they had been earned (none taken back from the tree).
     set((s) => {
@@ -525,6 +571,9 @@ setClockShift(useGame.getState().flags.clockShift);
 useGame.subscribe((s) => setClockShift(s.flags.clockShift));
 
 type Set = (partial: Partial<GameState>) => void;
+/** Places each champion fills in the squad, with the artifact it wears. */
+export const squadPlaces = (s: Pick<SaveData, 'artifacts'>) => (id: string) => placesOf(artifactOf(s, id));
+
 function change(set: Set, get: () => GameState, rule: (acc: Account) => boolean): boolean {
   const s = get();
   const acc = draft(s);
@@ -536,22 +585,23 @@ function change(set: Set, get: () => GameState, rule: (acc: Account) => boolean)
 
 /** The persistent part of the state. */
 export function saveOf(s: GameState): SaveData {
-  const { v, createdAt, lastSeen, player, currencies, pity, heroes, gear, gearSeq, autoSell, massFilters, team, run, settings, stats, flags, upgrades, quests, shop, tree, raids } = s;
-  return { v, createdAt, lastSeen, player, currencies, pity, heroes, gear, gearSeq, autoSell, massFilters, team, run, settings, stats, flags, upgrades, quests, shop, tree, raids };
+  const { v, createdAt, lastSeen, player, currencies, pity, heroes, gear, gearSeq, autoSell, massFilters, team, run, settings, stats, flags, upgrades, quests, shop, tree, raids, artifacts } = s;
+  return { v, createdAt, lastSeen, player, currencies, pity, heroes, gear, gearSeq, autoSell, massFilters, team, run, settings, stats, flags, upgrades, quests, shop, tree, raids, artifacts };
 }
 
 const copyRaids = (r: RaidState): RaidState => ({ ...r, best: { ...r.best }, killed: { ...r.killed }, lineups: { ...r.lineups } });
 
-/** The formation for a raid: the one the player set, or a suggestion to start from. */
-export function raidLineup(s: Pick<SaveData, 'heroes' | 'gear' | 'tree' | 'raids'>, id: RaidId): Lineup {
+/** The formation for a raid: the one the player set, or one to start from (a suggestion once the boss was beaten, the march squad before). */
+export function raidLineup(s: Pick<SaveData, 'heroes' | 'gear' | 'tree' | 'raids' | 'team' | 'artifacts'>, id: RaidId): Lineup {
   const set = s.raids.lineups[id];
-  return set ? cleanLineup(s.heroes, set) : suggestLineup(s);
+  if (set) return cleanLineup(s.heroes, set);
+  return raidBeaten(s.raids, id) ? suggestLineup(s) : suggestLineup(s, s.team);
 }
 
-/** The squad's power, gear and Skill Tree included. */
-export function teamPower(s: Pick<SaveData, 'team' | 'heroes' | 'gear' | 'tree'>): number {
+/** The squad's power, gear, artifacts and Skill Tree included. */
+export function teamPower(s: Pick<SaveData, 'team' | 'heroes' | 'gear' | 'tree' | 'artifacts'>): number {
   const tree = treeTotals(s.tree);
-  return s.team.reduce((sum, id) => sum + championPower(CHAMPION_BY_ID[id], s.heroes[id], gearOf(s, id), tree), 0);
+  return s.team.reduce((sum, id) => sum + championPower(CHAMPION_BY_ID[id], s.heroes[id], gearOf(s, id), tree, artifactOf(s, id)), 0);
 }
 
 export function saveNow() {

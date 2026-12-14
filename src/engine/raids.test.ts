@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { AFFINITY_ORDER } from '@/data/affinities';
 import { CHAMPIONS, CHAMPION_BY_ID } from '@/data/champions';
 import { GEAR, GEAR_STATS } from '@/data/gear';
 import { RAID_BY_ID, RAID_ENRAGE_EVERY, RAID_KEYS, RAID_PLACES, RAID_ROWS, RAID_SQUAD, RAIDS } from '@/data/raids';
@@ -9,15 +10,19 @@ import { Battle, type BattleEvent, type UnitSpec } from './battle';
 import { clockAt } from './calendar';
 import { mainValue, rollItem, subValue } from './gear';
 import {
+  activeRaidBattle,
   bossDamage,
   chestTier,
   cleanLineup,
   finishRaid,
   freshRaids,
+  raidAffinity,
   raidBattle,
+  raidBeaten,
   raidBlock,
   raidBoss,
   raidBossUid,
+  raidClosed,
   raidHeroes,
   raidKeys,
   resolveRaid,
@@ -100,7 +105,7 @@ describe('Raid bosses', () => {
     const raid = RAID_BY_ID.worldbreaker;
     // Champions that cannot be hurt and do not hurt: only the clock matters.
     const heroes = [unit('h0', 'hero', { row: 0, stats: stats({ hp: 1e12, def: 1e9, atk: 0 }) })];
-    const b = raidBattle(raid, heroes, 1);
+    const b = raidBattle(raid, heroes, 1, 'might');
     b.start();
     const boss = b.unit(raidBossUid(raid));
     const furyAt = (turns: number) => {
@@ -120,7 +125,7 @@ describe('Raid bosses', () => {
       stats: stats({ spd: 500, acc: 1000, hp: 1e9 }),
       skills: [skill({ effects: [{ type: 'damage', mult: 1 }, { type: 'turnMeter', amount: -100 }, { type: 'status', status: 'stun', turns: 1 }] })],
     });
-    const b = raidBattle(raid, [pusher], 2);
+    const b = raidBattle(raid, [pusher], 2, 'might');
     const events = [...b.start()];
     for (let i = 0; i < 6; i++) events.push(...b.nextTurn());
     expect(events.some((e) => e.t === 'tm' && e.uid === raidBossUid(raid))).toBe(false);
@@ -140,7 +145,7 @@ describe('Raid bosses', () => {
 
   it('every raid boss has five skills, a passive and data the engine can run', () => {
     for (const raid of RAIDS) {
-      const boss = raidBoss(raid);
+      const boss = raidBoss(raid, raidAffinity(raid, 0));
       expect(boss.rank).toBe('raid');
       expect(boss.skills.length).toBeGreaterThanOrEqual(5);
       expect(boss.cooldowns).toHaveLength(boss.skills.length);
@@ -148,10 +153,45 @@ describe('Raid bosses', () => {
       expect(raid.thresholds[3]).toBeLessThan(raid.boss.stats.hp);
       expect(raid.chests).toHaveLength(5);
       // A whole try runs to an end, with the real champions.
-      const res = resolveRaid(raid, raidHeroes(roster(), suggestLineup(roster())), 7);
+      const res = resolveRaid(raid, raidHeroes(roster(), suggestLineup(roster())), 7, raidAffinity(raid, 0));
       expect(res.turns).toBeGreaterThan(0);
       expect(res.damage).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('Raid affinities', () => {
+  it('change every German day, never the same two days running, and the bosses never share one', () => {
+    for (const raid of RAIDS) {
+      expect(new Set(raid.boss.affinities)).toEqual(new Set(AFFINITY_ORDER));
+      for (let day = -30; day < 400; day++) expect(raidAffinity(raid, day + 1)).not.toBe(raidAffinity(raid, day));
+    }
+    for (let day = 0; day < 400; day++) expect(raidAffinity(RAIDS[0], day)).not.toBe(raidAffinity(RAIDS[1], day));
+  });
+
+  it('a try is fought against the affinity of the day it started, even when it is settled the next day', () => {
+    const raid = RAID_BY_ID.worldbreaker;
+    const day = clockAt(1_000 * H, H);
+    const next = clockAt(1_000 * H + 24 * H, H);
+    expect(raidAffinity(raid, next.berlinDay)).not.toBe(raidAffinity(raid, day.berlinDay));
+    const acc = roster(120);
+    const r = freshRaids(day.now);
+    const lineup = suggestLineup(acc);
+    expect(startRaid(acc, r, raid, lineup, day, 9)).toBe(true);
+    const fight = activeRaidBattle(acc, r)!;
+    expect(fight.boss.affinity).toBe(raidAffinity(raid, day.berlinDay));
+    const fought = resolveRaid(raid, raidHeroes(acc, lineup), 9, raidAffinity(raid, day.berlinDay));
+    expect(settleRaid(acc, r, next, new Rng(1))?.damage).toBe(fought.damage);
+  });
+
+  it('count as beaten once killed, even after the day of the kill', () => {
+    const raid = RAID_BY_ID.devourer;
+    const r = freshRaids(0);
+    expect(raidBeaten(r, raid.id)).toBe(false);
+    r.killed[raid.id] = 20_000;
+    expect(raidBeaten(r, raid.id)).toBe(true);
+    expect(raidClosed(r, raid.id, { berlinDay: 20_001 })).toBe(false);
+    expect(raidBeaten(r, 'worldbreaker')).toBe(false);
   });
 });
 
@@ -189,9 +229,9 @@ describe('Raid Keys', () => {
     const raid = RAID_BY_ID.worldbreaker;
     const lineup = suggestLineup(acc);
     expect(startRaid(acc, r, raid, lineup, clock, 42)).toBe(true);
-    expect(r.active).toEqual({ id: 'worldbreaker', seed: 42 });
+    expect(r.active).toEqual({ id: 'worldbreaker', seed: 42, affinity: raidAffinity(raid, clock.berlinDay) });
     expect(r.lineups.worldbreaker).toEqual(lineup);
-    const fought = resolveRaid(raid, raidHeroes(acc, lineup), 42);
+    const fought = resolveRaid(raid, raidHeroes(acc, lineup), 42, raidAffinity(raid, clock.berlinDay));
     const res = settleRaid(acc, r, clock, new Rng(5));
     expect(res?.damage).toBe(fought.damage);
     expect(res?.killed).toBe(fought.killed);
@@ -303,7 +343,7 @@ describe('Raid formations', () => {
     expect(specs[0].passives?.some((p) => p.id === 'raid_row_front')).toBe(true);
     expect(specs[7].passives?.some((p) => p.id === 'raid_row_back')).toBe(true);
     // And the row bonus is live in battle: the front row's DEF is up.
-    const b = new Battle({ heroes: specs, enemies: [raidBoss(RAID_BY_ID.worldbreaker)], seed: 1 });
+    const b = new Battle({ heroes: specs, enemies: [raidBoss(RAID_BY_ID.worldbreaker, 'might')], seed: 1 });
     expect(b.stat(b.units[0], 'def')).toBeCloseTo(specs[0].stats.def * (1 + (RAID_ROWS[0].mods.defPct ?? 0)));
   });
 });

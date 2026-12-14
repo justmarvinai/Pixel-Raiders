@@ -5,7 +5,7 @@ import { INTRO, INTRO_SPEAKERS, INTRO_STAGE, INTRO_TIMING, INTRO_VOICES, type In
 import { turnsToReady } from '@/engine/battle';
 import { useHud } from '@/game/hud';
 import { FIELD } from '../BattleCanvas';
-import { CardBust, CardVitals, PassiveSlot, SkillSlot } from '../HeroBar';
+import { CardPortrait, CardVitals, PassiveSlot, SkillSlot } from '../HeroBar';
 import { Button, ChampionSprite, Icon } from '../kit';
 import { finishIntro, useIntro } from './introStore';
 import { StoryPlayer } from './StoryPlayer';
@@ -101,14 +101,16 @@ function Raiders() {
         const dead = !!u && !u.alive;
         const skills = def.skill ? [def.basic, def.skill] : [def.basic];
         return (
-          <div key={id} className={`hero-card fx-squad ${active === `h:${id}` ? 'is-active' : ''} ${dead ? 'is-dead' : ''}`}>
+          <div key={id} className={`hero-card fx-card_${def.rarity} ${active === `h:${id}` ? 'is-active' : ''} ${dead ? 'is-dead' : ''}`}>
             <div className="hero-portrait-host">
-              <CardBust def={def} dead={dead} />
+              <CardPortrait def={def} dead={dead} />
             </div>
             <div className="hero-info">
               <div className={`hero-name rar-${def.rarity}`}>{def.name}</div>
-              <div className="hero-level">
-                <Icon name={`role_${def.role}`} scale={2} /> {cap(def.role)}
+              <div className="hero-meta">
+                <span className="hero-level">
+                  <Icon name={`role_${def.role}`} scale={2} /> {cap(def.role)}
+                </span>
               </div>
             </div>
             <CardVitals hp={u?.hp ?? 0} maxHp={u?.maxHp ?? 0} tm={u?.tm ?? 0} shield={u?.shield ?? 0} />

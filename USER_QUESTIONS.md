@@ -799,3 +799,33 @@ Default: Starstones and Tomes.
 and kills, but no quest or challenge asks for them yet.
 Default: add a daily quest ("Use a Raid Key") and a challenge chapter with
 the polish milestone, not now.
+Update (artifacts batch): the Raids challenge chapter and raid steps in the
+Path (chapters IV to VII) are in. Still no daily raid quest: raids open at
+Commander level 50, and a daily that a newer player cannot finish would make
+ten of twelve harder for them.
+
+## S. Open questions from the artifacts batch
+
+Built on your description; where it left a choice open, I took the default
+below. Each can change with a data edit after your test.
+
+**S1 ⭐ Two artifacts from the Path.** You wrote that artifacts come only from
+raids, and every raid chest can hold one (5% in the Iron Chest to 35% in the
+Mythic Hoard). The Path of the Raider also gives two fixed ones: the
+Hourglass of Haste at the end of chapter IV and the Warlord's Banner at the
+end of VI. Without the first, chapter V's "Wear an artifact" step would wait
+on a 5% roll for days. Keep them, or make artifacts strictly raid-only (the
+two rewards become Mythic Shards and that step moves after the first
+artifact found)?
+Default: keep them.
+
+**S2. How often artifacts drop.** 5%, 8%, 12%, 20% and 35% per chest from
+Iron to the Mythic Hoard; the better the chest, the rarer the artifact
+(`ARTIFACT_RULES` in `src/data/artifacts.ts`). With a few tries a day, a new
+raider finds the first one in a few days. More, fewer, or right?
+Default: as built.
+
+**S3. Twelve daily quests, any ten.** You asked for ten quests to open the
+daily chest instead of five. There are twelve to choose from, so a day with
+no gear to upgrade or no Merchant visit still opens it.
+Default: twelve, any ten.

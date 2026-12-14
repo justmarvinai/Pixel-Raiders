@@ -28,6 +28,7 @@ import { MerchantMenu } from './merchant/MerchantMenu';
 import { ChallengesMenu } from './quests/ChallengesMenu';
 import { EventsMenu } from './quests/EventsMenu';
 import { JoinedPanel } from './quests/Joined';
+import { ArtifactGiftPanel } from './artifacts/ArtifactGift';
 import { QuestsMenu } from './quests/QuestsMenu';
 import { RewardPops } from './rewards';
 import { SkillTreeMenu } from './skilltree/SkillTreeMenu';
@@ -199,6 +200,7 @@ function GameScreen() {
       {modal?.kind === 'tools' && <ToolsPanel />}
       {modal?.kind === 'locked' && <LockedPanel feature={modal.feature} />}
       {modal?.kind === 'joined' && <JoinedPanel id={modal.id} soulfire={modal.soulfire} />}
+      {modal?.kind === 'artifactGift' && <ArtifactGiftPanel itemId={modal.itemId} />}
       {modal?.kind === 'raidPause' && <RaidPausePanel />}
       {modal?.kind === 'raidReport' && <RaidReportPanel result={modal.result} />}
       <AwayPanel />

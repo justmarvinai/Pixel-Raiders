@@ -90,6 +90,9 @@
 }
 
 .rd-card-name {
+  display: flex;
+  align-items: center;
+  gap: 9px;
   font-size: 22px;
   line-height: 30px;
   color: #ffb36a;
@@ -201,7 +204,27 @@
 }
 
 .rd-boss-aff {
-  line-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 3px 12px 3px 3px;
+  background: rgba(13, 10, 8, 0.6);
+  box-shadow: inset 0 0 0 3px var(--panel2);
+}
+
+.rd-boss-aff-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 20px;
+}
+
+.rd-boss-aff-text small {
+  font-size: 16px;
+  color: var(--muted);
+}
+
+.rd-boss-aff-text b {
+  font-size: 22px;
 }
 
 .rd-boss-hp {
@@ -351,6 +374,18 @@
   font-size: 18px;
 }
 
+.rd-count.is-full {
+  color: var(--accent3);
+}
+
+/* the artifact a formation champion wears, in the corner opposite the affinity arrow */
+.rd-slot-artifact {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  line-height: 0;
+}
+
 .rd-rows {
   display: flex;
   gap: 12px;
@@ -475,6 +510,10 @@
 
 .rd-slot:hover .rd-slot-x {
   display: block;
+}
+
+.rd-slot:hover .rd-slot-artifact {
+  display: none;
 }
 
 .rd-edge {
@@ -665,6 +704,12 @@
   margin-left: 12px;
 }
 
+/* Skip opens once the boss has been beaten */
+.rs-skip.is-locked {
+  gap: 6px;
+  color: var(--muted);
+}
+
 /* the arena: only the paused tag and the skip banner sit on it */
 .rs-field {
   position: absolute;
@@ -852,6 +897,74 @@
   height: 24px;
   margin-top: 6px;
   pointer-events: auto;
+}
+
+/* the boss's abilities, under its banner: name, turns until ready, the text on hover */
+.rs-abilities {
+  position: absolute;
+  left: 50%;
+  top: 144px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+}
+
+.rs-abilities .tip-host {
+  pointer-events: auto;
+}
+
+.rs-ab {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 60px;
+  padding: 6px 12px 6px 6px;
+  background: rgba(13, 10, 8, 0.82);
+  box-shadow: inset 0 0 0 3px var(--panel2);
+}
+
+.rs-ab-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 22px;
+  white-space: nowrap;
+}
+
+.rs-ab-name {
+  font-size: 20px;
+  color: var(--text);
+}
+
+.rs-ab-cd {
+  font-size: 18px;
+  color: var(--muted);
+}
+
+.rs-ab-cd .num {
+  color: var(--text);
+}
+
+.rs-ab.is-ready .rs-ab-cd {
+  color: #ff8a4a;
+}
+
+.rs-ab.is-passive .rs-ab-cd {
+  color: var(--accent2);
+}
+
+/* the ability the boss has just used */
+.rs-ab.is-used {
+  box-shadow: inset 0 0 0 3px #e2531f;
+  animation: rs-ab-used 0.9s steps(3) 1;
+}
+
+@keyframes rs-ab-used {
+  0% {
+    background: rgba(226, 83, 31, 0.55);
+  }
+  100% {
+    background: rgba(13, 10, 8, 0.82);
+  }
 }
 
 .rs-skipping {
@@ -1137,10 +1250,21 @@
   visibility: visible;
 }
 
+.rr-drops {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+}
+
 .rr-gear {
   display: flex;
   justify-content: center;
   gap: 18px;
+}
+
+.rr-gear:empty {
+  display: none;
 }
 
 .rr-gear-item {
@@ -1154,6 +1278,57 @@
 
 .rr-loot:not(.is-open) .rr-gear-item {
   animation: none;
+}
+
+.rr-artifact {
+  --rar: var(--panel3);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 9px 21px 9px 9px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--rar) 22%, transparent), transparent), rgba(13, 10, 8, 0.6);
+  box-shadow:
+    inset 0 0 0 3px var(--rar),
+    0 0 0 3px var(--ink);
+  animation: rr-pop 0.5s steps(5) both;
+}
+
+.rr-artifact.is-rare {
+  --rar: var(--rare);
+}
+.rr-artifact.is-epic {
+  --rar: var(--epic);
+}
+.rr-artifact.is-legendary {
+  --rar: var(--legendary);
+}
+.rr-artifact.is-mythical {
+  --rar: var(--mythical);
+}
+
+.rr-loot:not(.is-open) .rr-artifact {
+  animation: none;
+}
+
+.rr-artifact-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  font-size: 18px;
+  line-height: 22px;
+}
+
+.rr-artifact-text b {
+  font-size: 26px;
+  line-height: 30px;
+}
+
+.rr-artifact-label {
+  color: var(--accent4);
+  font-weight: bold;
+  letter-spacing: 1px;
+  text-transform: uppercase;
 }
 
 @keyframes rr-pop {

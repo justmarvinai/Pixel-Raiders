@@ -1,78 +1,30 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { audio } from '@/audio/audio';
-import { AFFINITIES } from '@/data/affinities';
+import { ARTIFACTS, type ArtifactId } from '@/data/artifacts';
 import { BALANCE } from '@/data/balance';
 import { CHAMPION_BY_ID } from '@/data/champions';
 import { STATUSES } from '@/data/statuses';
 import type { ChampionDef, PassiveDef, SkillDef } from '@/data/types';
+import { artifactOf, placesOf } from '@/engine/artifacts';
 import { turnsToReady } from '@/engine/battle';
-import type { GearItem } from '@/engine/gear';
-import { heroStats, heroXpNeed, levelCap, upgradedSkill, type ChampionProgress } from '@/engine/stats';
+import { heroStats, heroXpNeed, levelCap, upgradedSkill } from '@/engine/stats';
 import { fmt } from '@/game/format';
 import { useHud } from '@/game/hud';
 import { maxSpeed } from '@/game/save';
 import { useGame } from '@/game/store';
 import type { HudUnit } from '@/game/types';
-import { AffinityIcon, ChampionBust, Icon, SkillIcon, Stars, StatusTip } from './kit';
+import { AffinityIcon, ChampionSprite, Icon, Mask, SkillIcon, StatusTip } from './kit';
+import { ArtifactTip, useArtifact } from './artifacts/parts';
 import { useWorn } from './gear/parts';
+import { ChampionTip } from './heroes/ChampionTip';
+import { RARITY_INFO } from './heroes/text';
 import { useTreeTotals } from './heroes/parts';
 import { Tip } from './tooltip';
 import { live, openWindow } from './uiStore';
 
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-
 function openRaiders() {
   audio.ui('click');
   openWindow('heroes');
-}
-
-function ChampionTip({ def, p, worn }: { def: ChampionDef; p: ChampionProgress; worn: readonly GearItem[] }) {
-  const s = heroStats(def, p, worn, useTreeTotals());
-  const max = levelCap(p.stars);
-  return (
-    <>
-      <b className={`rar-${def.rarity}`}>{def.name}</b>
-      <p className="dim">
-        {def.title} · {cap(def.rarity)} {cap(def.role)}
-      </p>
-      <p>
-        <Stars count={p.stars} awaken={p.awaken} scale={2} />
-      </p>
-      <p>
-        <AffinityIcon affinity={def.affinity} /> <span style={{ color: AFFINITIES[def.affinity].color }}>{AFFINITIES[def.affinity].name}</span> <span className="dim">· {AFFINITIES[def.affinity].desc}</span>
-      </p>
-      <div className="stat-grid">
-        <span>
-          <Icon name="hp" scale={2} /> {fmt(s.hp)}
-        </span>
-        <span>
-          <Icon name="atk" scale={2} /> {fmt(s.atk)}
-        </span>
-        <span>
-          <Icon name="def" scale={2} /> {fmt(s.def)}
-        </span>
-        <span>
-          <Icon name="spd" scale={2} /> {s.spd}
-        </span>
-        <span>
-          <Icon name="crit_rate" scale={2} /> {s.critRate}%
-        </span>
-        <span>
-          <Icon name="crit_dmg" scale={2} /> +{s.critDmg}%
-        </span>
-        <span>
-          <Icon name="acc" scale={2} /> {s.acc}
-        </span>
-        <span>
-          <Icon name="res" scale={2} /> {s.res}
-        </span>
-      </div>
-      <p className="dim">
-        Level {p.level} / {max}
-        {p.level < max ? ` · ${fmt(p.xp)} / ${fmt(heroXpNeed(def, p))} XP` : ' · level cap for these stars'}
-      </p>
-    </>
-  );
 }
 
 /** What clicking a skill does while auto skills are off. */
@@ -105,11 +57,16 @@ function PassiveTip({ passive }: { passive: PassiveDef }) {
 
 const share = (v: number) => `calc((100% - 6px) * ${Math.max(0, Math.min(1, v))})`;
 
-/** The bust that leans over a squad card's top edge, with its affinity, and a skull once fallen. */
-export function CardBust({ def, dead }: { def: ChampionDef; dead: boolean }) {
+/**
+ * The portrait on a squad card: the champion standing in a well lit in its rarity colour,
+ * its affinity in the corner, and a skull once fallen.
+ */
+export function CardPortrait({ def, dead }: { def: ChampionDef; dead: boolean }) {
   return (
-    <div className="hero-portrait">
-      <ChampionBust def={def} />
+    <div className={`hero-portrait fx-portrait_${def.rarity}`}>
+      <span className="hero-figure">
+        <ChampionSprite def={def} scale={3} />
+      </span>
       <span className="hero-el">
         <AffinityIcon affinity={def.affinity} />
       </span>
@@ -122,16 +79,28 @@ export function CardBust({ def, dead }: { def: ChampionDef; dead: boolean }) {
   );
 }
 
-/** Health with its numbers, and the turn meter under it. Without a maximum yet the bar is full and bare. */
-export function CardVitals({ hp, maxHp, tm, shield }: { hp: number; maxHp: number; tm: number; shield: number }) {
+/** The rarity on a squad card, as a gem and a word in its colour. */
+export function CardRarity({ def }: { def: ChampionDef }) {
   return (
-    <div className="hero-vitals">
+    <span className={`hero-rarity rar-${def.rarity}`}>
+      <Mask name="gl_crystal" color={`var(--${def.rarity})`} scale={2} />
+      {RARITY_INFO[def.rarity].name}
+    </span>
+  );
+}
+
+/** Health with its numbers, and the turn meter under it. Without a maximum yet the bar is full and bare. */
+export function CardVitals({ hp, maxHp, tm, shield, low = false }: { hp: number; maxHp: number; tm: number; shield: number; low?: boolean }) {
+  return (
+    <div className={`hero-vitals ${low ? 'is-low' : ''}`}>
       <div className="hv-hp" style={{ width: share(maxHp > 0 ? hp / maxHp : 1) }} />
+      {shield > 0 && maxHp > 0 && <div className="hv-shield" style={{ width: share(shield / maxHp) }} />}
       <div className="hv-tm" style={{ width: share(tm / 100) }} />
       {maxHp > 0 && (
         <div className="hv-text num">
-          {fmt(hp)} / {fmt(maxHp)}
-          {shield > 0 ? <span className="shield-text">+{fmt(shield)}</span> : null}
+          {/* a shield takes the place of the maximum: the bar still shows the share left */}
+          {fmt(hp)}
+          {shield > 0 ? <span className="shield-text">+{fmt(shield)}</span> : <> / {fmt(maxHp)}</>}
         </div>
       )}
     </div>
@@ -162,10 +131,49 @@ export function PassiveSlot({ def }: { def: ChampionDef }) {
   );
 }
 
-/** Below this share of health a card turns its top edge red and says so. */
+/** The artifact a champion wears: a small tile in the portrait's top right corner, across from its affinity. */
+export function ArtifactBadge({ artifact }: { artifact: ArtifactId | undefined }) {
+  if (!artifact) return null;
+  const def = ARTIFACTS[artifact];
+  return (
+    <Tip tip={<ArtifactTip id={artifact} />} className="hero-artifact-host">
+      <span className={`hero-artifact card-artifact is-${def.rarity}`}>
+        <Icon name={def.icon} scale={2} />
+      </span>
+    </Tip>
+  );
+}
+
+/** The second place a Warlord's Banner bearer fills: the banner itself, raised over the line. */
+function BannerCard({ id, artifact }: { id: string; artifact: ArtifactId }) {
+  const def = ARTIFACTS[artifact];
+  const who = CHAMPION_BY_ID[id];
+  return (
+    <Tip
+      block
+      className="hero-card-host"
+      tip={
+        <>
+          <b className={`rar-${def.rarity}`}>{def.name}</b>
+          <p>
+            {who?.name ?? 'Its bearer'} carries it, so it fills {def.places} places in the squad. {def.boons[0]}.
+          </p>
+          <p className="dim">Take it off in Raiders to free the place.</p>
+        </>
+      }
+    >
+      <button type="button" className="hero-card is-empty is-banner fx-card_empty" onMouseEnter={() => audio.ui('hover')} onClick={openRaiders}>
+        <Icon name={def.icon} scale={4} />
+        <span>{def.name}</span>
+      </button>
+    </Tip>
+  );
+}
+
+/** Below this share of health a card's health bar turns red and the card pulses. */
 const LOW_HP = 0.35;
-/** Status icons that fit on a card. */
-const STATUS_ROOM = 6;
+/** Status icons that fit in the row on top of a card. */
+const STATUS_ROOM = 8;
 
 function HeroCard({ id }: { id: string }) {
   const def = CHAMPION_BY_ID[id];
@@ -175,10 +183,11 @@ function HeroCard({ id }: { id: string }) {
   const armed = useHud((s) => s.armed[`h:${id}`]);
   const manual = useGame((s) => !s.settings.autoSkills);
   const worn = useWorn(id);
+  const artifact = useArtifact(id);
   const tree = useTreeTotals();
   if (!def || !p) return null;
 
-  const stats = heroStats(def, p, worn, tree);
+  const stats = heroStats(def, p, worn, tree, artifact);
   const hp = unit ? unit.hp : stats.hp;
   const maxHp = unit ? unit.maxHp : stats.hp;
   const dead = unit ? !unit.alive : false;
@@ -186,27 +195,29 @@ function HeroCard({ id }: { id: string }) {
   const max = levelCap(p.stars);
   const skills = [upgradedSkill(def.basic, p.skillLv[0] ?? 0), ...(def.skill ? [upgradedSkill(def.skill, p.skillLv[1] ?? 0)] : [])];
   const statuses = unit?.statuses ?? [];
-  // two rows of three beside the skills: all six, or five and a count of the rest
+  // all of them, or as many as fit less one and a count of the rest
   const shown = statuses.length > STATUS_ROOM ? statuses.slice(0, STATUS_ROOM - 1) : statuses;
-  const frame = low ? 'squad_low' : def.rarity === 'legendary' ? 'squad_legendary' : 'squad';
 
   return (
-    <div className={`hero-card fx-${frame} ${dead ? 'is-dead' : ''} ${active ? 'is-active' : ''}`}>
-      <Tip tip={<ChampionTip def={def} p={p} worn={worn} />} className="hero-portrait-host">
-        <CardBust def={def} dead={dead} />
+    <div className={`hero-card fx-card_${def.rarity} ${dead ? 'is-dead' : ''} ${active ? 'is-active' : ''} ${low ? 'is-low' : ''}`}>
+      <Tip tip={<ChampionTip def={def} />} className="hero-portrait-host">
+        <CardPortrait def={def} dead={dead} />
       </Tip>
+      <ArtifactBadge artifact={artifact} />
       <div className="hero-info">
         <div className={`hero-name rar-${def.rarity}`}>{def.name}</div>
-        <div className="hero-level">
-          <small>Lv</small> <span className="num">{p.level}</span>
-          {low && <span className="hero-low">Low HP</span>}
+        <div className="hero-meta">
+          <CardRarity def={def} />
+          <span className="hero-level">
+            <small>Lv</small> <span className="num">{p.level}</span>
+          </span>
         </div>
         <div className="hero-xp">
           <i style={{ width: `${(p.level >= max ? 1 : p.xp / heroXpNeed(def, p)) * 100}%` }} />
         </div>
       </div>
 
-      <CardVitals hp={hp} maxHp={maxHp} tm={unit?.tm ?? 0} shield={unit?.shield ?? 0} />
+      <CardVitals hp={hp} maxHp={maxHp} tm={unit?.tm ?? 0} shield={unit?.shield ?? 0} low={low} />
 
       <div className="hero-skills">
         {skills.map((sk, i) => {
@@ -347,15 +358,21 @@ function Controls() {
 /** The squad along the bottom edge, and the battle controls in the corner. */
 export function HeroBar() {
   const team = useGame((s) => s.team);
+  const artifacts = useGame((s) => s.artifacts);
+  const bearers = team.map((id) => ({ id, artifact: artifactOf({ artifacts }, id) }));
+  const filled = bearers.reduce((n, b) => n + placesOf(b.artifact), 0);
   return (
     <footer className="herobar">
       <div className="hero-cards" data-tut="squad">
-        {team.map((id) => (
-          <HeroCard key={id} id={id} />
+        {bearers.map(({ id, artifact }) => (
+          <Fragment key={id}>
+            <HeroCard id={id} />
+            {artifact && placesOf(artifact) > 1 && Array.from({ length: placesOf(artifact) - 1 }, (_, i) => <BannerCard key={i} id={id} artifact={artifact} />)}
+          </Fragment>
         ))}
-        {Array.from({ length: BALANCE.team.max - team.length }, (_, i) => (
+        {Array.from({ length: Math.max(0, BALANCE.team.max - filled) }, (_, i) => (
           <Tip key={`empty-${i}`} block className="hero-card-host" tip="A free place in the squad. Click to pick a champion in Raiders.">
-            <button type="button" className="hero-card is-empty fx-squad_empty" onMouseEnter={() => audio.ui('hover')} onClick={openRaiders}>
+            <button type="button" className="hero-card is-empty fx-card_empty" onMouseEnter={() => audio.ui('hover')} onClick={openRaiders}>
               <Icon name="plus" scale={2} />
               <span>Empty slot</span>
             </button>

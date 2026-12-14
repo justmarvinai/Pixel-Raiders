@@ -8,7 +8,7 @@ const CREDITS: { title: string; lines: string[] }[] = [
   { title: 'Music', lines: ['Original soundtrack composed for Pixel Raiders'] },
   { title: 'Visual effects', lines: ['PVFX Foundry by Studio Deimos (CC0)'] },
   { title: 'Sound effects and ambience', lines: ['CC0 sound libraries', 'Interface sounds synthesised with zzfx'] },
-  { title: 'Fonts', lines: ['Pixelify Sans, Jersey 10, Jersey 25 and Jacquard 24 (SIL Open Font License 1.1)'] },
+  { title: 'Fonts', lines: ['Jersey 10, Jersey 25 and Jacquard 24 (SIL Open Font License 1.1)'] },
   { title: 'Built with', lines: ['PixiJS · React · Zustand · Howler'] },
 ];
 

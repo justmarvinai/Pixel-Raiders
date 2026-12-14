@@ -1,6 +1,7 @@
 import { useMemo, type ReactNode } from 'react';
 import { audio } from '@/audio/audio';
 import { CHAMPION_BY_ID } from '@/data/champions';
+import type { ArtifactId } from '@/data/artifacts';
 import { GEAR, GEAR_SETS, GEAR_STATS, SLOT_NAMES } from '@/data/gear';
 import type { ChampionDef, GearSetId, GearSlot, GearStat } from '@/data/types';
 import { activeSets, mainValue, setCounts, subValue, type GearItem, type GearTotals } from '@/engine/gear';
@@ -245,9 +246,9 @@ export function Delta({ v, pct = false }: { v: number; pct?: boolean }) {
   );
 }
 
-/** Power change of a champion when it puts on `item`. */
-export function powerDelta(def: ChampionDef, p: ChampionProgress, worn: readonly GearItem[], item: GearItem, tree?: TreeTotals): number {
-  return championPower(def, p, withItem(worn, item), tree) - championPower(def, p, worn, tree);
+/** Power change of a champion (wearing `artifact`) when it puts on `item`. */
+export function powerDelta(def: ChampionDef, p: ChampionProgress, worn: readonly GearItem[], item: GearItem, tree?: TreeTotals, artifact?: ArtifactId): number {
+  return championPower(def, p, withItem(worn, item), tree, artifact) - championPower(def, p, worn, tree, artifact);
 }
 
 /** Set bonuses that start or stop working when `before` becomes `after`. */
@@ -260,12 +261,33 @@ export function setChanges(before: readonly GearItem[], after: readonly GearItem
   };
 }
 
-/** Every stat of a champion now and with other gear, and the sets that start or stop working. */
-export function Compare({ def, p, before, after, title }: { def: ChampionDef; p: ChampionProgress; before: readonly GearItem[]; after: readonly GearItem[]; title: string }) {
+/**
+ * Every stat of a champion now and with other gear (or another artifact: `to`),
+ * and the sets that start or stop working.
+ */
+export function Compare({
+  def,
+  p,
+  before,
+  after,
+  artifact,
+  to = artifact,
+  title,
+}: {
+  def: ChampionDef;
+  p: ChampionProgress;
+  before: readonly GearItem[];
+  after: readonly GearItem[];
+  /** The artifact it wears now. */
+  artifact?: ArtifactId;
+  /** The artifact it would wear (the same one unless given). */
+  to?: ArtifactId;
+  title: string;
+}) {
   const tree = useTreeTotals();
-  const a = heroStats(def, p, before, tree);
-  const b = heroStats(def, p, after, tree);
-  const power = championPower(def, p, after, tree) - championPower(def, p, before, tree);
+  const a = heroStats(def, p, before, tree, artifact);
+  const b = heroStats(def, p, after, tree, to);
+  const power = championPower(def, p, after, tree, to) - championPower(def, p, before, tree, artifact);
   const { gained, lost } = setChanges(before, after);
   return (
     <div className="gc">
