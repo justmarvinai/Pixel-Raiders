@@ -56,7 +56,7 @@ function Statuses({ list, max = 6 }: { list: HudStatus[]; max?: number }) {
   );
 }
 
-/** Speed, pause and Skip. */
+/** The raid's name plate (top left) and speed, pause and Skip (top right), as on the battle screen. */
 function TopBar({ raid }: { raid: RaidDef }) {
   const speed = useGame((s) => s.settings.speed);
   const fastest = useGame((s) => maxSpeed(s));
@@ -67,37 +67,35 @@ function TopBar({ raid }: { raid: RaidDef }) {
   const over = phase === 'end' || skipping;
   return (
     <header className="rs-top">
-      <div className="rs-tag f-banner">Raid</div>
-      <div className="rs-where">
-        <span className="rs-where-name">{raid.name}</span>
-        <span className="rs-where-place">{raid.place}</span>
+      <div className="hud-plate fx-iron_24">
+        <span className="hud-plate-tag">Raid</span>
+        <span className="hud-plate-name">{raid.place}</span>
       </div>
-      <span className="mn-gap" />
       <div className="rs-controls">
         {BALANCE.speeds.map(({ speed: sp, after }) => {
           const locked = sp > fastest;
           return (
             <Tip key={sp} tip={locked ? `Speed x${sp} unlocks when you clear Stage ${after}.` : `Game speed x${sp} (key ${sp})`}>
-              <Button
-                small
-                silent
-                className={`${speed === sp ? 'is-down' : ''} ${locked ? 'is-off' : ''}`}
+              <button
+                type="button"
+                disabled={locked}
+                className={`ctl-btn ctl-speed fx-tab ${speed === sp ? 'is-on' : ''}`}
+                onMouseEnter={() => audio.ui('hover')}
                 onClick={() => {
-                  if (locked) return audio.ui('error');
                   audio.ui('click');
                   setSetting('speed', sp);
                 }}
               >
-                x{sp}
-              </Button>
+                {locked ? <Icon name="lock" scale={2} /> : <span>×{sp}</span>}
+              </button>
             </Tip>
           );
         })}
         <Tip tip={paused ? 'Resume (Space)' : 'Pause (Space)'}>
-          <Button
-            small
-            silent
-            className={paused ? 'is-down' : ''}
+          <button
+            type="button"
+            className={`ctl-btn ctl-pause fx-tab ${paused ? 'is-on' : ''}`}
+            onMouseEnter={() => audio.ui('hover')}
             onClick={() => {
               if (over) return audio.ui('error');
               audio.ui('click');
@@ -105,7 +103,7 @@ function TopBar({ raid }: { raid: RaidDef }) {
             }}
           >
             <Icon name={paused ? 'play' : 'pause'} scale={2} />
-          </Button>
+          </button>
         </Tip>
         <Tip
           tip={
@@ -115,19 +113,18 @@ function TopBar({ raid }: { raid: RaidDef }) {
             </>
           }
         >
-          <Button
-            small
-            kind="blue"
-            silent
-            className={over ? 'is-off' : ''}
+          <button
+            type="button"
+            disabled={over}
+            className="ctl-btn rs-skip fx-tab"
+            onMouseEnter={() => audio.ui('hover')}
             onClick={() => {
-              if (over) return audio.ui('error');
               audio.ui('click');
               live.raid?.skip();
             }}
           >
-            Skip
-          </Button>
+            <span>Skip</span>
+          </button>
         </Tip>
       </div>
     </header>
@@ -172,7 +169,7 @@ function Ladder({ raid }: { raid: RaidDef }) {
   );
 }
 
-/** The boss: its health, its Fury and how soon the next stack comes. */
+/** The boss banner at the top: name, affinity, Fury and health, and its statuses under it. */
 function BossBar() {
   const boss = useHud((s) => s.units[s.enemies[0] ?? '']);
   const fury = useRaid((s) => s.fury);
@@ -181,38 +178,49 @@ function BossBar() {
   const toFury = turnsToFury(bossTurns, RAID_ENRAGE_EVERY);
   const def = STATUSES.raidEnrage;
   const others = boss.statuses.filter((s) => s.id !== 'raidEnrage');
+  const f = Math.max(0, Math.min(1, boss.hp / boss.maxHp));
   return (
     <div className="rs-boss">
-      <div className="rs-boss-name">
-        <Icon name="skull" scale={3} />
-        <span>{boss.name}</span>
-        <Tip tip={<AffinityTip affinity={boss.affinity} />}>
-          <AffinityIcon affinity={boss.affinity} />
-        </Tip>
-        <Tip
-          tip={
-            <>
-              <b>Fury {fury > 0 ? `x${fury}` : ''}</b>
-              <p>{def.desc}</p>
-              <p className="dim">
-                Next stack in {toFury} boss turn{toFury === 1 ? '' : 's'}.
-              </p>
-            </>
-          }
-        >
-          <span className={`rs-fury ${fury > 0 ? 'is-on' : ''}`}>
-            <Icon name={def.icon} scale={2} />
-            Fury {fury}
-            <small>next in {toFury}</small>
-          </span>
-        </Tip>
-      </div>
-      <Bar value={boss.hp / boss.maxHp} color="linear-gradient(#ffb04a, #e2531f)" height={30} className="rs-boss-hp f-bar">
-        {fmt(boss.hp)} / {fmt(boss.maxHp)}
-        {boss.shield > 0 ? <span className="shield-text"> +{fmt(boss.shield)}</span> : null}
-      </Bar>
-      <div className="rs-boss-statuses">
-        <Statuses list={others} max={10} />
+      <div className="rs-banner fx-iron_46">
+        <div className="rs-boss-head">
+          <Icon name="skull" scale={2} />
+          <span className="rs-boss-name">{boss.name}</span>
+          <Tip tip={<AffinityTip affinity={boss.affinity} />}>
+            <span className="boss-affinity">
+              <AffinityIcon affinity={boss.affinity} />
+            </span>
+          </Tip>
+          <span className="mn-gap" />
+          <Tip
+            tip={
+              <>
+                <b>Fury {fury > 0 ? `x${fury}` : ''}</b>
+                <p>{def.desc}</p>
+                <p className="dim">
+                  Next stack in {toFury} boss turn{toFury === 1 ? '' : 's'}.
+                </p>
+              </>
+            }
+          >
+            <span className={`rs-fury ${fury > 0 ? 'is-on' : ''}`}>
+              <Icon name={def.icon} scale={2} />
+              Fury <span className="num">{fury}</span>
+              <small>
+                next in <span className="num">{toFury}</span>
+              </small>
+            </span>
+          </Tip>
+        </div>
+        <div className="boss-hp rs-boss-hp fx-track_10">
+          <div className="boss-fill fx-fill_8_boss" style={{ width: `calc((100% - 6px) * ${f})` }} />
+          <div className="boss-text num">
+            {fmt(boss.hp)} / {fmt(boss.maxHp)}
+            {boss.shield > 0 ? <span className="shield-text">+{fmt(boss.shield)}</span> : null}
+          </div>
+        </div>
+        <div className="rs-boss-statuses">
+          <Statuses list={others} max={10} />
+        </div>
       </div>
     </div>
   );
@@ -264,7 +272,7 @@ function SquadCard({ uid, row }: { uid: string; row: number }) {
           <span className="rs-card-row">{RAID_ROWS[row]?.name}</span>
         </span>
       </div>
-      <Bar value={u.hp / u.maxHp} color="linear-gradient(#7af05c, #3fae36)" height={18} className="rs-card-hp">
+      <Bar value={u.hp / u.maxHp} color="linear-gradient(#7af05c, #3fae36)" height={24} className="rs-card-hp">
         {fmt(u.hp)}
         {u.shield > 0 ? <span className="shield-text"> +{fmt(u.shield)}</span> : null}
       </Bar>
@@ -304,27 +312,33 @@ export function RaidScreen() {
     <div className="rs">
       <TopBar raid={raid} />
       <Ladder raid={raid} />
-      <div className="field rs-field" style={{ left: FIELD.x, top: FIELD.y, width: FIELD.w, height: FIELD.h }}>
-        <BossBar />
-        {paused && phase !== 'end' && <div className="paused-tag">Paused</div>}
+      <BossBar />
+      <div className="rs-field" style={{ left: FIELD.x, top: FIELD.y, width: FIELD.w, height: FIELD.h }}>
+        {paused && phase !== 'end' && (
+          <div className="paused-tag">
+            <span>Paused</span>
+            <small>Space to resume</small>
+          </div>
+        )}
         {skipping && phase !== 'end' && <div className="rs-skipping f-banner">Fighting to the end…</div>}
-        <div className="field-frame" />
       </div>
       <Squad raid={raid} />
       {phase === 'end' && (
         <div className="rs-end">
-          {result ? (
-            <RaidResults result={result} onDone={leaveRaid} />
-          ) : (
-            <div className="rr">
-              <div className="rr-title f-banner">No try in progress</div>
-              <div className="rr-actions">
-                <Button kind="blue" onClick={leaveRaid}>
-                  Back to the Raids
-                </Button>
+          <div className="rs-end-panel f-panel">
+            {result ? (
+              <RaidResults result={result} onDone={leaveRaid} />
+            ) : (
+              <div className="rr">
+                <div className="rr-title f-banner">No try in progress</div>
+                <div className="rr-actions">
+                  <Button kind="iron" onClick={leaveRaid}>
+                    Back to the Raids
+                  </Button>
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       )}
     </div>

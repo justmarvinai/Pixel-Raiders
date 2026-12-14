@@ -106,7 +106,7 @@ function AutoEquipAll() {
         </>
       }
     >
-      <Button small silent kind="blue" className="hs-auto" onClick={(e) => run(e.currentTarget)}>
+      <Button small silent kind="iron" className="hs-auto" onClick={(e) => run(e.currentTarget)}>
         Auto Equip all
       </Button>
     </Tip>
@@ -146,7 +146,10 @@ function SquadBand({ onOpen, dnd }: { onOpen: (id: string) => void; dnd: SquadDr
         >
           <div className="hs-info">
             <span className="mn-label">
-              Squad <b>{team.length}</b> / {max}
+              Squad{' '}
+              <span className="num">
+                <b>{team.length}</b> / {max}
+              </span>
             </span>
             <span className="hs-power">
               <Icon name="power" scale={2} />
@@ -182,7 +185,7 @@ function SquadBand({ onOpen, dnd }: { onOpen: (id: string) => void; dnd: SquadDr
                     onOpen(def.id);
                   }}
                 >
-                  <span className="hs-art">
+                  <span className={`hs-art fx-card_${def.rarity}`}>
                     <ChampionSprite def={def} scale={4} />
                     <span className="hs-num">{i + 1}</span>
                     <Tags def={def} className="hs-tags" />
@@ -248,7 +251,7 @@ function Card({ def, slot, pick, onOpen, dnd }: { def: ChampionDef; slot: number
     >
       <button
         type="button"
-        className={`hr-card is-${def.rarity} ${owned ? '' : 'is-locked'} ${owned ? dropClass(dnd, drop) : ''} ${dnd.drag?.id === def.id ? 'is-carried' : ''}`}
+        className={`hr-card fx-card_${def.rarity} is-${def.rarity} ${owned ? '' : 'is-locked'} ${owned ? dropClass(dnd, drop) : ''} ${dnd.drag?.id === def.id ? 'is-carried' : ''}`}
         data-tut={pick ? 'heroes-pick' : undefined}
         data-drop={owned ? drop : 'none'}
         onMouseEnter={() => audio.ui('hover')}
@@ -294,7 +297,10 @@ export function Roster({ view, onView, list, onOpen, dnd }: { view: RosterView; 
           }
         >
           <span className="mn-label">
-            Champions <b>{owned}</b> / {CHAMPIONS.length}
+            Champions{' '}
+            <span className="num">
+              <b>{owned}</b> / {CHAMPIONS.length}
+            </span>
           </span>
         </Tip>
         <Select label="Rarity" all="all" value={view.rarity} options={RARITY_OPTIONS} onChange={(rarity) => set({ rarity })} />

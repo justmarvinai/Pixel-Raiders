@@ -315,7 +315,7 @@ function Formation({ raid, clock }: { raid: RaidDef; clock: Clock }) {
         <Tip tip="A formation from your strongest champions: defenders in front, supports at the back.">
           <Button
             small
-            kind="blue"
+            kind="iron"
             onClick={() => {
               set(suggestLineup(acc));
               setSel(null);
@@ -327,6 +327,7 @@ function Formation({ raid, clock }: { raid: RaidDef; clock: Clock }) {
         </Tip>
         <Button
           small
+          kind="iron"
           onClick={() => {
             set(Array(RAID_SQUAD).fill(null));
             setSel(null);

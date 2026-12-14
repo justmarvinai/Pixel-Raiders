@@ -1,4 +1,3 @@
-import { audio } from '@/audio/audio';
 import type { RaidResult } from '@/game/store';
 import { Button, Icon } from '../kit';
 import { Modal } from '../panels/Modal';
@@ -17,15 +16,9 @@ export function RaidPausePanel() {
         </div>
       </div>
       <div className="modal-actions">
-        <Button onClick={closeModal}>Stay</Button>
-        <Button
-          kind="blue"
-          onClick={() => {
-            audio.ui('click');
-            enterRaids();
-          }}
-        >
-          Pause and enter
+        <Button onClick={enterRaids}>Pause and enter</Button>
+        <Button kind="iron" onClick={closeModal}>
+          Stay
         </Button>
       </div>
     </Modal>

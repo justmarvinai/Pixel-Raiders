@@ -365,20 +365,20 @@ function TreeMap({ view, setView, tree, points }: { view: View; setView: (fn: (v
       </div>
       <div className="tm-controls">
         <Tip tip="Zoom out (-, or the mouse wheel)">
-          <button type="button" className="icon-btn" disabled={z === 0} onMouseEnter={() => audio.ui('hover')} onClick={() => zoomTo(z - 1)}>
+          <button type="button" className="icon-btn f-plate" disabled={z === 0} onMouseEnter={() => audio.ui('hover')} onClick={() => zoomTo(z - 1)}>
             <Icon name="minus" scale={3} />
           </button>
         </Tip>
         <span className="tm-zoom">{Math.round(zoom * 100)}%</span>
         <Tip tip="Zoom in (+, or the mouse wheel)">
-          <button type="button" className="icon-btn" disabled={z === ZOOMS.length - 1} onMouseEnter={() => audio.ui('hover')} onClick={() => zoomTo(z + 1)}>
+          <button type="button" className="icon-btn f-plate" disabled={z === ZOOMS.length - 1} onMouseEnter={() => audio.ui('hover')} onClick={() => zoomTo(z + 1)}>
             <Icon name="plus" scale={3} />
           </button>
         </Tip>
         <Tip tip="The whole tree (0)">
           <button
             type="button"
-            className="icon-btn"
+            className="icon-btn f-plate"
             onMouseEnter={() => audio.ui('hover')}
             onClick={() => {
               audio.ui('click');

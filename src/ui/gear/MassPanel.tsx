@@ -193,7 +193,7 @@ export function MassPanel({ kind, filter, onFilter, chosen, armed, onRun }: { ki
             </>
           }
         >
-          <Button silent kind={armed ? 'red' : sell ? 'ember' : 'blue'} className={chosen.length ? 'hz-go' : 'is-off'} onClick={(e) => onRun(e.currentTarget)}>
+          <Button silent kind={armed ? 'red' : sell ? 'ember' : 'iron'} className={chosen.length ? 'hz-go' : 'is-off'} onClick={(e) => onRun(e.currentTarget)}>
             {armed ? 'Sure?' : sell ? 'Sell' : 'Salvage'} {chosen.length || ''}
           </Button>
         </Tip>

@@ -260,7 +260,7 @@ export function ItemPanel({ item, onNotice }: { item: GearItem; onNotice: (n: No
             </>
           }
         >
-          <button type="button" className={`icon-btn ip-lock ${item.locked ? 'is-on' : ''}`} onMouseEnter={() => audio.ui('hover')} onClick={doLock}>
+          <button type="button" className={`icon-btn f-plate ip-lock ${item.locked ? 'is-on' : ''}`} onMouseEnter={() => audio.ui('hover')} onClick={doLock}>
             <Icon name="lock" scale={2} />
           </button>
         </Tip>
@@ -284,7 +284,7 @@ export function ItemPanel({ item, onNotice }: { item: GearItem; onNotice: (n: No
           </LinkButton>
         )}
         {!choosing && (
-          <Button small kind="blue" onClick={() => setChoosing(true)}>
+          <Button small kind="iron" onClick={() => setChoosing(true)}>
             {owner ? 'Move to…' : 'Equip on…'}
           </Button>
         )}
@@ -311,7 +311,7 @@ export function ItemPanel({ item, onNotice }: { item: GearItem; onNotice: (n: No
                 <button
                   type="button"
                   key={w.id}
-                  className={`mn-tab ${work === w.id ? 'is-on' : ''}`}
+                  className={`mn-tab fx-tab ${work === w.id ? 'is-on' : ''}`}
                   onMouseEnter={() => audio.ui('hover')}
                   onClick={() => {
                     if (work === w.id) return;
@@ -353,7 +353,7 @@ export function ItemPanel({ item, onNotice }: { item: GearItem; onNotice: (n: No
                           </>
                         }
                       >
-                        <Button small silent kind="blue" className={up.ok ? '' : 'is-off'} onClick={(e) => attempt(e.currentTarget, target)}>
+                        <Button small silent kind="iron" className={up.ok ? '' : 'is-off'} onClick={(e) => attempt(e.currentTarget, target)}>
                           To +{target}
                         </Button>
                       </Tip>
@@ -436,7 +436,7 @@ export function ItemPanel({ item, onNotice }: { item: GearItem; onNotice: (n: No
                           </>
                         }
                       >
-                        <Button small silent kind="blue" className={awk.ok ? '' : 'is-off'} onClick={(e) => doAwaken(e.currentTarget)}>
+                        <Button small silent className={awk.ok ? '' : 'is-off'} onClick={(e) => doAwaken(e.currentTarget)}>
                           Awaken
                         </Button>
                       </Tip>
@@ -473,7 +473,7 @@ export function ItemPanel({ item, onNotice }: { item: GearItem; onNotice: (n: No
             </>
           }
         >
-          <Button small silent kind={armed === 'salvage' ? 'red' : 'blue'} className={blocked ? 'is-off' : ''} onClick={(e) => dispose('salvage', e.currentTarget)}>
+          <Button small silent kind={armed === 'salvage' ? 'red' : 'iron'} className={blocked ? 'is-off' : ''} onClick={(e) => dispose('salvage', e.currentTarget)}>
             {armed === 'salvage' ? 'Sure? Salvage' : 'Salvage'} <Icon name="star_ore" scale={2} /> {fmt(ore)}
             {aetherChance > 0 && <Icon name="aether" scale={2} />}
           </Button>

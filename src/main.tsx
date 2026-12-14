@@ -1,5 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import '@fontsource/pixelify-sans/latin-400.css';
+import '@fontsource/pixelify-sans/latin-700.css';
+import '@fontsource/jersey-25/latin-400.css';
 import '@fontsource/jersey-10/latin-400.css';
 import '@fontsource/jacquard-24/latin-400.css';
 import './ui/styles/base.css';

@@ -1,4 +1,5 @@
 import { audio } from '@/audio/audio';
+import { CURRENCIES, type CurrencyId } from '@/data/currencies';
 import { featureOpen } from '@/data/features';
 import { PATH } from '@/data/quests';
 import { TUTORIAL_DONE } from '@/data/tutorial';
@@ -6,15 +7,16 @@ import { measure, pathCurrent } from '@/engine/quests';
 import { fmt, roman } from '@/game/format';
 import { useGame } from '@/game/store';
 import { useAccount } from '../heroes/parts';
-import { Bar, Button, Icon } from '../kit';
+import { Icon } from '../kit';
+import { Reward } from '../rewards';
 import { Tip } from '../tooltip';
 import { openQuests } from '../uiStore';
 import { claimPathStep } from './parts';
 
 /**
- * The current step of the Path of the Raider on the battle screen, under the
- * income box: what to do next, how far it is, and Claim once it is done. A
- * click opens the questline in Quests (once Quests are open).
+ * The current step of the Path of the Raider, hanging under the treasury as the
+ * "Next" tag: what to do, how far along it is and what it pays, and Claim once it
+ * is done. A click opens the questline in Quests (once Quests are open).
  */
 export function PathTracker() {
   const acc = useAccount();
@@ -25,55 +27,63 @@ export function PathTracker() {
   const value = measure(acc, step.goal.measure);
   const ready = value >= step.goal.target;
   const canOpen = featureOpen('quests', acc.player.level);
+  const pay = (Object.entries(step.reward) as [CurrencyId, number][]).filter(([, n]) => n > 0);
   return (
     <Tip
       block
-      className="path-host"
+      className="goal-host"
       tip={
         <>
           <b>Path of the Raider</b>
           <p>{step.hint}</p>
+          <div className="tip-gifts">
+            <span className="dim">Reward</span>
+            <Reward drops={step.reward} />
+          </div>
           <p className="dim">
             Chapter {roman(PATH.indexOf(chapter) + 1)}, {chapter.name}: step {chapter.steps.indexOf(step) + 1} of {chapter.steps.length}.
           </p>
-          {canOpen && <p className="dim">Click to see the whole chapter in Quests.</p>}
+          {ready ? <p className="accent-text">Done: click to claim the reward.</p> : canOpen && <p className="dim">Click to see the whole chapter in Quests.</p>}
         </>
       }
     >
       <div
-        className={`path-box f-hud ${ready ? 'is-ready' : ''} ${canOpen ? 'is-link' : ''}`}
+        className={`goal fx-goal_ash ${ready ? 'is-ready' : ''} ${ready || canOpen ? 'is-link' : ''}`}
         data-tut="path-tracker"
-        onClick={() => {
+        onMouseEnter={() => (ready || canOpen) && audio.ui('hover')}
+        onClick={(e) => {
+          if (ready) return claimPathStep(e.currentTarget);
           if (!canOpen) return;
           audio.ui('click');
           openQuests('path');
         }}
       >
-        <div className="path-head">
-          <Icon name="menu_quests" scale={2} />
-          <span>Path of the Raider</span>
+        <div className="goal-end fx-goal_ember">
+          <span>{ready ? 'Claim' : 'Next'}</span>
         </div>
-        <div className="path-step">{step.name}</div>
-        {ready ? (
-          <Button
-            silent
-            small
-            className="path-claim"
-            onClick={(e) => {
-              e.stopPropagation();
-              claimPathStep(e.currentTarget);
-            }}
-          >
-            Claim reward
-          </Button>
-        ) : (
-          <div className="path-progress">
-            <Bar value={Math.min(1, value / step.goal.target)} color="var(--accent2)" height={12} />
-            <span>
-              {fmt(Math.min(value, step.goal.target))} / {fmt(step.goal.target)}
-            </span>
+        <div className="goal-body">
+          <div className="goal-name">{step.name}</div>
+          <div className="goal-line">
+            {ready ? (
+              <span className="goal-done">Done! Reward</span>
+            ) : (
+              <>
+                <span className="goal-bar">
+                  <i style={{ width: `${Math.min(1, value / step.goal.target) * 100}%` }} />
+                </span>
+                <span className="num">
+                  {fmt(Math.min(value, step.goal.target))}/{fmt(step.goal.target)}
+                </span>
+              </>
+            )}
+            {pay.slice(0, 1).map(([id, n]) => (
+              <span key={id} className="goal-pay">
+                <Icon name={CURRENCIES[id].icon} scale={2} />
+                <span className="num">{fmt(n)}</span>
+              </span>
+            ))}
           </div>
-        )}
+        </div>
       </div>
     </Tip>
   );

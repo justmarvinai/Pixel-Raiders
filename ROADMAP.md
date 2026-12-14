@@ -224,6 +224,10 @@ New content before the polish milestone, one feature per pull request.
   own, with their own music. Raid Keys (3 every 6 hours), an eight-champion
   formation in three rows, Fury every 20 boss turns, damage chests per try,
   a daily lock after a kill, and the new red Mythical gear
+- **Ember** 🧪: the whole UI restyled in the look chosen from the second
+  round of concepts (`docs/design/ui-concepts/`, C2 · Ember): forged iron
+  blades with ember edges, Pixelify Sans for words and Jersey 25 for numbers,
+  the battle across the whole screen with the HUD floating on it
 
 ## M7 — Polish and 0.0.1 ⬜
 

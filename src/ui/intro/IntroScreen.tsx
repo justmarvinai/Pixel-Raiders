@@ -2,12 +2,16 @@ import { useCallback, useEffect, useState } from 'react';
 import { audio } from '@/audio/audio';
 import { CHAMPION_BY_ID } from '@/data/champions';
 import { INTRO, INTRO_SPEAKERS, INTRO_STAGE, INTRO_TIMING, INTRO_VOICES, type IntroLine } from '@/data/intro';
+import { turnsToReady } from '@/engine/battle';
 import { useHud } from '@/game/hud';
 import { FIELD } from '../BattleCanvas';
-import { Bar, Button, ChampionSprite, Icon } from '../kit';
+import { CardBust, CardVitals, PassiveSlot, SkillSlot } from '../HeroBar';
+import { Button, ChampionSprite, Icon } from '../kit';
 import { finishIntro, useIntro } from './introStore';
 import { StoryPlayer } from './StoryPlayer';
 import { useAdvance, useTyped } from './typing';
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Every chamber of the script, for the progress marks in the top bar. */
 const CHAMBERS = INTRO.beats.flatMap((b) => (b.kind === 'chamber' ? [b.numeral] : []));
@@ -84,7 +88,7 @@ function Voice({ lines, onLine, onDone }: { lines: string[]; onLine: () => void;
   );
 }
 
-/** The four raiders with live health, so the hero bar of the real game already feels familiar. */
+/** The four raiders on the squad cards of the real game, so the battle screen already feels familiar. */
 function Raiders() {
   const units = useHud((s) => s.units);
   const active = useHud((s) => s.active);
@@ -94,13 +98,25 @@ function Raiders() {
         const def = CHAMPION_BY_ID[id];
         const u = units[`h:${id}`];
         if (!def) return null;
+        const dead = !!u && !u.alive;
+        const skills = def.skill ? [def.basic, def.skill] : [def.basic];
         return (
-          <div key={id} className={`intro-raider f-card_${def.rarity} ${active === `h:${id}` ? 'is-active' : ''} ${u && !u.alive ? 'is-dead' : ''}`}>
-            <ChampionSprite def={def} scale={2} />
-            <div className="intro-raider-info">
-              <span className={`rar-${def.rarity}`}>{def.name}</span>
-              <Bar value={u ? u.hp / u.maxHp : 1} color="linear-gradient(#7af05c, #3fae36)" height={12} />
-              <Bar value={(u?.tm ?? 0) / 100} color="#f2c14e" height={5} />
+          <div key={id} className={`hero-card fx-squad ${active === `h:${id}` ? 'is-active' : ''} ${dead ? 'is-dead' : ''}`}>
+            <div className="hero-portrait-host">
+              <CardBust def={def} dead={dead} />
+            </div>
+            <div className="hero-info">
+              <div className={`hero-name rar-${def.rarity}`}>{def.name}</div>
+              <div className="hero-level">
+                <Icon name={`role_${def.role}`} scale={2} /> {cap(def.role)}
+              </div>
+            </div>
+            <CardVitals hp={u?.hp ?? 0} maxHp={u?.maxHp ?? 0} tm={u?.tm ?? 0} shield={u?.shield ?? 0} />
+            <div className="hero-skills">
+              {skills.map((sk, i) => (
+                <SkillSlot key={sk.id} def={def} skill={sk} label={i === 0 ? 'Basic attack' : 'Skill'} wait={turnsToReady(u?.cooldowns[i] ?? 0)} />
+              ))}
+              <PassiveSlot def={def} />
             </div>
           </div>
         );
@@ -115,30 +131,27 @@ export function IntroScreen() {
   const reached = chamber ? CHAMBERS.indexOf(chamber.numeral) : -1;
   return (
     <div className="intro">
-      <div className="intro-top">
-        <div className="intro-chapter">
-          <span>Prologue</span>
-          <b>{INTRO_STAGE.name}</b>
-          {chamber && (
-            <em key={chamber.numeral}>
-              {chamber.numeral} · {chamber.name}
-            </em>
-          )}
+      <header className="intro-top">
+        <div className="hud-plate fx-iron_24">
+          <span className="hud-plate-tag">{chamber ? `Prologue · Chamber ${chamber.numeral}` : 'Prologue'}</span>
+          <span className="hud-plate-name intro-place" key={chamber?.numeral ?? '-'}>
+            {chamber ? chamber.name : INTRO_STAGE.name}
+          </span>
         </div>
-        <div className="intro-progress">
-          {CHAMBERS.map((n, k) => (
-            <i key={n} className={k < reached ? 'is-done' : k === reached ? 'is-here' : ''}>
-              {n}
-            </i>
-          ))}
+        <div className="intro-controls">
+          <div className="intro-progress">
+            {CHAMBERS.map((n, k) => (
+              <i key={n} className={`fx-tab ${k < reached ? 'is-done' : k === reached ? 'is-on' : ''}`}>
+                {n}
+              </i>
+            ))}
+          </div>
+          <Button small className="intro-skip" onClick={finishIntro}>
+            Skip prologue <Icon name="arrow_right" scale={2} />
+          </Button>
         </div>
-        <Button small className="intro-skip" onClick={finishIntro}>
-          Skip prologue <Icon name="arrow_right" scale={2} />
-        </Button>
-      </div>
-      <div className="intro-side" />
+      </header>
       <div className="intro-field" style={{ left: FIELD.x, top: FIELD.y, width: FIELD.w, height: FIELD.h }}>
-        <div className="field-frame" />
         {tip && !talk && !voice && (
           <div className="intro-tip f-tooltip" key={tip}>
             <Icon name="info" scale={2} />

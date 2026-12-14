@@ -89,7 +89,7 @@ export function HeroGear({ heroId, owned, picking, onPick }: { heroId: string; o
             </>
           }
         >
-          <Button small silent kind="blue" onClick={(e) => auto(e.currentTarget)}>
+          <Button small silent kind="iron" onClick={(e) => auto(e.currentTarget)}>
             Auto-equip
           </Button>
         </Tip>
@@ -237,7 +237,7 @@ export function GearPicker({ heroId, slot, onClose }: { heroId: string; slot: Ge
                   </span>
                 ))}
                 {owner && <span className="dim gp-note">Worn by {owner.name}</span>}
-                <Button small kind={gain > 0 ? 'ember' : 'blue'} silent onClick={() => equip(item)}>
+                <Button small kind={gain > 0 ? 'ember' : 'iron'} silent onClick={() => equip(item)}>
                   {owner ? 'Take' : 'Equip'}
                 </Button>
               </div>

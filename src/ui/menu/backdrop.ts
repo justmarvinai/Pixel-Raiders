@@ -1,5 +1,5 @@
 /**
- * Quiet backdrops for the full-screen menus: a dark sky in dithered bands with one
+ * Quiet backdrops for the full-screen menus: a dark, warm sky in dithered bands with one
  * soft glow, drawn once per tone on a 640x360 canvas and shown at 3x, so it sits on
  * the same pixel grid as the rest of the UI. Calm on purpose: the menus carry the
  * information, the backdrop only sets the place.
@@ -15,18 +15,18 @@ const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
 /** top and bottom of the sky, a glow centred at (gx, gy) in screen fractions with radius gr, and how many stars. */
 const TONES: Record<BackdropTone, { top: Rgb; bottom: Rgb; glow: Rgb; gx: number; gy: number; gr: number; stars?: number }> = {
-  // The camp at night: a warm fire glow rising from below.
-  camp: { top: [17, 20, 36], bottom: [7, 8, 14], glow: [74, 34, 18], gx: 0.5, gy: 1.08, gr: 0.72 },
-  // The armoury: cold steel light from above.
-  armoury: { top: [12, 22, 34], bottom: [6, 8, 13], glow: [22, 52, 72], gx: 0.5, gy: -0.12, gr: 0.78 },
+  // The camp at night: embers glowing up from below.
+  camp: { top: [28, 22, 18], bottom: [11, 9, 7], glow: [92, 40, 16], gx: 0.5, gy: 1.08, gr: 0.72 },
+  // The armoury: forge light from above.
+  armoury: { top: [26, 21, 18], bottom: [10, 8, 7], glow: [78, 50, 26], gx: 0.5, gy: -0.12, gr: 0.78 },
   // The road ahead (Quests, Challenges): first light on the far horizon.
-  road: { top: [13, 17, 33], bottom: [6, 8, 13], glow: [30, 60, 62], gx: 0.18, gy: 1.02, gr: 0.8 },
+  road: { top: [25, 20, 17], bottom: [10, 8, 7], glow: [82, 56, 26], gx: 0.18, gy: 1.02, gr: 0.8 },
   // The Merchant's stall: lantern light from the side.
-  market: { top: [20, 15, 24], bottom: [8, 7, 11], glow: [84, 52, 18], gx: 0.9, gy: 0.52, gr: 0.66 },
-  // Events: festival lights over the camp.
-  festival: { top: [18, 13, 32], bottom: [7, 6, 14], glow: [64, 28, 76], gx: 0.5, gy: -0.12, gr: 0.82 },
+  market: { top: [30, 21, 17], bottom: [12, 8, 7], glow: [98, 60, 20], gx: 0.9, gy: 0.52, gr: 0.66 },
+  // Events: festival fires over the camp.
+  festival: { top: [30, 19, 19], bottom: [12, 8, 8], glow: [96, 36, 26], gx: 0.5, gy: -0.12, gr: 0.82 },
   // The Skill Tree: a clear night sky full of stars, deepest around the constellation.
-  stars: { top: [9, 11, 28], bottom: [5, 6, 15], glow: [30, 26, 70], gx: 0.37, gy: 0.55, gr: 0.62, stars: 420 },
+  stars: { top: [17, 14, 17], bottom: [8, 7, 8], glow: [50, 34, 40], gx: 0.37, gy: 0.55, gr: 0.62, stars: 420 },
 };
 
 const cache = new Map<BackdropTone, string>();
@@ -38,9 +38,9 @@ function sprinkle(img: ImageData, count: number) {
   const put = (x: number, y: number, v: number) => {
     if (x < 0 || y < 0 || x >= W || y >= H) return;
     const i = (y * W + x) * 4;
-    img.data[i] = Math.max(img.data[i], v * 0.86);
-    img.data[i + 1] = Math.max(img.data[i + 1], v * 0.9);
-    img.data[i + 2] = Math.max(img.data[i + 2], v);
+    img.data[i] = Math.max(img.data[i], v);
+    img.data[i + 1] = Math.max(img.data[i + 1], v * 0.92);
+    img.data[i + 2] = Math.max(img.data[i + 2], v * 0.8);
   };
   for (let n = 0; n < count; n++) {
     const x = Math.floor(next() * W);
@@ -79,7 +79,7 @@ export function menuBackdrop(tone: BackdropTone): string {
       const vx = Math.abs(x / W - 0.5) * 2;
       const vy = Math.abs(y / H - 0.5) * 2;
       const v = Math.max(0, Math.min(3, Math.floor(Math.max(0, vx * vx + vy * vy - 0.55) * 3 + d))) / 3;
-      if (v > 0) c = mix(c, [3, 4, 8], v * 0.6);
+      if (v > 0) c = mix(c, [6, 4, 3], v * 0.6);
       const i = (y * W + x) * 4;
       img.data[i] = c[0];
       img.data[i + 1] = c[1];

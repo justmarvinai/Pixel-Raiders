@@ -56,7 +56,7 @@ export function QuestsMenu() {
               <button
                 key={t.id}
                 type="button"
-                className={`mn-tab ${tab === t.id ? 'is-on' : ''}`}
+                className={`mn-tab fx-tab ${tab === t.id ? 'is-on' : ''}`}
                 onMouseEnter={() => audio.ui('hover')}
                 onClick={() => {
                   audio.ui('click');

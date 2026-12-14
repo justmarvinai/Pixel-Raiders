@@ -1,319 +1,397 @@
 /**
- * 9-slice UI frames, drawn at 1x. The UI shows them at 3x via border-image.
+ * UI frames, drawn at 1x. The UI shows them at 3x via border-image.
  *
- * Style "Glass and Ember": smoked-glass slabs with almost no chrome. Structure comes
- * from thin luminous lines: cool corner brackets on windows, a lit top edge on cards in
- * the rarity colour, outlined buttons with two cut corners. Ember orange is kept for
- * what the player acts on: the main button, the open menu row, the current selection.
- * Windows and HUD boxes are translucent so the battlefield shows through.
+ * Style "Ember": forged iron. Plates are dark warm iron with a hammered face (sparse
+ * dots), a lit top edge and, on the pieces that matter, a glowing ember line along the
+ * bottom. Every edge that is not square is cut at one angle, 1 across for 3 down: the
+ * blades (buttons, tabs, menu rows, the squad cards, title strips) lean right at that
+ * angle; plates of any size have that cut on their top-left and bottom-right corners.
+ * Ember orange is kept for what the player acts on: the main button, the current tab,
+ * a menu row with something waiting in it.
  *
- * Frames by role:
- *   panel, panel_plain    windows and boxes inside them
- *   hud                   boxes that float on the battlefield
- *   inset, well, chip     sunken fields; grouping corners; currency readouts
- *   rail, tray, topbar    the side menu, hero bar and top bar
- *   button*, tab*         buttons (ember, blue, red); menu rows
- *   card_<rarity>         champion cards
- *   bar, tooltip, banner  bars, tooltips, title strips
+ * Two kinds of frame:
+ *   plate   a 9-slice for boxes of any size (windows, tooltips, cards, wells)
+ *   blade   a parallelogram for one fixed height; it stretches only sideways
+ *           (slice [0, s, 0, s]), so the slant stays a clean 1:3 staircase
+ *
+ * Frames with a hammered face tile instead of stretching (`repeat`), so the dots keep
+ * their size. The dots are scattered at random (seeded), so the tiles' seams never show.
  */
-import { Canvas, hex, CLEAR } from '../lib/canvas.ts';
+import { Canvas, hex, Rng, type RGBA } from '../lib/canvas.ts';
 
 export interface FrameDef {
   name: string;
   canvas: Canvas;
   /** uniform inset or [top, right, bottom, left], in source pixels */
   slice: number | [number, number, number, number];
+  /** tile the edges and middle instead of stretching them (textured faces) */
+  repeat?: boolean;
 }
 
-const P = {
-  void: '#05070c',
-  slab: '#0b0e16',
-  slab2: '#121621',
-  line: '#2a3245',
-  lineHi: '#465170',
-  // glass light: the structural lines
-  cy: '#7fe3ff',
-  cyHi: '#e2fbff',
-  cyDim: '#3b8fae',
-  cyDeep: '#12384a',
-  // ember: actions and the current selection
-  em: '#ff9438',
-  emHi: '#ffe0b0',
-  emDim: '#c4581c',
-  emDeep: '#4d200d',
-  chrome: '#090a0f',
+/** The Ember palette (docs/ART_DIRECTION.md). */
+export const EMBER = {
+  // iron, dark to light
+  i0: '#110e0c',
+  i1: '#1d1814',
+  i2: '#2a221c',
+  i3: '#3d3229',
+  i4: '#5a4a3b',
+  i5: '#7a6650',
+  // ash: light text and light plates
+  ash: '#eadfcb',
+  ash2: '#cfc2a8',
+  ash3: '#a8987f',
+  // ember: what to press, what is current
+  emDeep: '#4a1c0b',
+  em2: '#9c3a12',
+  em: '#f0712c',
+  emL: '#ffb067',
+  emHot: '#ff8a3d',
+  // gold: rank, rewards
+  gold: '#ffc44d',
+  goldD: '#9a6a1c',
+  // danger
+  red0: '#3a0f0a',
+  red1: '#5e1a12',
+  red2: '#7a2418',
+  red3: '#942c1d',
+  red4: '#c4482e',
+  red5: '#e0603f',
 };
+const E = EMBER;
 
-/** How see-through the glass is (0-255). */
-const GLASS = { window: 226, hud: 168, tip: 236 };
+/** Rows per pixel of slant: every cut edge has this angle. */
+export const SLANT = 3;
 
-const frame = (name: string, canvas: Canvas, slice: FrameDef['slice']): FrameDef => ({ name, canvas, slice });
+type Inside = (x: number, y: number) => boolean;
 
-const hline = (c: Canvas, x0: number, x1: number, y: number, color: string, alpha = 255) => c.rect(x0, y, x1 - x0 + 1, 1, hex(color, alpha));
-const vline = (c: Canvas, x: number, y0: number, y1: number, color: string, alpha = 255) => c.rect(x, y0, 1, y1 - y0 + 1, hex(color, alpha));
-
-/** Run `draw` once per corner with coordinates mapped so (0,0) is that corner and +x/+y point inward. */
-function corners(c: Canvas, draw: (set: (x: number, y: number, color: string) => void) => void) {
-  const { w, h } = c;
-  draw((x, y, color) => c.set(x, y, hex(color)));
-  draw((x, y, color) => c.set(w - 1 - x, y, hex(color)));
-  draw((x, y, color) => c.set(x, h - 1 - y, hex(color)));
-  draw((x, y, color) => c.set(w - 1 - x, h - 1 - y, hex(color)));
+interface Paint {
+  face: string;
+  /** hammered dots on the face */
+  dots?: string;
+  density?: number;
+  /** 1px outline on the sides and top (and bottom, unless `bottom` is set) */
+  outline?: string;
+  /** the lit top edge (first row inside the outline, or the top row without one) */
+  top?: string;
+  /** a second, softer lit row under `top` */
+  top2?: string;
+  /** rows along the bottom edge, last row first (an ember line: [em, em2]) */
+  bottom?: string[];
+  /** rows along the left edge, outermost first */
+  left?: string[];
+  alpha?: number;
+  seed?: number;
+  /** blades: the lit and ember rows are whole rows of the frame, not the shape's edge */
+  rows?: boolean;
 }
 
-/** Luminous L-brackets on all four corners: bright at the corner, dimming along the arm. */
-function brackets(c: Canvas, arm: number, tone: { hi: string; mid: string; dim: string }, echo?: string) {
-  corners(c, (set) => {
-    for (let i = 0; i < arm; i++) {
-      const col = i < arm - 2 ? tone.mid : tone.dim;
-      set(i, 0, col);
-      set(0, i, col);
-    }
-    set(0, 0, tone.hi);
-    if (echo)
-      for (let i = 2; i < arm - 1; i++) {
-        set(i, 2, echo);
-        set(2, i, echo);
-      }
-  });
-}
-
-const CYAN = { hi: P.cyHi, mid: P.cy, dim: P.cyDim };
-
-/** A flat slab with an optional 1px outline. */
-function slab(w: number, h: number, fill: string, outline: string, alpha = 255): Canvas {
+/** Fill every pixel of a shape: outline, lit top, bottom rows, then a dotted face. */
+function paint(w: number, h: number, inside: Inside, p: Paint): Canvas {
   const c = new Canvas(w, h);
-  c.rect(0, 0, w, h, hex(fill, alpha));
-  if (outline) c.frame(0, 0, w, h, hex(outline));
+  const rng = new Rng(p.seed ?? 7);
+  const a = p.alpha ?? 255;
+  const col = (s: string) => hex(s, a);
+  const ins = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h && inside(x, y);
+  const run = (x: number, y: number, dx: number, dy: number) => {
+    let n = 0;
+    while (ins(x + dx * (n + 1), y + dy * (n + 1))) n++;
+    return n;
+  };
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      if (!ins(x, y)) continue;
+      const up = p.rows ? y : run(x, y, 0, -1);
+      const down = p.rows ? h - 1 - y : run(x, y, 0, 1);
+      const left = run(x, y, -1, 0);
+      const right = run(x, y, 1, 0);
+      const o = p.outline ? 1 : 0;
+      const dot = rng.float() < (p.density ?? 0.12);
+      let s = dot && p.dots ? p.dots : p.face;
+      if (p.left && left < p.left.length) s = p.left[left];
+      if (p.top2 && up === o + 1) s = p.top2;
+      if (p.top && up === o) s = p.top;
+      if (p.bottom && down < p.bottom.length) s = p.bottom[down];
+      if (p.outline && (up === 0 || left === 0 || right === 0 || (down === 0 && !p.bottom))) s = p.outline;
+      c.set(x, y, col(s));
+    }
   return c;
 }
 
-/** A shape with the top-left and bottom-right corners cut: distance to its edge, negative outside. */
-function cutDistance(x: number, y: number, w: number, h: number, cut: number) {
-  return Math.min(x, y, w - 1 - x, h - 1 - y, x + y - cut, w - 1 - x + (h - 1 - y) - cut);
+/** A parallelogram leaning right: top-left and bottom-right corners cut at the slant. */
+const bladeShape =
+  (w: number, h: number): Inside =>
+  (x, y) => {
+    const yc = y + 0.5;
+    const d = h / SLANT;
+    return x + 0.5 > d * (1 - yc / h) && x + 0.5 < w - d * (yc / h);
+  };
+
+/** A rectangle with its top-left and bottom-right corners cut at the slant, `cut` pixels across. */
+const cutShape =
+  (w: number, h: number, cut: number): Inside =>
+  (x, y) => {
+    const tl = x + 0.5 + (y + 0.5) / SLANT;
+    const br = w - x - 0.5 + (h - y - 0.5) / SLANT;
+    return tl > cut && br > cut;
+  };
+
+const plate = (name: string, w: number, h: number, cut: number, slice: FrameDef['slice'], p: Paint): FrameDef => ({
+  name,
+  canvas: paint(w, h, cutShape(w, h, cut), p),
+  slice,
+  repeat: true,
+});
+
+/** Side slice of a blade: the whole slant plus a column of face. */
+export const bladeSide = (h: number) => Math.ceil(h / SLANT) + 1;
+
+/** A blade frame for one height `h`; the middle is 8 columns of face, tiled sideways. */
+function blade(name: string, h: number, p: Paint): FrameDef {
+  const s = bladeSide(h);
+  const w = 2 * s + 8;
+  return { name, canvas: paint(w, h, bladeShape(w, h), { ...p, rows: true }), slice: [0, s, 0, s], repeat: true };
 }
 
-// ------------------------------------------------------------------ windows
+// ------------------------------------------------------------------ plates
 
-function panel(): FrameDef {
-  const c = slab(34, 34, P.slab, P.line, GLASS.window);
-  // a faint light line under the top edge: the sheen of a glass pane
-  hline(c, 10, 23, 1, P.lineHi, 150);
-  brackets(c, 9, CYAN, P.cyDeep);
-  return frame('panel', c, 11);
-}
+/** Windows and menu panes: iron, a lit top edge, an ember line along the bottom. */
+const panel = () => plate('panel', 34, 34, 3, 11, { face: E.i1, dots: E.i2, outline: E.i0, top: E.i4, top2: E.i3, bottom: [E.em, E.em2], alpha: 250 });
 
-function panelPlain(): FrameDef {
-  const c = slab(16, 16, P.slab, P.line, GLASS.window);
-  brackets(c, 4, CYAN);
-  return frame('panel_plain', c, 5);
-}
+/** Boxes inside windows: raised iron, no ember. */
+const panelPlain = () => plate('panel_plain', 16, 16, 2, 5, { face: E.i2, dots: E.i3, outline: E.i0, top: E.i4, bottom: [E.i0, '#1a1511'] });
 
-/** Floating HUD box: translucent, no outline, dim brackets. */
-function hud(): FrameDef {
-  const c = slab(16, 16, P.void, '', GLASS.hud);
-  brackets(c, 4, { hi: P.cy, mid: P.cyDim, dim: P.cyDim });
-  return frame('hud', c, 5);
-}
+/** Boxes that float on the battlefield. */
+const hud = () => plate('hud', 16, 16, 2, 5, { face: E.i1, dots: E.i2, outline: E.i0, top: E.i4, top2: E.i3, bottom: [E.em, E.em2], alpha: 240 });
 
-/** Tooltip: bright bracket top-left, dim one bottom-right. */
-function tooltip(): FrameDef {
-  const c = slab(12, 12, P.slab, P.lineHi, GLASS.tip);
-  for (let i = 0; i < 4; i++) {
-    c.set(i, 0, hex(P.cy));
-    c.set(0, i, hex(P.cy));
-    c.set(11 - i, 11, hex(P.cyDim));
-    c.set(11, 11 - i, hex(P.cyDim));
-  }
-  c.set(0, 0, hex(P.cyHi));
-  return frame('tooltip', c, 4);
-}
+/** Tooltips: calm iron, a dim ember line. */
+const tooltip = () => plate('tooltip', 13, 13, 2, 4, { face: '#211b17', dots: E.i2, outline: E.i0, top: E.i4, bottom: [E.em2, '#2c1a10'], density: 0.08 });
 
+/** A sunken field: dark, shadowed at the top and left, lit along the bottom lip. */
 function inset(): FrameDef {
-  return frame('inset', slab(12, 12, P.void, P.line, 200), 4);
+  const w = 12;
+  const h = 12;
+  const c = new Canvas(w, h);
+  c.rect(0, 0, w, h, hex('#0c0907', 225));
+  c.rect(0, 0, w, 1, hex('#060403'));
+  c.rect(0, 1, 1, h - 1, hex('#060403'));
+  c.rect(1, h - 1, w - 1, 1, hex(E.i3));
+  c.rect(w - 1, 1, 1, h - 2, hex('#1c1612'));
+  return { name: 'inset', canvas: c, slice: 4 };
 }
 
-/** Currency readout: a slab with a lit left edge and one cut corner. */
-function chip(): FrameDef {
-  const c = slab(12, 12, P.slab2, '');
-  vline(c, 0, 0, 11, P.cyDim);
-  c.set(0, 0, hex(P.cy));
-  for (let i = 0; i < 3; i++) for (let j = 0; j < 3 - i; j++) c.set(11 - j, 11 - i, CLEAR);
-  return frame('chip', c, 4);
-}
+/** A small readout plate (a number with its icon). */
+const chip = () => plate('chip', 12, 12, 1, 4, { face: E.i1, dots: E.i2, outline: E.i0, top: E.i3 });
 
-/** Grouping without a box: four dim corner ticks. */
+/** Grouping without a box: four iron corner ticks. */
 function well(): FrameDef {
   const c = new Canvas(12, 12);
-  brackets(c, 3, { hi: P.lineHi, mid: P.lineHi, dim: P.lineHi });
-  return frame('well', c, 4);
-}
-
-function bar(): FrameDef {
-  return frame('bar', slab(9, 9, P.void, P.lineHi), 3);
-}
-
-// ------------------------------------------------------------------- chrome
-
-function topbar(): FrameDef {
-  const c = new Canvas(16, 16).fill(hex(P.chrome));
-  hline(c, 0, 15, 15, P.line);
-  return frame('topbar', c, 5);
-}
-
-function rail(): FrameDef {
-  const c = new Canvas(34, 34).fill(hex(P.chrome));
-  vline(c, 33, 0, 33, P.line);
-  return frame('rail', c, 11);
-}
-
-function tray(): FrameDef {
-  const c = new Canvas(34, 34).fill(hex(P.chrome));
-  hline(c, 0, 33, 0, P.line);
-  return frame('tray', c, 11);
-}
-
-/** Menu rows have no box. The open row gets an ember bar and a glow that fades to the right. */
-function tab(active: boolean): FrameDef {
-  const w = 16;
-  const h = 16;
-  const c = new Canvas(w, h);
-  if (active) {
-    const alpha = [215, 215, 215, 180, 150, 120, 92, 66, 44, 26, 12, 0, 0];
-    for (let x = 3; x < w; x++) vline(c, x, 0, h - 1, P.emDeep, alpha[x - 3]);
-    vline(c, 0, 0, h - 1, P.emHi);
-    vline(c, 1, 0, h - 1, P.em);
-    vline(c, 2, 0, h - 1, P.emDim);
-  }
-  return frame(active ? 'tab_active' : 'tab', c, [3, 3, 3, 6]);
-}
-
-// ------------------------------------------------------------------ buttons
-
-interface Tone {
-  line: string;
-  lineHi: string;
-  deep: string;
-  fill: string;
-}
-
-const BUTTONS: Record<string, Tone> = {
-  button: { line: P.emDim, lineHi: P.em, deep: P.emDeep, fill: P.em },
-  button_blue: { line: P.cyDim, lineHi: P.cy, deep: P.cyDeep, fill: P.cy },
-  button_red: { line: '#b33a4a', lineHi: '#ff5d6c', deep: '#47141d', fill: '#ff5d6c' },
-};
-
-/**
- * Outlined slab with the top-left and bottom-right corners cut.
- * Idle: dark with a dim outline. Hover: lit outline, tinted fill. Down: solid light.
- */
-function button(name: string, t: Tone | null, state: 'idle' | 'hover' | 'down'): FrameDef {
-  const w = 18;
-  const h = 18;
-  const cut = 3;
-  const c = new Canvas(w, h);
-  const line = !t ? P.line : state === 'idle' ? t.line : t.lineHi;
-  const fill = !t ? P.slab : state === 'idle' ? P.slab2 : state === 'hover' ? t.deep : t.fill;
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++) {
-      const d = cutDistance(x, y, w, h, cut);
-      if (d < 0) continue;
-      // when pressed, a darker rim inside the light face keeps the shape readable
-      c.set(x, y, hex(d === 0 ? line : t && state === 'down' && d === 1 ? t.line : fill));
+  const t = hex(E.i4);
+  for (const [x, y, dx, dy] of [
+    [0, 0, 1, 1],
+    [11, 0, -1, 1],
+    [0, 11, 1, -1],
+    [11, 11, -1, -1],
+  ])
+    for (let i = 0; i < 3; i++) {
+      c.set(x + dx * i, y, t);
+      c.set(x, y + dy * i, t);
     }
-  if (t && state !== 'down') {
-    // light nodes where the cuts start
-    c.set(cut, 0, hex(t.lineHi));
-    c.set(0, cut, hex(t.lineHi));
-    c.set(w - 1 - cut, h - 1, hex(t.lineHi));
-    c.set(w - 1, h - 1 - cut, hex(t.lineHi));
-  }
-  return frame(name, c, [5, 5, 6, 5]);
+  return { name: 'well', canvas: c, slice: 4 };
 }
+
+/** The case of a long bar (the boss's health). */
+function bar(): FrameDef {
+  const c = new Canvas(9, 9);
+  c.rect(0, 0, 9, 9, hex(E.i0));
+  c.rect(1, 1, 7, 1, hex(E.i4));
+  c.rect(1, 2, 1, 6, hex(E.i3));
+  c.rect(7, 2, 1, 6, hex(E.i3));
+  c.rect(1, 7, 7, 1, hex(E.i2));
+  c.rect(2, 2, 5, 5, hex('#0a0806'));
+  return { name: 'bar', canvas: c, slice: 3 };
+}
+
+/** Plain strips for the menu header and other full-width chrome. */
+const topbar = () => plate('topbar', 16, 16, 0, 5, { face: E.i1, dots: E.i2, top: E.i3, bottom: [E.em, E.em2] });
+const rail = () => plate('rail', 34, 34, 0, 11, { face: E.i1, dots: E.i2 });
+const tray = () => plate('tray', 34, 34, 0, 11, { face: E.i1, dots: E.i2, top: E.i3 });
+
+/** Square-ish icon buttons (close, settings): an iron plate that heats up under the pointer. */
+function iconPlates(): FrameDef[] {
+  const base: Paint = { face: E.i2, dots: E.i3, outline: E.i0, top: E.i4, bottom: [E.i0, '#1c1612'] };
+  return [
+    plate('plate', 18, 18, 2, [7, 4, 7, 4], base),
+    plate('plate_hover', 18, 18, 2, [7, 4, 7, 4], { ...base, face: E.i3, dots: E.i4, top: E.i5, bottom: [E.em, E.em2] }),
+    plate('plate_down', 18, 18, 2, [7, 4, 7, 4], { ...base, face: E.i1, dots: E.i2, top: E.i0, bottom: [E.em, E.em2] }),
+    plate('plate_on', 18, 18, 2, [7, 4, 7, 4], { ...base, face: E.em, dots: '#e0662a', top: E.emL, bottom: [E.em2, E.em2] }),
+  ];
+}
+
+// ------------------------------------------------------------------ blades
+
+/** Button heights in art pixels: small, normal, large (48, 60 and 90 stage pixels). */
+export const BUTTON_H = { s: 16, m: 20, l: 30 } as const;
+
+/** Tones and states of the buttons. */
+const TONES: Record<string, Record<'idle' | 'hover' | 'down', Paint>> = {
+  // the main action: hot metal, dark text
+  button: {
+    idle: { face: E.em, dots: '#e0662a', top: E.emL, bottom: [E.em2, '#c24e1a'] },
+    hover: { face: E.emHot, dots: '#f27a34', top: '#ffd0a0', top2: E.emL, bottom: [E.em2, '#d85a20'] },
+    down: { face: '#d4581c', dots: '#c84f18', top: E.em2, bottom: [E.em, '#e0662a'] },
+  },
+  // everything else: iron that heats up under the pointer
+  button_iron: {
+    idle: { face: E.i2, dots: E.i3, top: E.i4, bottom: [E.i0, '#1c1612'] },
+    hover: { face: E.i3, dots: E.i4, top: E.i5, bottom: [E.em, E.em2] },
+    down: { face: E.i1, dots: E.i2, top: E.i0, bottom: [E.em, E.em2] },
+  },
+  // the irreversible: blood iron
+  button_red: {
+    idle: { face: E.red2, dots: E.red3, top: E.red4, bottom: [E.red0, E.red1] },
+    hover: { face: E.red3, dots: '#a33422', top: E.red5, top2: E.red4, bottom: [E.red0, E.red2] },
+    down: { face: E.red1, dots: E.red2, top: E.red0, bottom: [E.red3, E.red2] },
+  },
+};
+const DISABLED: Paint = { face: E.i1, dots: E.i2, top: E.i2, bottom: [E.i0, E.i0] };
 
 function buttons(): FrameDef[] {
   const out: FrameDef[] = [];
-  for (const [name, t] of Object.entries(BUTTONS)) out.push(button(name, t, 'idle'), button(`${name}_hover`, t, 'hover'), button(`${name}_down`, t, 'down'));
-  out.push(button('button_disabled', null, 'idle'));
+  for (const [size, h] of Object.entries(BUTTON_H)) {
+    const sfx = size === 'm' ? '' : `_${size}`;
+    for (const [tone, states] of Object.entries(TONES)) {
+      out.push(blade(`${tone}${sfx}`, h, states.idle));
+      out.push(blade(`${tone}${sfx}_hover`, h, states.hover));
+      out.push(blade(`${tone}${sfx}_down`, h, states.down));
+    }
+    out.push(blade(`button_disabled${sfx}`, h, DISABLED));
+  }
   return out;
+}
+
+/** Tabs inside menus (18 high): iron, the open one is an ember blade. */
+function tabs(): FrameDef[] {
+  return [
+    blade('tab', 18, { face: E.i1, dots: E.i2, top: E.i3, bottom: [E.i0] }),
+    blade('tab_hover', 18, { face: E.i2, dots: E.i3, top: E.i4, bottom: [E.em2] }),
+    blade('tab_active', 18, { face: E.em, dots: '#e0662a', top: E.emL, bottom: [E.em2, '#c24e1a'] }),
+  ];
+}
+
+/**
+ * The side menu's blades (18 high): iron, an ember line when something waits inside,
+ * hatched when locked. Their left end sits off the screen edge.
+ */
+function menuBlades(): FrameDef[] {
+  const iron: Paint = { face: E.i1, dots: E.i2, top: E.i3, bottom: [E.i0] };
+  const locked = blade('menu_locked', 18, { face: E.i1, top: E.i2, bottom: [E.i0] });
+  // diagonal hatching across the face, at the blades' own slant
+  for (let y = 1; y < 17; y++)
+    for (let x = 0; x < locked.canvas.w; x++) if (locked.canvas.get(x, y)[3] && (x * SLANT + y) % 9 < 3) locked.canvas.set(x, y, hex(E.i2));
+  return [
+    blade('menu', 18, iron),
+    blade('menu_hover', 18, { ...iron, face: E.i2, dots: E.i3, top: E.i4, bottom: [E.em, E.em2] }),
+    blade('menu_badge', 18, { ...iron, top: E.i4, bottom: [E.em, E.em2] }),
+    locked,
+  ];
+}
+
+/** Title strips (22 high): a forged blade with an ember line, for menu and screen titles. */
+const banner = () => blade('banner', 22, { face: E.i1, dots: E.i2, top: E.i4, top2: E.i3, bottom: [E.em, E.em2] });
+
+/** The squad cards along the bottom of the battle screen (50 high). */
+function squadCards(): FrameDef[] {
+  const card = (name: string, top: string, top2: string): FrameDef => blade(name, 50, { face: E.i1, dots: E.i2, top, top2, bottom: [E.i0, '#171310'] });
+  return [card('squad', E.i4, E.i3), card('squad_legendary', '#d9a441', '#8a6420'), card('squad_low', '#e0503c', '#7a2418'), card('squad_empty', E.i2, E.i1)];
+}
+
+/**
+ * The battle screen's forged pieces: iron blades with an ember line (treasury,
+ * commander, stage banner), the ash goal tag with its ember end, and the toggle.
+ */
+function hudBlades(): FrameDef[] {
+  const iron: Paint = { face: E.i1, dots: E.i2, top: E.i4, top2: E.i3, bottom: [E.em, E.em2] };
+  return [
+    blade('iron_18', 18, iron),
+    blade('iron_24', 24, iron),
+    blade('iron_46', 46, iron),
+    blade('goal_ash', 26, { face: E.ash, dots: '#e2d6c0', top: '#fff6e6', bottom: [E.ash3, E.ash2, E.ash2], density: 0.08 }),
+    blade('goal_ember', 26, { face: E.em, dots: '#e0662a', top: E.emL, bottom: [E.em2, E.em2, '#c24e1a'] }),
+    blade('tab_ash', 18, { face: E.ash, dots: '#e2d6c0', top: '#fff6e6', bottom: [E.ash3, E.ash2], density: 0.08 }),
+    // the wave track in the stage banner and its ember fill (inset one pixel)
+    blade('track_10', 10, { face: E.i2, outline: E.i0, top: E.i1 }),
+    blade('fill_8', 8, { face: E.em2, top: E.emL, top2: E.em, bottom: ['#7a2c0e'] }),
+    blade('fill_8_training', 8, { face: '#4a5a8a', top: '#a9b8ea', top2: '#6f86c9', bottom: ['#33406a'] }),
+    blade('fill_8_boss', 8, { face: '#942c1d', top: '#e0603f', top2: '#c4482e', bottom: ['#5e1a12'] }),
+  ];
+}
+
+/** Small fixed pieces (drawn whole: the slice is half the size). */
+function pieces(): FrameDef[] {
+  // the commander's level: an ember hex nut
+  const nut = new Canvas(22, 22);
+  const hexIn = (x: number, y: number, r: number) => {
+    const dx = Math.abs(x + 0.5 - 11);
+    const dy = Math.abs(y + 0.5 - 11);
+    return dy <= r && dx <= r * 0.55 + (r - dy) * 0.5;
+  };
+  for (let y = 0; y < 22; y++)
+    for (let x = 0; x < 22; x++) {
+      if (!hexIn(x, y, 11)) continue;
+      const edge = !hexIn(x, y, 10);
+      nut.set(x, y, hex(edge ? E.i0 : y < 11 ? E.em : E.em2));
+      if (!edge && y < 11 && !hexIn(x, y - 1, 10)) nut.set(x, y, hex(E.emL));
+    }
+  // a waiting badge: a glowing coal
+  const coal = new Canvas(16, 16);
+  for (let y = 0; y < 16; y++)
+    for (let x = 0; x < 16; x++) {
+      const d = Math.abs(x + 0.5 - 8) + Math.abs(y + 0.5 - 8);
+      if (d > 8) continue;
+      coal.set(x, y, hex(d > 7 ? E.i0 : y < 8 ? E.emL : E.em));
+    }
+  // where the squad is on the wave track: a gold diamond
+  const marker = new Canvas(9, 11);
+  for (let y = 0; y < 11; y++)
+    for (let x = 0; x < 9; x++) {
+      const d = Math.abs(x - 4) / 4.5 + Math.abs(y - 5) / 5.5;
+      if (d > 1) continue;
+      marker.set(x, y, hex(d > 0.72 ? E.i0 : y < 5 ? '#ffe28a' : E.gold));
+    }
+  return [
+    { name: 'nut', canvas: nut, slice: 11 },
+    { name: 'coal', canvas: coal, slice: 8 },
+    { name: 'marker', canvas: marker, slice: [5, 4, 5, 4] },
+  ];
 }
 
 // -------------------------------------------------------------------- cards
 
 const RARITY: Record<string, { deep: string; mid: string; hi: string }> = {
-  common: { deep: '#232836', mid: '#8a94a8', hi: '#c9d0dc' },
-  rare: { deep: '#0f3158', mid: '#4aa8ff', hi: '#c4e3ff' },
-  epic: { deep: '#33205f', mid: '#b377ff', hi: '#e6d4ff' },
-  legendary: { deep: '#5c400f', mid: '#ffc857', hi: '#fff1c2' },
+  common: { deep: '#3a342d', mid: '#8f877a', hi: '#d8d0c2' },
+  rare: { deep: '#173a5e', mid: '#4aa8ff', hi: '#c4e3ff' },
+  epic: { deep: '#3b2366', mid: '#b377ff', hi: '#e6d4ff' },
+  legendary: { deep: '#6a4a12', mid: '#ffc857', hi: '#fff1c2' },
 };
 
 /**
- * A slab lit along the top in the rarity colour, corners cut top-left and bottom-right.
- * Epic also lights the bottom-right cut; legendary lights the whole left edge too.
+ * Champion cards: an iron plate lit along the top in the rarity colour, the top-left
+ * cut lit too. Epic and legendary also glow along the bottom; legendary down the left.
  */
 function card(rarity: string): FrameDef {
   const r = RARITY[rarity];
-  const w = 26;
-  const h = 26;
-  const cut = 4;
-  const c = new Canvas(w, h);
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++) {
-      const d = cutDistance(x, y, w, h, cut);
-      if (d < 0) continue;
-      const dTL = x + y - cut;
-      let col = d === 0 ? P.line : P.slab2;
-      if (y <= 1 || (dTL <= 1 && y <= cut + 1)) col = r.mid;
-      else if (y === 2 || (dTL === 2 && y <= cut + 2)) col = r.deep;
-      c.set(x, y, hex(col));
-    }
-  c.set(w - 1, 0, hex(r.hi));
-  c.set(w - 1, 1, hex(r.hi));
-  if (rarity === 'epic' || rarity === 'legendary') {
-    for (let i = 0; i <= cut; i++) c.set(w - 1 - i, h - 1 - cut + i, hex(r.mid));
-    for (let i = 1; i <= 4; i++) {
-      c.set(w - 1 - cut - i, h - 1, hex(i > 2 ? r.deep : r.mid));
-      c.set(w - 1, h - 1 - cut - i, hex(i > 2 ? r.deep : r.mid));
-    }
-  }
-  if (rarity === 'legendary') {
-    vline(c, 0, cut, h - 1, r.mid);
-    vline(c, 1, cut + 1, h - 2, r.deep);
-    c.set(0, h - 1, hex(r.hi));
-    hline(c, 1, 4, h - 1, r.mid);
-    hline(c, 5, 7, h - 1, r.deep);
-  }
-  return frame(`card_${rarity}`, c, 8);
-}
-
-// ------------------------------------------------------------------- banner
-
-/**
- * Title strip: no plaque. A dark backing that fades out at both ends and a
- * cyan underline finished with a small diamond.
- */
-function banner(): FrameDef {
-  const w = 50;
-  const h = 22;
-  const c = new Canvas(w, h);
-  const fade = (x: number) => {
-    const e = Math.min(x, w - 1 - x);
-    return e < 3 ? 0 : e < 6 ? 34 : e < 9 ? 68 : e < 12 ? 104 : e < 15 ? 136 : 164;
-  };
-  for (let x = 0; x < w; x++) vline(c, x, 1, 17, P.void, fade(x));
-  for (let x = 6; x < w - 6; x++) {
-    const e = Math.min(x, w - 1 - x);
-    c.set(x, 19, hex(e < 11 ? P.cyDim : P.cy));
-    if (e >= 11) c.set(x, 20, hex(P.cyDeep));
-  }
-  for (const cx of [3, w - 4]) {
-    c.set(cx, 18, hex(P.cy));
-    c.set(cx - 1, 19, hex(P.cy));
-    c.set(cx, 19, hex(P.cyHi));
-    c.set(cx + 1, 19, hex(P.cy));
-    c.set(cx, 20, hex(P.cy));
-  }
-  return frame('banner', c, [0, 17, 0, 17]);
+  const big = rarity === 'epic' || rarity === 'legendary';
+  return plate(`card_${rarity}`, 26, 26, 3, 9, {
+    face: E.i1,
+    dots: E.i2,
+    outline: E.i0,
+    top: r.mid,
+    top2: r.deep,
+    bottom: big ? [r.mid, r.deep] : undefined,
+    left: rarity === 'legendary' ? [E.i0, r.deep] : undefined,
+    seed: 11,
+  });
 }
 
 export function buildFrames(): FrameDef[] {
@@ -324,13 +402,17 @@ export function buildFrames(): FrameDef[] {
     inset(),
     chip(),
     well(),
+    ...iconPlates(),
     ...buttons(),
-    tab(false),
-    tab(true),
+    ...tabs(),
+    ...menuBlades(),
     card('common'),
     card('rare'),
     card('epic'),
     card('legendary'),
+    ...squadCards(),
+    ...hudBlades(),
+    ...pieces(),
     bar(),
     tooltip(),
     banner(),
@@ -340,7 +422,7 @@ export function buildFrames(): FrameDef[] {
   ];
 }
 
-/** Stretch a frame to w x h the way CSS border-image does (for review sheets). */
+/** Draw a frame at w x h the way CSS border-image does (stretch or tile), for review sheets. */
 export function nineSlice(f: FrameDef, w: number, h: number): Canvas {
   const [t, r, b, l] = typeof f.slice === 'number' ? [f.slice, f.slice, f.slice, f.slice] : f.slice;
   const src = f.canvas;
@@ -349,10 +431,14 @@ export function nineSlice(f: FrameDef, w: number, h: number): Canvas {
     if (v < a) return v;
     if (v >= size - z) return srcSize - (size - v);
     const inner = srcSize - a - z;
+    if (f.repeat) return a + ((v - a) % inner);
     const span = Math.max(1, size - a - z);
     return a + Math.min(inner - 1, Math.floor(((v - a) / span) * inner));
   };
   for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++) out.set(x, y, src.get(mapAxis(x, w, src.w, l, r), mapAxis(y, h, src.h, t, b)));
+    for (let x = 0; x < w; x++) {
+      const px: RGBA = src.get(mapAxis(x, w, src.w, l, r), mapAxis(y, h, src.h, t, b));
+      out.set(x, y, px);
+    }
   return out;
 }

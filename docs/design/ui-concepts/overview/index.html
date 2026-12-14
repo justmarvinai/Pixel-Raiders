@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Pixel Raiders · UI concepts · overview</title>
+    <link rel="stylesheet" href="../shared/base.css" />
+    <style>
+      #frame { background: #0e0c10; color: #f6ead0; font-family: 'Pixelify', sans-serif; }
+      .cell { position: absolute; width: 884px; height: 497px; overflow: hidden; outline: 3px solid #3a3440; }
+      .cell iframe { width: 1920px; height: 1080px; border: 0; transform: scale(0.46); transform-origin: 0 0; }
+      .cap { position: absolute; height: 30px; font-size: 20px; line-height: 30px; white-space: nowrap; }
+      .cap b { font-weight: 700; font-size: 24px; color: #ffd36a; margin-right: 12px; }
+    </style>
+  </head>
+  <body>
+    <div id="frame"></div>
+    <script type="module">
+      // All four concepts side by side, drawn live from their own pages.
+      const F = document.getElementById('frame');
+      const list = [
+        ['a-herald', 'A · Herald', 'banners, shields and parchment'],
+        ['b-echolight', 'B · Echolight', 'glowing light lines over a full-screen battle'],
+        ['c-shatter', 'C · Shatter', 'sharp shards in black, bone and magenta'],
+        ['d-hearth', 'D · Hearth', 'the battle above, the Raiders\' camp below'],
+      ];
+      const frames = list.map(([id, name, line], i) => {
+        const x = 64 + (i % 2) * 908, y = i < 2 ? 6 : 545;
+        F.insertAdjacentHTML('beforeend', `<div class="cap" style="left:${x}px;top:${y}px"><b>${name}</b>${line}</div>`);
+        const c = document.createElement('div');
+        c.className = 'cell';
+        c.style.left = `${x}px`;
+        c.style.top = `${y + 32}px`;
+        c.innerHTML = `<iframe src="../${id}/index.html" scrolling="no"></iframe>`;
+        F.appendChild(c);
+        return c.querySelector('iframe');
+      });
+      while (!frames.every((f) => f.contentWindow?.READY === true)) await new Promise((r) => setTimeout(r, 100));
+      await document.fonts.ready;
+      window.READY = true;
+    </script>
+  </body>
+</html>

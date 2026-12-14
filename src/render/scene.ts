@@ -10,7 +10,7 @@ import type { LevelUp, SceneApi, WaveIntro } from '@/game/types';
 import { backdropMeta, loadCore, loadUnit, miscTexture, stripFrames } from './assets';
 import { Backdrop } from './backdrop';
 import { Clock, ease, lerp } from './clock';
-import { ART, BANNER_MAX_W, BOSS_SLOTS, COLORS, ENEMY_SLOTS, FLOAT, GEAR_BEAM, GOLD_TARGET, HERO_SLOTS, RAID_BOSS_SLOT, RAID_HERO_SCALE, RAID_SLOTS, RARITY_COLORS, TIME, VIEW } from './config';
+import { ART, BANNER_MAX_W, BOSS_SLOTS, COLORS, ENEMY_SLOTS, FIELD_AT, FLOAT, GEAR_BEAM, GOLD_TARGET, HERO_SLOTS, RAID_BOSS_SLOT, RAID_HERO_SCALE, RAID_SLOTS, RARITY_COLORS, SCREEN, TIME, VIEW } from './config';
 import { FxPlayer, type FxHandle } from './fx';
 import { loadFonts, textSprite, type TextStyle } from './pixelText';
 import { UnitView, facingOf } from './unitView';
@@ -85,7 +85,7 @@ export class BattleScene implements SceneApi {
   static async create(host: HTMLElement): Promise<BattleScene> {
     const scene = new BattleScene();
     const app = new Application();
-    await app.init({ width: VIEW.w, height: VIEW.h, backgroundAlpha: 0, antialias: false, preference: 'webgl', resolution: 1, autoDensity: false, roundPixels: true });
+    await app.init({ width: SCREEN.w, height: SCREEN.h, backgroundAlpha: 0, antialias: false, preference: 'webgl', resolution: 1, autoDensity: false, roundPixels: true });
     scene.app = app;
     app.canvas.style.width = '100%';
     app.canvas.style.height = '100%';
@@ -98,7 +98,8 @@ export class BattleScene implements SceneApi {
   }
 
   private build() {
-    const full = (g: Graphics, color: number) => g.rect(-200, -200, VIEW.w + 400, VIEW.h + 400).fill(color);
+    // Wide enough to cover the screen from the field's coordinates and the screen's, shaken or zoomed.
+    const full = (g: Graphics, color: number) => g.rect(-600, -600, SCREEN.w + 1200, SCREEN.h + 1200).fill(color);
     full(this.dim, 0x05060f);
     this.dim.alpha = 0;
     full(this.fadeRect, 0x05060f);
@@ -109,7 +110,7 @@ export class BattleScene implements SceneApi {
     this.units.sortableChildren = true;
     this.world.addChild(this.backdrop.back, this.dim, this.ground, this.units, this.fxLayer, this.backdrop.fore, this.ambient, this.hudLayer, this.floatLayer);
     this.world.pivot.set(VIEW.w / 2, VIEW.h / 2);
-    this.world.position.set(VIEW.w / 2, VIEW.h / 2);
+    this.world.position.set(FIELD_AT.x + VIEW.w / 2, FIELD_AT.y + VIEW.h / 2);
     this.overlay.addChild(this.flashRect, this.fadeRect);
     this.root.addChild(this.world, this.overlay);
     this.app.stage.addChild(this.root);
@@ -131,7 +132,7 @@ export class BattleScene implements SceneApi {
     const w = Math.max(1, Math.round(widthPx));
     const h = Math.max(1, Math.round(heightPx));
     this.app.renderer.resize(w, h);
-    this.k = w / VIEW.w;
+    this.k = w / SCREEN.w;
     this.root.scale.set(this.k);
     this.backdrop.layout(this.k);
     this.fx.layout(this.k);
@@ -412,18 +413,18 @@ export class BattleScene implements SceneApi {
     if (!v?.alive || this.clock.skipping) return;
     this.bubbles.get(uid)?.destroy({ children: true });
     const p = this.snap(ART.ui);
-    const label = textSprite(text, { fill: 0x1c1a2c, outline: 0xf3ecdc }, 3, this.k);
+    const label = textSprite(text, { fill: 0x24170e, outline: 0xf3ecdc }, 3, this.k);
     const w = Math.ceil(label.width / p) * p + p * 8;
     const h = Math.ceil(label.height / p) * p + p * 4;
     const g = new Graphics();
     // A pixel bubble: cut corners, an ink rim and a short tail pointing down at the speaker.
-    g.rect(-w / 2 + p, -h, w - 2 * p, h).fill(0x0b0d1a);
-    g.rect(-w / 2, -h + p, w, h - 2 * p).fill(0x0b0d1a);
+    g.rect(-w / 2 + p, -h, w - 2 * p, h).fill(COLORS.ink);
+    g.rect(-w / 2, -h + p, w, h - 2 * p).fill(COLORS.ink);
     g.rect(-w / 2 + p, -h + p, w - 2 * p, h - 2 * p).fill(0xf3ecdc);
     g.rect(-w / 2 + p, -h + p, w - 2 * p, p).fill(0xffffff);
-    for (let i = 0; i < 3; i++) g.rect(-p * (2 - i), -p + i * p, p * (4 - i * 2), p).fill(i === 2 ? 0x0b0d1a : 0xf3ecdc);
-    g.rect(-p * 3, -p, p, p).fill(0x0b0d1a);
-    g.rect(p * 2, -p, p, p).fill(0x0b0d1a);
+    for (let i = 0; i < 3; i++) g.rect(-p * (2 - i), -p + i * p, p * (4 - i * 2), p).fill(i === 2 ? COLORS.ink : 0xf3ecdc);
+    g.rect(-p * 3, -p, p, p).fill(COLORS.ink);
+    g.rect(p * 2, -p, p, p).fill(COLORS.ink);
     label.position.set(0, -h / 2);
     const box = new Container();
     box.addChild(g, label);
@@ -457,7 +458,7 @@ export class BattleScene implements SceneApi {
     const rows = ['..xxxxx..', '..xooox..', '..xooox..', 'xxxoooxxx', '.xooooox.', '..xooox..', '...xox...', '....x....'];
     rows.forEach((row, j) =>
       [...row].forEach((ch, i) => {
-        if (ch !== '.') arrow.rect((i - 4) * p, (j - rows.length) * p, p, p).fill(ch === 'x' ? 0x0b0d1a : 0xffc857);
+        if (ch !== '.') arrow.rect((i - 4) * p, (j - rows.length) * p, p, p).fill(ch === 'x' ? COLORS.ink : 0xffc857);
       }),
     );
     this.floatLayer.addChild(arrow);
@@ -515,7 +516,7 @@ export class BattleScene implements SceneApi {
     if (!id) return;
     const n = 7;
     for (let i = 0; i < n; i++) {
-      const h = this.fx.spawn(id, this.ambient, ((i + 0.5) / n) * VIEW.w + rand(-60, 60), rand(200, 660), { loop: true, alpha: 0.6, scale: 0.75, from: Math.floor(rand(0, 20)), rate: rand(0.7, 1) });
+      const h = this.fx.spawn(id, this.ambient, ((i + 0.5) / n) * SCREEN.w - FIELD_AT.x + rand(-60, 60), rand(200, 660), { loop: true, alpha: 0.6, scale: 0.75, from: Math.floor(rand(0, 20)), rate: rand(0.7, 1) });
       if (h) this.ambientFx.push(h);
     }
   }
@@ -1088,28 +1089,30 @@ export class BattleScene implements SceneApi {
     }
     const h = Math.round(26 * size * 0.82) + (sub ? 34 : 0);
     const p = this.snap(ART.ui);
-    band.rect(0, -h / 2, VIEW.w, h).fill({ color: 0x05060f, alpha: 0.82 });
-    band.rect(0, -h / 2, VIEW.w, p).fill(0xc8892a);
-    band.rect(0, h / 2 - p, VIEW.w, p).fill(0xc8892a);
-    band.rect(0, -h / 2 + p, VIEW.w, p).fill({ color: 0xfff0b0, alpha: 0.5 });
+    // a forged iron band across the screen: lit along the top, an ember line along the bottom
+    band.rect(0, -h / 2, SCREEN.w, h).fill({ color: 0x16110e, alpha: 0.86 });
+    band.rect(0, -h / 2, SCREEN.w, p).fill(0x5a4a3b);
+    band.rect(0, -h / 2 + p, SCREEN.w, p).fill({ color: 0x3d3229, alpha: 0.9 });
+    band.rect(0, h / 2 - 2 * p, SCREEN.w, p).fill(0x9c3a12);
+    band.rect(0, h / 2 - p, SCREEN.w, p).fill(0xf0712c);
     box.addChild(band, title);
-    title.position.set(VIEW.w / 2, sub ? -14 : 0);
+    title.position.set(SCREEN.w / 2, sub ? -14 : 0);
     if (sub) {
       const s = textSprite(sub.toUpperCase(), { fill: 0xd8c9a8 }, 3, this.k, true);
-      s.position.set(VIEW.w / 2, h / 2 - 28);
+      s.position.set(SCREEN.w / 2, h / 2 - 28);
       box.addChild(s);
     }
-    box.position.set(0, y);
+    box.position.set(0, FIELD_AT.y + y);
     this.overlay.addChildAt(box, 0);
     const inMs = 130;
     const outMs = 150;
     await this.clock.tween(inMs, (t) => {
       band.scale.y = t;
       box.alpha = t;
-      title.x = VIEW.w / 2 - from * 260 * (1 - ease.outCubic(t));
+      title.x = SCREEN.w / 2 - from * 260 * (1 - ease.outCubic(t));
     });
     await this.clock.tween(Math.max(0, ms - inMs - outMs), (t) => {
-      title.x = VIEW.w / 2 + from * 24 * t;
+      title.x = SCREEN.w / 2 + from * 24 * t;
     });
     await this.clock.tween(outMs, (t) => {
       box.alpha = 1 - t;
@@ -1147,7 +1150,7 @@ export class BattleScene implements SceneApi {
     const mag = this.trauma * this.trauma * 20;
     const ox = mag ? rand(-mag, mag) : 0;
     const oy = mag ? rand(-mag, mag) * 0.7 : 0;
-    this.world.position.set(Math.round((VIEW.w / 2 + ox) * this.k) / this.k, Math.round((VIEW.h / 2 + oy) * this.k) / this.k);
+    this.world.position.set(Math.round((FIELD_AT.x + VIEW.w / 2 + ox) * this.k) / this.k, Math.round((FIELD_AT.y + VIEW.h / 2 + oy) * this.k) / this.k);
     this.world.scale.set(this.zoom);
 
     if (this.markFx && this.marked) {

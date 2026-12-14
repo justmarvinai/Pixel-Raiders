@@ -92,7 +92,7 @@ export function AffinityInfo() {
   return (
     <div className="afi" ref={box}>
       <Tip tip={open ? 'Close the affinity card' : 'Affinities: who beats whom'}>
-        <button type="button" className={`afi-btn ${open ? 'is-open' : ''}`} onMouseEnter={() => audio.ui('hover')} onClick={toggle}>
+        <button type="button" className={`afi-btn fx-iron_18 ${open ? 'is-open' : ''}`} onMouseEnter={() => audio.ui('hover')} onClick={toggle}>
           <span className="afi-tri">
             {CIRCLE.slice(0, 3).map((a) => (
               <AffinityIcon key={a} affinity={a} scale={1} />

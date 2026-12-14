@@ -13,7 +13,7 @@
   flex-direction: column;
   align-items: center;
   padding: 3px;
-  background: linear-gradient(#20263a 50%, #181d2c 50%);
+  background: linear-gradient(#2a221c 50%, #211b17 50%);
   border: 3px solid var(--ink);
   box-shadow: inset 0 0 0 3px var(--rar);
   line-height: 0;
@@ -77,7 +77,7 @@
   position: absolute;
   left: 3px;
   top: 0;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 20px;
   color: #fff;
   text-shadow:
@@ -119,7 +119,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(5, 7, 12, 0.55);
+  background: rgba(13, 10, 8, 0.55);
   border: 3px solid var(--muted);
 }
 
@@ -145,7 +145,7 @@
   top: -12px;
   transform: translateX(-50%);
   padding: 0 6px 2px;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 18px;
   color: #2b1704;
   background: var(--ember3);
@@ -180,7 +180,7 @@
 
 .gt-slot-name {
   margin-top: 3px;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 20px;
   color: var(--muted);
 }
@@ -196,7 +196,7 @@
   align-items: center;
   gap: 6px;
   height: 30px;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 20px;
   white-space: nowrap;
 }
@@ -212,7 +212,7 @@
 
 .gs-line.is-main {
   height: 36px;
-  font-size: 30px;
+  font-size: 22px;
   line-height: 30px;
 }
 
@@ -226,7 +226,7 @@
 
 .gs-line.is-empty .gs-label {
   font-style: normal;
-  color: #4f586c;
+  color: #6b5b4a;
 }
 
 .gs-slot {
@@ -257,7 +257,7 @@
 
 .gs-none {
   margin: 6px 0;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 22px;
 }
 
@@ -292,13 +292,13 @@
 }
 
 .gs-set-head > span {
-  font-size: 20px;
+  font-size: 18px;
   color: var(--muted);
 }
 
 .gs-set p {
   margin: 0;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 20px;
 }
 
@@ -355,7 +355,7 @@
   align-items: center;
   gap: 6px;
   height: 30px;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 20px;
   white-space: nowrap;
 }
@@ -403,7 +403,7 @@
   flex: none;
   padding: 3px;
   line-height: 0;
-  background: linear-gradient(#20263a 50%, #181d2c 50%);
+  background: linear-gradient(#2a221c 50%, #211b17 50%);
   border: 3px solid var(--ink);
   box-shadow: inset 0 0 0 3px var(--rar);
 }
@@ -443,7 +443,7 @@
   top: 40%;
   transform: translateX(-50%);
   white-space: nowrap;
-  font-size: 30px;
+  font-size: 22px;
   line-height: 30px;
   color: var(--accent4);
   text-shadow:
@@ -456,7 +456,7 @@
 }
 
 .ip-fx.is-fail .ip-fx-text {
-  font-size: 20px;
+  font-size: 18px;
   color: #ffb0a6;
 }
 
@@ -512,7 +512,8 @@
 
 .ip-name {
   max-width: 100%;
-  font-size: 40px;
+  font-size: 30px;
+  font-weight: bold;
   line-height: 40px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -521,7 +522,7 @@
 
 .ip-kind {
   margin-top: -3px;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 24px;
   color: var(--muted);
 }
@@ -550,7 +551,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 0 0 6px;
+  padding: 0 0;
   box-shadow: inset 0 -3px 0 var(--panel2);
 }
 
@@ -590,7 +591,7 @@
 
 .ip-work-text {
   margin: 0;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 24px;
   color: var(--muted);
 }
@@ -618,7 +619,7 @@
 .ip-hint {
   flex: 1;
   min-width: 0;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 24px;
 }
 
@@ -641,7 +642,7 @@
 
 .ip-choose-head .dim {
   margin-left: auto;
-  font-size: 20px;
+  font-size: 18px;
 }
 
 .ip-choose-list {
@@ -660,7 +661,7 @@
   gap: 9px;
   padding: 0 9px;
   text-align: left;
-  box-shadow: inset 0 -3px 0 rgba(42, 50, 69, 0.55);
+  box-shadow: inset 0 -3px 0 rgba(61, 50, 41, 0.55);
 }
 
 .ip-choose-row:hover {
@@ -668,7 +669,7 @@
 }
 
 .ip-choose-row .dim {
-  font-size: 20px;
+  font-size: 18px;
 }
 
 .ip-choose-name {
@@ -678,7 +679,7 @@
 }
 
 .ip-squad-tag {
-  font-size: 20px;
+  font-size: 18px;
   color: var(--ember3);
 }
 
@@ -699,7 +700,7 @@
 /* nothing selected */
 .ip-guide p {
   margin: 0 0 12px;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 24px;
 }
 
@@ -744,7 +745,8 @@
 }
 
 .inv-full,
-.inv-full b {
+.inv-full b,
+.inv-full .num {
   color: var(--bad);
 }
 
@@ -825,7 +827,7 @@
   top: -6px;
   min-width: 24px;
   padding: 0 4px 2px;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 18px;
   text-align: center;
   color: #2b1704;
@@ -847,7 +849,7 @@
 /* ---------------------------------------------- a champion's Gear tab */
 .hg .mn-toolbar p {
   margin: 0;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 24px;
 }
 
@@ -908,7 +910,7 @@
   align-items: center;
   gap: 24px;
   padding: 12px 15px;
-  box-shadow: inset 0 -3px 0 rgba(42, 50, 69, 0.55);
+  box-shadow: inset 0 -3px 0 rgba(61, 50, 41, 0.55);
 }
 
 .gp-row.is-current {
@@ -935,11 +937,11 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 30px;
+  font-size: 22px;
 }
 
 .gp-note {
-  font-size: 20px;
+  font-size: 18px;
   line-height: 24px;
 }
 
@@ -963,14 +965,15 @@
 
 .mp-head h3 {
   margin: 0;
-  font-size: 40px;
+  font-size: 30px;
+  font-weight: bold;
   line-height: 40px;
   color: var(--accent4);
 }
 
 .mp-intro {
   margin: 0 0 6px;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 24px;
   color: var(--muted);
 }
@@ -980,18 +983,17 @@
   align-items: flex-start;
   gap: 12px;
   padding: 6px 0;
-  box-shadow: inset 0 -3px 0 rgba(42, 50, 69, 0.45);
+  box-shadow: inset 0 -3px 0 rgba(61, 50, 41, 0.45);
 }
 
 .mp-label {
   width: 117px;
   flex: none;
-  padding-top: 12px;
+  padding-top: 6px;
   font-size: 20px;
-  line-height: 20px;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  color: var(--muted);
+  font-weight: bold;
+  line-height: 24px;
+  color: var(--ember3);
 }
 
 .mp-chips {
@@ -1002,17 +1004,18 @@
   gap: 6px;
 }
 
+/* compact, so every filter and the Sell button fit the panel without scrolling */
 .mp-chip {
-  height: 42px;
-  min-width: 42px;
+  height: 36px;
+  min-width: 36px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 0 9px 3px;
-  font-size: 20px;
+  padding: 0 8px;
+  font-size: 18px;
   color: var(--muted);
-  background: rgba(5, 7, 12, 0.6);
+  background: rgba(13, 10, 8, 0.6);
   box-shadow: inset 0 0 0 3px var(--panel3);
 }
 
@@ -1045,7 +1048,7 @@
 /* "keep" chips guard items, so they glow blue instead of ember */
 .mp-chip.is-keep.is-on {
   color: var(--accent4);
-  background: rgba(18, 56, 74, 0.75);
+  background: rgba(58, 42, 20, 0.75);
   box-shadow: inset 0 0 0 3px var(--accent2);
 }
 
@@ -1064,9 +1067,9 @@
 }
 
 .mp-all .mn-link {
-  height: 42px;
+  height: 36px;
   padding: 0 6px 3px;
-  font-size: 20px;
+  font-size: 18px;
 }
 
 .mp-foot {
@@ -1090,7 +1093,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 30px;
+  font-size: 22px;
   line-height: 30px;
   color: var(--accent4);
 }

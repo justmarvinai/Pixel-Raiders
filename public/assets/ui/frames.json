@@ -2,17 +2,20 @@
  "panel": {
   "w": 34,
   "h": 34,
-  "slice": 11
+  "slice": 11,
+  "repeat": true
  },
  "panel_plain": {
   "w": 16,
   "h": 16,
-  "slice": 5
+  "slice": 5,
+  "repeat": true
  },
  "hud": {
   "w": 16,
   "h": 16,
-  "slice": 5
+  "slice": 5,
+  "repeat": true
  },
  "inset": {
   "w": 12,
@@ -22,152 +25,662 @@
  "chip": {
   "w": 12,
   "h": 12,
-  "slice": 4
+  "slice": 4,
+  "repeat": true
  },
  "well": {
   "w": 12,
   "h": 12,
   "slice": 4
  },
- "button": {
+ "plate": {
   "w": 18,
   "h": 18,
   "slice": [
-   5,
-   5,
-   6,
-   5
-  ]
+   7,
+   4,
+   7,
+   4
+  ],
+  "repeat": true
+ },
+ "plate_hover": {
+  "w": 18,
+  "h": 18,
+  "slice": [
+   7,
+   4,
+   7,
+   4
+  ],
+  "repeat": true
+ },
+ "plate_down": {
+  "w": 18,
+  "h": 18,
+  "slice": [
+   7,
+   4,
+   7,
+   4
+  ],
+  "repeat": true
+ },
+ "plate_on": {
+  "w": 18,
+  "h": 18,
+  "slice": [
+   7,
+   4,
+   7,
+   4
+  ],
+  "repeat": true
+ },
+ "button_s": {
+  "w": 22,
+  "h": 16,
+  "slice": [
+   0,
+   7,
+   0,
+   7
+  ],
+  "repeat": true
+ },
+ "button_s_hover": {
+  "w": 22,
+  "h": 16,
+  "slice": [
+   0,
+   7,
+   0,
+   7
+  ],
+  "repeat": true
+ },
+ "button_s_down": {
+  "w": 22,
+  "h": 16,
+  "slice": [
+   0,
+   7,
+   0,
+   7
+  ],
+  "repeat": true
+ },
+ "button_iron_s": {
+  "w": 22,
+  "h": 16,
+  "slice": [
+   0,
+   7,
+   0,
+   7
+  ],
+  "repeat": true
+ },
+ "button_iron_s_hover": {
+  "w": 22,
+  "h": 16,
+  "slice": [
+   0,
+   7,
+   0,
+   7
+  ],
+  "repeat": true
+ },
+ "button_iron_s_down": {
+  "w": 22,
+  "h": 16,
+  "slice": [
+   0,
+   7,
+   0,
+   7
+  ],
+  "repeat": true
+ },
+ "button_red_s": {
+  "w": 22,
+  "h": 16,
+  "slice": [
+   0,
+   7,
+   0,
+   7
+  ],
+  "repeat": true
+ },
+ "button_red_s_hover": {
+  "w": 22,
+  "h": 16,
+  "slice": [
+   0,
+   7,
+   0,
+   7
+  ],
+  "repeat": true
+ },
+ "button_red_s_down": {
+  "w": 22,
+  "h": 16,
+  "slice": [
+   0,
+   7,
+   0,
+   7
+  ],
+  "repeat": true
+ },
+ "button_disabled_s": {
+  "w": 22,
+  "h": 16,
+  "slice": [
+   0,
+   7,
+   0,
+   7
+  ],
+  "repeat": true
+ },
+ "button": {
+  "w": 24,
+  "h": 20,
+  "slice": [
+   0,
+   8,
+   0,
+   8
+  ],
+  "repeat": true
  },
  "button_hover": {
-  "w": 18,
-  "h": 18,
+  "w": 24,
+  "h": 20,
   "slice": [
-   5,
-   5,
-   6,
-   5
-  ]
+   0,
+   8,
+   0,
+   8
+  ],
+  "repeat": true
  },
  "button_down": {
-  "w": 18,
-  "h": 18,
+  "w": 24,
+  "h": 20,
   "slice": [
-   5,
-   5,
-   6,
-   5
-  ]
+   0,
+   8,
+   0,
+   8
+  ],
+  "repeat": true
  },
- "button_blue": {
-  "w": 18,
-  "h": 18,
+ "button_iron": {
+  "w": 24,
+  "h": 20,
   "slice": [
-   5,
-   5,
-   6,
-   5
-  ]
+   0,
+   8,
+   0,
+   8
+  ],
+  "repeat": true
  },
- "button_blue_hover": {
-  "w": 18,
-  "h": 18,
+ "button_iron_hover": {
+  "w": 24,
+  "h": 20,
   "slice": [
-   5,
-   5,
-   6,
-   5
-  ]
+   0,
+   8,
+   0,
+   8
+  ],
+  "repeat": true
  },
- "button_blue_down": {
-  "w": 18,
-  "h": 18,
+ "button_iron_down": {
+  "w": 24,
+  "h": 20,
   "slice": [
-   5,
-   5,
-   6,
-   5
-  ]
+   0,
+   8,
+   0,
+   8
+  ],
+  "repeat": true
  },
  "button_red": {
-  "w": 18,
-  "h": 18,
+  "w": 24,
+  "h": 20,
   "slice": [
-   5,
-   5,
-   6,
-   5
-  ]
+   0,
+   8,
+   0,
+   8
+  ],
+  "repeat": true
  },
  "button_red_hover": {
-  "w": 18,
-  "h": 18,
+  "w": 24,
+  "h": 20,
   "slice": [
-   5,
-   5,
-   6,
-   5
-  ]
+   0,
+   8,
+   0,
+   8
+  ],
+  "repeat": true
  },
  "button_red_down": {
-  "w": 18,
-  "h": 18,
+  "w": 24,
+  "h": 20,
   "slice": [
-   5,
-   5,
-   6,
-   5
-  ]
+   0,
+   8,
+   0,
+   8
+  ],
+  "repeat": true
  },
  "button_disabled": {
-  "w": 18,
-  "h": 18,
+  "w": 24,
+  "h": 20,
   "slice": [
-   5,
-   5,
-   6,
-   5
-  ]
+   0,
+   8,
+   0,
+   8
+  ],
+  "repeat": true
+ },
+ "button_l": {
+  "w": 30,
+  "h": 30,
+  "slice": [
+   0,
+   11,
+   0,
+   11
+  ],
+  "repeat": true
+ },
+ "button_l_hover": {
+  "w": 30,
+  "h": 30,
+  "slice": [
+   0,
+   11,
+   0,
+   11
+  ],
+  "repeat": true
+ },
+ "button_l_down": {
+  "w": 30,
+  "h": 30,
+  "slice": [
+   0,
+   11,
+   0,
+   11
+  ],
+  "repeat": true
+ },
+ "button_iron_l": {
+  "w": 30,
+  "h": 30,
+  "slice": [
+   0,
+   11,
+   0,
+   11
+  ],
+  "repeat": true
+ },
+ "button_iron_l_hover": {
+  "w": 30,
+  "h": 30,
+  "slice": [
+   0,
+   11,
+   0,
+   11
+  ],
+  "repeat": true
+ },
+ "button_iron_l_down": {
+  "w": 30,
+  "h": 30,
+  "slice": [
+   0,
+   11,
+   0,
+   11
+  ],
+  "repeat": true
+ },
+ "button_red_l": {
+  "w": 30,
+  "h": 30,
+  "slice": [
+   0,
+   11,
+   0,
+   11
+  ],
+  "repeat": true
+ },
+ "button_red_l_hover": {
+  "w": 30,
+  "h": 30,
+  "slice": [
+   0,
+   11,
+   0,
+   11
+  ],
+  "repeat": true
+ },
+ "button_red_l_down": {
+  "w": 30,
+  "h": 30,
+  "slice": [
+   0,
+   11,
+   0,
+   11
+  ],
+  "repeat": true
+ },
+ "button_disabled_l": {
+  "w": 30,
+  "h": 30,
+  "slice": [
+   0,
+   11,
+   0,
+   11
+  ],
+  "repeat": true
  },
  "tab": {
-  "w": 16,
-  "h": 16,
+  "w": 22,
+  "h": 18,
   "slice": [
-   3,
-   3,
-   3,
-   6
-  ]
+   0,
+   7,
+   0,
+   7
+  ],
+  "repeat": true
+ },
+ "tab_hover": {
+  "w": 22,
+  "h": 18,
+  "slice": [
+   0,
+   7,
+   0,
+   7
+  ],
+  "repeat": true
  },
  "tab_active": {
-  "w": 16,
-  "h": 16,
+  "w": 22,
+  "h": 18,
   "slice": [
-   3,
-   3,
-   3,
-   6
-  ]
+   0,
+   7,
+   0,
+   7
+  ],
+  "repeat": true
+ },
+ "menu": {
+  "w": 22,
+  "h": 18,
+  "slice": [
+   0,
+   7,
+   0,
+   7
+  ],
+  "repeat": true
+ },
+ "menu_hover": {
+  "w": 22,
+  "h": 18,
+  "slice": [
+   0,
+   7,
+   0,
+   7
+  ],
+  "repeat": true
+ },
+ "menu_badge": {
+  "w": 22,
+  "h": 18,
+  "slice": [
+   0,
+   7,
+   0,
+   7
+  ],
+  "repeat": true
+ },
+ "menu_locked": {
+  "w": 22,
+  "h": 18,
+  "slice": [
+   0,
+   7,
+   0,
+   7
+  ],
+  "repeat": true
  },
  "card_common": {
   "w": 26,
   "h": 26,
-  "slice": 8
+  "slice": 9,
+  "repeat": true
  },
  "card_rare": {
   "w": 26,
   "h": 26,
-  "slice": 8
+  "slice": 9,
+  "repeat": true
  },
  "card_epic": {
   "w": 26,
   "h": 26,
-  "slice": 8
+  "slice": 9,
+  "repeat": true
  },
  "card_legendary": {
   "w": 26,
   "h": 26,
+  "slice": 9,
+  "repeat": true
+ },
+ "squad": {
+  "w": 44,
+  "h": 50,
+  "slice": [
+   0,
+   18,
+   0,
+   18
+  ],
+  "repeat": true
+ },
+ "squad_legendary": {
+  "w": 44,
+  "h": 50,
+  "slice": [
+   0,
+   18,
+   0,
+   18
+  ],
+  "repeat": true
+ },
+ "squad_low": {
+  "w": 44,
+  "h": 50,
+  "slice": [
+   0,
+   18,
+   0,
+   18
+  ],
+  "repeat": true
+ },
+ "squad_empty": {
+  "w": 44,
+  "h": 50,
+  "slice": [
+   0,
+   18,
+   0,
+   18
+  ],
+  "repeat": true
+ },
+ "iron_18": {
+  "w": 22,
+  "h": 18,
+  "slice": [
+   0,
+   7,
+   0,
+   7
+  ],
+  "repeat": true
+ },
+ "iron_24": {
+  "w": 26,
+  "h": 24,
+  "slice": [
+   0,
+   9,
+   0,
+   9
+  ],
+  "repeat": true
+ },
+ "iron_46": {
+  "w": 42,
+  "h": 46,
+  "slice": [
+   0,
+   17,
+   0,
+   17
+  ],
+  "repeat": true
+ },
+ "goal_ash": {
+  "w": 28,
+  "h": 26,
+  "slice": [
+   0,
+   10,
+   0,
+   10
+  ],
+  "repeat": true
+ },
+ "goal_ember": {
+  "w": 28,
+  "h": 26,
+  "slice": [
+   0,
+   10,
+   0,
+   10
+  ],
+  "repeat": true
+ },
+ "tab_ash": {
+  "w": 22,
+  "h": 18,
+  "slice": [
+   0,
+   7,
+   0,
+   7
+  ],
+  "repeat": true
+ },
+ "track_10": {
+  "w": 18,
+  "h": 10,
+  "slice": [
+   0,
+   5,
+   0,
+   5
+  ],
+  "repeat": true
+ },
+ "fill_8": {
+  "w": 16,
+  "h": 8,
+  "slice": [
+   0,
+   4,
+   0,
+   4
+  ],
+  "repeat": true
+ },
+ "fill_8_training": {
+  "w": 16,
+  "h": 8,
+  "slice": [
+   0,
+   4,
+   0,
+   4
+  ],
+  "repeat": true
+ },
+ "fill_8_boss": {
+  "w": 16,
+  "h": 8,
+  "slice": [
+   0,
+   4,
+   0,
+   4
+  ],
+  "repeat": true
+ },
+ "nut": {
+  "w": 22,
+  "h": 22,
+  "slice": 11
+ },
+ "coal": {
+  "w": 16,
+  "h": 16,
   "slice": 8
+ },
+ "marker": {
+  "w": 9,
+  "h": 11,
+  "slice": [
+   5,
+   4,
+   5,
+   4
+  ]
  },
  "bar": {
   "w": 9,
@@ -175,33 +688,38 @@
   "slice": 3
  },
  "tooltip": {
-  "w": 12,
-  "h": 12,
-  "slice": 4
+  "w": 13,
+  "h": 13,
+  "slice": 4,
+  "repeat": true
  },
  "banner": {
-  "w": 50,
+  "w": 26,
   "h": 22,
   "slice": [
    0,
-   17,
+   9,
    0,
-   17
-  ]
+   9
+  ],
+  "repeat": true
  },
  "topbar": {
   "w": 16,
   "h": 16,
-  "slice": 5
+  "slice": 5,
+  "repeat": true
  },
  "rail": {
   "w": 34,
   "h": 34,
-  "slice": 11
+  "slice": 11,
+  "repeat": true
  },
  "tray": {
   "w": 34,
   "h": 34,
-  "slice": 11
+  "slice": 11,
+  "repeat": true
  }
 }

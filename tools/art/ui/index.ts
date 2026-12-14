@@ -24,31 +24,22 @@ export default function ui() {
 
   // ---- frames
   const frames = buildFrames();
-  const frameIndex: Record<string, { w: number; h: number; slice: number | number[] }> = {};
+  const frameIndex: Record<string, { w: number; h: number; slice: number | number[]; repeat?: boolean }> = {};
+  // frames that are gone stay gone
+  for (const f of fs.readdirSync(path.join(OUT, 'frames'))) fs.rmSync(path.join(OUT, 'frames', f));
   for (const f of frames) {
     f.canvas.save(path.join(OUT, 'frames', `${f.name}.png`));
-    frameIndex[f.name] = { w: f.canvas.w, h: f.canvas.h, slice: f.slice };
+    frameIndex[f.name] = { w: f.canvas.w, h: f.canvas.h, slice: f.slice, ...(f.repeat ? { repeat: true } : {}) };
   }
   fs.writeFileSync(path.join(OUT, 'frames.json'), JSON.stringify(frameIndex, null, 1));
-  frameSheet('frames.png', frames, {
+  // review sizes (art pixels): blades at their own height, plates at a few sizes
+  const sizes: Record<string, [number, number][]> = {
     panel: [[200, 134], [90, 60]],
     panel_plain: [[120, 80], [60, 30]],
     hud: [[120, 40]],
     inset: [[100, 60], [40, 20]],
     chip: [[80, 20]],
     well: [[60, 40]],
-    button: [[80, 22], [40, 20]],
-    button_hover: [[80, 22]],
-    button_down: [[80, 22]],
-    button_disabled: [[80, 22]],
-    button_blue: [[60, 22]],
-    button_blue_hover: [[60, 22]],
-    button_blue_down: [[60, 22]],
-    button_red: [[60, 22]],
-    button_red_hover: [[60, 22]],
-    button_red_down: [[60, 22]],
-    tab: [[68, 24]],
-    tab_active: [[68, 24]],
     card_common: [[66, 92]],
     card_rare: [[66, 92]],
     card_epic: [[66, 92]],
@@ -59,7 +50,16 @@ export default function ui() {
     topbar: [[200, 22]],
     rail: [[60, 120]],
     tray: [[200, 60]],
-  });
+  };
+  for (const f of frames) {
+    if (sizes[f.name]) continue;
+    const h = f.canvas.h;
+    if (f.name.startsWith('squad')) sizes[f.name] = [[100, h]];
+    else if (f.name.startsWith('plate')) sizes[f.name] = [[18, 18], [40, 18]];
+    else if (f.name.startsWith('menu')) sizes[f.name] = [[94, h]];
+    else sizes[f.name] = [[h * 3, h]];
+  }
+  frameSheet('frames.png', frames, sizes);
 
   // ---- icons
   const groups: Record<string, AtlasEntry[]> = {

@@ -9,7 +9,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: #05060f;
+  background: #0e0b09;
 }
 
 .rd-bg img {
@@ -25,7 +25,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(rgba(5, 6, 15, 0.82), rgba(5, 6, 15, 0.62) 45%, rgba(5, 6, 15, 0.86));
+  background: linear-gradient(rgba(13, 10, 8, 0.82), rgba(13, 10, 8, 0.62) 45%, rgba(13, 10, 8, 0.86));
 }
 
 .rd {
@@ -62,7 +62,7 @@
 }
 
 .rd-card:hover {
-  background: rgba(18, 56, 74, 0.55);
+  background: rgba(58, 42, 20, 0.55);
 }
 
 .rd-card.is-on {
@@ -90,14 +90,14 @@
 }
 
 .rd-card-name {
-  font-size: 30px;
+  font-size: 22px;
   line-height: 30px;
   color: #ffb36a;
 }
 
 .rd-card-sub,
 .rd-card-status {
-  font-size: 20px;
+  font-size: 18px;
   line-height: 24px;
   color: var(--muted);
 }
@@ -117,7 +117,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 24px;
 }
 
@@ -126,7 +126,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 24px;
   white-space: nowrap;
 }
@@ -154,7 +154,7 @@
 .rd-rules ul {
   margin: 0 0 12px;
   padding-left: 21px;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 24px;
 }
 
@@ -188,16 +188,14 @@
 
 .rd-boss-title {
   font-size: 20px;
-  line-height: 20px;
-  letter-spacing: 3px;
-  text-transform: uppercase;
+  line-height: 22px;
   color: var(--muted);
 }
 
 .rd-boss-name {
-  font-size: 50px;
+  font-size: 36px;
+  font-weight: bold;
   line-height: 50px;
-  letter-spacing: 3px;
   color: #ffb36a;
   text-shadow: 3px 3px 0 var(--ink);
 }
@@ -210,13 +208,13 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 30px;
+  font-size: 22px;
   color: var(--accent4);
 }
 
 .rd-lore {
   margin: 0 0 3px;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 24px;
   color: var(--muted);
 }
@@ -225,7 +223,7 @@
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 6px;
   min-height: 0;
   overflow-y: auto;
 }
@@ -257,12 +255,12 @@
 }
 
 .rd-skill-head .dim {
-  font-size: 20px;
+  font-size: 18px;
 }
 
 .rd-skill-text p {
   margin: 0;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 22px;
 }
 
@@ -284,7 +282,7 @@
   flex-direction: column;
   align-items: center;
   padding: 6px 3px 9px;
-  background: rgba(5, 7, 12, 0.6);
+  background: rgba(13, 10, 8, 0.6);
   box-shadow: inset 0 0 0 3px var(--panel2);
   text-align: center;
 }
@@ -303,19 +301,19 @@
 }
 
 .rd-chest-name {
-  font-size: 20px;
+  font-size: 18px;
   line-height: 22px;
   color: var(--accent4);
 }
 
 .rd-chest-need {
-  font-size: 20px;
+  font-size: 18px;
   line-height: 22px;
   color: var(--ember3);
 }
 
 .rd-chest-gear {
-  font-size: 20px;
+  font-size: 18px;
   line-height: 22px;
 }
 
@@ -350,7 +348,7 @@
 }
 
 .rd-count {
-  font-size: 20px;
+  font-size: 18px;
 }
 
 .rd-rows {
@@ -365,7 +363,7 @@
   flex-direction: column;
   gap: 6px;
   padding: 6px;
-  background: rgba(5, 7, 12, 0.55);
+  background: rgba(13, 10, 8, 0.55);
 }
 
 .rd-row.is-front {
@@ -377,7 +375,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 24px;
   color: var(--accent3);
   white-space: nowrap;
@@ -386,12 +384,12 @@
 .rd-slot {
   position: relative;
   height: 120px;
+  padding-bottom: 6px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  padding-bottom: 3px;
-  background: rgba(9, 12, 20, 0.84);
+  background: rgba(20, 16, 13, 0.84);
   box-shadow: inset 0 0 0 3px var(--panel2);
   cursor: pointer;
 }
@@ -418,13 +416,13 @@
 }
 
 .rd-slot:hover {
-  background: rgba(18, 56, 74, 0.55);
+  background: rgba(58, 42, 20, 0.55);
 }
 
 .rd-slot.is-empty {
   justify-content: center;
-  box-shadow: inset 0 0 0 3px rgba(42, 50, 69, 0.6);
-  background: rgba(9, 12, 20, 0.5);
+  box-shadow: inset 0 0 0 3px rgba(61, 50, 41, 0.6);
+  background: rgba(20, 16, 13, 0.5);
 }
 
 .rd-slot.is-sel {
@@ -434,7 +432,7 @@
 
 .rd-slot.is-drop {
   box-shadow: inset 0 0 0 3px var(--accent3);
-  background: rgba(18, 56, 74, 0.75);
+  background: rgba(58, 42, 20, 0.75);
 }
 
 .rd-slot.is-nodrop {
@@ -446,7 +444,7 @@
 }
 
 .rd-slot-art {
-  margin-bottom: -6px;
+  margin-bottom: -9px;
 }
 
 .rd-slot-name {
@@ -454,14 +452,15 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 20px;
-  line-height: 24px;
+  font-size: 18px;
+  line-height: 22px;
 }
 
 .rd-slot-empty {
-  font-size: 50px;
+  font-size: 36px;
+  font-weight: bold;
   line-height: 50px;
-  color: #2f374b;
+  color: var(--panel3);
 }
 
 .rd-slot-x {
@@ -482,7 +481,7 @@
   position: absolute;
   left: 6px;
   top: 3px;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 20px;
   text-shadow: 2px 2px 0 var(--ink);
 }
@@ -505,7 +504,7 @@
 
 .rd-hint {
   margin: 0;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 24px;
 }
 
@@ -533,7 +532,7 @@
   flex-direction: column;
   align-items: center;
   padding-top: 6px;
-  background: rgba(9, 12, 20, 0.84);
+  background: rgba(20, 16, 13, 0.84);
   box-shadow:
     inset 0 6px 0 var(--rar),
     inset 0 0 0 3px var(--panel2);
@@ -551,7 +550,7 @@
 }
 
 .rd-pick:hover {
-  background: rgba(18, 56, 74, 0.55);
+  background: rgba(58, 42, 20, 0.55);
 }
 
 .rd-pick.is-in {
@@ -582,12 +581,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 20px;
 }
 
 .rd-pick-power {
-  font-size: 20px;
+  font-size: 18px;
   line-height: 20px;
   color: var(--muted);
 }
@@ -603,7 +602,7 @@
   left: 6px;
   top: 9px;
   padding: 0 6px 3px;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 20px;
   color: #2b1704;
   background: var(--ember3);
@@ -621,14 +620,14 @@
 .rd-block {
   flex: 1;
   min-width: 0;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 24px;
   color: var(--muted);
 }
 
 .rd-fight-btn {
   min-width: 180px;
-  font-size: 30px;
+  font-size: 22px;
 }
 
 /* ============================================================ raid screen */
@@ -642,57 +641,34 @@
   pointer-events: auto;
 }
 
+/* top left: the raid's name plate, like the menu titles */
 .rs-top {
   position: absolute;
-  left: 0;
-  top: 0;
-  width: 1920px;
-  height: 72px;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 0 12px 3px 6px;
-  background: linear-gradient(rgba(5, 7, 12, 0.94), rgba(5, 7, 12, 0.86));
-  box-shadow:
-    0 3px 0 var(--ink),
-    0 6px 0 #5e0c18;
+  inset: 0 0 auto;
+  height: 0;
   z-index: 6;
 }
 
-.rs-tag {
-  width: 204px;
-  height: 66px;
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 40px;
-  letter-spacing: 6px;
-  text-transform: uppercase;
-  color: #ff8a6a;
-}
-
-.rs-where {
-  display: flex;
-  flex-direction: column;
-  line-height: 30px;
-}
-
-.rs-where-name {
-  font-size: 30px;
-  color: var(--accent4);
-}
-
-.rs-where-place {
-  font-size: 20px;
-  line-height: 20px;
-  color: var(--muted);
-}
-
+/* top right: speed, pause and Skip (the battle screen's blades) */
 .rs-controls {
+  position: absolute;
+  right: 18px;
+  top: 9px;
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.rs-skip {
+  width: 120px;
+  margin-left: 12px;
+}
+
+/* the arena: only the paused tag and the skip banner sit on it */
+.rs-field {
+  position: absolute;
+  pointer-events: none !important;
 }
 
 /* the chest ladder on the left */
@@ -712,12 +688,13 @@
   display: flex;
   flex-direction: column;
   padding: 9px 12px;
-  background: rgba(5, 7, 12, 0.8);
+  background: rgba(13, 10, 8, 0.8);
   box-shadow: inset 0 0 0 3px var(--panel2);
 }
 
 .rs-dmg b {
   font-size: 50px;
+  font-family: var(--num);
   line-height: 50px;
   font-weight: normal;
   color: var(--ember3);
@@ -736,7 +713,7 @@
   align-items: center;
   gap: 6px;
   padding: 0 6px 0 3px;
-  background: rgba(5, 7, 12, 0.7);
+  background: rgba(13, 10, 8, 0.7);
   box-shadow: inset 0 0 0 3px var(--panel2);
 }
 
@@ -772,13 +749,13 @@
 }
 
 .rs-rung-name {
-  font-size: 20px;
+  font-size: 18px;
   color: var(--accent4);
   white-space: nowrap;
 }
 
 .rs-rung-need {
-  font-size: 20px;
+  font-size: 18px;
   color: var(--muted);
 }
 
@@ -793,71 +770,88 @@
   bottom: 6px;
 }
 
-/* the boss bar at the top of the arena */
+/* the boss banner at the top, like the stage banner of the battle screen */
 .rs-boss {
   position: absolute;
   left: 50%;
-  top: 12px;
+  top: 0;
   width: 840px;
-  transform: translateX(-50%);
+  margin-left: -420px;
+  z-index: 5;
+  pointer-events: none !important;
+}
+
+.rs-banner {
+  height: 138px;
+  padding: 12px 66px 0 60px;
+}
+
+.rs-banner::before {
+  filter: drop-shadow(0 0 5px rgba(240, 113, 44, 0.35));
+}
+
+.rs-banner .tip-host {
+  pointer-events: auto;
+}
+
+.rs-boss-head {
+  height: 48px;
   display: flex;
-  flex-direction: column;
-  gap: 3px;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
 }
 
 .rs-boss-name {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  font-size: 40px;
-  line-height: 48px;
-  letter-spacing: 6px;
-  text-transform: uppercase;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 32px;
+  font-weight: bold;
+  line-height: 40px;
   color: #ffb36a;
-  text-shadow:
-    3px 3px 0 var(--ink),
-    -3px 0 0 var(--ink),
-    0 -3px 0 var(--ink),
-    3px 0 0 var(--ink);
 }
 
 .rs-fury {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-left: 12px;
-  padding: 0 9px 3px;
-  font-size: 30px;
-  line-height: 36px;
-  letter-spacing: 0;
-  text-transform: none;
+  height: 36px;
+  padding: 0 12px;
+  font-size: 20px;
   color: var(--muted);
-  background: rgba(5, 7, 12, 0.8);
+  background: rgba(13, 10, 8, 0.7);
   box-shadow: inset 0 0 0 3px var(--panel2);
 }
 
+.rs-fury .num {
+  font-size: 25px;
+  color: var(--text);
+}
+
 .rs-fury small {
-  font-size: 20px;
-  color: var(--muted);
+  font-size: 18px;
+}
+
+.rs-fury.is-on,
+.rs-fury.is-on .num {
+  color: #ff5a4a;
 }
 
 .rs-fury.is-on {
-  color: #ff5a4a;
   box-shadow: inset 0 0 0 3px #a3201c;
 }
 
-.rs-boss-hp .bar {
-  margin: -6px -3px;
-  width: calc(100% + 6px);
-  border: none;
+.rs-boss-hp {
+  margin-top: 12px;
 }
 
 .rs-boss-statuses {
   display: flex;
-  justify-content: center;
   gap: 3px;
-  min-height: 24px;
+  height: 24px;
+  margin-top: 6px;
+  pointer-events: auto;
 }
 
 .rs-skipping {
@@ -865,9 +859,14 @@
   left: 50%;
   top: 44%;
   transform: translate(-50%, -50%);
-  padding: 12px 36px 18px;
-  font-size: 50px;
+  height: 66px;
+  display: flex;
+  align-items: center;
+  padding: 0 36px;
+  font-size: 36px;
+  font-weight: bold;
   line-height: 50px;
+  white-space: nowrap;
   color: var(--accent4);
   pointer-events: none !important;
 }
@@ -939,11 +938,11 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 20px;
+  font-size: 18px;
 }
 
 .rs-card-row {
-  font-size: 20px;
+  font-size: 18px;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -964,7 +963,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 24px;
   white-space: nowrap;
 }
@@ -990,17 +989,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(3, 4, 8, 0.72);
+  background: rgba(8, 6, 4, 0.72);
   animation: mn-open 0.3s steps(5) both;
 }
 
-.rs-end > .rr {
+.rs-end-panel {
   width: 1040px;
-  padding: 24px 36px 30px;
-  background: rgba(9, 12, 20, 0.92);
-  box-shadow:
-    inset 0 0 0 3px var(--panel2),
-    0 0 0 3px var(--ink);
+  padding: 0 12px 6px;
+  filter: drop-shadow(9px 9px 0 rgba(0, 0, 0, 0.5));
 }
 
 .rr {
@@ -1012,10 +1008,13 @@
 }
 
 .rr-title {
-  padding: 6px 36px 12px;
-  font-size: 50px;
+  height: 66px;
+  display: flex;
+  align-items: center;
+  padding: 0 36px;
+  font-size: 36px;
+  font-weight: bold;
   line-height: 50px;
-  letter-spacing: 3px;
   color: var(--accent4);
 }
 
@@ -1030,7 +1029,8 @@
 }
 
 .rr-damage b {
-  font-size: 60px;
+  font-size: 50px;
+  font-family: var(--num);
   line-height: 60px;
   font-weight: normal;
   color: var(--ember3);
@@ -1039,7 +1039,7 @@
 
 .rr-best {
   padding: 0 9px 3px;
-  font-size: 20px;
+  font-size: 18px;
   color: #2b1704;
   background: var(--legendary);
 }
@@ -1119,7 +1119,8 @@
 }
 
 .rr-name {
-  font-size: 40px;
+  font-size: 30px;
+  font-weight: bold;
   line-height: 40px;
   color: var(--accent4);
 }
@@ -1147,7 +1148,7 @@
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  font-size: 20px;
+  font-size: 18px;
   animation: rr-pop 0.4s steps(4) both;
 }
 
@@ -1164,18 +1165,18 @@
 
 .rr-none p {
   margin: 6px 0;
-  font-size: 30px;
+  font-size: 22px;
   line-height: 36px;
 }
 
 .rr-none .dim {
-  font-size: 20px;
+  font-size: 18px;
   line-height: 24px;
 }
 
 .rr-note {
   margin: 0;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 24px;
 }
 
@@ -1183,4 +1184,10 @@
   margin-top: 12px;
   display: flex;
   gap: 18px;
+}
+
+/* the raid cards' health: numbers that fit the bar */
+.rs-card-hp .bar-text {
+  font-size: 20px;
+  line-height: 18px;
 }

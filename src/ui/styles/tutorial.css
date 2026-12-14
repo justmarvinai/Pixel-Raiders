@@ -27,15 +27,14 @@
 }
 .tut-title {
   margin-top: 6px;
-  font-size: 30px;
+  font-size: 24px;
+  font-weight: bold;
   line-height: 36px;
-  letter-spacing: 4px;
-  text-transform: uppercase;
-  color: var(--accent3);
+  color: var(--ember3);
 }
 .tut-bubble p {
   margin: 6px 0 12px;
-  font-size: 28px;
+  font-size: 22px;
   line-height: 32px;
   color: var(--text);
 }
@@ -45,25 +44,21 @@
   justify-content: space-between;
   gap: 18px;
 }
-.tut-skip {
-  font: inherit;
-  font-size: 24px;
-  color: var(--muted);
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: var(--cursor);
-  text-decoration: underline;
+/* Skip on iron beside the ember step forward, both wide enough to read at a glance */
+.tut-skip,
+.tut-next {
+  min-width: 150px;
 }
-.tut-skip:hover {
-  color: var(--text);
+.tut-next {
+  margin-left: auto;
 }
 .tut-wait {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 26px;
-  color: var(--accent3);
+  font-size: 20px;
+  font-weight: bold;
+  color: var(--ember3);
   animation: intro-blink 1s steps(2) infinite;
 }
 .tut-count {

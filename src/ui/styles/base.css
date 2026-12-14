@@ -1,35 +1,65 @@
 /*
- * Pixel Raiders - base look, "Glass and Ember" (docs/ART_DIRECTION.md).
- * Smoked-glass slabs and thin cool lines; ember orange marks what the player acts on.
- * Sizes are stage pixels (1920x1080); one UI art pixel = 3px. Frames: tools/art/ui/frames.ts
+ * Pixel Raiders - base look, "Ember" (docs/ART_DIRECTION.md).
+ * Forged iron plates with a lit top edge; a glowing ember line marks what matters and
+ * ember orange marks what the player acts on. Words are set in Pixelify Sans, numbers
+ * in Jersey 25 (.num). Sizes are stage pixels (1920x1080); one UI art pixel = 3px.
+ * Frames: tools/art/ui/frames.ts
  */
+
+/*
+ * Pixelify Sans draws its 5 exactly like an S ("Summon 25" read "Summon 2S"), so the digits
+ * in running text come from Jersey 25 instead: scaled to Pixelify's cap height, with
+ * Pixelify's line metrics (the overrides are scaled by size-adjust, hence divided by 1.025)
+ * so a line with numbers is exactly as tall as one without. Covers every weight, so bold
+ * text never gets a smeared fake-bold digit.
+ */
+@font-face {
+  font-family: 'Pixelify Digits';
+  src: url('@fontsource/jersey-25/files/jersey-25-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0030-0039;
+  font-weight: 100 900;
+  font-display: swap;
+  size-adjust: 102.5%;
+  ascent-override: 89.76%;
+  descent-override: 27.32%;
+  line-gap-override: 0%;
+}
+
 :root {
-  --ink: #05070c;
-  --ink2: #0b0e16;
-  --panel: #121621;
-  --panel2: #1a1f2d;
-  --panel3: #2a3245;
-  /* glass light: structure, headings, information */
-  --accent1: #12384a;
-  --accent2: #3b8fae;
-  --accent3: #7fe3ff;
-  --accent4: #e2fbff;
+  /* iron, dark to light */
+  --ink: #0d0a08;
+  --ink2: #16110e;
+  --panel: #1d1814;
+  --panel2: #2a221c;
+  --panel3: #3d3229;
+  --panel4: #5a4a3b;
+  /* brass: headings, structure, information */
+  --accent1: #3a2a14;
+  --accent2: #8a6a3a;
+  --accent3: #dcb46a;
+  --accent4: #f6e2b8;
   /* ember: actions and the current selection */
-  --ember1: #4d200d;
-  --ember2: #c4581c;
-  --ember3: #ff9438;
-  --ember4: #ffe0b0;
-  --text: #dfe7f2;
-  --muted: #7f8aa3;
+  --ember1: #4a1c0b;
+  --ember2: #9c3a12;
+  --ember3: #f0712c;
+  --ember4: #ffcf9a;
+  --on-ember: #1f0e05;
+  --gold: #ffc44d;
+  --text: #eadfcb;
+  --muted: #a8987f;
+  --faint: #6b5b4a;
   --shadow: var(--ink);
-  --common: #c9d0dc;
+  --common: #d8d0c2;
   --rare: #6bb8ff;
   --epic: #c79bff;
   --legendary: #ffc857;
   /* gear only: Mythical, from Raids */
   --mythical: #ff4b4b;
-  --good: #7dff7a;
-  --bad: #ff6b6b;
+  --good: #8fe36a;
+  --bad: #ff6b5a;
+  --glow: drop-shadow(0 0 6px rgba(240, 113, 44, 0.55));
+  --font: 'Pixelify Digits', 'Pixelify Sans', 'Courier New', monospace;
+  --num: 'Jersey 25', 'Pixelify Sans', monospace;
   --cursor: auto;
 }
 
@@ -44,13 +74,13 @@ body,
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #05060f;
+  background: #0e0b09;
 }
 
 body {
-  font-family: 'Jersey 10', 'Courier New', monospace;
-  font-size: 30px;
-  line-height: 30px;
+  font-family: var(--font);
+  font-size: 22px;
+  line-height: 28px;
   color: var(--text);
   -webkit-font-smoothing: none;
   font-smooth: never;
@@ -99,34 +129,71 @@ p {
 }
 
 small {
-  font-size: 20px;
+  font-size: 18px;
   color: var(--muted);
 }
 
-/* Section titles: spaced capitals on a hairline. */
+/* numbers: Jersey 25, a touch larger than the words around them */
+.num {
+  font-family: var(--num);
+  font-size: 1.14em;
+  font-weight: normal;
+}
+
+/* Numbers that stand on their own (rewards, purses, stats, counts) use the number
+   face too, like the battle screen. Classes that set their own size keep it. */
+.rw-item > span,
+.hz-purse,
+.hc-stat b,
+.gs-value,
+.stat-grid span,
+.setting-value,
+.tp-points-n,
+.tp-branch-n,
+.sm-pool-count,
+.rd-key-count,
+.qz-road-num,
+.qz-goal-num,
+.mc-up-value,
+.mc-amount,
+.ev-points-num,
+.cz-chapter-count,
+.hs-num,
+.hr-card-slot {
+  font-family: var(--num);
+  font-weight: normal;
+}
+
+.rw-item > span,
+.hz-purse,
+.hc-stat b,
+.gs-value,
+.stat-grid span,
+.setting-value {
+  font-size: 1.14em;
+}
+
+/* Section titles: bold ember words on an iron hairline that fades out. */
 h3 {
   display: flex;
   align-items: center;
   gap: 12px;
   margin: 18px 0 9px;
-  font-weight: normal;
-  font-size: 20px;
-  line-height: 24px;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  color: var(--accent3);
+  font-weight: bold;
+  font-size: 22px;
+  line-height: 28px;
+  color: var(--ember3);
 }
 
 h3::after {
   content: '';
   flex: 1;
   height: 3px;
-  background: var(--panel3);
+  background: linear-gradient(90deg, var(--panel3), rgba(61, 50, 41, 0));
 }
 
 h3 small {
-  letter-spacing: 0;
-  text-transform: none;
+  font-weight: normal;
 }
 
 h3:first-child {
@@ -134,7 +201,7 @@ h3:first-child {
 }
 
 b {
-  font-weight: normal;
+  font-weight: bold;
   color: var(--accent4);
 }
 
@@ -180,6 +247,8 @@ b {
 }
 
 /* ------------------------------------------------------------ buttons */
+/* Forged blades (kit.tsx Button): 60px high, 48 small, 90 large. The frame's slanted
+   ends are its side borders, so the label is centred on the blade by flexbox alone. */
 .btn {
   height: 60px;
   min-width: 60px;
@@ -187,7 +256,8 @@ b {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--ember4);
+  font-weight: bold;
+  color: var(--on-ember);
 }
 
 .btn-label {
@@ -195,61 +265,62 @@ b {
   align-items: center;
   justify-content: center;
   gap: 9px;
-  margin: -12px 0 -15px;
   white-space: nowrap;
 }
 
-.btn.f-button_blue {
-  color: var(--accent4);
+.btn:active:not(:disabled) .btn-label,
+.btn.is-down .btn-label {
+  transform: translateY(3px);
 }
 
-.btn.f-button_red {
-  color: #ffc9ce;
+.btn.is-ember:hover:not(:disabled) {
+  filter: var(--glow);
 }
 
-/* pressed buttons light up solid: dark text on the light face */
-.btn:active:not(:disabled),
-.btn.is-down {
-  color: #1c0b02;
+.btn.is-iron {
+  color: var(--text);
 }
 
-.btn.f-button_blue:active:not(:disabled),
-.btn.f-button_blue.is-down {
-  color: #04161d;
+.btn.is-iron:hover:not(:disabled) {
+  color: #fff4e0;
 }
 
-.btn.f-button_red:active:not(:disabled),
-.btn.f-button_red.is-down {
-  color: #2a070c;
+.btn.is-red {
+  color: #ffe3d6;
 }
 
 .btn:disabled {
-  color: #4a5266;
+  color: var(--faint);
 }
 
 .btn-small {
   height: 48px;
   min-width: 48px;
   padding: 0 6px;
+  font-size: 20px;
 }
 
+.btn-large {
+  height: 90px;
+  padding: 0 18px;
+  font-size: 30px;
+}
+
+/* square icon buttons on an iron plate (frame: plate) */
 .icon-btn {
   width: 54px;
   height: 54px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: transparent;
-  border: 3px solid var(--panel3);
 }
 
-.icon-btn:hover {
-  background: var(--accent1);
-  border-color: var(--accent2);
-}
-
-.icon-btn:active {
+.icon-btn:active:not(:disabled) > * {
   transform: translateY(3px);
+}
+
+.icon-btn:disabled {
+  filter: grayscale(1) brightness(0.6);
 }
 
 /* --------------------------------------------------------------- bars */
@@ -276,7 +347,7 @@ b {
 }
 
 .bar-trail {
-  background: var(--accent4);
+  background: #fff4e0;
   transition: width 0.5s linear 0.25s;
 }
 
@@ -286,8 +357,9 @@ b {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
-  line-height: 20px;
+  font-family: var(--num);
+  font-size: 22px;
+  line-height: 22px;
   color: #fff;
   text-shadow:
     2px 2px 0 var(--ink),
@@ -309,18 +381,18 @@ div.tip-host {
 .tooltip {
   position: absolute;
   z-index: 100;
-  max-width: 620px;
+  max-width: 560px;
   padding: 6px 12px 9px;
   pointer-events: none;
-  font-size: 30px;
+  font-size: 22px;
   line-height: 28px;
-  filter: drop-shadow(6px 6px 0 rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(6px 6px 0 rgba(0, 0, 0, 0.5));
 }
 
 .tooltip p {
-  margin-top: 9px;
-  font-size: 20px;
-  line-height: 22px;
+  margin-top: 6px;
+  font-size: 18px;
+  line-height: 24px;
 }
 
 .stat-grid {
@@ -328,7 +400,7 @@ div.tip-host {
   grid-template-columns: repeat(4, auto);
   gap: 6px 24px;
   margin-top: 9px;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 32px;
 }
 
@@ -347,7 +419,7 @@ div.tip-host {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(3, 4, 8, 0.5);
+  background: rgba(8, 6, 4, 0.6);
   pointer-events: auto;
 }
 
@@ -357,27 +429,35 @@ div.tip-host {
   filter: drop-shadow(9px 9px 0 rgba(0, 0, 0, 0.5));
 }
 
-/* Window titles: spaced capitals over a cyan underline, set in the top-left corner. */
+/* Window titles: a forged nameplate (fx-iron_18) pinned across the window's top-left
+   corner, like the title blades of the full-screen menus. */
 .modal-head {
   display: flex;
   justify-content: flex-start;
-  margin: -15px 0 21px;
+  margin: -60px 0 15px -54px;
 }
 
 .modal-title {
-  padding: 0 72px 9px 0;
-  border-bottom: 3px solid var(--accent2);
-  font-size: 40px;
-  line-height: 40px;
-  letter-spacing: 6px;
-  text-transform: uppercase;
-  color: var(--accent4);
+  height: 54px;
+  display: flex;
+  align-items: center;
+  padding: 0 54px 0 39px;
+  font-size: 30px;
+  font-weight: bold;
+  white-space: nowrap;
+  color: var(--text);
 }
 
+.modal-title::before {
+  filter: drop-shadow(0 0 6px rgba(240, 113, 44, 0.35));
+}
+
+/* the close plate sits on the window's top-right corner, level with the nameplate on the
+   left, so it never covers the first line of text */
 .modal-close {
   position: absolute;
-  right: -15px;
-  top: -15px;
+  right: -54px;
+  top: -60px;
 }
 
 .modal-body {
@@ -402,11 +482,16 @@ div.tip-host {
 }
 ::-webkit-scrollbar-track {
   background: var(--ink);
-  border: 3px solid var(--panel3);
+  border: 3px solid var(--panel2);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--accent2);
+  background: var(--panel4);
   border: 3px solid var(--ink);
+  box-shadow: inset 0 3px 0 #7a6650;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ember2);
+  box-shadow: inset 0 3px 0 var(--ember3);
 }
 
 input[type='range'] {
@@ -437,8 +522,8 @@ input[type='range']::-moz-range-thumb {
 
 textarea {
   font: inherit;
-  font-size: 20px;
-  line-height: 22px;
+  font-size: 18px;
+  line-height: 24px;
   color: var(--text);
   background: transparent;
   resize: none;
@@ -477,6 +562,17 @@ textarea {
 .unit-sprite img {
   display: block;
 }
+/* head and shoulders of a sprite (ChampionBust) */
+.unit-bust {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+.unit-bust-in {
+  position: absolute;
+  left: 0;
+  line-height: 0;
+}
 .unit-tint {
   position: absolute;
   inset: 0;
@@ -494,6 +590,7 @@ textarea {
   display: inline-flex;
   align-items: center;
   gap: 14px;
+  font-family: var(--num);
 }
 .cost-item {
   display: inline-flex;
@@ -501,5 +598,5 @@ textarea {
   gap: 5px;
 }
 .cost-item.is-short {
-  color: #ff6a5a;
+  color: var(--bad);
 }

@@ -67,10 +67,10 @@ export function JoinedPanel({ id, soulfire }: { id: string; soulfire: number }) 
             Add to squad
           </Button>
         )}
-        <Button kind="blue" onClick={() => openWindow('heroes', id)}>
+        <Button kind="iron" onClick={() => openWindow('heroes', id)}>
           See in Raiders
         </Button>
-        <Button kind="blue" onClick={closeModal}>
+        <Button kind="iron" onClick={closeModal}>
           Later
         </Button>
       </div>

@@ -18,7 +18,7 @@ export const asset = (path: string) => BASE + path;
 
 type IconRect = { x: number; y: number; w: number; h: number };
 const ICONS = icons as Record<string, IconRect>;
-const FRAMES = frames as Record<string, { w: number; h: number; slice: number | number[] }>;
+const FRAMES = frames as Record<string, { w: number; h: number; slice: number | number[]; repeat?: boolean }>;
 
 let atlas = { w: 256, h: 256 };
 
@@ -42,19 +42,34 @@ function upscale(img: HTMLImageElement, scale: number): string {
   return c.toDataURL();
 }
 
-/** Build the frame classes (.f-panel, .f-button, ...) from the generated kit and read the icon atlas size. */
+/**
+ * Build the frame classes from the generated kit:
+ *   .f-<name>   the frame as the element's border (it takes layout space)
+ *   .fx-<name>  the same frame drawn behind the element (layout untouched)
+ * States follow the frame names: <name>_hover on hover, <name>_down while pressed (or
+ * .is-down), <name>_active or <name>_on with .is-on; buttons use button_disabled.
+ */
 export async function initKit() {
   const rules: string[] = [];
+  const url = (name: string) => `url(${asset(`ui/frames/${name}.png`)})`;
   for (const [name, f] of Object.entries(FRAMES)) {
     const s = typeof f.slice === 'number' ? [f.slice, f.slice, f.slice, f.slice] : f.slice;
     const width = s.map((v) => `${v * U}px`).join(' ');
-    rules.push(`.f-${name}{border-style:solid;border-color:transparent;border-width:${width};border-image:url(${asset(`ui/frames/${name}.png`)}) ${s.join(' ')} fill / ${width} / 0 stretch;image-rendering:pixelated;box-sizing:border-box;}`);
+    const look = `border-style:solid;border-color:transparent;border-width:${width};border-image:${url(name)} ${s.join(' ')} fill / ${width} / 0 ${f.repeat ? 'repeat' : 'stretch'};image-rendering:pixelated;`;
+    rules.push(`.f-${name}{${look}box-sizing:border-box;}`);
+    // :where() keeps the position at no specificity, so a layout rule (position: absolute) always wins
+    rules.push(`:where(.fx-${name}){position:relative;isolation:isolate;}.fx-${name}::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;box-sizing:border-box;${look}}`);
   }
-  for (const kind of ['button', 'button_blue', 'button_red']) {
-    const src = (state: string) => `url(${asset(`ui/frames/${kind}${state}.png`)})`;
-    rules.push(`.f-${kind}:hover:not(:disabled){border-image-source:${src('_hover')};}`);
-    rules.push(`.f-${kind}:active:not(:disabled),.f-${kind}.is-down{border-image-source:${src('_down')};}`);
-    rules.push(`.f-${kind}:disabled{border-image-source:${src(kind === 'button' ? '_disabled' : '')};${kind === 'button' ? '' : 'filter:grayscale(1) brightness(.7);'}}`);
+  const state = (name: string, sel: string, src: string) => rules.push(`.f-${name}${sel},.fx-${name}${sel}::before{border-image-source:${url(src)};}`);
+  for (const name of Object.keys(FRAMES)) {
+    const has = (suffix: string) => `${name}_${suffix}` in FRAMES;
+    if (has('hover')) state(name, ':hover:not(:disabled)', `${name}_hover`);
+    if (has('down')) state(name, ':active:not(:disabled),.f-' + name + '.is-down', `${name}_down`);
+    // doubled to match the hover rule's weight; written after it, so a lit tab stays lit under the mouse
+    if (has('active')) state(name, '.is-on.is-on', `${name}_active`);
+    if (has('on')) state(name, '.is-on.is-on', `${name}_on`);
+    const size = name.match(/_(s|l)$/)?.[1];
+    if (name.startsWith('button') && !/_(hover|down)$/.test(name) && !name.includes('disabled')) state(name, ':disabled', `button_disabled${size ? `_${size}` : ''}`);
   }
   const style = document.createElement('style');
   style.textContent = rules.join('\n');
@@ -136,7 +151,7 @@ export function Stars({ count, awaken = 0, max = 6, scale = 2 }: { count: number
   );
 }
 
-const UNIT_SIZE = units as Record<string, { size: number }>;
+const UNIT_SIZE = units as Record<string, { size: number; top?: number }>;
 const hex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
 
 /**
@@ -157,6 +172,21 @@ export function UnitSprite({ sprite, dir = 'south', scale = 3, tint, className =
       <span className="unit-sprite-in" style={{ left: off, top: off < 0 ? Math.round(off * 0.4) : off, width: px, height: px }}>
         <img className="px" src={src} width={px} height={px} alt="" draggable={false} />
         {tint != null && tint !== 0xffffff && <span className="unit-tint" style={{ background: hex(tint), maskImage: `url(${src})`, WebkitMaskImage: `url(${src})` }} />}
+      </span>
+    </span>
+  );
+}
+
+/**
+ * Head and shoulders: `rows` rows of a champion's south still from where the figure
+ * starts, at `scale` (32px art). Used where a portrait breaks out of a card.
+ */
+export function ChampionBust({ def, rows = 22, scale = 3 }: { def: ChampionDef; rows?: number; scale?: number }) {
+  const top = UNIT_SIZE[def.sprite]?.top ?? 0;
+  return (
+    <span className="unit-bust" style={{ width: 32 * scale, height: rows * scale }}>
+      <span className="unit-bust-in" style={{ top: -top * scale }}>
+        <ChampionSprite def={def} scale={scale} />
       </span>
     </span>
   );
@@ -227,14 +257,21 @@ export function Cost({ cost, have, scale = 2, sign = '' }: { cost: Drops; have?:
   );
 }
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { kind?: 'ember' | 'blue' | 'red'; small?: boolean; silent?: boolean };
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  /** ember: the main action; iron: everything else; red: the irreversible */
+  kind?: 'ember' | 'iron' | 'red';
+  small?: boolean;
+  large?: boolean;
+  silent?: boolean;
+};
 
-export function Button({ kind = 'ember', small, silent, className = '', onClick, onMouseEnter, children, ...rest }: ButtonProps) {
-  const frame = kind === 'ember' ? 'button' : `button_${kind}`;
+/** A forged blade button. Its height is fixed by size (48, 60 or 90 px); the width follows the label. */
+export function Button({ kind = 'ember', small, large, silent, className = '', onClick, onMouseEnter, children, ...rest }: ButtonProps) {
+  const frame = `${kind === 'ember' ? 'button' : `button_${kind}`}${small ? '_s' : large ? '_l' : ''}`;
   return (
     <button
       type="button"
-      className={`btn f-${frame} ${small ? 'btn-small' : ''} ${className}`}
+      className={`btn is-${kind} f-${frame} ${small ? 'btn-small' : ''} ${large ? 'btn-large' : ''} ${className}`}
       onClick={(e) => {
         if (!silent) audio.ui('click');
         onClick?.(e);
