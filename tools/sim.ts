@@ -34,7 +34,7 @@ import type { CurrencyId, Drops } from '../src/data/currencies';
 import type { RuleMods } from '../src/data/rules';
 import { TREE, TREE_NODES, type BranchId } from '../src/data/skilltree';
 import { STARTERS, STARTER_GIFT } from '../src/data/starter';
-import { SHARD_ORDER, SHARDS } from '../src/data/summon';
+import { EVENT_SHARDS, SHARD_ORDER, SHARDS } from '../src/data/summon';
 import {
   addCurrencies,
   ascend,
@@ -218,7 +218,7 @@ function manageGear(acc: Account, team: string[], rng: Rng, habit: GearHabit, mo
 
 /** Spend everything sensible. Returns the squad to field. */
 function manage(acc: Account, rng: Rng, log: { summons: number; gearSeen: number; gearTick: number }, stage: number, habit: GearHabit, mods: RuleMods): string[] {
-  for (const shard of SHARD_ORDER) {
+  for (const shard of [...EVENT_SHARDS, ...SHARD_ORDER]) {
     while (acc.currencies[SHARDS[shard].currency] > 0) {
       if (!summonOnce(acc, shard, rng, mods)) break;
       log.summons++;

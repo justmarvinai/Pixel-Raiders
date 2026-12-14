@@ -1,7 +1,7 @@
 import type { CurrencyId } from './currencies';
 import type { Rarity } from './types';
 
-export type ShardId = 'stone' | 'arcane' | 'astral' | 'mythic';
+export type ShardId = 'stone' | 'arcane' | 'astral' | 'mythic' | 'event_legendary';
 
 export interface ShardDef {
   id: ShardId;
@@ -23,9 +23,16 @@ export const SHARDS: Record<ShardId, ShardDef> = {
   arcane: { id: 'arcane', name: 'Arcane Shard', currency: 'shard_arcane', color: '#4c9cf0', rates: { rare: 79, epic: 20, legendary: 1 }, pity: { rarity: 'legendary', after: 120 } },
   astral: { id: 'astral', name: 'Astral Shard', currency: 'shard_astral', color: '#b46cff', rates: { epic: 95, legendary: 5 }, pity: { rarity: 'legendary', after: 30 } },
   mythic: { id: 'mythic', name: 'Mythic Shard', currency: 'shard_mythic', color: '#ffb52e', rates: { epic: 90, legendary: 10 }, pity: { rarity: 'legendary', after: 12 } },
+  event_legendary: { id: 'event_legendary', name: 'Event Shard – Legendary', currency: 'shard_event_legendary', color: '#ffc857', rates: { legendary: 100 } },
 };
 
+/** The Gate's own shards, in the Summon screen's order. */
 export const SHARD_ORDER: ShardId[] = ['stone', 'arcane', 'astral', 'mythic'];
+/**
+ * Gift shards: never dropped, sold or boosted. Each is broken one at a time and
+ * is listed above the others only while the player holds one.
+ */
+export const EVENT_SHARDS: ShardId[] = ['event_legendary'];
 
 export const SUMMON = {
   /** Size of a multi-summon. */

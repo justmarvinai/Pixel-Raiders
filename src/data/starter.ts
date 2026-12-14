@@ -2,10 +2,11 @@ import type { Drops } from './currencies';
 
 /**
  * A new game: after the intro the player picks one of these Epic champions and
- * receives a few shards to summon their first squad mates.
+ * receives a few shards to summon their first squad mates, among them one
+ * Event Shard that calls a Legendary for sure.
  */
 export const STARTERS: string[] = ['bronzebark', 'seraphine', 'isolde', 'grimswick'];
-export const STARTER_GIFT: Drops = { shard_stone: 10, shard_arcane: 1 };
+export const STARTER_GIFT: Drops = { shard_event_legendary: 1, shard_stone: 10, shard_arcane: 1 };
 export const DEFAULT_COMMANDER_NAME = 'Commander';
 export const COMMANDER_NAME_MAX = 16;
 
