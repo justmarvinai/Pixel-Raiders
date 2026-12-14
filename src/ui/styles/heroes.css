@@ -862,7 +862,7 @@ body.is-carrying .tooltip {
   margin-top: 9px;
 }
 
-/* a word on the bar instead of numbers: Pixelify, ink on the gold of a full bar */
+/* a word on the bar instead of numbers: the text face, ink on the gold of a full bar */
 .hc-xp.is-full .bar-text,
 .hc-xp.is-none .bar-text {
   font-family: var(--font);

@@ -51,7 +51,7 @@ function WaveTrack({ wave, training }: { wave: number; training: boolean }) {
       {Array.from({ length: eliteEvery - 2 }, (_, i) => first + i + 1).map((n) => (
         <span key={n} className={`wt-notch ${n <= wave ? 'is-done' : ''}`} style={{ left: at(n) }} />
       ))}
-      <span className="wt-end">{kind === 'elite' ? <Mask name="gl_crown" color="var(--gold)" scale={2} /> : <Mask name="gl_skull" color={kind === 'boss' ? 'var(--bad)' : 'var(--ember3)'} scale={2} />}</span>
+      <span className="wt-end">{kind === 'elite' ? <Mask name="gl_crown" color="var(--gold)" scale={2} /> : <Icon name="skull" scale={2} />}</span>
       <span className="wt-marker fx-marker" style={{ left: at(wave) }} />
     </div>
   );

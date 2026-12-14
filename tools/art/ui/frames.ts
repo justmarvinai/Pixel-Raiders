@@ -17,7 +17,7 @@
  * Frames with a hammered face tile instead of stretching (`repeat`), so the dots keep
  * their size. The dots are scattered at random (seeded), so the tiles' seams never show.
  */
-import { Canvas, hex, Rng, type RGBA } from '../lib/canvas.ts';
+import { bayer, Canvas, hex, mix, Rng, type RGBA } from '../lib/canvas.ts';
 
 export interface FrameDef {
   name: string;
@@ -300,12 +300,6 @@ function menuBlades(): FrameDef[] {
 /** Title strips (22 high): a forged blade with an ember line, for menu and screen titles. */
 const banner = () => blade('banner', 22, { face: E.i1, dots: E.i2, top: E.i4, top2: E.i3, bottom: [E.em, E.em2] });
 
-/** The squad cards along the bottom of the battle screen (50 high). */
-function squadCards(): FrameDef[] {
-  const card = (name: string, top: string, top2: string): FrameDef => blade(name, 50, { face: E.i1, dots: E.i2, top, top2, bottom: [E.i0, '#171310'] });
-  return [card('squad', E.i4, E.i3), card('squad_legendary', '#d9a441', '#8a6420'), card('squad_low', '#e0503c', '#7a2418'), card('squad_empty', E.i2, E.i1)];
-}
-
 /**
  * The battle screen's forged pieces: iron blades with an ember line (treasury,
  * commander, stage banner), the ash goal tag with its ember end, and the toggle.
@@ -343,13 +337,18 @@ function pieces(): FrameDef[] {
       nut.set(x, y, hex(edge ? E.i0 : y < 11 ? E.em : E.em2));
       if (!edge && y < 11 && !hexIn(x, y - 1, 10)) nut.set(x, y, hex(E.emL));
     }
-  // a waiting badge: a glowing coal
-  const coal = new Canvas(16, 16);
-  for (let y = 0; y < 16; y++)
-    for (let x = 0; x < 16; x++) {
-      const d = Math.abs(x + 0.5 - 8) + Math.abs(y + 0.5 - 8);
-      if (d > 8) continue;
-      coal.set(x, y, hex(d > 7 ? E.i0 : y < 8 ? E.emL : E.em));
+  // a count waiting on a menu blade: a round ember token with an ink rim, lit from the top left.
+  // Its middle row and column are one pixel, so it stays round for two digits and stretches into a
+  // pill for "99+".
+  const badge = new Canvas(13, 13);
+  const disc = (x: number, y: number) => x >= 0 && y >= 0 && x < 13 && y < 13 && (x - 6) ** 2 + (y - 6) ** 2 <= 6.4 ** 2;
+  for (let y = 0; y < 13; y++)
+    for (let x = 0; x < 13; x++) {
+      if (!disc(x, y)) continue;
+      const rim = !disc(x - 1, y) || !disc(x + 1, y) || !disc(x, y - 1) || !disc(x, y + 1);
+      const lit = !disc(x, y - 2) || !disc(x - 2, y);
+      const shade = !disc(x, y + 2) || !disc(x + 2, y);
+      badge.set(x, y, hex(rim ? E.i0 : lit && !shade ? E.emL : shade && !lit ? E.em2 : E.em));
     }
   // where the squad is on the wave track: a gold diamond
   const marker = new Canvas(9, 11);
@@ -361,7 +360,7 @@ function pieces(): FrameDef[] {
     }
   return [
     { name: 'nut', canvas: nut, slice: 11 },
-    { name: 'coal', canvas: coal, slice: 8 },
+    { name: 'badge', canvas: badge, slice: 6 },
     { name: 'marker', canvas: marker, slice: [5, 4, 5, 4] },
   ];
 }
@@ -394,6 +393,40 @@ function card(rarity: string): FrameDef {
   });
 }
 
+/**
+ * The portrait on a squad card: a recessed well, dark under its rim and lit from below in
+ * the champion's rarity colour, so every card says its rarity before its name is read.
+ * Shown at exactly 3x (96 x 126), so nothing in it stretches.
+ */
+function portrait(rarity: string): FrameDef {
+  const r = RARITY[rarity];
+  const w = 32;
+  const h = 42;
+  const c = new Canvas(w, h);
+  const base = mix(hex(E.i1), hex(r.deep), 0.5);
+  const glow = mix(hex(r.deep), hex(r.mid), 0.3);
+  const hot = mix(hex(r.deep), hex(r.mid), 0.55);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      if (x === 0 || y === 0 || x === w - 1 || y === h - 1) {
+        c.set(x, y, hex(E.i0));
+        continue;
+      }
+      // light pooled around the feet: an ellipse low in the middle, dithered into the dark
+      const k = 1 - Math.hypot((x + 0.5 - w / 2) / (w * 0.62), (y + 0.5 - h * 0.82) / (h * 0.6));
+      const t = bayer(x, y);
+      let col = k > 0.5 + t * 0.25 ? hot : k > t * 0.5 ? glow : base;
+      // recessed: shade under the top rim and down the left, a lit row along the bottom
+      if (y === 1 || x === 1) col = mix(col, hex(E.i0), 0.55);
+      if (y === h - 2) col = hex(r.mid);
+      c.set(x, y, col);
+    }
+  return { name: `portrait_${rarity}`, canvas: c, slice: 8 };
+}
+
+/** A free place in the squad: a dim plate in the shape of a card. */
+const cardEmpty = () => plate('card_empty', 26, 26, 3, 9, { face: E.i1, dots: E.i2, outline: E.i0, top: E.i3, top2: E.i2, alpha: 200, seed: 11 });
+
 export function buildFrames(): FrameDef[] {
   return [
     panel(),
@@ -410,7 +443,11 @@ export function buildFrames(): FrameDef[] {
     card('rare'),
     card('epic'),
     card('legendary'),
-    ...squadCards(),
+    cardEmpty(),
+    portrait('common'),
+    portrait('rare'),
+    portrait('epic'),
+    portrait('legendary'),
     ...hudBlades(),
     ...pieces(),
     bar(),

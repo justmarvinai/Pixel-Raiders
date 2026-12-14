@@ -358,6 +358,8 @@
 .intro-voice {
   position: absolute;
   inset: 0;
+  /* the field lets clicks through to the battle; the Warden's words take them (click reads on) */
+  pointer-events: auto;
   display: flex;
   flex-direction: column;
   align-items: center;

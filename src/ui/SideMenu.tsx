@@ -100,7 +100,7 @@ function Entry({ f, lock, badge = 0 }: { f: FeatureDef; lock: Lock; badge?: numb
           {lock && <span className="menu-when">{'level' in lock ? `Opens at Lv ${lock.level}` : `Milestone ${lock.milestone}`}</span>}
         </span>
         {badge > 0 && (
-          <span className="menu-badge fx-coal">
+          <span className="menu-badge fx-badge">
             <span className="num">{badge > 99 ? '99+' : badge}</span>
           </span>
         )}
@@ -118,8 +118,8 @@ const GROUPS: string[][] = [
 
 /**
  * Every menu on a forged blade along the left edge, in three groups. What is still
- * locked stays in its place, hatched, with the level that opens it; a coal on a
- * blade's tip counts what waits inside.
+ * locked stays in its place, hatched, with the level that opens it; a round badge
+ * on a blade's tip counts what waits inside.
  */
 export function SideMenu() {
   const level = useGame((s) => s.player.level);

@@ -16,6 +16,7 @@ import { live } from '../uiStore';
 import { useWornBy } from '../gear/parts';
 import { Select, Toggle, type Option } from '../menu/Select';
 import { dropClass, type SquadDrag } from './drag';
+import { ChampionTip } from './ChampionTip';
 import { StarRow, freshProgress, shardsFor, useTreeTotals } from './parts';
 import { RARITY_INFO, RARITY_ORDER, ROLE_INFO, ROLE_ORDER, SORTS, type SortKey } from './text';
 
@@ -175,24 +176,26 @@ function SquadBand({ onOpen, dnd }: { onOpen: (id: string) => void; dnd: SquadDr
                 </Tip>
               )}
               {def && p ? (
-                <button
-                  type="button"
-                  className={`hs-slot is-${def.rarity} ${dnd.drag?.id === def.id ? 'is-carried' : ''}`}
-                  onMouseEnter={() => audio.ui('hover')}
-                  onPointerDown={(e) => dnd.begin(e, def.id)}
-                  onClick={() => {
-                    audio.ui('click');
-                    onOpen(def.id);
-                  }}
-                >
-                  <span className={`hs-art fx-card_${def.rarity}`}>
-                    <ChampionSprite def={def} scale={4} />
-                    <span className="hs-num">{i + 1}</span>
-                    <Tags def={def} className="hs-tags" />
-                  </span>
-                  <span className={`hs-name rar-${def.rarity}`}>{def.name}</span>
-                  <span className="hs-level">Lv {p.level}</span>
-                </button>
+                <Tip tip={<ChampionTip def={def} note={`Slot ${i + 1}${i === 0 ? ', the front line' : ''}. Click to open; drag to move, or onto empty space below to take off the squad.`} />}>
+                  <button
+                    type="button"
+                    className={`hs-slot is-${def.rarity} ${dnd.drag?.id === def.id ? 'is-carried' : ''}`}
+                    onMouseEnter={() => audio.ui('hover')}
+                    onPointerDown={(e) => dnd.begin(e, def.id)}
+                    onClick={() => {
+                      audio.ui('click');
+                      onOpen(def.id);
+                    }}
+                  >
+                    <span className={`hs-art fx-card_${def.rarity}`}>
+                      <ChampionSprite def={def} scale={4} />
+                      <span className="hs-num">{i + 1}</span>
+                      <Tags def={def} className="hs-tags" />
+                    </span>
+                    <span className={`hs-name rar-${def.rarity}`}>{def.name}</span>
+                    <span className="hs-level">Lv {p.level}</span>
+                  </button>
+                </Tip>
               ) : (
                 <Tip tip={`Slot ${i + 1} is free. Drag a champion here, or open one below and press Add to squad.`}>
                   <span className="hs-slot is-empty">
@@ -234,19 +237,14 @@ function Card({ def, slot, pick, onOpen, dnd }: { def: ChampionDef; slot: number
   return (
     <Tip
       tip={
-        <>
-          <b className={`rar-${def.rarity}`}>{def.name}</b>
-          <p className="dim">
-            {RARITY_INFO[def.rarity].name} {ROLE_INFO[def.role].name} · {AFFINITIES[def.affinity].name}
-          </p>
-          {owned ? (
-            <p>
-              {slot >= 0 ? `In the squad, slot ${slot + 1}.` : 'On the bench.'} Click to open; drag onto a squad slot to {slot >= 0 ? 'move' : 'deploy'}.
-            </p>
-          ) : (
-            <p>Not summoned yet. Answers to: {shardsFor(def.rarity)}.</p>
-          )}
-        </>
+        <ChampionTip
+          def={def}
+          note={
+            owned
+              ? `${slot >= 0 ? `In the squad, slot ${slot + 1}.` : 'On the bench.'} Click to open; drag onto a squad slot to ${slot >= 0 ? 'move' : 'deploy'}.`
+              : `Not summoned yet. Answers to: ${shardsFor(def.rarity)}.`
+          }
+        />
       }
     >
       <button
