@@ -726,9 +726,25 @@ KeccccccbK
 .KcbKKbbK.
 .KKK..KKK.`;
 
+/** The same star in 8 pixels, for rows that must stay narrow (the battle screen's squad cards). */
+const STAR_SMALL = `
+...KK...
+..KecK..
+KKKccKKK
+KeccccbK
+.KcccbK.
+.KccbbK.
+KcbKKbbK
+KKK..KKK`;
+
+const STAR_BLUE = { e: PAL.i, c: PAL.z, b: PAL.Z };
+const STAR_EMPTY = { K: '#3a4058', e: '#1b2040', c: '#12152b', b: '#0d1022' };
 const star = art('star', 10, 10, STAR);
-const starBlue = art('star_blue', 10, 10, STAR, { e: PAL.i, c: PAL.z, b: PAL.Z });
-const starEmpty = art('star_empty', 10, 10, STAR, { K: '#3a4058', e: '#1b2040', c: '#12152b', b: '#0d1022' });
+const starBlue = art('star_blue', 10, 10, STAR, STAR_BLUE);
+const starEmpty = art('star_empty', 10, 10, STAR, STAR_EMPTY);
+const starSmall = art('star_small', 8, 8, STAR_SMALL);
+const starSmallBlue = art('star_small_blue', 8, 8, STAR_SMALL, STAR_BLUE);
+const starSmallEmpty = art('star_small_empty', 8, 8, STAR_SMALL, STAR_EMPTY);
 
 
 // ------------------------------------------------------------ gear slots
@@ -902,6 +918,9 @@ export function buildItemIcons(): AtlasEntry[] {
     out(star),
     out(starBlue),
     out(starEmpty),
+    out(starSmall),
+    out(starSmallBlue),
+    out(starSmallEmpty),
     { name: 'slot_weapon', canvas: render(slotWeapon).outline(hex(PAL.K)) },
     { name: 'slot_helmet', canvas: render(slotHelmet).outline(hex(PAL.K)) },
     { name: 'slot_chestplate', canvas: render(slotChestplate).outline(hex(PAL.K)) },
