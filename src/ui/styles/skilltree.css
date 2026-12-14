@@ -264,6 +264,11 @@
   min-height: 0;
   overflow-y: auto;
   padding-right: 6px;
+  /* the bottom edge fades, so a long list reads as "scroll for more" instead of a cut-off row;
+     the padding lets the last row scroll clear of the fade */
+  padding-bottom: 28px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
 }
 
 .tp-empty {

@@ -20,8 +20,13 @@ No rules changed; saves carry over.
   open tab, the selected speed, your current pick); iron buttons are for
   secondary actions and red ones for destructive actions.
 - **Type:** Pixelify Sans for words, in normal case, and Jersey 25 for
-  numbers. Headings are bold ember words instead of spaced capitals, and every
-  window's title sits on a forged nameplate at its top-left corner.
+  numbers, also inside sentences: Pixelify draws its 5 like an S, so
+  "Summon 25 champions" read "Summon 2S". Headings are bold ember words
+  instead of spaced capitals, and every window's title sits on a forged
+  nameplate at its top-left corner, with the close plate on the other corner.
+- **Buttons:** one ember button per job: Collect (away rewards), Back to the
+  Raids, Awaken (gear and champions) and Pause and enter (raid gate) are now
+  ember; Stay and the formation's Clear are iron.
 - **Battle screen:** the battle fills the whole screen, and the HUD floats on
   it.
   - Top left: the Commander plate with Squad power; the menu blades run down
@@ -46,6 +51,18 @@ No rules changed; saves carry over.
     in, forged chamber marks, and the real squad cards along the bottom.
   - The starter pick and the guided tour are in ember. The tour's **Next**
     is an ember button beside an iron **Skip the tour**.
+
+### Fixed
+
+- A selected tab kept its hover frame under the mouse, so the lit tab went
+  dark while you pointed at it.
+- Mass Sell and Mass Salvage fit every filter and the Sell button without
+  scrolling.
+- A window's close button covered the end of its first line of text.
+- The Skill Tree's "What the tree gives" list fades at its bottom edge instead
+  of cutting a row in half.
+- Entering the Raids from the gate window played the click sound twice.
+- The testing tools keep each label on one line.
 
 ## [0.0.1-m6.2] — Raids
 

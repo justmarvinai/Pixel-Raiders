@@ -436,7 +436,7 @@ export function ItemPanel({ item, onNotice }: { item: GearItem; onNotice: (n: No
                           </>
                         }
                       >
-                        <Button small silent kind="iron" className={awk.ok ? '' : 'is-off'} onClick={(e) => doAwaken(e.currentTarget)}>
+                        <Button small silent className={awk.ok ? '' : 'is-off'} onClick={(e) => doAwaken(e.currentTarget)}>
                           Awaken
                         </Button>
                       </Tip>

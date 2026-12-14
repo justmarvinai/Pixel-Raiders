@@ -59,9 +59,7 @@ export function AwayPanel() {
         </p>
       )}
       <div className="modal-actions">
-        <Button kind="iron" onClick={dismiss}>
-          Collect
-        </Button>
+        <Button onClick={dismiss}>Collect</Button>
       </div>
     </Modal>
   );

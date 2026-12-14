@@ -303,7 +303,7 @@ function Growth({ def, p, onFx }: { def: ChampionDef; p: ChampionProgress; onFx:
                   </>
                 }
               >
-                <Button silent kind="iron" className={awk.ok ? 'hz-go' : 'is-off'} onClick={(e) => awaken(e.currentTarget)}>
+                <Button silent className={awk.ok ? 'hz-go' : 'is-off'} onClick={(e) => awaken(e.currentTarget)}>
                   Awaken
                 </Button>
               </Tip>

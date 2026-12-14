@@ -1184,7 +1184,7 @@
 }
 
 .tools-grid {
-  grid-template-columns: 720px 1fr;
+  grid-template-columns: 660px 1fr;
   margin-top: 18px;
 }
 
@@ -1301,6 +1301,10 @@
   justify-content: space-between;
   gap: 12px;
   min-height: 48px;
+}
+
+.tools-line > :first-child {
+  white-space: nowrap;
 }
 
 .tools-btns {

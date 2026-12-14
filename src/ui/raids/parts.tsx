@@ -195,9 +195,7 @@ export function RaidResults({ result, onDone, done = 'Back to the Raids', note }
       )}
       {note && <p className="rr-note dim">{note}</p>}
       <div className="rr-actions">
-        <Button kind="iron" onClick={onDone}>
-          {done}
-        </Button>
+        <Button onClick={onDone}>{done}</Button>
       </div>
     </div>
   );

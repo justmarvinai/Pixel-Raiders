@@ -327,6 +327,7 @@ function Formation({ raid, clock }: { raid: RaidDef; clock: Clock }) {
         </Tip>
         <Button
           small
+          kind="iron"
           onClick={() => {
             set(Array(RAID_SQUAD).fill(null));
             setSel(null);

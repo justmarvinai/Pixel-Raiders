@@ -65,8 +65,9 @@ export async function initKit() {
     const has = (suffix: string) => `${name}_${suffix}` in FRAMES;
     if (has('hover')) state(name, ':hover:not(:disabled)', `${name}_hover`);
     if (has('down')) state(name, ':active:not(:disabled),.f-' + name + '.is-down', `${name}_down`);
-    if (has('active')) state(name, '.is-on', `${name}_active`);
-    if (has('on')) state(name, '.is-on', `${name}_on`);
+    // doubled to match the hover rule's weight; written after it, so a lit tab stays lit under the mouse
+    if (has('active')) state(name, '.is-on.is-on', `${name}_active`);
+    if (has('on')) state(name, '.is-on.is-on', `${name}_on`);
     const size = name.match(/_(s|l)$/)?.[1];
     if (name.startsWith('button') && !/_(hover|down)$/.test(name) && !name.includes('disabled')) state(name, ':disabled', `button_disabled${size ? `_${size}` : ''}`);
   }

@@ -159,7 +159,14 @@ applied to every screen after the Raids milestone. Frames are drawn by
   the prologue use the same pieces: a nameplate top left (`hud-plate`),
   controls top right, the squad cards at the bottom.
 - **Window titles are nameplates.** A window's title sits on a forged
-  nameplate that straddles its top-left corner.
+  nameplate that straddles its top-left corner; the close plate sits on the
+  top-right corner, level with it, so it never covers the text.
+- **One ember button per job.** The main action of a window, panel or tab is
+  ember (Collect, Fight, Upgrade, Pause and enter); secondary actions are iron
+  (Stay, Suggest, Clear, To +5), and a list of repeated actions (Buy on every
+  shelf, the skill upgrades) stays iron so the page is not a wall of orange.
+  Destructive choices (reset, start over, remove from the squad) are red, and
+  a window that asks about one offers the safe choice in ember.
 
 ### Calm menus
 
@@ -189,7 +196,9 @@ overwhelming. These rules apply to every menu, the ones to come included.
 - Type: **Pixelify Sans** for words, in normal case: 22 px body text, bold for
   names, headings and buttons; headings are bold ember, sub-headings brass.
   **Jersey 25** for numbers (`.num`), a touch larger than the words around
-  them. No spaced capitals. In the battle scene, labels and damage numbers use
+  them. Pixelify draws its 5 exactly like an S, so the digits inside running
+  text come from Jersey 25 too (the `Pixelify Digits` face in `base.css`,
+  scaled to Pixelify's capitals, with its line metrics). No spaced capitals. In the battle scene, labels and damage numbers use
   **Jersey 10** and the skill call-outs **Jacquard 24** (blackletter), which
   also names the champion in a summon reveal; the logo and the studio ident
   are their own art. The battle-scene fonts are drawn at whole multiples of

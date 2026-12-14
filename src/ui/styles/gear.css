@@ -989,7 +989,7 @@
 .mp-label {
   width: 117px;
   flex: none;
-  padding-top: 12px;
+  padding-top: 6px;
   font-size: 20px;
   font-weight: bold;
   line-height: 24px;
@@ -1004,14 +1004,15 @@
   gap: 6px;
 }
 
+/* compact, so every filter and the Sell button fit the panel without scrolling */
 .mp-chip {
-  height: 42px;
-  min-width: 42px;
+  height: 36px;
+  min-width: 36px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 0 9px;
+  padding: 0 8px;
   font-size: 18px;
   color: var(--muted);
   background: rgba(13, 10, 8, 0.6);
@@ -1066,7 +1067,7 @@
 }
 
 .mp-all .mn-link {
-  height: 42px;
+  height: 36px;
   padding: 0 6px 3px;
   font-size: 18px;
 }
