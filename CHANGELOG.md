@@ -18,8 +18,8 @@ AAC stereo). Nothing in the game changes.
   battle screen, endless waves, synergies (buffs, shields, skill cut-ins), a
   Legendary summon, Magmaros, the Molten Heart at wave 100, the Xal'Veryth raid
   and the menus (Raiders, gear, Skill Tree, artifacts). It ends on the title
-  screen as the sword lands, with "Coming to Steam", "Single-player · Offline ·
-  No in-game purchases" and the alpha notice again. A build mark ("ALPHA BUILD
+  screen as the sword lands, with the tagline "Endless Autobattler + Hero
+  Collector RPG" and the alpha notice again. A build mark ("ALPHA BUILD
   v0.0.1-ALPHA_01") stays in the corner over all the footage.
 - **Its sound:** a teaser cut of the title theme, made with the game's own
   synth, with the game's own sound effects under it (no supplied music).

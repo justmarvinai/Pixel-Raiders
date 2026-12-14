@@ -24,6 +24,7 @@ const CREAM = ['#eadfcb'];
 const STYLES = {
   hero: { font: 'text', scale: 6, spacing: 1, fill: GOLD, outline: INK, shadow: true, tight: true },
   headline: { font: 'text', scale: 4, spacing: 1, fill: GOLD, outline: INK, shadow: true, tight: true },
+  tagline: { font: 'text', scale: 3, spacing: 1, fill: GOLD, outline: INK, shadow: true, tight: true },
   build: { font: 'text', scale: 3, spacing: 1, fill: EMBER, outline: INK, shadow: true, tight: true },
   line: { font: 'text', scale: 2, fill: CREAM, outline: INK, shadow: true, tight: true },
   note: { font: 'text', scale: 2, fill: ['#cbbb9e'], outline: INK, shadow: true, tight: true },
@@ -68,9 +69,8 @@ function layers(): Record<string, string> {
   out.watermark = `<div class="corner">${build(false)}</div>`;
   out.endcard = `
     <div class="scrim end"></div>
-    <div class="col" style="top:650px">
-      ${text('headline', END_CARD.title.toUpperCase())}
-      ${text('line', END_CARD.line)}
+    <div class="col end">
+      ${text('tagline', END_CARD.tagline)}
       <div class="gap"></div>${rule(121)}<div class="gap"></div>
       ${build(true)}
       ${text('note', END_CARD.notice)}
@@ -93,7 +93,8 @@ function page(body: string): string {
     .col { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .col.middle { top: 0; bottom: 0; justify-content: center; }
     .gap { height: 6px; }
-    canvas[data-style='headline'], canvas[data-style='hero'] { filter: drop-shadow(0 0 18px rgba(240, 113, 44, 0.45)); }
+    canvas[data-style='headline'], canvas[data-style='hero'], canvas[data-style='tagline'] { filter: drop-shadow(0 0 18px rgba(240, 113, 44, 0.45)); }
+    .col.end { bottom: 90px; }
     .scrim {
       position: absolute; left: 0; right: 0; height: 420px;
       background: radial-gradient(ellipse 980px 200px at 50% 50%, rgba(13, 10, 8, 0.62), rgba(13, 10, 8, 0) 100%);

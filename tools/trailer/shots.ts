@@ -116,11 +116,10 @@ export const NOTICE = {
 };
 /** The build mark in the corner, over all the footage. */
 export const WATERMARK = { at: 1 * BAR, until: 9 * BAR };
-/** The end card over the title screen, from the hit. */
+/** The end card over the title screen, from the hit: the tagline under the logo, then the alpha notice again. */
 export const END_CARD = {
   at: 10 * BAR,
-  title: 'Coming to Steam',
-  line: 'Single-player · Offline · No in-game purchases',
+  tagline: 'Endless Autobattler + Hero Collector RPG',
   notice: 'Alpha footage: it does not resemble the fully released version.',
   studio: 'Pally Games',
 };
