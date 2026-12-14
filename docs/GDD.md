@@ -257,10 +257,12 @@ mark it, click again to clear. Marking is optional.
 - A **stage** is 100 **waves** in one themed location.
 - Normal waves: 1–2 enemies on the first waves of a stage, growing to 3–5,
   drawn from the stage's enemy pool. A normal wave takes about 10–20 s at ×1.
-- Every 10th wave: an elite pack, which drops a few Starstones.
+- Every 10th wave: an elite pack, which drops Stone Shards and Star Ore.
 - **Wave 50:** mid-boss (warlord), about 2 minutes. **Wave 100:** stage boss,
   about 2–4 minutes. Bosses are large, have their own kits, get an intro, and
-  are the main source of Starstones (about four fifths of them).
+  are the only march source of Starstones: 24 + 8 per stage at the warlord,
+  36 + 12 per stage at the stage boss (`WAVE_DROPS` in
+  `src/data/economy.ts`).
 - The first bosses ease the player in: in Stages 1, 2 and 3 the bosses have
   60%, 80% and 90% of their HP (`EARLY_BOSS_HP`), so the very first one, on
   wave 50 of Stage 1, takes about 1.5 minutes. From Stage 4 they are full
@@ -398,14 +400,16 @@ grows with the wave number.
 
 ### 5.3 Ascension (yellow stars, up to 6★)
 
-Costs **Starstones** plus gold (`ASCEND` in `src/data/economy.ts`). A few
-Starstones drop from the elites of every 10th wave; most come from the wave-50
-and wave-100 bosses. No duplicate champions and no fodder. Requires the
-champion to be at the level cap for its current star.
+Costs **Starstones** plus gold (`ASCEND` in `src/data/economy.ts`).
+Starstones drop only from the wave-50 and wave-100 bosses (two fifths at the
+warlord, three at the stage boss) and from Xal’Veryth’s chests. No duplicate
+champions and no fodder. Requires the champion to be at the level cap for its
+current star.
 
 | To | 2★ | 3★ | 4★ | 5★ | 6★ |
 |---|---|---|---|---|---|
-| Starstones | 10 | 30 | 80 | 200 | 500 |
+| Starstones | 12 | 36 | 96 | 240 | 600 |
+| Gold | 600 | 3,600 | 18,000 | 72,000 | 300,000 |
 
 Each star multiplies base stats and raises the level cap, and the champion
 starts the new star at level 1 (§5.2).
@@ -527,7 +531,7 @@ battle effect counts once:
 
 | Track | Range | Cost | Effect |
 |---|---|---|---|
-| **Upgrade** | +0 … +20 | Gold | Main stat grows each level; at +5/+10/+15/+20 a substat is added or boosted. Higher levels can fail (see below). |
+| **Upgrade** | +0 … +20 | Gold, more for rarer gear (×1 Common, ×1.15 Rare, ×1.35 Epic, ×1.7 Legendary, ×2.2 Mythical) | Main stat grows each level; at +5/+10/+15/+20 a substat is added or boosted. Higher levels can fail (see below). |
 | **Enhance** | 1★ … 6★ | Star Ore + gold | Raises the item's star tier. |
 | **Awaken** | 0 … 6 blue ★ | Aether Crystals | Main-stat bonus per blue star; substat boosts at 3 and 6. |
 
@@ -575,6 +579,69 @@ The supplied gear icons are painted rather than pixel art. The pipeline
 reduces them to 48×48 with a small palette, so they sit with the rest of the
 game while each still reads as the original (`docs/ART_DIRECTION.md`).
 
+### 7.5 Artifacts
+
+An **artifact** is a seventh piece a champion can wear, one at a time, from
+**3 blue stars** on (`ARTIFACT_RULES`, `src/data/artifacts.ts`; rules in
+`src/engine/artifacts.ts` and `src/engine/account.ts`). It never levels,
+enhances or awakens. Each gives one or two strong **boons** and takes
+something back with one or two **banes**, and many of them change how a fight
+plays rather than a number. That makes the questions of a build: which
+champion carries which artifact, which gear makes up for the bane, and which
+squad gets the most from it.
+
+- **Where they come from.** For now only raids: every raid chest can hold
+  one, the better the chest the likelier (5% for the Iron Chest, 8%, 12%,
+  20%, 35% for the Mythic Hoard) and the rarer. The chest rolls a rarity, then
+  any artifact of that rarity, so every artifact of a rarity is equally
+  likely. The Path of the Raider gives two (§9).
+
+| Chest | Rare | Epic | Legendary | Mythical |
+|---|---|---|---|---|
+| Iron | 70% | 25% | 5% | |
+| Silver | 62% | 28% | 9% | 1% |
+| Royal | 54% | 31% | 12% | 3% |
+| Golden | 45% | 33% | 17% | 5% |
+| Mythic Hoard | 36% | 34% | 22% | 8% |
+
+- **Wearing.** On a champion's Gear tab in Raiders (the artifact slot, with a
+  picker that compares with what is worn) or from the artifact in the
+  Inventory (**Wear on…**). An artifact on another champion moves over. Changes
+  reach the battle from the next wave. Artifacts count in squad power.
+- **The Inventory** has a Gear / Artifacts tab: the collection with a rarity
+  filter, sorting and "hide worn", a **codex** of all sixteen kinds (found or
+  not, with what each does), and a panel with what the artifact does, who
+  wears it well, lock and sell (Rare 3,000 gold to Mythical 100,000; worn and
+  locked artifacts cannot be sold).
+- **Seen in play.** The squad cards, the Raiders squad, roster tiles, raid
+  formation places and champion tooltips show the worn artifact.
+
+| Artifact | Rarity | Boons | Banes |
+|---|---|---|---|
+| Merchant's Ledger | Rare | +25% gold from waves, training and time away while in the squad (Ledgers add up) | Deals 20% less damage |
+| Scholar's Lens | Rare | Double champion XP | ATK and DEF −15% |
+| Thornhide Idol | Rare | 30% chance to strike back when hit; DEF +20% | SPD −20% |
+| Hex Doll | Rare | Enemies that hit it are Weakened for 2 turns | Takes 20% more damage |
+| Glass Heart | Epic | ATK +40%, Crit Damage +40% | HP −35% |
+| Bloodfang Charm | Epic | Heals for 20% of its damage; 30% chance to Bleed | Takes 15% more damage |
+| Hourglass of Haste | Epic | Starts every fight with a full turn meter; SPD +15% | DEF −25% |
+| Executioner's Brand | Epic | +60% damage to enemies below 30% HP; a kill fills half its turn meter | All its damage −15% |
+| Warden's Bell | Epic | Every fight starts with the enemies Provoked onto it for 2 turns (not bosses); DEF +30% | ATK −40% |
+| Warlord's Banner | Legendary | All allies, the wearer too: HP, ATK, DEF and SPD +20% | Fills 2 places in the squad and in raid formations |
+| Phoenix Feather | Legendary | Once a fight below 25% HP: heals half its HP and cannot fall below 1 HP for 2 turns | HP −20%, DEF −15% |
+| Echo Mirror | Legendary | After its turn: 30% chance to take another at once | ACC −40 |
+| Locket of the Lost | Legendary | Once a fight, the first ally to fall comes back with 40% HP | HP −15%, ATK −25% |
+| Stormcaller Totem | Legendary | Every 3rd turn: lightning on all enemies for 150% ATK, 50% chance to Shock | HP −20% |
+| Crown of the Void | Mythical | At each of its turns: all enemies Weakened and Marked for 2 turns | Cannot be healed (shields work); HP −25% |
+| Worldheart Shard | Mythical | In raids: damage +50%, Crit Rate +25% | On the march: damage −30% |
+
+- **The Warlord's Banner** is the "leader" artifact: four champions 20%
+  stronger, or five as they are? A squad with a bearer holds four champions
+  (five places); a raid formation seven.
+- A save that breaks a rule is mended on load: an artifact on a champion
+  below 3 blue stars goes back to the collection, and a squad over its places
+  is trimmed from the back.
+
 ---
 
 ## 8. Player
@@ -610,18 +677,25 @@ owned, squad power, best gear). Quests count the part of a counter earned in
 their day or week. Rewards are mostly **Gems**; shards come seldom and at
 milestones, so the waves stay the main source of champions.
 
-- **Daily quests** (reset at local midnight) and **weekly quests** (reset on
-  Monday): five short objectives each (clear waves, defeat enemies, beat
-  bosses, summon, upgrade gear, sell or salvage). Claiming the full set opens
-  a chest. Whatever was finished but left unclaimed is paid out at the reset;
-  nothing is lost. Training rounds and dummies count towards the wave and
-  enemy quests (§4.9). A clock change is not guarded against: it only moves the
-  reset.
+- **Daily quests** (reset at local midnight): twelve short objectives (clear
+  waves, defeat enemies, beat elites, play for a while, level champions,
+  summon, upgrade and enhance gear, sell or salvage, shop at the Merchant),
+  and **any ten** of them open the daily chest (60 Gems, an Arcane Shard and
+  20 Soulfire). **Weekly quests** (reset on Monday): five bigger ones, all
+  five open the weekly chest, the richest regular reward (400 Gems, 2 Astral
+  Shards, a Mythic Shard, 2 Epic Tomes, a Legendary Tome, 5 Aether Crystals,
+  100 Soulfire). Whatever was finished but left unclaimed is paid out at the
+  reset; nothing is lost. Training rounds and dummies count towards the wave
+  and enemy quests (§4.9). A clock change is not guarded against: it only
+  moves the reset.
 - **Challenges:** long-term chapters that double as the guide through the game:
-  Campaign, Collection, Power, Forge, Summoning, Mastery (68 tiers in
-  `CHALLENGES`). Open from the start; tiers can be claimed in any order, and
-  each chapter says what to do for its next tier.
-- **Path of the Raider:** the progression questline, three chapters and 30
+  Campaign (to Stage 100), Collection, Power (to 200,000), Forge, Summoning,
+  Mastery, Raids (tries and kills), Artifacts (found, worn, kinds, the full
+  codex), Commander (levels 25 to 1000) and Devotion (daily and weekly chests
+  opened, hours played): 116 tiers in `CHALLENGES`. Open from the start;
+  tiers can be claimed in any order, and each chapter says what to do for its
+  next tier.
+- **Path of the Raider:** the progression questline, seven chapters and 62
   steps shown one at a time, with a tracker on the battle screen (the step,
   its progress, Claim, and a hint on where to go). Its first chapter walks a
   new player through the first hours (clear waves and bosses, summon, ascend,
@@ -634,8 +708,12 @@ milestones, so the waves stay the main source of champions.
   so he lifts a squad without replacing it. Most of the new art champions are
   attackers and defenders, so a flashy storm attacker feels new where another
   defender would not. Raijaku answers no shard: he joins only through the
-  Path. The later chapters end with Mythic Shards. The champion and the steps
-  are data (`PATH`).
+  Path. Chapters II and III follow the stages to Stage 10. Chapters IV to VII
+  (Stage 11 to 30) bring in the raids, blue stars, artifacts and the higher
+  ascensions; IV ends with the **Hourglass of Haste** and VI with the
+  **Warlord's Banner** (§7.5), each shown in its own reveal, and V and VII
+  with Mythic Shards. The champion, the artifacts and the steps are data
+  (`PATH`).
 
 ---
 
@@ -681,7 +759,7 @@ dragged and zoomed (38% to 140%). It opens at Commander level 8.
   - **Aegis** (upper right): HP, DEF, damage taken, healing, shields.
   - **Tempo** (right): SPD, Accuracy, turn meter at the start of waves and on
     kills, counterattacks.
-  - **Fortune** (lower right): Gold, XP, gear drops, Starstones from elites and bosses.
+  - **Fortune** (lower right): Gold, XP, gear drops, Starstones from bosses.
   - **Summoning** (lower left): shards from elites and bosses, better top
     rarity, earlier pity, Soulfire, new champions joining at a higher level.
   - **Vigil** (left): training Gold and XP, Starstones from training, easier
@@ -722,9 +800,11 @@ Devourer of Souls** at level 100 (`src/data/raids.ts`, rules in
   spends them. Time spent full is lost. All raids share the keys. There is no
   other source and nothing to buy.
 - **The formation.** Up to 8 champions in three rows, arranged by drag and
-  drop (a first formation is suggested: defenders in front, supports and
-  controllers at the back). The formation is kept per raid. Where a champion
-  stands matters:
+  drop. The first formation is the march squad, placed by role (defenders in
+  front, supports and controllers at the back); **Suggest**, which picks the
+  strongest eight of the whole roster for the boss, opens once that boss has
+  been killed. The formation is kept per raid. A Warlord's Banner bearer
+  fills two places (§7.5). Where a champion stands matters:
 
 | Row | Places | Effect |
 |---|---|---|
@@ -741,9 +821,10 @@ Devourer of Souls** at level 100 (`src/data/raids.ts`, rules in
 - **Fury.** Every 20 of its turns the boss gains a stack of Fury: its damage
   ×1.5 per stack (the stacks multiply) and +10% SPD. A raid is a survival race:
   the longer the squad stands, the more damage it does, until Fury overwhelms
-  it. A try at ×1 lasts about 2 to 9 minutes; speed ×2/×3 and **Skip** (fight
-  to the end at once) work as in the march. A safety net ends any try after
-  6000 turns.
+  it. A try at ×1 lasts about 2 to 9 minutes; speed ×2/×3 works as in the
+  march, and **Skip** (fight to the end at once) opens once the boss has been
+  killed: the first kill is fought out by hand. A safety net ends any try
+  after 6000 turns.
 - **Damage and chests.** Only the damage of the try itself counts; tries never
   add up. Damage is the HP the boss loses, to hits, reflected damage and damage
   over time (what its shields absorb does not count). Four thresholds earn the
@@ -751,10 +832,17 @@ Devourer of Souls** at level 100 (`src/data/raids.ts`, rules in
   Below the first threshold a try earns nothing. Every try with enough damage
   pays, as often as there are keys. The raid's page keeps the best try.
 - **The kill** pays the Mythic Hoard and closes that raid until the daily
-  reset at 0:00 German time (Europe/Berlin). The other raid stays open.
+  reset at 0:00 German time (Europe/Berlin). The other raid stays open. The
+  first kill of a boss also opens Skip and Suggest for it, for good.
+- **A new affinity every day.** At 0:00 German time each boss takes the next
+  affinity of its own twelve-day cycle (`affinities`), so the champions with
+  the edge change from day to day. The raid list, the boss page and the
+  Tactics name today's affinity and who has the upper hand; a try saved
+  mid-fight keeps the affinity it started with.
 - **Chests** pay the raid’s currencies and 1 to 3 gear pieces of Epic,
-  Legendary or Mythical rarity, at the raid’s stars. Raid gear goes into the
-  bag even when it is full, and auto-sell never takes it.
+  Legendary or Mythical rarity, at the raid’s stars, and may hold an
+  **artifact** (§7.5). Raid gear goes into the bag even when it is full, and
+  auto-sell never takes it.
 
 | Chest | Pieces | Epic | Legendary | Mythical |
 |---|---|---|---|---|
@@ -770,7 +858,9 @@ Devourer of Souls** at level 100 (`src/data/raids.ts`, rules in
 - **The arena.** The boss towers on the right of its own arena (backdrop,
   battle theme and ambience), the formation stands in its three rows on the
   left. The screen shows the damage of the try against the chest ladder, the
-  turns until the next Fury, and a card per champion with HP, turn meter,
+  turns until the next Fury, the boss's skills and passive under its health
+  bar (each with its turns until ready, the one it just used lit; hovering
+  one shows its whole text), and a card per champion with HP, turn meter,
   statuses and the damage it has done.
 - **Safe from crashes.** The try is saved when its key is spent. If the game
   closes mid-fight, the try is fought out on the next start with the same
@@ -778,9 +868,9 @@ Devourer of Souls** at level 100 (`src/data/raids.ts`, rules in
 
 ### 12.1 Ghor’Malag, the Worldbreaker (level 50)
 
-Might (Arcana champions have the edge). HP 8,000,000, ATK 2600, DEF 1300,
-SPD 112. Thresholds 250k / 1M / 3M / 5M, then the kill. Chests pay 15,000 to
-250,000 Gold and 40 to 600 Soulfire, gear of 4★ to 6★.
+A new affinity every day (Might, Arcana, Guile or Rift). HP 8,000,000, ATK
+2600, DEF 1300, SPD 112. Thresholds 100k / 1M / 3M / 5M, then the kill.
+Chests pay 15,000 to 250,000 Gold and 50 to 750 Soulfire, gear of 4★ to 6★.
 
 - **Obsidian Hammer** (basic): a champion in the front row; may Armor Break.
 - **Magma Cleave**: the whole front row; may Burn.
@@ -793,8 +883,8 @@ SPD 112. Thresholds 250k / 1M / 3M / 5M, then the kill. Chests pay 15,000 to
 
 ### 12.2 Xal’Veryth, the Devourer of Souls (level 100)
 
-Arcana (Guile champions have the edge). HP 15,000,000, ATK 3400, DEF 1500,
-SPD 124. Thresholds 500k / 1.8M / 4.5M / 9M, then the kill. Chests pay 60 to
+A new affinity every day (Might, Arcana, Guile or Rift). HP 15,000,000, ATK
+3400, DEF 1500, SPD 124. Thresholds 500k / 1.8M / 4.5M / 9M, then the kill. Chests pay 60 to
 700 Starstones and Skill Tomes (Rare, Epic, Legendary), gear of 5★ to 6★.
 
 - **Soul Reap** (basic): a sweep across the front row; may Curse.
@@ -826,10 +916,10 @@ built for it.
 
 | Currency | Source | Sink |
 |---|---|---|
-| Gold | Waves, defeated enemies, selling gear, Ghor’Malag’s chests | Gear upgrades, ascension fee, Merchant, node refunds |
+| Gold | Waves, defeated enemies, selling gear and artifacts, Ghor’Malag’s chests | Gear upgrades, ascension fee, Merchant, node refunds |
 | Gems | Quests, challenges, the Path, events, every fifth level | Merchant shelves and camp upgrades, full skill-tree reset |
 | Shards ×4 | Starter gift, player levels, elite waves, bosses, quests, challenges, the Path, events, Merchant | Summoning |
-| Starstones | Bosses (waves 50/100, most), elites (every 10th wave, a few), Xal’Veryth’s chests | Champion ascension |
+| Starstones | Bosses (waves 50/100), Xal’Veryth’s chests | Champion ascension |
 | Soulfire | Duplicate summons, bosses, quests, events, Merchant, Ghor’Malag’s chests | Champion awakening |
 | Tomes ×3 | Bosses, player levels, quests, challenges, the Path, events, Merchant, Xal’Veryth’s chests | Skill upgrades |
 | Star Ore | Salvage, elites, bosses, quests, challenges, events, Merchant | Gear enhancement |

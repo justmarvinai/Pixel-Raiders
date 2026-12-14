@@ -251,10 +251,10 @@ The source of truth is `src/data/quests.ts`, `src/data/events.ts` and
 
 | What | Content |
 |---|---|
-| Daily quests | 5 (clear 30 waves, defeat 120 enemies, summon 3, upgrade gear 3 times, sell or salvage 5) and a chest |
+| Daily quests | 12, any 10 open the chest (clear 30 and 100 waves, defeat 120 and 400 enemies, beat 3 elites, play 20 minutes, gain 10 champion levels, summon 3, upgrade gear 3 times, enhance gear once, sell or salvage 5, buy from the Merchant) |
 | Weekly quests | 5 (clear 400 waves, beat 4 bosses, summon 25, upgrade gear 30 times, open the daily chest on 4 days) and a chest |
-| Challenges | 6 chapters, 68 tiers: Campaign (11), Collection (12), Power (9), Forge (12), Summoning (11), Mastery (13) |
-| Path of the Raider | 3 chapters, 30 steps: The Broken Banner (14, ends with Stage 3 and Raijaku), Storm over the Wilds (9, ends with Stage 7 and a Mythic Shard), The Echo of the Gate (7, ends with Stage 10 and two Mythic Shards) |
+| Challenges | 10 chapters, 116 tiers: Campaign (17), Collection (12), Power (12), Forge (12), Summoning (11), Mastery (13), Raids (10), Artifacts (10), Commander (9), Devotion (10) |
+| Path of the Raider | 7 chapters, 62 steps: The Broken Banner (14, ends with Stage 3 and Raijaku), Storm over the Wilds (9, ends with Stage 7 and a Mythic Shard), The Echo of the Gate (7, ends with Stage 10 and two Mythic Shards), The Forge Beneath (8, ends with Stage 14 and the Hourglass of Haste), Relics of the Rift (8, ends with Stage 18 and two Mythic Shards), The Worldforge Falls (8, ends with Stage 24 and the Warlord's Banner), The Soul Throne (8, ends with Stage 30 and three Mythic Shards) |
 | Events | Gold Rush (4 days), Summoner's Tide (3), Champion Trials (7), Forge Festival (7), Boss Hunt (7): a four-week rotation, eight reward tiers each |
 | Merchant | Wave shelf: 5 of 7 offers, restocked every 20 waves cleared. Hourly shelf: 5 of 9 offers. Daily shelf: 10 of 14 offers. Two camp upgrades with 7 and 5 tiers |
 
@@ -300,8 +300,8 @@ The source of truth is `src/data/raids.ts`; the rules are in
 
 | Raid | Opens at | Affinity | Pays | Arena, music, ambience |
 |---|---|---|---|---|
-| Ghor’Malag, the Worldbreaker | level 50 | Might | Gold, Soulfire, gear 4★–6★ | The Worldforge (`raid_forge`), `music_raid_forge`, `volcano` |
-| Xal’Veryth, the Devourer of Souls | level 100 | Arcana | Starstones, Skill Tomes, gear 5★–6★ | The Soulthrone (`raid_soul`), `music_raid_soul`, `cave` |
+| Ghor’Malag, the Worldbreaker | level 50 | a new one every day | Gold, Soulfire, gear 4★–6★, artifacts | The Worldforge (`raid_forge`), `music_raid_forge`, `volcano` |
+| Xal’Veryth, the Devourer of Souls | level 100 | a new one every day | Starstones, Skill Tomes, gear 5★–6★, artifacts | The Soulthrone (`raid_soul`), `music_raid_soul`, `cave` |
 
 **New raid boss.** The owner adds the art as `assets/Raids/<Name>, <title>/`
 with the 8-direction 32×32 stills (`Still/<direction>.png`); `npm run assets`
@@ -309,8 +309,29 @@ ships it as `public/assets/units/<id>/`, where the id is the name before the
 comma without punctuation (`Ghor'Malag, the Worldbreaker` → `ghormalag`). The
 boss faces the formation with its `south-west` still. Then the raid is one
 record in `RAIDS`: the boss (stats, basic attack, four skills, `opening`, a
-passive), the level that opens it, the thresholds, what its chests pay and
-their stars, the tips for its page, and an arena: a backdrop theme in
+passive), the level that opens it, its twelve-day affinity cycle
+(`affinities`), the thresholds, what its chests pay and their stars, the tips
+for its page, and an arena: a backdrop theme in
 `tools/art/backdrops/themes/` (composed for a still view, the focal point
 near x 440), a music track in `tools/audio/tracks/` and an ambience. The
 raid's id is saved: keep it once released.
+
+## 9. Artifacts
+
+The source of truth is `src/data/artifacts.ts` (`ARTIFACTS`, `ARTIFACT_RULES`);
+the rules are in `src/engine/artifacts.ts` and `src/engine/account.ts`, the
+design in `docs/GDD.md` §7.5. Sixteen: four Rare (Merchant's Ledger, Scholar's
+Lens, Thornhide Idol, Hex Doll), five Epic (Glass Heart, Bloodfang Charm,
+Hourglass of Haste, Executioner's Brand, Warden's Bell), five Legendary
+(Warlord's Banner, Phoenix Feather, Echo Mirror, Locket of the Lost,
+Stormcaller Totem) and two Mythical (Crown of the Void, Worldheart Shard).
+
+**New artifact.** One record in `ARTIFACTS`: its rarity, an icon drawn in
+`tools/art/ui/icons-artifacts.ts` (`npm run art`), the lore, a hint on who
+wears it well, the boons and banes in the player's words, and what it does
+with the existing pieces: `stats` (as gear stats), a battle passive on every
+front or only on the march (`march`) or in raids (`raid`), `places`, `gold`,
+`xp`, and a `power` bonus for what the stats do not show.
+`src/engine/artifacts.test.ts` checks that every artifact has one or two
+boons and banes. The id is saved: keep it once released. Raid chests roll it
+as soon as it exists.

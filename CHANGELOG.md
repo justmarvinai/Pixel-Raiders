@@ -4,6 +4,102 @@ All notable changes to Pixel Raiders are recorded here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Sections used:
 **Added**, **Changed**, **Fixed**, **Balance**, **Removed**.
 
+## [0.0.1-m6.4] — Artifacts
+
+The owner's batch after Ember. A new kind of gear, the **artifact**, comes
+from raid chests: one per champion, strong boons with banes, made for
+building around. The Path of the Raider grows to seven chapters, four
+challenge chapters join, the daily quest list doubles, the chests pay more,
+and the raid bosses change affinity every day. The prologue and the battle
+screen get fixes, and ascension and gear upgrades cost more. Saves carry over
+(save version 10).
+
+### Added
+
+- **Artifacts** (Inventory → Artifacts, and the seventh slot on a champion's
+  Gear tab). Sixteen of them, Rare to Mythical, each with one or two strong
+  boons and one or two banes, many of which change how a fight plays: the
+  **Warlord's Banner** lifts every ally by 20% but its bearer fills two
+  places in the squad and in raid formations; the **Phoenix Feather** rises
+  once a fight; the **Echo Mirror** takes extra turns; the **Worldheart Shard**
+  is a raid weapon that weakens its wearer on the march; the **Merchant's
+  Ledger** trades damage for gold.
+  - A champion wears one from **3 blue stars** on. Artifacts never level;
+    they can be locked or sold.
+  - Only raid chests hold them, the better chest the likelier (5% to 35%)
+    and the rarer.
+  - The Inventory tab lists the collection with filters and a **codex** of
+    all sixteen; the panel shows what one does, who wears it well and
+    **Wear on…**. The Gear tab's picker compares with what is worn.
+  - Squad cards, the Raiders squad, roster tiles, raid formation places and
+    champion tooltips show the worn artifact.
+- **Path of the Raider, chapters IV–VII** (32 steps, from the first raid to
+  Stage 30): raids, blue stars, artifacts and the higher ascensions. Chapter
+  IV ends with the Hourglass of Haste and VI with the Warlord's Banner, each
+  shown in its own reveal; V and VII end with Mythic Shards.
+- **Challenges:** four new chapters, **Raids**, **Artifacts** (with the
+  full codex as the last tier), **Commander** (levels 25 to 1000) and
+  **Devotion** (chests opened, hours played), and longer **Campaign** (to
+  Stage 100) and **Power** (to 200,000) ladders: 116 tiers in ten chapters.
+- **Daily quests:** twelve a day instead of five, among them "Play for 20
+  minutes", "Gain 10 champion levels" and "Buy something from the Merchant".
+- **Raids:** each boss takes a new affinity every day at 0:00 German time,
+  shown on the raid list, the boss page and in the Tactics. During a fight
+  the boss's skills and passive sit under its health bar, with the turns
+  until each is ready and the last one used lit; hover one for its text.
+
+### Changed
+
+- **Text font:** all UI text is set in Jersey 25, which reads much better in
+  long lines than Pixelify Sans (no longer shipped).
+- **Side menu:** the counts of new items and rewards sit on a round badge
+  with the number centred.
+- **Squad cards** are rarity plates like the Raiders cards: the champion
+  stands in a well lit in its rarity colour, with a rarity gem and word under
+  the name. Low health turns the bar red and pulses the card.
+- **Stage track:** the old bone skull marks the warlord and the boss again.
+- **Raiders menu:** the squad and the roster show the same champion tooltip as
+  the battle screen.
+- **Raids:** **Skip** and **Suggest** open once a boss has been killed: the
+  first kill is fought by hand with your own formation, which starts from
+  the march squad.
+- **Quests:** any **ten** of the twelve daily quests open the daily chest.
+- The Path page folds the finished chapters into one row of "the road ahead".
+
+### Fixed
+
+- **Prologue:** at "III — The Heart of the Vault" the Echo Warden's name card
+  went on only with the Space bar; a click works too.
+- **Prologue:** clicking quickly through the talk after a fight could leave
+  the screen black for good. Fast clicks still work; each click now moves
+  only its own line on.
+- The Inventory's "New" tag no longer covers an item's "+20".
+- The raid rules pane and the raid result fit the screen.
+
+### Balance
+
+- **Ascension** costs a fifth more: 12 / 36 / 96 / 240 / 600 Starstones
+  (was 10 / 30 / 80 / 200 / 500) and 600 / 3,600 / 18,000 / 72,000 / 300,000
+  Gold (was 500 / 3,000 / 15,000 / 60,000 / 250,000) for 2★ to 6★.
+- **Starstones** drop only from the warlord (24 + 8 per stage, was 15 + 5)
+  and the stage boss (36 + 12 per stage, was 35 + 10); the elites of every
+  10th wave no longer drop them. A stage pays about what it did before, in
+  two lumps, and the warlord's share is enough to ascend before the boss.
+- **Gear upgrades** cost more the rarer the item: Gold ×1 Common, ×1.15 Rare,
+  ×1.35 Epic, ×1.7 Legendary, ×2.2 Mythical.
+- **Daily chest:** 60 Gems, an Arcane Shard and 20 Soulfire (was 40 Gems and
+  an Arcane Shard). **Weekly chest:** 400 Gems, 2 Astral Shards, a Mythic
+  Shard, 2 Epic Tomes, a Legendary Tome, 5 Aether Crystals and 100 Soulfire
+  (was 150 Gems and an Astral Shard).
+- **Ghor'Malag:** 50 / 115 / 215 / 350 / 750 Soulfire by chest (was 40 / 90
+  / 170 / 280 / 600). Its first chest opens at 100k damage (was 250k): with
+  dearer growth and an affinity that changes daily, a squad that has just
+  reached level 50 did 90k to 540k, and the first raid should always pay.
+- Measured with the career simulator (16 accounts, `docs/BALANCE.md`): the
+  typical account reaches Stage 10 at 3.5 h (3.3 h before), Stage 20 at 7.0 h
+  (6.8 h) and Stage 30 at 10.0 h (9.9 h); the slow one reaches Stage 10 at
+  4.1 h (3.8 h). Squads wipe on stages 1 to 10 no more often than before.
+
 ## [0.0.1-m6.3] — Ember
 
 The whole game wears **Ember**, the look chosen from the second round of UI
