@@ -14,6 +14,7 @@ import { buildMiscIcons } from './icons-misc.ts';
 import { buildMenuIcons } from './icons-menu.ts';
 import { buildTreeIcons } from './icons-tree.ts';
 import { buildRaidIcons } from './icons-raids.ts';
+import { buildArtifactIcons } from './icons-artifacts.ts';
 import { buildSprites } from './sprites.ts';
 import { buildGlyphIcons, buildSkillTiles, composedPreview } from './icons-glyphs.ts';
 
@@ -71,6 +72,7 @@ export default function ui() {
     tiles: buildSkillTiles(),
     tree: buildTreeIcons(),
     raids: buildRaidIcons(),
+    artifacts: buildArtifactIcons(),
   };
   const icons = Object.values(groups).flat();
   const { atlas, index } = pack(icons);
