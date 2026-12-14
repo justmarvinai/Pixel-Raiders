@@ -1574,3 +1574,39 @@
   right: 3px;
   top: 3px;
 }
+
+/* --------------------------------------------------- nameplate */
+/* a forged plate in the top-left corner: a small ember tag over a name (raids, prologue) */
+.hud-plate {
+  position: absolute;
+  left: -36px;
+  top: 0;
+  width: 480px;
+  height: 72px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: 54px;
+  pointer-events: auto;
+}
+
+.hud-plate::before {
+  filter: drop-shadow(0 0 5px rgba(240, 113, 44, 0.35));
+}
+
+.hud-plate-tag {
+  font-size: 20px;
+  font-weight: bold;
+  line-height: 22px;
+  color: var(--ember3);
+}
+
+.hud-plate-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 26px;
+  font-weight: bold;
+  line-height: 32px;
+  color: var(--text);
+}

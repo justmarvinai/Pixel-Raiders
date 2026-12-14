@@ -120,7 +120,7 @@ export const TIME = {
 };
 
 export const COLORS = {
-  ink: 0x0b0d1a,
+  ink: 0x0d0a08,
   white: 0xffffff,
   dmg: 0xfff3d6,
   crit: 0xffc640,
@@ -139,7 +139,7 @@ export const COLORS = {
   hpBack: 0x2a1420,
   hpTrail: 0xfff0b0,
   tm: 0xf2c14e,
-  tmBack: 0x1b2040,
+  tmBack: 0x2a221c,
 };
 
 /** Rarity colours, as in the UI (base.css). */

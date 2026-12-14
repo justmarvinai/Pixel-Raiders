@@ -7,48 +7,24 @@
 .intro > * {
   pointer-events: auto;
 }
+/* zero-height layer along the top, above the narration, so the prologue can be skipped at any moment */
 .intro-top {
   position: absolute;
-  left: 0;
-  top: 0;
-  width: 1920px;
-  height: 72px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 24px 0 30px;
-  background: linear-gradient(#120e0b, #080914);
-  border-bottom: 3px solid #23284a;
-  /* Above the narration, so the prologue can be skipped at any moment. */
+  inset: 0 0 auto;
+  height: 0;
   z-index: 3;
 }
-.intro-chapter {
-  display: flex;
-  align-items: baseline;
-  gap: 18px;
+.intro-place {
+  animation: intro-fade 0.8s ease-out both;
 }
-.intro-chapter span {
-  font-size: 22px;
-  color: var(--muted);
-  letter-spacing: 2px;
-  text-transform: uppercase;
-}
-.intro-chapter b {
-  font-weight: 400;
-  font-size: 30px;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  color: var(--accent3);
-}
-.intro-side {
+/* top right: the chamber marks and Skip */
+.intro-controls {
   position: absolute;
-  left: 0;
-  top: 72px;
-  width: 216px;
-  height: 780px;
-  background:
-    linear-gradient(90deg, transparent 0 206px, #23284a 206px 209px, transparent 209px),
-    repeating-linear-gradient(0deg, #0a0c1a 0 6px, #0c0e1e 6px 12px);
+  right: 18px;
+  top: 9px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
 }
 .intro-field {
   position: absolute;
@@ -76,45 +52,25 @@
   from { opacity: 0; transform: translateX(-50%) translateY(-18px); }
   to { opacity: 1; transform: translateX(-50%) translateY(0); }
 }
+/* the bottom edge: the squad cards of the battle screen, or whoever is speaking */
 .intro-bottom {
   position: absolute;
   left: 0;
   top: 852px;
   width: 1920px;
   height: 228px;
-  background: linear-gradient(#120e0b, #07080f);
-  border-top: 3px solid #23284a;
+  padding-bottom: 12px;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
+  pointer-events: none !important;
 }
-
+.intro-bottom > * {
+  pointer-events: auto;
+}
 .intro-raiders {
   display: flex;
-  gap: 18px;
-}
-.intro-raider {
-  width: 330px;
-  display: flex;
-  align-items: center;
   gap: 12px;
-  padding: 4px 10px;
-  transition: transform 0.12s steps(3);
-}
-.intro-raider.is-active {
-  transform: translateY(-9px);
-  filter: brightness(1.15);
-}
-.intro-raider.is-dead {
-  filter: grayscale(1) brightness(0.55);
-}
-.intro-raider-info {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  font-size: 22px;
-  line-height: 28px;
 }
 
 .intro-dialogue {
@@ -128,9 +84,6 @@
   cursor: var(--cursor);
   animation: intro-rise 0.25s steps(5) both;
 }
-.intro-dialogue.is-warden {
-  filter: hue-rotate(40deg) saturate(1.2);
-}
 @keyframes intro-rise {
   from { opacity: 0; transform: translateY(24px); }
   to { opacity: 1; transform: translateY(0); }
@@ -143,7 +96,7 @@
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  background: radial-gradient(closest-side, #2a2f5c, #10132a);
+  background: radial-gradient(closest-side, #4a3c31, #1d1814);
   animation: intro-pop 0.2s steps(4) both;
 }
 .intro-portrait .unit-sprite {
@@ -331,7 +284,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: 14px;
-  background: linear-gradient(transparent, #0e0b09d9 34%, #05060ff2);
+  background: linear-gradient(transparent, #0e0b09d9 34%, #0a0807f2);
 }
 .story-lines {
   width: 1400px;
@@ -349,7 +302,7 @@
   text-shadow: 0 3px 0 #000;
 }
 .story-lines p.is-old {
-  color: #8d86a8;
+  color: var(--muted);
 }
 
 /* ---------------------------------------------------------- chamber card */
@@ -374,33 +327,31 @@
   transition-duration: 0.45s;
 }
 .intro-card span {
-  font-size: 22px;
-  letter-spacing: 4px;
-  text-transform: uppercase;
-  color: #c8892a;
+  font-size: 24px;
+  font-weight: bold;
+  line-height: 30px;
+  color: var(--ember3);
+  text-shadow: 0 3px 0 #000;
 }
 .intro-card b {
-  font-weight: 400;
-  font-size: 44px;
-  line-height: 64px;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  color: #ffe0b0;
-  text-shadow: 0 4px 0 #000, 0 0 30px #c4581c88;
+  font-size: 52px;
+  line-height: 70px;
+  color: var(--ember4);
+  text-shadow: 0 4px 0 #000, 0 0 30px rgba(240, 113, 44, 0.55);
 }
 .intro-card::before,
 .intro-card::after {
   content: '';
   width: 520px;
   height: 3px;
-  background: linear-gradient(90deg, transparent, #c8892a 30%, #ffe0b0 50%, #c8892a 70%, transparent);
+  background: linear-gradient(90deg, transparent, var(--ember2) 30%, var(--ember4) 50%, var(--ember2) 70%, transparent);
 }
 .intro-card.is-on b {
   animation: intro-card-in 0.6s steps(6) both;
 }
 @keyframes intro-card-in {
-  from { opacity: 0; letter-spacing: 11px; }
-  to { opacity: 1; letter-spacing: 3px; }
+  from { opacity: 0; letter-spacing: 8px; }
+  to { opacity: 1; letter-spacing: 0; }
 }
 
 /* ------------------------------------------------------------ the voice */
@@ -420,13 +371,12 @@
   font-size: 44px;
   font-weight: bold;
   line-height: 70px;
-  letter-spacing: 3px;
-  color: #d9b8ff;
-  text-shadow: 0 4px 0 #000, 0 0 26px #7a3ff0cc;
+  color: #f3e6cf;
+  text-shadow: 0 4px 0 #000, 0 0 26px rgba(196, 48, 20, 0.75);
   animation: intro-voice-in 0.5s steps(5) both;
 }
 .intro-voice p.is-old {
-  color: #8a6cb8;
+  color: var(--muted);
   font-size: 36px;
   font-weight: bold;
   line-height: 60px;
@@ -439,43 +389,32 @@
 }
 .intro-voice .intro-continue {
   margin-top: 18px;
-  color: #a88ad0;
+  color: var(--muted);
 }
 
 /* -------------------------------------------------- chamber progress marks */
-.intro-chapter em {
-  font-style: normal;
-  font-size: 22px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: #ffe0b0;
-  animation: intro-fade 0.8s ease-out both;
-}
+/* forged tabs like the speed buttons: lit for the chamber you are in, ash once cleared */
 .intro-progress {
   display: flex;
-  gap: 10px;
-  margin-left: auto;
-  margin-right: 30px;
+  gap: 6px;
+  pointer-events: none;
 }
 .intro-progress i {
-  width: 52px;
-  height: 36px;
-  display: grid;
-  place-items: center;
+  width: 72px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-style: normal;
-  font-size: 18px;
-  color: #5a4a3b;
-  background: #16110e;
-  box-shadow: inset 0 0 0 3px #3d3229;
+  font-size: 22px;
+  font-weight: bold;
+  color: var(--faint);
 }
 .intro-progress i.is-done {
-  color: #a8987f;
-  box-shadow: inset 0 0 0 3px #5a4a3b;
+  color: var(--muted);
 }
-.intro-progress i.is-here {
-  color: #ffe0b0;
-  background: #4d200d;
-  box-shadow: inset 0 0 0 3px #ff9438;
+.intro-progress i.is-on {
+  color: var(--on-ember);
 }
 @keyframes intro-fade {
   from { opacity: 0; }
@@ -508,7 +447,7 @@
   width: 1800px;
   height: 900px;
   transform: translate(-50%, -50%);
-  background: radial-gradient(closest-side, #7a4cff44, #3a1f8a22 55%, transparent);
+  background: radial-gradient(closest-side, rgba(240, 113, 44, 0.2), rgba(156, 58, 18, 0.1) 55%, transparent);
   animation: starter-breathe 5s ease-in-out infinite;
 }
 @keyframes starter-breathe {
@@ -519,8 +458,8 @@
   bottom: -12px;
   width: 6px;
   height: 6px;
-  background: #c9a0ff;
-  box-shadow: 0 0 0 3px #7a4cff55;
+  background: #ffb067;
+  box-shadow: 0 0 0 3px rgba(240, 113, 44, 0.35);
   transform: rotate(45deg);
   animation: starter-mote linear infinite;
 }
@@ -538,25 +477,22 @@
 }
 .starter-head h1 {
   margin: 0;
-  font-weight: 400;
-  font-size: 44px;
-  line-height: 90px;
-  letter-spacing: 4px;
-  text-transform: uppercase;
-  color: var(--accent4);
-  text-shadow: 0 5px 0 #000, 0 0 40px #3b8fae88;
+  font-size: 52px;
+  line-height: 80px;
+  color: var(--ember4);
+  text-shadow: 0 5px 0 #000, 0 0 40px rgba(240, 113, 44, 0.45);
 }
 .starter-head p {
-  margin: 6px auto 0;
-  width: 1200px;
+  margin: 0 auto;
+  width: 1600px;
   font-size: 22px;
   line-height: 34px;
-  color: #b9b2d6;
+  color: var(--muted);
 }
 .starter-cards {
   position: absolute;
   left: 0;
-  top: 204px;
+  top: 176px;
   width: 100%;
   display: flex;
   justify-content: center;
@@ -564,7 +500,7 @@
 }
 .starter-card {
   width: 420px;
-  height: 716px;
+  height: 744px;
   padding: 0 18px;
   display: flex;
   flex-direction: column;
@@ -589,7 +525,7 @@
 }
 .starter-card.is-picked {
   transform: translateY(-18px);
-  filter: brightness(1.18) drop-shadow(0 0 18px #c58cffaa);
+  filter: brightness(1.18) drop-shadow(0 0 3px var(--ember3)) drop-shadow(0 0 18px rgba(240, 113, 44, 0.6));
 }
 .starter-card.is-dimmed {
   filter: brightness(0.55) saturate(0.6);
@@ -655,11 +591,11 @@
 }
 .starter-note {
   margin: 4px 0 4px;
-  height: 84px;
+  height: 112px;
   font-size: 22px;
   line-height: 28px;
   text-align: center;
-  color: #d9d0ee;
+  color: var(--text);
 }
 .starter-bars {
   width: 100%;
@@ -676,7 +612,7 @@
   flex: 1;
   height: 12px;
   background: var(--ink);
-  box-shadow: 0 0 0 3px #2a2f55;
+  box-shadow: 0 0 0 3px var(--panel3);
 }
 .starter-bar-track span {
   display: block;
@@ -695,12 +631,11 @@
   align-items: center;
   gap: 12px;
   padding: 3px 8px;
-  background: #05070c99;
+  background: rgba(13, 10, 8, 0.6);
   text-align: left;
 }
 .starter-skill b {
   display: block;
-  font-weight: 400;
   font-size: 22px;
   line-height: 26px;
 }
@@ -766,13 +701,13 @@
   font-size: 22px;
   color: var(--text);
   background: var(--ink);
-  border: 3px solid #3a4275;
+  border: 3px solid var(--panel4);
   outline: none;
-  caret-color: var(--accent3);
+  caret-color: var(--ember3);
 }
 .text-input:focus {
-  border-color: var(--accent3);
+  border-color: var(--ember3);
 }
 .text-input::placeholder {
-  color: #5d6591;
+  color: var(--faint);
 }

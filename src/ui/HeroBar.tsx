@@ -103,6 +103,65 @@ function PassiveTip({ passive }: { passive: PassiveDef }) {
   );
 }
 
+const share = (v: number) => `calc((100% - 6px) * ${Math.max(0, Math.min(1, v))})`;
+
+/** The bust that leans over a squad card's top edge, with its affinity, and a skull once fallen. */
+export function CardBust({ def, dead }: { def: ChampionDef; dead: boolean }) {
+  return (
+    <div className="hero-portrait">
+      <ChampionBust def={def} />
+      <span className="hero-el">
+        <AffinityIcon affinity={def.affinity} />
+      </span>
+      {dead && (
+        <span className="hero-skull">
+          <Icon name="skull" scale={3} />
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** Health with its numbers, and the turn meter under it. Without a maximum yet the bar is full and bare. */
+export function CardVitals({ hp, maxHp, tm, shield }: { hp: number; maxHp: number; tm: number; shield: number }) {
+  return (
+    <div className="hero-vitals">
+      <div className="hv-hp" style={{ width: share(maxHp > 0 ? hp / maxHp : 1) }} />
+      <div className="hv-tm" style={{ width: share(tm / 100) }} />
+      {maxHp > 0 && (
+        <div className="hv-text num">
+          {fmt(hp)} / {fmt(maxHp)}
+          {shield > 0 ? <span className="shield-text">+{fmt(shield)}</span> : null}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** A skill on a card, with the turns until it is ready. */
+export function SkillSlot({ def, skill, label, wait }: { def: ChampionDef; skill: SkillDef; label: string; wait: number }) {
+  return (
+    <Tip tip={<SkillTip skill={skill} label={label} />}>
+      <span className={`skill-slot ${wait > 0 ? 'on-cd' : ''}`}>
+        <SkillIcon element={def.element} glyph={skill.icon} scale={2} />
+        {wait > 0 && <span className="skill-cd num">{wait}</span>}
+      </span>
+    </Tip>
+  );
+}
+
+/** The passive at the end of a card's skill row, if the champion has one. */
+export function PassiveSlot({ def }: { def: ChampionDef }) {
+  if (!def.passive) return null;
+  return (
+    <Tip tip={<PassiveTip passive={def.passive} />}>
+      <span className="skill-slot">
+        <SkillIcon element={def.element} glyph={def.passive.icon} passive scale={2} />
+      </span>
+    </Tip>
+  );
+}
+
 /** Below this share of health a card turns its top edge red and says so. */
 const LOW_HP = 0.35;
 /** Status icons that fit on a card. */
@@ -130,22 +189,11 @@ function HeroCard({ id }: { id: string }) {
   // two rows of three beside the skills: all six, or five and a count of the rest
   const shown = statuses.length > STATUS_ROOM ? statuses.slice(0, STATUS_ROOM - 1) : statuses;
   const frame = low ? 'squad_low' : def.rarity === 'legendary' ? 'squad_legendary' : 'squad';
-  const share = (v: number) => `calc((100% - 6px) * ${Math.max(0, Math.min(1, v))})`;
 
   return (
     <div className={`hero-card fx-${frame} ${dead ? 'is-dead' : ''} ${active ? 'is-active' : ''}`}>
       <Tip tip={<ChampionTip def={def} p={p} worn={worn} />} className="hero-portrait-host">
-        <div className="hero-portrait">
-          <ChampionBust def={def} />
-          <span className="hero-el">
-            <AffinityIcon affinity={def.affinity} />
-          </span>
-          {dead && (
-            <span className="hero-skull">
-              <Icon name="skull" scale={3} />
-            </span>
-          )}
-        </div>
+        <CardBust def={def} dead={dead} />
       </Tip>
       <div className="hero-info">
         <div className={`hero-name rar-${def.rarity}`}>{def.name}</div>
@@ -158,31 +206,12 @@ function HeroCard({ id }: { id: string }) {
         </div>
       </div>
 
-      <div className="hero-vitals">
-        <div className="hv-hp" style={{ width: share(hp / maxHp) }} />
-        <div className="hv-tm" style={{ width: share((unit?.tm ?? 0) / 100) }} />
-        <div className="hv-text num">
-          {fmt(hp)} / {fmt(maxHp)}
-          {unit && unit.shield > 0 ? <span className="shield-text">+{fmt(unit.shield)}</span> : null}
-        </div>
-      </div>
+      <CardVitals hp={hp} maxHp={maxHp} tm={unit?.tm ?? 0} shield={unit?.shield ?? 0} />
 
       <div className="hero-skills">
         {skills.map((sk, i) => {
           const wait = turnsToReady(unit?.cooldowns[i] ?? 0);
-          const inner = (
-            <>
-              <SkillIcon element={def.element} glyph={sk.icon} scale={2} />
-              {wait > 0 && <span className="skill-cd num">{wait}</span>}
-            </>
-          );
-          if (!manual || i === 0) {
-            return (
-              <Tip key={sk.id} tip={<SkillTip skill={sk} label={i === 0 ? 'Basic attack' : 'Skill'} />}>
-                <span className={`skill-slot ${wait > 0 ? 'on-cd' : ''}`}>{inner}</span>
-              </Tip>
-            );
-          }
+          if (!manual || i === 0) return <SkillSlot key={sk.id} def={def} skill={sk} label={i === 0 ? 'Basic attack' : 'Skill'} wait={wait} />;
           const isArmed = armed === i;
           return (
             <Tip key={sk.id} tip={<SkillTip skill={sk} label="Skill" note={manualNote(def.name, wait, isArmed)} />}>
@@ -197,18 +226,13 @@ function HeroCard({ id }: { id: string }) {
                   audio.ui(on ? 'arm' : 'close');
                 }}
               >
-                {inner}
+                <SkillIcon element={def.element} glyph={sk.icon} scale={2} />
+                {wait > 0 && <span className="skill-cd num">{wait}</span>}
               </button>
             </Tip>
           );
         })}
-        {def.passive && (
-          <Tip tip={<PassiveTip passive={def.passive} />}>
-            <span className="skill-slot">
-              <SkillIcon element={def.element} glyph={def.passive.icon} passive scale={2} />
-            </span>
-          </Tip>
-        )}
+        <PassiveSlot def={def} />
       </div>
       <div className="hero-statuses">
         {shown.map((s) => {

@@ -55,7 +55,7 @@ game's music is generated instead (see above).
 | Pixelify Sans | UI text | SIL Open Font License 1.1 |
 | Jersey 25 | UI numbers | SIL Open Font License 1.1 |
 | Jersey 10 | Battle numbers and labels | SIL Open Font License 1.1 |
-| Jacquard 24 | Titles, banners | SIL Open Font License 1.1 |
+| Jacquard 24 | Skill call-outs in battle, the champion name in a summon reveal | SIL Open Font License 1.1 |
 
 All are bundled from the `@fontsource` packages; no font is loaded from a CDN.
 

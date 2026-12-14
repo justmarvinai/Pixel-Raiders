@@ -5,10 +5,11 @@ These rules apply to everything drawn in code and every animation.
 
 ## 1. Look
 
-- **Smoked glass over a dark-fantasy world.** The interface is near-black glass
-  with thin cool-blue lines; ember orange marks what the player acts on.
-  Saturated colour is reserved for rarity, affinities and damage, and the world
-  itself (backdrops, champions, effects) carries the rest.
+- **Forged iron over a dark-fantasy world.** The interface is dark iron cut
+  into slanted blades with glowing ember edges, like a forge or a war camp;
+  ember orange marks what the player acts on. Saturated colour is reserved for
+  rarity, affinities and damage, and the world itself (backdrops, champions,
+  effects) carries the rest.
 - **Chunky sprites over finer backdrops.** Champions are 32×32 sprites shown
   large (about 6× at 1080p). Backdrops use a finer pixel (about 3×) so they sit
   behind the action, as in the battle-screen reference.
@@ -33,13 +34,14 @@ These rules apply to everything drawn in code and every animation.
 
 | Use | Colours |
 |---|---|
-| Ink / deepest | `#05070c` `#0b0e16` |
-| Glass slab, lines | `#121621` `#1a1f2d`, lines `#2a3245` `#465170` |
-| Glass light: structure, headings, information | `#12384a` `#3b8fae` `#7fe3ff` `#e2fbff` |
-| Ember: actions, the current selection, progress | `#4d200d` `#c4581c` `#ff9438` `#ffe0b0` |
-| Text | `#dfe7f2`, dim `#7f8aa3` |
-| Positive / heal | `#3ecf6e` |
-| Danger / damage | `#e5484d` |
+| Ink / deepest | `#0d0a08` `#16110e` |
+| Iron, dark to light: plates, blades, tracks | `#1d1814` `#2a221c` `#3d3229` `#5a4a3b` |
+| Ember: actions, the current selection, progress, headings | `#4a1c0b` `#9c3a12` `#f0712c` `#ffcf9a`, dark text on it `#1f0e05` |
+| Brass: sub-headings, information | `#3a2a14` `#8a6a3a` `#dcb46a` `#f6e2b8` |
+| Gold: currency, stars, the boss's crown | `#ffc44d` |
+| Text (ash) | `#eadfcb`, muted `#a8987f`, faint `#6b5b4a` |
+| Positive / heal | `#8fe36a` |
+| Danger / damage | `#ff6b5a` |
 | Info / mana | `#4fb3ff` |
 
 | Rarity | Colour |
@@ -112,8 +114,8 @@ Element colours remain for skill tiles and effects only (cosmetic):
   banner, a swinging lantern. The logo assembles in three parts (word, sword,
   word). It must read as a place, not as a wallpaper behind a menu.
 - **Sanctum of Echoes** (`tools/art/summon`): the summon chamber at backdrop
-  density (640×360 at 3×). Static layers (hall, gate ring, dais) are full
-  colour. Everything that is light is drawn **white** on its own layer
+  density (640×360 at 3×), in warm stone and dark iron under the purple rift
+  sky. Static layers (hall, gate ring, dais) are full colour. Everything that is light is drawn **white** on its own layer
   (`tint: true` in `summon.json`: gate runes, floor runes, floor light, glow,
   beam, portal veil, burst, sparks) and is coloured at runtime and blended
   additively. That is what lets one set of art glow in the shard's colour
@@ -122,28 +124,42 @@ Element colours remain for skill tiles and effects only (cosmetic):
 
 ## 2. UI
 
-The style is **B — Glass & Ember**, chosen by the owner from the three
-proposals in `docs/design/ui-options/` (`b-*.png`) and applied to every screen
-in Milestone 3. Frames are drawn by `tools/art/ui/frames.ts`; colours are the
-CSS variables at the top of `src/ui/styles/base.css`.
+The style is **Ember**, chosen by the owner from the second round of concepts
+in `docs/design/ui-concepts/` (`c2-ember.png`, a fantasy take on Shatter) and
+applied to every screen after the Raids milestone. Frames are drawn by
+`tools/art/ui/frames.ts` (`npm run art`) and listed with their sizes in
+`public/assets/ui/frames.json`; colours are the CSS variables at the top of
+`src/ui/styles/base.css`.
 
-- **Glass, not plaques.** Panels are near-black, slightly see-through slabs
-  with thin luminous corner brackets. Boxes inside them are flatter still: an
-  inset field, or four dim corner ticks (`well`) when a group needs no box at
-  all.
+- **Forged blades.** Buttons, tabs, menu items, nameplates and banners are
+  iron blades that lean right, all cut at one angle (the slant is a third of
+  the height), lit along the top and edged in ember. A blade is always shown
+  at exactly three times its frame height (a 20-pixel button is 60 px tall),
+  so its rows never repeat into stripes; a bigger button uses the bigger
+  frame (`button_l`), never a stretched one.
+- **Iron plates for everything else.** Panels and windows are dark iron
+  plates with a lit top edge and an ember line along the bottom. Boxes inside
+  them are insets (`inset`, `well`) or nothing at all.
 - **Ember means "act here".** Ember orange is kept for the main button, the
-  open tab, an active filter, the selected speed, the current selection (card
-  outline, tutorial ring) and progress (wave bar, training bar). Cool glass
-  light is for structure, headings and information. Blue buttons are for
-  secondary actions, red for destructive ones; quiet text links for small
-  ones ("Unequip all", "Clear the filters").
-- **Rarity lights the card.** Champion cards have no box, only a top edge lit
-  in the rarity colour; Epic also lights the bottom-right cut and Legendary the
-  left edge.
-- **The battlefield is the stage.** The stage name and wave tracker float on
-  the field without a plate; HUD boxes on the field (`hud`) are more
-  transparent than panels. The top bar, side menu and hero bar are flat dark
-  chrome (`topbar`, `rail`, `tray`).
+  open tab, the selected speed, the current selection (outline, glow, the
+  tutorial ring), progress bars and headings. Iron buttons are for secondary
+  actions, red for destructive ones. Brass is for sub-headings and
+  information.
+- **Glow means "look here".** A menu blade with something waiting carries a
+  glowing coal with the count on its tip. Few things glow at once.
+- **Rarity lights the card.** Champion cards are iron plates lit in the rarity
+  colour; Legendary squad cards have a gold edge, and a card on low health
+  turns its top edge red.
+- **The battlefield is the whole screen.** The battle is drawn edge to edge
+  and the HUD floats on it in forged pieces: the commander and the menu blades
+  down the left, the stage banner (stage number, name, wave bar, next elite
+  and boss) at the top centre, currencies and the next goal top right, the
+  squad cards along the bottom with each portrait breaking out of its card,
+  and the battle controls (speed, auto skills, pause) bottom right. Raids and
+  the prologue use the same pieces: a nameplate top left (`hud-plate`),
+  controls top right, the squad cards at the bottom.
+- **Window titles are nameplates.** A window's title sits on a forged
+  nameplate that straddles its top-left corner.
 
 ### Calm menus
 
@@ -168,15 +184,16 @@ overwhelming. These rules apply to every menu, the ones to come included.
   skills and statuses on the hero cards; stars, role and stats in tooltips.
   Locked features sit small and grey at the foot of the side menu, and a
   currency you have none of is dimmed.
-- Buttons are outlined slabs with two cut corners and four states: idle (dark,
-  dim outline), hover (lit outline, tinted fill), pressed (solid light, dark
-  text), disabled (grey).
-- Type: **Jersey 10** for all text; titles are spaced capitals (uppercase,
-  3–8px letter spacing). **Jacquard 24** (blackletter) stays only on skill
-  call-outs and the champion name in a summon reveal; the logo is its own art.
-  Both are pixel fonts and are only used at whole multiples of their pixel grid
-  (Jersey 10 at 20/30/40/50/60 px, Jacquard 24 at 48/72/96 px) so glyph edges
-  stay sharp. Fonts are bundled (no CDN).
+- Buttons are blades with four states: idle, hover (brighter, ember glow),
+  pressed (the label drops 3 px) and disabled (grey iron, faint label).
+- Type: **Pixelify Sans** for words, in normal case: 22 px body text, bold for
+  names, headings and buttons; headings are bold ember, sub-headings brass.
+  **Jersey 25** for numbers (`.num`), a touch larger than the words around
+  them. No spaced capitals. In the battle scene, labels and damage numbers use
+  **Jersey 10** and the skill call-outs **Jacquard 24** (blackletter), which
+  also names the champion in a summon reveal; the logo and the studio ident
+  are their own art. The battle-scene fonts are drawn at whole multiples of
+  their pixel grid so glyph edges stay sharp. Fonts are bundled (no CDN).
 - Every currency, stat, affinity, role and status has its own pixel icon.
 - Rarity is always shown by frame colour *and* a second cue (stars, label).
 - No browser defaults visible anywhere: custom cursor, custom scrollbars,

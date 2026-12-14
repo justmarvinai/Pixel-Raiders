@@ -4,6 +4,49 @@ All notable changes to Pixel Raiders are recorded here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Sections used:
 **Added**, **Changed**, **Fixed**, **Balance**, **Removed**.
 
+## [0.0.1-m6.3] — Ember
+
+The whole game wears **Ember**, the look chosen from the second round of UI
+concepts: dark forged iron cut into slanted blades with glowing ember edges,
+words in a friendlier pixel font, and the battle across the whole screen.
+No rules changed; saves carry over.
+
+### Changed
+
+- **Frames:** every frame is redrawn as forged iron. Buttons, tabs, menu
+  items, nameplates and banners are blades that lean right; panels and
+  windows are iron plates with an ember line; champion cards are plates lit in
+  their rarity colour. Ember marks what you can act on (the main button, the
+  open tab, the selected speed, your current pick); iron buttons are for
+  secondary actions and red ones for destructive actions.
+- **Type:** Pixelify Sans for words, in normal case, and Jersey 25 for
+  numbers. Headings are bold ember words instead of spaced capitals, and every
+  window's title sits on a forged nameplate at its top-left corner.
+- **Battle screen:** the battle fills the whole screen, and the HUD floats on
+  it.
+  - Top left: the Commander plate with Squad power; the menu blades run down
+    the left side. A glowing coal shows a count of what is waiting, and a
+    locked feature shows the level that opens it.
+  - Top centre: the stage banner, with the stage number, its name, the wave
+    bar, and the next elite and boss.
+  - Top right: the treasury, the income per minute and the next goal.
+  - Bottom: the squad cards, each portrait breaking out of its card, with
+    health, turn meter, skills and effects. Speed, auto skills and pause sit
+    in the bottom-right corner.
+- **Menus:** Raiders, Summon, Inventory, Skill Tree, Quests, Challenges,
+  Events, Merchant, Raids, Settings and every window use the new frames,
+  headings and number face. The summoning sanctum is now warm stone and dark
+  iron under the rift sky.
+- **Raid fight:** a nameplate top left; the boss's banner top centre, with its
+  health, affinity, Fury and effects; and the battle screen's blades for
+  speed, pause and Skip. The end of a try sits on an iron plate.
+- **Main menu and first steps:**
+  - The main menu items are warm ash with an ember marker.
+  - The prologue runs full screen, with a nameplate for the chamber you are
+    in, forged chamber marks, and the real squad cards along the bottom.
+  - The starter pick and the guided tour are in ember. The tour's **Next**
+    is an ember button beside an iron **Skip the tour**.
+
 ## [0.0.1-m6.2] — Raids
 
 Raids are massive bosses fought away from the endless march. Two open with

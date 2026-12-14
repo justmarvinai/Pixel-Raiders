@@ -413,18 +413,18 @@ export class BattleScene implements SceneApi {
     if (!v?.alive || this.clock.skipping) return;
     this.bubbles.get(uid)?.destroy({ children: true });
     const p = this.snap(ART.ui);
-    const label = textSprite(text, { fill: 0x1c1a2c, outline: 0xf3ecdc }, 3, this.k);
+    const label = textSprite(text, { fill: 0x24170e, outline: 0xf3ecdc }, 3, this.k);
     const w = Math.ceil(label.width / p) * p + p * 8;
     const h = Math.ceil(label.height / p) * p + p * 4;
     const g = new Graphics();
     // A pixel bubble: cut corners, an ink rim and a short tail pointing down at the speaker.
-    g.rect(-w / 2 + p, -h, w - 2 * p, h).fill(0x0b0d1a);
-    g.rect(-w / 2, -h + p, w, h - 2 * p).fill(0x0b0d1a);
+    g.rect(-w / 2 + p, -h, w - 2 * p, h).fill(COLORS.ink);
+    g.rect(-w / 2, -h + p, w, h - 2 * p).fill(COLORS.ink);
     g.rect(-w / 2 + p, -h + p, w - 2 * p, h - 2 * p).fill(0xf3ecdc);
     g.rect(-w / 2 + p, -h + p, w - 2 * p, p).fill(0xffffff);
-    for (let i = 0; i < 3; i++) g.rect(-p * (2 - i), -p + i * p, p * (4 - i * 2), p).fill(i === 2 ? 0x0b0d1a : 0xf3ecdc);
-    g.rect(-p * 3, -p, p, p).fill(0x0b0d1a);
-    g.rect(p * 2, -p, p, p).fill(0x0b0d1a);
+    for (let i = 0; i < 3; i++) g.rect(-p * (2 - i), -p + i * p, p * (4 - i * 2), p).fill(i === 2 ? COLORS.ink : 0xf3ecdc);
+    g.rect(-p * 3, -p, p, p).fill(COLORS.ink);
+    g.rect(p * 2, -p, p, p).fill(COLORS.ink);
     label.position.set(0, -h / 2);
     const box = new Container();
     box.addChild(g, label);
@@ -458,7 +458,7 @@ export class BattleScene implements SceneApi {
     const rows = ['..xxxxx..', '..xooox..', '..xooox..', 'xxxoooxxx', '.xooooox.', '..xooox..', '...xox...', '....x....'];
     rows.forEach((row, j) =>
       [...row].forEach((ch, i) => {
-        if (ch !== '.') arrow.rect((i - 4) * p, (j - rows.length) * p, p, p).fill(ch === 'x' ? 0x0b0d1a : 0xffc857);
+        if (ch !== '.') arrow.rect((i - 4) * p, (j - rows.length) * p, p, p).fill(ch === 'x' ? COLORS.ink : 0xffc857);
       }),
     );
     this.floatLayer.addChild(arrow);

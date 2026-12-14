@@ -1,4 +1,5 @@
 import { Sprite, Texture } from 'pixi.js';
+import { COLORS } from './config';
 
 /**
  * Crisp pixel text for the battle scene. The pixel fonts are drawn straight at
@@ -76,7 +77,7 @@ function render(text: string, style: Required<TextStyle>, unit: number, edge: nu
  * and should destroy it when done.
  */
 export function textTexture(text: string, style: TextStyle, unit: number, edge: number, keep = false): Texture {
-  const full: Required<TextStyle> = { font: style.font ?? 'ui', fill: style.fill ?? 0xffffff, outline: style.outline ?? 0x0b0d1a, shadow: style.shadow ?? false };
+  const full: Required<TextStyle> = { font: style.font ?? 'ui', fill: style.fill ?? 0xffffff, outline: style.outline ?? COLORS.ink, shadow: style.shadow ?? false };
   if (!keep) return Texture.from(render(text, full, unit, edge));
   const key = `${full.font}|${unit}|${edge}|${hex(full.fill)}|${hex(full.outline)}|${full.shadow ? 1 : 0}|${text}`;
   let t = cache.get(key);

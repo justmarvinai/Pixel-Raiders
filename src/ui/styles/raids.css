@@ -649,40 +649,6 @@
   z-index: 6;
 }
 
-.rs-title {
-  position: absolute;
-  left: -36px;
-  top: 0;
-  width: 480px;
-  height: 72px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding-left: 54px;
-  pointer-events: auto;
-}
-
-.rs-title::before {
-  filter: drop-shadow(0 0 5px rgba(240, 113, 44, 0.35));
-}
-
-.rs-tag {
-  font-size: 20px;
-  font-weight: bold;
-  line-height: 22px;
-  color: var(--ember3);
-}
-
-.rs-place {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 26px;
-  font-weight: bold;
-  line-height: 32px;
-  color: var(--text);
-}
-
 /* top right: speed, pause and Skip (the battle screen's blades) */
 .rs-controls {
   position: absolute;

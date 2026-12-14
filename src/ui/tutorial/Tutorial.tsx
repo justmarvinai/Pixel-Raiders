@@ -128,9 +128,9 @@ export function Tutorial() {
           box={box}
           place={place}
           footer={
-            <button type="button" className="tut-skip" onClick={() => setFlag('tutorial', TUTORIAL_DONE)}>
+            <Button small kind="iron" className="tut-skip" onClick={() => setFlag('tutorial', TUTORIAL_DONE)}>
               Skip the tour
-            </button>
+            </Button>
           }
           action={
             step.wait ? (
@@ -140,7 +140,7 @@ export function Tutorial() {
             ) : (
               <Button
                 small
-                kind="iron"
+                className="tut-next"
                 onClick={() => {
                   if (last) audio.ui('levelUp');
                   go(index + 1);
@@ -168,7 +168,7 @@ export function Tutorial() {
           text={tipDef.text}
           box={null}
           action={
-            <Button small kind="iron" onClick={() => hud.dismissTip()}>
+            <Button small className="tut-next" onClick={() => hud.dismissTip()}>
               Got it
             </Button>
           }

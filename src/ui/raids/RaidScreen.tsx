@@ -67,9 +67,9 @@ function TopBar({ raid }: { raid: RaidDef }) {
   const over = phase === 'end' || skipping;
   return (
     <header className="rs-top">
-      <div className="rs-title fx-iron_24">
-        <span className="rs-tag">Raid</span>
-        <span className="rs-place">{raid.place}</span>
+      <div className="hud-plate fx-iron_24">
+        <span className="hud-plate-tag">Raid</span>
+        <span className="hud-plate-name">{raid.place}</span>
       </div>
       <div className="rs-controls">
         {BALANCE.speeds.map(({ speed: sp, after }) => {
