@@ -239,6 +239,9 @@ New content before the polish milestone, one feature per pull request.
 - **The Event Shard** 🧪: an Event Shard – Legendary in the starter gift, so
   a new player's first summon is a Legendary; the raid tool measures several
   careers per starter
+- **Teaser trailer** 🧪: a 29-second alpha teaser cut from the game itself
+  (`marketing/trailer/`), with an alpha notice, captions, a build mark and an
+  original cue; `npm run trailer` films and cuts it again
 
 ## M7 — Polish and 0.0.1 ⬜
 
@@ -255,4 +258,5 @@ New content before the polish milestone, one feature per pull request.
   allowed from the start, so the studio ident no longer waits for a key
 - Steamworks: achievements, cloud saves, rich presence
 - Controller and Steam Deck check
-- Store assets and build pipeline
+- Store assets (the alpha teaser exists; a launch trailer from the final
+  build) and build pipeline

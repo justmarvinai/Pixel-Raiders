@@ -4,6 +4,30 @@ All notable changes to Pixel Raiders are recorded here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Sections used:
 **Added**, **Changed**, **Fixed**, **Balance**, **Removed**.
 
+## [0.0.1-m6.7] — Teaser trailer
+
+A 29-second teaser of the alpha, cut from the game itself:
+`marketing/trailer/pixel-raiders-teaser-v0.0.1-ALPHA_01.mp4` (1080p, 60 fps,
+AAC stereo). Nothing in the game changes.
+
+### Added
+
+- **Teaser trailer:** it opens on an alpha notice ("Alpha build ·
+  v0.0.1-ALPHA_01 · Early footage of a game in development. It does not
+  resemble the fully released version."), then shows the march with the full
+  battle screen, endless waves, synergies (buffs, shields, skill cut-ins), a
+  Legendary summon, Magmaros, the Molten Heart at wave 100, the Xal'Veryth raid
+  and the menus (Raiders, gear, Skill Tree, artifacts). It ends on the title
+  screen as the sword lands, with "Coming to Steam", "Single-player · Offline ·
+  No in-game purchases" and the alpha notice again. A build mark ("ALPHA BUILD
+  v0.0.1-ALPHA_01") stays in the corner over all the footage.
+- **Its sound:** a teaser cut of the title theme, made with the game's own
+  synth, with the game's own sound effects under it (no supplied music).
+- **`npm run trailer`:** films the takes again in headless Chromium on a
+  virtual clock and cuts them to the cue's beats (needs `npm run dev` and
+  ffmpeg). The shot list, cuts and every word on screen are in
+  `tools/trailer/shots.ts`.
+
 ## [0.0.1-m6.6] — Stars on the squad cards
 
 The squad cards on the battle screen show how far each champion has grown.
