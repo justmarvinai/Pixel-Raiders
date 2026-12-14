@@ -4,7 +4,7 @@ import { CHAMPION_BY_ID } from '@/data/champions';
 import { PATH, QUEST_TRAINING_TALLY, type PathStep } from '@/data/quests';
 import type { Account } from '@/engine/account';
 import { msUntil, type Clock } from '@/engine/calendar';
-import { QUEST_SETS, chestReady, measure, pathCurrent, pathReady, questClaimed, questReady, questValue, type Period } from '@/engine/quests';
+import { QUEST_SETS, chestReady, measure, pathCurrent, pathReady, questClaimed, questReady, questValue, questsClaimed, type Period } from '@/engine/quests';
 import { fmtUntil, roman } from '@/game/format';
 import { useGame } from '@/game/store';
 import { Purse, plateUrl, useAccount } from '../heroes/parts';
@@ -32,8 +32,8 @@ function readyOn(acc: Account, tab: QuestTab): number {
 
 /**
  * The Quests menu: the Path of the Raider (the questline that guides the first
- * hours), five daily quests and five weekly ones, each set with a chest that
- * opens once all of it is claimed.
+ * hours), twelve daily quests and five weekly ones, each set with a chest that
+ * opens once enough of it is claimed (any ten dailies, every weekly).
  */
 export function QuestsMenu() {
   const acc = useAccount();
@@ -123,7 +123,7 @@ function PathPage({ acc }: { acc: Account }) {
           </div>
           <div className="qz-now-name">{step.name}</div>
           <p className="qz-now-hint">{step.hint}</p>
-          <GoalBar value={value} target={step.goal.target} />
+          <GoalBar value={value} target={step.goal.target} measure={step.goal.measure} />
           <div className="qz-now-foot">
             <span className="mn-label">Reward</span>
             <Reward drops={step.reward} big />
@@ -191,7 +191,8 @@ function Finale({ step, left, chapter }: { step: PathStep; left: number; chapter
 
 function PeriodPage({ acc, period, clock }: { acc: Account; period: Period; clock: Clock }) {
   const set = QUEST_SETS[period];
-  const claimed = set.quests.filter((q) => questClaimed(acc, period, q.id)).length;
+  const claimed = questsClaimed(acc, period);
+  const all = set.need >= set.quests.length;
   const opened = acc.quests[period].chest;
   const canOpen = chestReady(acc, period);
   const ready = set.quests.filter((q) => questReady(acc, period, q)).length;
@@ -202,11 +203,11 @@ function PeriodPage({ acc, period, clock }: { acc: Account; period: Period; cloc
         <Icon name="chest" scale={6} className="qz-chest-art" />
         <div className="qz-chest-text">
           <div className="mn-label">{day ? 'Daily chest' : 'Weekly chest'}</div>
-          <div className="qz-chest-what">{opened ? `Opened. A new chest comes with the next ${day ? 'day' : 'week'}.` : canOpen ? 'Every quest is claimed. Open it!' : `Claim all ${set.quests.length} quests to open it.`}</div>
+          <div className="qz-chest-what">{opened ? `Opened. A new chest comes with the next ${day ? 'day' : 'week'}.` : canOpen ? (all ? 'Every quest is claimed. Open it!' : `${set.need} quests are claimed. Open it!`) : all ? `Claim all ${set.quests.length} quests to open it.` : `Claim any ${set.need} of the ${set.quests.length} quests to open it.`}</div>
           <div className="qz-chest-bar">
-            <Bar value={claimed / set.quests.length} color={opened ? 'var(--panel3)' : 'var(--ember3)'} height={12} />
+            <Bar value={Math.min(1, claimed / set.need)} color={opened ? 'var(--panel3)' : 'var(--ember3)'} height={12} />
             <span>
-              {claimed} / {set.quests.length}
+              {Math.min(claimed, set.need)} / {set.need}
             </span>
           </div>
         </div>
@@ -240,6 +241,7 @@ function PeriodPage({ acc, period, clock }: { acc: Account; period: Period; cloc
             key={q.id}
             name={q.name}
             note={TRAINING_NOTE[QUEST_TRAINING_TALLY[q.tally] ?? '']}
+            measure={q.tally}
             value={questValue(acc, period, q)}
             target={q.target}
             reward={q.reward}

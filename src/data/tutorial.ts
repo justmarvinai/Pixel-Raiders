@@ -40,7 +40,7 @@ export const TUTORIAL: TutorialStep[] = [
     target: 'wave-track',
     place: 'below',
     title: 'Waves and stages',
-    text: 'A stage is 100 waves. Every 10th wave is led by an elite, wave 50 by a warlord and wave 100 by the stage boss. Elites drop a few Starstones, the two bosses many more.',
+    text: 'A stage is 100 waves. Every 10th wave is led by an elite, wave 50 by a warlord and wave 100 by the stage boss. Only those two bosses drop Starstones.',
   },
   {
     id: 'squad',
@@ -101,7 +101,7 @@ export const TUTORIAL: TutorialStep[] = [
     target: 'hero-ascend',
     place: 'above',
     title: 'Growing stronger',
-    text: 'Champions gain levels by fighting. Stars cap the level: ascend with Starstones from elites and bosses to start the next star at level 1, already stronger. Soulfire awakens (one blue star per gold star), and tomes upgrade skills.',
+    text: 'Champions gain levels by fighting. Stars cap the level: ascend with Starstones from the bosses of waves 50 and 100 to start the next star at level 1, already stronger. Soulfire awakens (one blue star per gold star), and tomes upgrade skills.',
   },
   {
     id: 'end',
@@ -122,7 +122,7 @@ export interface TipDef {
 
 export const TIPS: Record<string, TipDef> = {
   training: { id: 'training', title: 'Back at camp', text: 'The squad was beaten, so it trains here for a trickle of gold and XP. It heads out again by itself once it is stronger, or press Retry. Summon, level, ascend, gear up and spend Skill Points to break through.' },
-  starstones: { id: 'starstones', title: 'Starstones', text: 'The bosses of waves 50 and 100 drop Starstones, many more than the few from every 10th wave. A champion at its level cap can ascend in the Raiders menu: one more star, better stats and a higher cap, starting again at level 1.' },
+  starstones: { id: 'starstones', title: 'Starstones', text: 'The bosses of waves 50 and 100 drop Starstones, and raid chests hold more. A champion at its level cap can ascend in the Raiders menu: one more star, better stats and a higher cap, starting again at level 1.' },
   gear: { id: 'gear', title: 'Gear', text: 'Your first piece of gear dropped. Each champion wears six pieces; matching pieces of a set add a bonus. Open the Inventory to look after it, or open a champion in Raiders and their Gear tab to dress them (Auto-equip picks the strongest).' },
   quests: { id: 'quests', title: 'Quests', text: 'Five daily quests reset at midnight and five weekly ones on Monday. Each pays Gems and materials; claim all of a day or a week to open its chest. The Path of the Raider is in the Quests menu too.' },
   challenges: { id: 'challenges', title: 'Challenges', text: 'A challenge is ready to claim. Challenges are long-term goals in six chapters, from the Campaign to Mastery, and each tier pays out. Open them from the side menu.' },

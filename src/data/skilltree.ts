@@ -119,7 +119,7 @@ export const TREE_BONUS: Record<TreeBonusId, TreeBonusDef> = {
   playerXp: { text: '# Commander XP', fmt: 'pct', icon: 'gl_star', group: 'loot', minor: 'Leadership' },
   gearChance: { text: '# gear drop chance on normal waves', fmt: 'pct', icon: 'slot_weapon', group: 'loot', minor: 'Scavenging' },
   bossGear: { text: '# piece of gear from every elite and boss wave', fmt: 'count', icon: 'chest', group: 'loot', minor: 'Spoils' },
-  starstones: { text: '# Starstones from elites and bosses', fmt: 'pct', icon: 'starstone', group: 'loot', minor: 'Star Hunting' },
+  starstones: { text: '# Starstones from bosses', fmt: 'pct', icon: 'starstone', group: 'loot', minor: 'Star Hunting' },
 
   shards: { text: '# shards from elite and boss waves', fmt: 'pct', icon: 'shard_stone', group: 'summon', minor: 'Shard Finding' },
   soulfire: { text: '# Soulfire from duplicates', fmt: 'pct', icon: 'soulfire', group: 'summon', minor: 'Soul Binding' },

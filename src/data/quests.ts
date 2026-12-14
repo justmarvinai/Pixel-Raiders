@@ -91,20 +91,29 @@ export interface QuestDef {
 
 export interface QuestSet {
   quests: QuestDef[];
-  /** Opens when every quest of the set has been claimed. */
+  /** Quests to claim before the chest opens (any of them). */
+  need: number;
   chest: Drops;
 }
 
-/** Reset at local midnight. */
+/** Reset at local midnight. Twelve quests; any ten open the chest. */
 export const DAILY: QuestSet = {
   quests: [
     { id: 'd_waves', name: 'Clear 30 waves', tally: 'waves', target: 30, reward: { gems: 10, shard_stone: 1 } },
     { id: 'd_kills', name: 'Defeat 120 enemies', tally: 'kills', target: 120, reward: { gems: 10, star_ore: 10 } },
+    { id: 'd_elites', name: 'Beat 3 elites', tally: 'elites', target: 3, reward: { gems: 10, star_ore: 15 } },
+    { id: 'd_play', name: 'Play for 20 minutes', tally: 'playSeconds', target: 1200, reward: { gems: 10, soulfire: 10 } },
+    { id: 'd_levels', name: 'Gain 10 champion levels', tally: 'levels', target: 10, reward: { gems: 10, shard_stone: 1 } },
     { id: 'd_summon', name: 'Summon 3 champions', tally: 'summons', target: 3, reward: { gems: 10, soulfire: 10 } },
     { id: 'd_upgrade', name: 'Upgrade gear 3 times', tally: 'upgrades', target: 3, reward: { gems: 10, star_ore: 10 } },
+    { id: 'd_enhance', name: 'Enhance gear once', tally: 'enhances', target: 1, reward: { gems: 10, star_ore: 15 } },
     { id: 'd_scrap', name: 'Sell or salvage 5 items', tally: 'scrapped', target: 5, reward: { gems: 10, shard_stone: 1 } },
+    { id: 'd_buy', name: 'Buy something from the Merchant', tally: 'purchases', target: 1, reward: { gems: 10, soulfire: 10 } },
+    { id: 'd_waves_more', name: 'Clear 100 waves', tally: 'waves', target: 100, reward: { gems: 20, shard_stone: 2 } },
+    { id: 'd_kills_more', name: 'Defeat 400 enemies', tally: 'kills', target: 400, reward: { gems: 20, soulfire: 15 } },
   ],
-  chest: { gems: 40, shard_arcane: 1 },
+  need: 10,
+  chest: { gems: 60, shard_arcane: 1, soulfire: 20 },
 };
 
 /** Reset on Monday at local midnight. */
@@ -116,7 +125,8 @@ export const WEEKLY: QuestSet = {
     { id: 'w_upgrade', name: 'Upgrade gear 30 times', tally: 'upgrades', target: 30, reward: { gems: 50, star_ore: 60 } },
     { id: 'w_daily', name: 'Open the daily chest on 4 days', tally: 'dailyChests', target: 4, reward: { gems: 80, tome_epic: 1 } },
   ],
-  chest: { gems: 150, shard_astral: 1 },
+  need: 5,
+  chest: { gems: 400, shard_astral: 2, shard_mythic: 1, tome_epic: 2, tome_legendary: 1, aether: 5, soulfire: 100 },
 };
 
 // -------------------------------------------------------------- challenges
@@ -310,7 +320,7 @@ export const PATH: PathChapter[] = [
       step('p1_squad', 'Field a full squad of 5', 'squadSize', 5, { gems: 20 }, 'Open Raiders and drag champions onto the squad slots.'),
       step('p1_w25', 'Clear wave 25', 'cleared', 25, { gems: 20 }, 'Keep marching. Every tenth wave is an elite pack.'),
       step('p1_gear', 'Wear 6 pieces of gear in the squad', 'gearWorn', 6, { star_ore: 15 }, 'The Inventory opens at Commander level 3. Auto-equip in a champion’s Gear tab dresses them.'),
-      step('p1_w50', 'Beat the warlord of wave 50', 'cleared', 50, { shard_arcane: 1 }, 'Wave 50 is a boss. Bosses drop most of the Starstones that ascend champions.'),
+      step('p1_w50', 'Beat the warlord of wave 50', 'cleared', 50, { shard_arcane: 1 }, 'Wave 50 is a boss. Only the bosses of waves 50 and 100 drop the Starstones that ascend champions.'),
       step('p1_up4', 'Upgrade a piece of gear to +4', 'gearLevel', 4, { gems: 30 }, 'Pick an item in the Inventory and upgrade it with gold.'),
       step('p1_s1', 'Clear Stage 1', 'cleared', 100, { gems: 30 }, 'The stage boss waits at wave 100.'),
       step('p1_asc', 'Ascend a champion', 'ascends', 1, { gems: 30 }, 'A champion at its level cap ascends on its page in Raiders, with Starstones.'),
@@ -344,7 +354,7 @@ export const PATH: PathChapter[] = [
       step('p3_own25', 'Own 25 champions', 'owned', 25, { gems: 60 }, 'Summon with every shard you find.'),
       step('p3_up12', 'Upgrade a piece of gear to +12', 'gearLevel', 12, { aether: 3 }, 'The Merchant sells materials when the drops run dry.'),
       step('p3_s9', 'Clear Stage 9', 'cleared', 900, { gems: 80, tome_legendary: 1 }, 'March on.'),
-      step('p3_s5', 'Raise a champion to 5★', 'heroStars', 5, { gems: 100 }, 'Ascend your best champion: Starstones from bosses and elites, gold from everywhere.'),
+      step('p3_s5', 'Raise a champion to 5★', 'heroStars', 5, { gems: 100 }, 'Ascend your best champion: Starstones from bosses, gold from everywhere.'),
       step('p3_lv60', 'Reach Commander level 60', 'commander', 60, { gems: 80 }, 'Every cleared wave gives Commander XP.'),
       step('p3_s10', 'Clear Stage 10', 'cleared', 1000, { gems: 200, shard_mythic: 2 }, 'At the end of the chapter: two Mythic Shards.'),
     ],

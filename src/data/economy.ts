@@ -10,8 +10,8 @@ import type { Rarity } from './types';
 
 /** Ascension to N stars (index = target stars). The champion must be at its level cap. */
 export const ASCEND = {
-  starstones: [0, 0, 10, 30, 80, 200, 500],
-  gold: [0, 0, 500, 3000, 15000, 60000, 250000],
+  starstones: [0, 0, 12, 36, 96, 240, 600],
+  gold: [0, 0, 600, 3600, 18000, 72000, 300000],
 } as const;
 
 /** Awakening (blue stars). Cost of blue star N = duplicate value of the rarity x costMult[N - 1]. */
@@ -44,8 +44,6 @@ export const WAVE_DROPS: Record<'elite' | 'midboss' | 'boss', DropRule[]> = {
   elite: [
     { id: 'shard_stone', base: 2 },
     { id: 'star_ore', base: 2, perStage: 1 },
-    // A few Starstones on every 10th wave; the two bosses stay the main source (about four fifths).
-    { id: 'starstones', base: 2, perStage: 0.5 },
   ],
   midboss: [
     { id: 'star_ore', base: 8, perStage: 4 },

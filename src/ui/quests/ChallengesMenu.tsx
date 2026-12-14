@@ -99,7 +99,7 @@ export function ChallengesMenu() {
           </header>
           <div className="qz-list cz-list" ref={list}>
             {chapter.tiers.map((t) => (
-              <GoalRow key={t.id} name={t.name} value={measure(acc, t.goal.measure)} target={t.goal.target} reward={t.reward} claimed={challengeClaimed(acc, t.id)} onClaim={(el) => claimTier(el, t.id)} />
+              <GoalRow key={t.id} name={t.name} measure={t.goal.measure} value={measure(acc, t.goal.measure)} target={t.goal.target} reward={t.reward} claimed={challengeClaimed(acc, t.id)} onClaim={(el) => claimTier(el, t.id)} />
             ))}
           </div>
         </section>

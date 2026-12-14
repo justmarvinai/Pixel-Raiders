@@ -88,7 +88,7 @@ function StageBanner() {
                 Wave {run.wave} of {perStage}
               </b>
               <p>
-                Every {eliteEvery}th wave is led by an elite and drops a few Starstones. Wave {midbossAt} is a warlord and wave {bossAt} is the stage boss; both drop many more.
+                Every {eliteEvery}th wave is led by an elite. Wave {midbossAt} is a warlord and wave {bossAt} is the stage boss; only these two drop Starstones.
               </p>
               {training ? (
                 <p className="accent-text">The squad is training: the march waits at wave {run.wave} until it heads out again.</p>

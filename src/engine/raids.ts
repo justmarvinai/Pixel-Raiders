@@ -6,7 +6,7 @@
 import { CHAMPION_BY_ID } from '@/data/champions';
 import type { Drops } from '@/data/currencies';
 import { RAID_BY_ID, RAID_FURY, RAID_KEYS, RAID_MAX_TURNS, RAID_PLACES, RAID_ROWS, RAID_SQUAD, RAIDS, type RaidChestDef, type RaidDef, type RaidId } from '@/data/raids';
-import type { PassiveDef } from '@/data/types';
+import type { Affinity, PassiveDef } from '@/data/types';
 import { addCurrencies, gearOf, heroPower, tally, type Account } from './account';
 import { Battle, type BattleEvent, type UnitSpec } from './battle';
 import type { Clock } from './calendar';
@@ -25,7 +25,10 @@ export interface RaidState {
   keyAt: number;
   /** The most damage done in one try, by raid. */
   best: Partial<Record<RaidId, number>>;
-  /** German day of the last kill, by raid: the raid is closed for the rest of that day. */
+  /**
+   * German day of the last kill, by raid: the raid is closed for the rest of
+   * that day. Never cleared, so it also tells that the boss was beaten once.
+   */
   killed: Partial<Record<RaidId, number>>;
   /** The formation last set for each raid. */
   lineups: Partial<Record<RaidId, Lineup>>;
@@ -36,7 +39,7 @@ export interface RaidState {
    * mid-fight, the try is fought to its end on the next start and paid
    * (`settleRaid`). The same seed and formation give the same result.
    */
-  active: { id: RaidId; seed: number } | null;
+  active: { id: RaidId; seed: number; affinity?: Affinity } | null;
 }
 
 export const freshRaids = (now: number): RaidState => ({ keys: RAID_KEYS.max, keyAt: now, best: {}, killed: {}, lineups: {}, tries: 0, active: null });
@@ -66,6 +69,15 @@ export function refreshKeys(r: RaidState, now: number) {
 /** Killed today (German time): closed until midnight. */
 export const raidClosed = (r: Pick<RaidState, 'killed'>, id: RaidId, clock: Pick<Clock, 'berlinDay'>) => r.killed[id] === clock.berlinDay;
 
+/** Killed at least once: Skip and Suggest open for this raid. */
+export const raidBeaten = (r: Pick<RaidState, 'killed'>, id: RaidId) => r.killed[id] !== undefined;
+
+/** The boss's affinity on a German day (it changes at midnight, German time). */
+export function raidAffinity(raid: RaidDef, berlinDay: number): Affinity {
+  const cycle = raid.boss.affinities;
+  return cycle[((berlinDay % cycle.length) + cycle.length) % cycle.length];
+}
+
 export type RaidBlock = 'level' | 'killed' | 'keys' | 'squad';
 
 /** Why a try cannot start now, or null when it can. */
@@ -89,7 +101,7 @@ export function startRaid(acc: Pick<Account, 'player' | 'stats'>, r: RaidState, 
   r.keys -= 1;
   r.tries += 1;
   r.lineups[raid.id] = [...lineup];
-  r.active = { id: raid.id, seed };
+  r.active = { id: raid.id, seed, affinity: raidAffinity(raid, clock.berlinDay) };
   tally(acc, 'raids');
   return true;
 }
@@ -108,11 +120,13 @@ export function cleanLineup(heroes: Account['heroes'], lineup: readonly unknown[
 }
 
 /**
- * A first formation for the player to adjust: the strongest champions, the
- * toughest defenders in front, supports at the back, the rest in the middle.
+ * A formation for the player to adjust: the strongest champions (or the ones
+ * given), the toughest defenders in front, supports at the back, the rest in
+ * the middle. The Suggest button opens once the boss has been beaten
+ * (`raidBeaten`); before that a raid starts from the march squad.
  */
-export function suggestLineup(acc: Pick<Account, 'heroes' | 'gear' | 'tree'>): Lineup {
-  const owned = Object.keys(acc.heroes).sort((a, b) => heroPower(acc, b) - heroPower(acc, a));
+export function suggestLineup(acc: Pick<Account, 'heroes' | 'gear' | 'tree'>, from?: readonly string[]): Lineup {
+  const owned = (from ?? Object.keys(acc.heroes)).filter((id) => acc.heroes[id]).sort((a, b) => heroPower(acc, b) - heroPower(acc, a));
   const squad = owned.slice(0, RAID_SQUAD);
   const role = (id: string) => CHAMPION_BY_ID[id].role;
   const rows: string[][] = [[], [], []];
@@ -152,7 +166,7 @@ export function raidHeroes(acc: Pick<Account, 'heroes' | 'gear' | 'tree'>, lineu
 
 export const raidBossUid = (raid: RaidDef) => `r:${raid.id}`;
 
-export function raidBoss(raid: RaidDef): UnitSpec {
+export function raidBoss(raid: RaidDef, affinity: Affinity): UnitSpec {
   const b = raid.boss;
   return {
     uid: raidBossUid(raid),
@@ -160,7 +174,7 @@ export function raidBoss(raid: RaidDef): UnitSpec {
     name: b.name,
     side: 'enemy',
     slot: 0,
-    affinity: b.affinity,
+    affinity,
     rank: 'raid',
     stats: { ...b.stats },
     skills: [b.basic, ...b.skills],
@@ -170,8 +184,8 @@ export function raidBoss(raid: RaidDef): UnitSpec {
   };
 }
 
-export function raidBattle(raid: RaidDef, heroes: UnitSpec[], seed: number, autoSkills = true): Battle {
-  return new Battle({ heroes, enemies: [raidBoss(raid)], seed, autoSkills, maxTurns: RAID_MAX_TURNS });
+export function raidBattle(raid: RaidDef, heroes: UnitSpec[], seed: number, affinity: Affinity, autoSkills = true): Battle {
+  return new Battle({ heroes, enemies: [raidBoss(raid, affinity)], seed, autoSkills, maxTurns: RAID_MAX_TURNS });
 }
 
 /**
@@ -196,8 +210,8 @@ export function bossDamage(events: readonly BattleEvent[], bossUid: string, by?:
 export const turnsToFury = (bossTurns: number, every: number) => every - (bossTurns % every);
 
 /** Fights a whole try at once (the Skip button, the simulator). */
-export function resolveRaid(raid: RaidDef, heroes: UnitSpec[], seed: number): { damage: number; killed: boolean; turns: number; bossTurns: number } {
-  const battle = raidBattle(raid, heroes, seed);
+export function resolveRaid(raid: RaidDef, heroes: UnitSpec[], seed: number, affinity: Affinity): { damage: number; killed: boolean; turns: number; bossTurns: number } {
+  const battle = raidBattle(raid, heroes, seed, affinity);
   const uid = raidBossUid(raid);
   let damage = bossDamage(battle.start(), uid);
   while (battle.outcome === 'ongoing') damage += bossDamage(battle.nextTurn(), uid);
@@ -255,19 +269,23 @@ export function finishRaid(acc: Pick<Account, 'currencies' | 'gear' | 'gearSeq' 
   return { raid: raid.id, damage, killed, tier, drops: loot.drops, gear: loot.gear, best };
 }
 
+/** The affinity the active try is fought against: the one of the day it started (a try saved before affinities changed daily: the cycle's first). */
+const activeAffinity = (raid: RaidDef, active: NonNullable<RaidState['active']>) => active.affinity ?? raid.boss.affinities[0];
+
 /** The fight of the active try, as its formation stands: the same one `settleRaid` resolves. Null when no try is active. */
 export function activeRaidBattle(acc: Pick<Account, 'heroes' | 'gear' | 'tree'>, r: RaidState): { raid: RaidDef; heroes: UnitSpec[]; boss: UnitSpec; battle: Battle } | null {
   if (!r.active) return null;
   const raid = RAID_BY_ID[r.active.id];
+  const affinity = activeAffinity(raid, r.active);
   const heroes = raidHeroes(acc, cleanLineup(acc.heroes, r.lineups[raid.id]));
-  return { raid, heroes, boss: raidBoss(raid), battle: raidBattle(raid, heroes, r.active.seed) };
+  return { raid, heroes, boss: raidBoss(raid, affinity), battle: raidBattle(raid, heroes, r.active.seed, affinity) };
 }
 
 /** A try cut short (the game closed mid-fight) is fought to its end at once and paid (mutates). Null when none is active. */
 export function settleRaid(acc: Account, r: RaidState, clock: Pick<Clock, 'berlinDay'>, rng: Rng): RaidResult | null {
   if (!r.active) return null;
   const raid = RAID_BY_ID[r.active.id];
-  const res = resolveRaid(raid, raidHeroes(acc, cleanLineup(acc.heroes, r.lineups[raid.id])), r.active.seed);
+  const res = resolveRaid(raid, raidHeroes(acc, cleanLineup(acc.heroes, r.lineups[raid.id])), r.active.seed, activeAffinity(raid, r.active));
   return finishRaid(acc, r, raid, res.damage, res.killed, clock, rng);
 }
 

@@ -85,8 +85,11 @@ export function claimQuest(acc: Account, period: Period, id: string): Drops | nu
   return q.reward;
 }
 
-/** The chest of a day or week opens once every quest of it has been claimed. */
-export const chestReady = (acc: Account, period: Period) => !acc.quests[period].chest && QUEST_SETS[period].quests.every((q) => questClaimed(acc, period, q.id));
+/** Quests of a day or week claimed so far. */
+export const questsClaimed = (acc: Account, period: Period) => QUEST_SETS[period].quests.filter((q) => questClaimed(acc, period, q.id)).length;
+
+/** The chest of a day or week opens once enough of its quests (`need`) have been claimed. */
+export const chestReady = (acc: Account, period: Period) => !acc.quests[period].chest && questsClaimed(acc, period) >= QUEST_SETS[period].need;
 
 export function claimChest(acc: Account, period: Period): Drops | null {
   if (!chestReady(acc, period)) return null;

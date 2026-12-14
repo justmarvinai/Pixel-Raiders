@@ -363,6 +363,9 @@ export function ItemPanel({ item, onNotice }: { item: GearItem; onNotice: (n: No
                         <>
                           <b>Upgrade</b>
                           <p>A failure costs the gold but never harms the item, and raises the chance of the next try.</p>
+                          <p className="dim">
+                            Rarer gear is dearer to upgrade: {GEAR_RARITY_NAME[item.rarity]} items cost ×{GEAR.upgrade.rarityCost[item.rarity]} the gold of Common ones.
+                          </p>
                           {!up.ok && <p className="hz-reason">{up.reason}</p>}
                         </>
                       }

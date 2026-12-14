@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { audio } from '@/audio/audio';
+import { AFFINITIES, AFFINITY_ORDER } from '@/data/affinities';
+import { BALANCE } from '@/data/balance';
 import { GEAR_SFX } from '@/data/fx';
 import { RAID_BY_ID, RAID_KEYS, type RaidChestDef, type RaidDef } from '@/data/raids';
-import type { GearRarity } from '@/data/types';
+import type { Affinity, GearRarity } from '@/data/types';
 import { msUntil, type Clock } from '@/engine/calendar';
-import { chestTier, raidKeys, type RaidBlock, type RaidResult } from '@/engine/raids';
+import { chestTier, raidAffinity, raidKeys, type RaidBlock, type RaidResult } from '@/engine/raids';
 import { fmt, fmtUntil } from '@/game/format';
 import { useGame } from '@/game/store';
 import { GearTile } from '../gear/parts';
@@ -104,6 +106,52 @@ export function KeyRow({ clock }: { clock: Clock }) {
         <span className="rd-key-next dim">{k.next === null ? 'Full' : `Next in ${fmtUntil(k.next - clock.now)}`}</span>
       </div>
     </Tip>
+  );
+}
+
+// ------------------------------------------------------------- affinity
+
+/** Who has the upper and the lower hand against a boss of this affinity (none against Rift). */
+export function affinitySides(affinity: Affinity): { strong?: Affinity; weak?: Affinity } {
+  const beats = BALANCE.affinity.beats;
+  return { strong: AFFINITY_ORDER.find((a) => beats[a] === affinity), weak: beats[affinity] };
+}
+
+/** The boss's affinity today, in one line for the Tactics list. */
+export function affinityTactic(affinity: Affinity): string {
+  const { strong, weak } = affinitySides(affinity);
+  const name = AFFINITIES[affinity].name;
+  if (!strong || !weak) return `${name} today: no champion has the upper hand, and none the lower.`;
+  return `${name} today: ${AFFINITIES[strong].name} champions have the upper hand, ${AFFINITIES[weak].name} champions the lower.`;
+}
+
+const pctOf = (x: number) => `${Math.round(Math.abs(x - 1) * 100)}%`;
+
+/** Tooltip body for a raid boss's affinity: today's, what it means, and (with a clock) when it changes and what comes next. */
+export function RaidAffinityTip({ raid, affinity, clock }: { raid: RaidDef; affinity: Affinity; clock?: Clock }) {
+  const a = AFFINITIES[affinity];
+  const { strong, weak } = affinitySides(affinity);
+  const b = BALANCE.affinity;
+  const next = clock ? [1, 2, 3].map((d) => AFFINITIES[raidAffinity(raid, clock.berlinDay + d)].name) : [];
+  return (
+    <>
+      <b style={{ color: a.color }}>{a.name} today</b>
+      {strong && weak ? (
+        <>
+          <p>
+            <span style={{ color: AFFINITIES[strong].color }}>{AFFINITIES[strong].name}</span> champions deal {pctOf(b.advantageDmg)} more damage to {raid.boss.name}, with +{b.advantageCrit}% crit chance, and take {pctOf(b.disadvantageDmg)} less from {raid.boss.name}.
+          </p>
+          <p>
+            <span style={{ color: AFFINITIES[weak].color }}>{AFFINITIES[weak].name}</span> champions deal {pctOf(b.disadvantageDmg)} less and take {pctOf(b.advantageDmg)} more.
+          </p>
+        </>
+      ) : (
+        <p>Rift is neutral: every champion fights {raid.boss.name} on even terms.</p>
+      )}
+      <p className="dim">
+        Raid bosses change affinity every day at midnight, German time{clock ? ` (in ${fmtUntil(msUntil(clock, 'berlinDay'))})` : ''}.{next.length > 0 && ` Next: ${next.join(', then ')}.`}
+      </p>
+    </>
   );
 }
 

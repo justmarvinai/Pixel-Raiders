@@ -85,9 +85,11 @@ export const GEAR = {
      * attempt (35% -> 70% -> 100%).
      */
     chance: [1, 1, 1, 1, 1, 1, 1, 1, 0.9, 0.85, 0.8, 0.75, 0.7, 0.65, 0.6, 0.55, 0.5, 0.45, 0.4, 0.35],
-    /** Gold per attempt = gold[stars] x (L + 1) ^ goldExp. */
+    /** Gold per attempt = gold[stars] x rarityCost[rarity] x (L + 1) ^ goldExp. */
     gold: [0, 4, 10, 22, 45, 80, 130],
     goldExp: 1.6,
+    /** Rarer gear is dearer to upgrade. */
+    rarityCost: { common: 1, rare: 1.5, epic: 2.25, legendary: 3.5, mythical: 5 } as Record<GearRarity, number>,
   },
 
   /** Raise the star tier: every value of the item grows with it (index = current stars). */

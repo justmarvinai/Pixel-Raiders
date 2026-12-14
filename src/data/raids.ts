@@ -67,7 +67,11 @@ export interface RaidBossDef {
   sprite: string;
   /** Size next to a champion. */
   scale: number;
-  affinity: Affinity;
+  /**
+   * The boss changes its affinity every German day at midnight, along this
+   * cycle (day number modulo its length). No two days in a row are alike.
+   */
+  affinities: Affinity[];
   /** Colours its skill tiles in the Raids menu. */
   element: Element;
   stats: Stats;
@@ -161,7 +165,7 @@ const WORLDBREAKER: RaidDef = {
     sprite: 'ghormalag',
     scale: 2.6,
     element: 'fire',
-    affinity: 'might',
+    affinities: ['might', 'arcana', 'guile', 'rift', 'arcana', 'might', 'guile', 'arcana', 'rift', 'guile', 'might', 'rift'],
     stats: { hp: 8_000_000, atk: 2600, def: 1300, spd: 112, critRate: 15, critDmg: 50, acc: 140, res: 60 },
     basic: big(
       'ghor_hammer',
@@ -239,17 +243,16 @@ const WORLDBREAKER: RaidDef = {
   thresholds: [250_000, 1_000_000, 3_000_000, 5_000_000],
   chests: chests(
     [
-      { gold: 15_000, soulfire: 40 },
-      { gold: 35_000, soulfire: 90 },
-      { gold: 70_000, soulfire: 170 },
-      { gold: 120_000, soulfire: 280 },
-      { gold: 250_000, soulfire: 600 },
+      { gold: 15_000, soulfire: 50 },
+      { gold: 35_000, soulfire: 115 },
+      { gold: 70_000, soulfire: 215 },
+      { gold: 120_000, soulfire: 350 },
+      { gold: 250_000, soulfire: 750 },
     ],
     [[4], [4, 5], [5], [5, 6], [6]],
   ),
   pays: ['gold', 'soulfire'],
   tips: [
-    'Might: Arcana champions hit it harder and take less from it.',
     'Immune to Burn, Stun, Silence and turn meter pushes. Poison, Bleed, Weaken, Slow and Armor Break still work.',
     'Its hammer lands on the front row: put your toughest champions there.',
     'Meteor Rain stuns the back row: Immunity, cleanses and RES help.',
@@ -273,7 +276,7 @@ const DEVOURER: RaidDef = {
     sprite: 'xalveryth',
     scale: 2.6,
     element: 'shadow',
-    affinity: 'arcana',
+    affinities: ['rift', 'might', 'arcana', 'guile', 'might', 'guile', 'rift', 'might', 'arcana', 'rift', 'arcana', 'guile'],
     stats: { hp: 15_000_000, atk: 3400, def: 1500, spd: 124, critRate: 20, critDmg: 60, acc: 200, res: 100 },
     basic: big(
       'xal_reap',
@@ -358,7 +361,6 @@ const DEVOURER: RaidDef = {
   ),
   pays: ['starstones', 'tome_epic', 'tome_legendary'],
   tips: [
-    'Arcana: Guile champions hit him harder and take less from him.',
     'Immune to Poison, Bleed, Stun and turn meter pushes. Burn, Weaken, Slow and Armor Break still work, until Crown of Night throws them off.',
     'Every champion that falls makes him stronger: keep everyone standing, revive the fallen.',
     'Curse cuts healing: cleanse it, or bring shields.',

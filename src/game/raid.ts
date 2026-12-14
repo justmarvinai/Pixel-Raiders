@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import type { RaidId } from '@/data/raids';
 import type { Battle, BattleEvent } from '@/engine/battle';
-import { activeRaidBattle, bossDamage, raidBossUid, type RaidResult } from '@/engine/raids';
+import { activeRaidBattle, bossDamage, raidBeaten, raidBossUid, type RaidResult } from '@/engine/raids';
 import { hud } from './hud';
 import { useGame } from './store';
 import type { SceneApi } from './types';
@@ -64,9 +64,10 @@ export class RaidDirector {
     if (!paused) for (const go of this.resume.splice(0)) go();
   }
 
-  /** Fight the rest of the try at once. */
+  /** Fight the rest of the try at once: only once the boss has been beaten (a first kill is watched to the end). */
   skip() {
-    if (this.skipping || useRaid.getState().phase === 'end') return;
+    const { id, phase } = useRaid.getState();
+    if (this.skipping || phase === 'end' || !id || !raidBeaten(useGame.getState().raids, id)) return;
     this.skipping = true;
     useRaid.setState({ skipping: true });
     this.scene.skip(true);

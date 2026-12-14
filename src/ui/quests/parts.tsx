@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Drops } from '@/data/currencies';
 import { addDrops } from '@/data/economy';
+import type { MeasureId } from '@/data/quests';
 import { QUEST_SETS, questReady, type Period } from '@/engine/quests';
 import { fmt } from '@/game/format';
 import { accountOf, useGame } from '@/game/store';
@@ -9,16 +10,22 @@ import { Bar, Button, Icon } from '../kit';
 import { Reward, rewardFeedback } from '../rewards';
 import { openModal } from '../uiStore';
 
+/** How a goal's numbers read: play time in minutes or hours, everything else as a count. */
+function goalText(measure: MeasureId | undefined, value: number, target: number): string {
+  if (measure !== 'playSeconds') return `${fmt(value)} / ${fmt(target)}`;
+  const hours = target >= 3600;
+  const unit = hours ? 3600 : 60;
+  return `${fmt(Math.floor(value / unit))} / ${fmt(target / unit)} ${hours ? 'h' : 'min'}`;
+}
+
 /** Progress toward a target: a thin bar and "value / target". */
-export function GoalBar({ value, target, done = false }: { value: number; target: number; done?: boolean }) {
+export function GoalBar({ value, target, done = false, measure }: { value: number; target: number; done?: boolean; measure?: MeasureId }) {
   const shown = done ? target : Math.min(value, target);
   const ready = !done && value >= target;
   return (
     <div className={`qz-goal ${done ? 'is-done' : ready ? 'is-ready' : ''}`}>
       <Bar value={target > 0 ? shown / target : 1} color={done ? 'var(--panel3)' : ready ? 'var(--ember3)' : 'var(--accent2)'} height={12} />
-      <span className="qz-goal-num">
-        {fmt(shown)} / {fmt(target)}
-      </span>
+      <span className="qz-goal-num">{goalText(measure, shown, target)}</span>
     </div>
   );
 }
@@ -36,6 +43,7 @@ export function GoalRow({
   onClaim,
   extra,
   note,
+  measure,
 }: {
   name: string;
   value: number;
@@ -46,6 +54,8 @@ export function GoalRow({
   extra?: ReactNode;
   /** A small line after the name (what else counts). */
   note?: string;
+  /** What the goal counts, for how its numbers read. */
+  measure?: MeasureId;
 }) {
   const ready = !claimed && value >= target;
   return (
@@ -55,7 +65,7 @@ export function GoalRow({
           {name}
           {note && <span className="qz-row-note">{note}</span>}
         </div>
-        <GoalBar value={value} target={target} done={claimed} />
+        <GoalBar value={value} target={target} done={claimed} measure={measure} />
       </div>
       <div className="qz-row-reward">
         <Reward drops={reward} />

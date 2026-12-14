@@ -42,7 +42,7 @@ import type { Clock } from '@/engine/calendar';
 import { buyCamp, buyOffer, rollShop, type ShelfId } from '@/engine/merchant';
 import { awayRewards, type WaveRewards } from '@/engine/progression';
 import { claimChallenge, claimChest, claimEvent, claimPath, claimQuest, rollPeriods, ruleMods, type PathClaim, type Period, type Rollover } from '@/engine/quests';
-import { cleanLineup, finishRaid, settleRaid, startRaid, suggestLineup, type Lineup, type RaidResult, type RaidState } from '@/engine/raids';
+import { cleanLineup, finishRaid, raidBeaten, settleRaid, startRaid, suggestLineup, type Lineup, type RaidResult, type RaidState } from '@/engine/raids';
 import { learn, resetTree, treeTotals, unlearn } from '@/engine/skilltree';
 import { Rng, hashSeed } from '@/engine/rng';
 import { championPower, levelCap, type ChampionProgress } from '@/engine/stats';
@@ -542,10 +542,11 @@ export function saveOf(s: GameState): SaveData {
 
 const copyRaids = (r: RaidState): RaidState => ({ ...r, best: { ...r.best }, killed: { ...r.killed }, lineups: { ...r.lineups } });
 
-/** The formation for a raid: the one the player set, or a suggestion to start from. */
-export function raidLineup(s: Pick<SaveData, 'heroes' | 'gear' | 'tree' | 'raids'>, id: RaidId): Lineup {
+/** The formation for a raid: the one the player set, or one to start from (a suggestion once the boss was beaten, the march squad before). */
+export function raidLineup(s: Pick<SaveData, 'heroes' | 'gear' | 'tree' | 'raids' | 'team'>, id: RaidId): Lineup {
   const set = s.raids.lineups[id];
-  return set ? cleanLineup(s.heroes, set) : suggestLineup(s);
+  if (set) return cleanLineup(s.heroes, set);
+  return raidBeaten(s.raids, id) ? suggestLineup(s) : suggestLineup(s, s.team);
 }
 
 /** The squad's power, gear and Skill Tree included. */

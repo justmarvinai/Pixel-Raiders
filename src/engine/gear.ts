@@ -132,8 +132,8 @@ export function upgradeChance(item: Pick<GearItem, 'level' | 'fails'>): number {
   return Math.min(1, base * (1 + item.fails));
 }
 
-export function upgradeGold(item: Pick<GearItem, 'stars' | 'level'>): number {
-  return Math.round(GEAR.upgrade.gold[item.stars] * (item.level + 1) ** GEAR.upgrade.goldExp);
+export function upgradeGold(item: Pick<GearItem, 'stars' | 'level' | 'rarity'>): number {
+  return Math.round(GEAR.upgrade.gold[item.stars] * GEAR.upgrade.rarityCost[item.rarity] * (item.level + 1) ** GEAR.upgrade.goldExp);
 }
 
 export function sellValue(item: Pick<GearItem, 'stars' | 'rarity' | 'level'>): number {

@@ -21,6 +21,7 @@ import {
   pathCurrent,
   pathReady,
   questValue,
+  questsClaimed,
   rollPeriods,
 } from './quests';
 import { Rng } from './rng';
@@ -106,16 +107,33 @@ describe('daily and weekly quests', () => {
     expect(claimQuest(acc, 'day', q.id)).toBeNull();
   });
 
-  it('open the chest once every quest is claimed', () => {
+  it('open the daily chest once ten quests are claimed, whichever ten', () => {
+    expect(DAILY.need).toBe(10);
+    expect(DAILY.quests.length).toBeGreaterThan(DAILY.need);
     const acc = account();
     rollPeriods(acc, clock, false);
     for (const q of DAILY.quests) acc.stats[q.tally] += q.target;
     expect(chestReady(acc, 'day')).toBe(false);
-    for (const q of DAILY.quests) claimQuest(acc, 'day', q.id);
+    const picks = DAILY.quests.slice(-DAILY.need);
+    for (const q of picks.slice(0, -1)) claimQuest(acc, 'day', q.id);
+    expect(questsClaimed(acc, 'day')).toBe(DAILY.need - 1);
+    expect(chestReady(acc, 'day')).toBe(false);
+    claimQuest(acc, 'day', picks[picks.length - 1].id);
     expect(chestReady(acc, 'day')).toBe(true);
     expect(claimChest(acc, 'day')).toEqual(DAILY.chest);
     expect(acc.stats.dailyChests).toBe(1);
     expect(claimChest(acc, 'day')).toBeNull();
+  });
+
+  it('open the weekly chest once every weekly quest is claimed', () => {
+    expect(WEEKLY.need).toBe(WEEKLY.quests.length);
+    const acc = account();
+    rollPeriods(acc, clock, false);
+    for (const q of WEEKLY.quests) acc.stats[q.tally] += q.target;
+    for (const q of WEEKLY.quests.slice(1)) claimQuest(acc, 'week', q.id);
+    expect(chestReady(acc, 'week')).toBe(false);
+    claimQuest(acc, 'week', WEEKLY.quests[0].id);
+    expect(claimChest(acc, 'week')).toEqual(WEEKLY.chest);
   });
 
   it('pay out what was ready when the day ends, and start the next day afresh', () => {

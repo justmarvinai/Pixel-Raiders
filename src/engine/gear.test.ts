@@ -89,7 +89,13 @@ describe('gear items', () => {
     expect(base).toBeLessThan(1);
     expect(upgradeChance({ level: 19, fails: 1 })).toBeGreaterThan(base);
     expect(upgradeChance({ level: 19, fails: 10 })).toBe(1);
-    expect(upgradeGold({ stars: 6, level: 19 })).toBeGreaterThan(upgradeGold({ stars: 6, level: 0 }));
+    expect(upgradeGold({ stars: 6, level: 19, rarity: 'rare' })).toBeGreaterThan(upgradeGold({ stars: 6, level: 0, rarity: 'rare' }));
+  });
+
+  it('rarer gear costs more gold to upgrade', () => {
+    const order = ['common', 'rare', 'epic', 'legendary', 'mythical'] as const;
+    for (let i = 1; i < order.length; i++)
+      for (const level of [0, 9, 19]) expect(upgradeGold({ stars: 4, level, rarity: order[i] })).toBeGreaterThan(upgradeGold({ stars: 4, level, rarity: order[i - 1] }));
   });
 
   it('two-piece sets stack, four-piece sets count once', () => {
@@ -252,7 +258,7 @@ describe('owning gear', () => {
       }
     }
     expect(fails).toBeGreaterThan(10);
-    expect(acc.currencies.gold).toBe(1e9 - 50 * upgradeGold({ stars: 6, level: 19 }));
+    expect(acc.currencies.gold).toBe(1e9 - 50 * upgradeGold({ stars: 6, level: 19, rarity: 'legendary' }));
   });
 
   it('enhancing and awakening cost materials and stop at the cap', () => {
