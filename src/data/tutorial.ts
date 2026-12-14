@@ -128,7 +128,7 @@ export const TIPS: Record<string, TipDef> = {
   quests: {
     id: 'quests',
     title: 'Quests',
-    text: `${DAILY.quests.length} daily quests reset at midnight German time and ${WEEKLY.quests.length} weekly ones on Monday. Each pays Gems and materials; claim ${DAILY.need} of a day, or all of a week, to open its chest. The Path of the Raider is in the Quests menu too.`,
+    text: `${DAILY.quests.length} daily quests reset at midnight and ${WEEKLY.quests.length} weekly ones on Monday. Each pays Gems and materials; claim ${DAILY.need} of a day, or all of a week, to open its chest. The Path of the Raider is in the Quests menu too.`,
   },
   challenges: {
     id: 'challenges',
