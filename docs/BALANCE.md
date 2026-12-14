@@ -249,43 +249,59 @@ stages, the ones the curve is fitted to:
 
 | Stage | Typical | Slow | Total so far (typical / slow) |
 |---|---|---|---|
-| 1 | 21 min | 26 min | 0.3 h / 0.4 h |
-| 2 | 20 min | 24 min | 0.7 h / 0.8 h |
-| 3 | 20 min | 23 min | 1.0 h / 1.2 h |
-| 4 | 19 min | 23 min | 1.3 h / 1.6 h |
-| 5 | 19 min | 21 min | 1.6 h / 1.9 h |
-| 6 | 19 min | 19 min | 2.0 h / 2.3 h |
-| 7 | 22 min | 26 min | 2.3 h / 2.7 h |
-| 8 | 17 min | 19 min | 2.6 h / 3.0 h |
-| 9 | 20 min | 21 min | 2.9 h / 3.4 h |
-| 10 | 22 min | 25 min | 3.3 h / 3.8 h |
+| 1 | 21 min | 26 min | 0.4 h / 0.4 h |
+| 2 | 19 min | 26 min | 0.7 h / 0.9 h |
+| 3 | 19 min | 21 min | 1.0 h / 1.2 h |
+| 4 | 21 min | 24 min | 1.3 h / 1.6 h |
+| 5 | 19 min | 22 min | 1.7 h / 2.0 h |
+| 6 | 21 min | 25 min | 2.0 h / 2.4 h |
+| 7 | 26 min | 30 min | 2.5 h / 2.9 h |
+| 8 | 18 min | 19 min | 2.7 h / 3.2 h |
+| 9 | 22 min | 27 min | 3.1 h / 3.7 h |
+| 10 | 23 min | 27 min | 3.5 h / 4.1 h |
 
 The endless march after them, as the average stage of each stretch (the slow
-account's hardest stage in brackets). The slow account ends the 14 hours of
-real play in Stage 69, the typical one in Stage 93:
+account's hardest stage in brackets). In the 14 hours of real play the slow
+account clears Stage 94, the typical one Stage 105:
 
 | Stages | Typical | Slow | Total at the end (typical / slow) |
 |---|---|---|---|
-| 11–18 | 20 min | 24 min (31) | 6.0 h / 7.0 h |
-| 19–30 | 20 min | 25 min (40) | 9.9 h / 12.0 h |
-| 31–40 | 19 min | 23 min (30) | 13.1 h / 15.8 h |
-| 41–50 | 22 min | 31 min (66) | 16.8 h / 20.9 h |
-| 51–60 | 24 min | 40 min (85) | 20.9 h / 27.5 h |
-| 61–70 | 25 min | 48 min (76) | 25.0 h / 34.7 h (Stage 69) |
-| 71–80 | 27 min | | 29.6 h |
-| 81–90 | 29 min | | 34.3 h |
+| 11–18 | 21 min | 25 min (33) | 6.3 h / 7.5 h |
+| 19–30 | 18 min | 21 min (27) | 9.9 h / 11.8 h |
+| 31–40 | 18 min | 22 min (32) | 13.0 h / 15.4 h |
+| 41–50 | 20 min | 27 min (38) | 16.3 h / 19.9 h |
+| 51–60 | 21 min | 27 min (53) | 19.8 h / 24.4 h |
+| 61–70 | 22 min | 27 min (39) | 23.6 h / 28.9 h |
+| 71–80 | 22 min | 28 min (34) | 27.3 h / 33.6 h |
+| 81–90 | 22 min | 29 min (52) | 30.9 h / 38.5 h |
+| 91–100 | 21 min | 27 min (36) | 34.4 h / 40.3 h (Stage 94) |
+| 101–105 | 22 min | | 36.3 h |
 
-- Normal wave: about 10 s. Wave-50 boss: about 1.7 min (1.0–2.5). Stage boss:
-  about 2.0 min (1.3–3.4); medians and the 10–90% range over Stages 1–10.
+- Normal wave: about 9 s. Wave-50 boss: about 1.9 min (1.2–2.8). Stage boss:
+  about 2.5 min (1.5–3.8); medians and the 10–90% range over Stages 1–10.
 - ×2 speed unlocks after Stage 1, about 20 minutes in, so the first ten
-  stages take about 1.8 hours of real time. ×3 comes after Stage 25, about
-  8.4 hours of ×1 play in; from then on a stage takes 7 to 10 minutes of
-  real time.
+  stages take about 1.9 hours of real time. ×3 comes after Stage 25, about
+  8.4 hours of ×1 play in; from then on a stage takes 4 to 9 minutes of real
+  time.
 - Stages 1–10 cost an account no wipe and no time in training. Over the
-  whole run the typical account wipes 6 times and spends 2% of its time
-  training, the slow one wipes 58 times. The simulated player spends
+  whole run the typical account wipes 12 times and spends 4% of its time
+  training, the slow one wipes 34 times. The simulated player spends
   everything at once, claims every reward the moment it is ready and always
   fields its best squad, so real players will meet walls earlier.
+- **The artifacts batch** (0.0.1-m6.4). Dearer ascensions, Starstones only
+  from the bosses and dearer upgrades for rarer gear cost the first stages a
+  little: Stage 10 after 3.5 hours for the typical account (3.3 before) and
+  4.1 for the slow one (3.8), and the bosses take a little longer (1.9 and
+  2.5 minutes, from 1.7 and 2.0), still inside their targets. Steeper gear
+  factors made the slow accounts wipe on Stages 7 to 10 (see the gear note
+  above). The later march got smoother instead: the weekly chest and the new
+  challenge tiers (Commander levels, Power to 200,000, Campaign to Stage 100)
+  pay Mythic Shards, Legendary Tomes and Skill Points, and late squads turn
+  them into Legendary champions and skill levels. At the Milestone 6
+  measurement the slow account cleared Stage 69 in 14 hours with stages of
+  up to 85 minutes, the typical one Stage 93. Nothing that speeds up the
+  march changed in between, and this batch's costs slow it, so the new
+  rewards are the likely reason.
 - **The specials needed no refit** (Milestone 6). The named elites,
   mid-bosses and bosses keep the numbers of their rank, and their kits
   changed a little: Stage 10 falls after 3.3 hours for the typical account

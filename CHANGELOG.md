@@ -101,6 +101,10 @@ screen get fixes, and ascension and gear upgrades cost more. Saves carry over
   typical account reaches Stage 10 at 3.5 h (3.3 h before), Stage 20 at 7.0 h
   (6.8 h) and Stage 30 at 10.0 h (9.9 h); the slow one reaches Stage 10 at
   4.1 h (3.8 h). Squads wipe on stages 1 to 10 no more often than before.
+- The later march is smoother: the weekly chest and the new challenge tiers
+  pay Mythic Shards, Legendary Tomes and Skill Points. In 14 hours of real
+  play the slow simulated account now clears Stage 94 (Stage 69 at the
+  Milestone 6 measurement) and the typical one Stage 105 (93).
 
 ## [0.0.1-m6.3] — Ember
 
