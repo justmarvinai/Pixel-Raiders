@@ -4,15 +4,11 @@ All notable changes to Pixel Raiders are recorded here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Sections used:
 **Added**, **Changed**, **Fixed**, **Balance**, **Removed**.
 
-## [0.0.1-m6.4] — Artifacts
+## [0.0.1-m6.5] — The Event Shard
 
-The owner's batch after Ember. A new kind of gear, the **artifact**, comes
-from raid chests: one per champion, strong boons with banes, made for
-building around. The Path of the Raider grows to seven chapters, four
-challenge chapters join, the daily quest list doubles, the chests pay more,
-and the raid bosses change affinity every day. New players get an **Event
-Shard** that calls a Legendary. The prologue and the battle screen get fixes,
-and ascension and gear upgrades cost more. Saves carry over (save version 10).
+A welcome gift: every new game now starts with an **Event Shard –
+Legendary**, so a new player's first summon is a Legendary. Saves carry over
+(save version 10).
 
 ### Added
 
@@ -27,6 +23,41 @@ and ascension and gear upgrades cost more. Saves carry over (save version 10).
   - It never drops, is never sold and leaves the bad-luck counts alone.
   - Saves from earlier builds do not get one; the Testing Tools (T) hand one
     out.
+
+### Fixed
+
+- The Gate's "Who can answer" no longer counts Raijaku, who answers no shard
+  (Legendary 0 / 14, was 0 / 15).
+
+### Balance
+
+- **The Event Shard** speeds up the whole march, and the enemy curve was not
+  refitted for it (question S5): with a Legendary from the first summon the
+  typical account reaches Stage 10 at 2.9 h and the slow one at 3.4 h (3.5 h
+  and 4.1 h in 0.0.1-m6.4), and the bosses take 1.5 minutes on wave 50 and
+  2.1 on wave 100 (1.9 and 2.5). In 14 hours of real play the slow account
+  clears Stage 116 and the typical one Stage 124 (94 and 105). Raids are no
+  easier with it: careers with and without it deal the same damage on
+  average.
+- **Raids, measured on more careers** (`npm run raids -- --careers 4`, four
+  per starter instead of one): the automatic formation kills Ghor'Malag in 4
+  of 8 careers at Commander level 150 and 6 of 8 at level 300, with or
+  without the Event Shard; the one career per starter measured for
+  0.0.1-m6.4 never did. Xal'Veryth still never falls. Left as built until the
+  owner's raid test (question R1).
+
+## [0.0.1-m6.4] — Artifacts
+
+The owner's batch after Ember. A new kind of gear, the **artifact**, comes
+from raid chests: one per champion, strong boons with banes, made for
+building around. The Path of the Raider grows to seven chapters, four
+challenge chapters join, the daily quest list doubles, the chests pay more,
+and the raid bosses change affinity every day. The prologue and the battle
+screen get fixes, and ascension and gear upgrades cost more. Saves carry over
+(save version 10).
+
+### Added
+
 - **Artifacts** (Inventory → Artifacts, and the seventh slot on a champion's
   Gear tab). Sixteen of them, Rare to Mythical, each with one or two strong
   boons and one or two banes, many of which change how a fight plays: the
@@ -88,8 +119,6 @@ and ascension and gear upgrades cost more. Saves carry over (save version 10).
   only its own line on.
 - The Inventory's "New" tag no longer covers an item's "+20".
 - The raid rules pane and the raid result fit the screen.
-- The Gate's "Who can answer" no longer counts Raijaku, who answers no shard
-  (Legendary 0 / 14, was 0 / 15).
 
 ### Balance
 
@@ -110,29 +139,14 @@ and ascension and gear upgrades cost more. Saves carry over (save version 10).
   / 170 / 280 / 600). Its first chest opens at 100k damage (was 250k): with
   dearer growth and an affinity that changes daily, a squad that has just
   reached level 50 did 90k to 540k, and the first raid should always pay.
-- Measured with the career simulator (16 accounts, `docs/BALANCE.md`)
-  before the Event Shard: the typical account reaches Stage 10 at 3.5 h
-  (3.3 h before), Stage 20 at 7.0 h (6.8 h) and Stage 30 at 10.0 h (9.9 h);
-  the slow one reaches Stage 10 at 4.1 h (3.8 h). Squads wipe on stages 1 to
-  10 no more often than before.
+- Measured with the career simulator (16 accounts, `docs/BALANCE.md`): the
+  typical account reaches Stage 10 at 3.5 h (3.3 h before), Stage 20 at 7.0 h
+  (6.8 h) and Stage 30 at 10.0 h (9.9 h); the slow one reaches Stage 10 at
+  4.1 h (3.8 h). Squads wipe on stages 1 to 10 no more often than before.
 - The later march is smoother: the weekly chest and the new challenge tiers
-  pay Mythic Shards, Legendary Tomes and Skill Points. Before the Event
-  Shard, the slow simulated account cleared Stage 94 in 14 hours of real play
-  (Stage 69 at the Milestone 6 measurement) and the typical one Stage 105
-  (93).
-- **The Event Shard** speeds up the whole march, and the enemy curve was not
-  refitted for it (question S5): with a Legendary from the first summon the
-  typical account reaches Stage 10 at 2.9 h and the slow one at 3.4 h (3.5 h
-  and 4.1 h without it), and the bosses take 1.5 minutes on wave 50 and 2.1
-  on wave 100 (1.9 and 2.5). In 14 hours of real play the slow account clears
-  Stage 116 and the typical one Stage 124 (94 and 105). Raids are no easier
-  with it: careers with and without it deal the same damage on average.
-- **Raids, measured on more careers** (`npm run raids -- --careers 4`, four
-  per starter instead of one): the automatic formation kills Ghor'Malag in 4
-  of 8 careers at Commander level 150 and 6 of 8 at level 300, with or
-  without the Event Shard; the one career per starter measured before never
-  did. Xal'Veryth still never falls. Left as built until the owner's raid
-  test (question R1).
+  pay Mythic Shards, Legendary Tomes and Skill Points. In 14 hours of real
+  play the slow simulated account now clears Stage 94 (Stage 69 at the
+  Milestone 6 measurement) and the typical one Stage 105 (93).
 
 ## [0.0.1-m6.3] — Ember
 

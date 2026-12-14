@@ -814,7 +814,7 @@ Path (chapters IV to VII) are in. Still no daily raid quest: raids open at
 Commander level 50, and a daily that a newer player cannot finish would make
 ten of twelve harder for them.
 
-## S. Open questions from the artifacts batch
+## S. Open questions from the artifacts batch and the Event Shard
 
 Built on your description; where it left a choice open, I took the default
 below. Each can change with a data edit after your test.

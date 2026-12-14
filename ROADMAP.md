@@ -235,9 +235,10 @@ New content before the polish milestone, one feature per pull request.
   open the chest) and richer chests, a new raid affinity every day, Skip and
   Suggest after a first kill, the boss's abilities under its bar; dearer
   ascension and gear upgrades, Starstones only from the two bosses; prologue
-  fixes, round menu badges, Jersey 25 for all text, rarity squad cards; an
-  Event Shard – Legendary in the starter gift, so a new player's first summon
-  is a Legendary
+  fixes, round menu badges, Jersey 25 for all text, rarity squad cards
+- **The Event Shard** 🧪: an Event Shard – Legendary in the starter gift, so
+  a new player's first summon is a Legendary; the raid tool measures several
+  careers per starter
 
 ## M7 — Polish and 0.0.1 ⬜
 

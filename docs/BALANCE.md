@@ -293,7 +293,7 @@ account clears Stage 116, the typical one Stage 124:
   simulated player spends everything at once, claims every reward the moment
   it is ready and always fields its best squad, so real players will meet
   walls earlier.
-- **The Event Shard** (0.0.1-m6.4, question S5). A Legendary from the first
+- **The Event Shard** (0.0.1-m6.5, question S5). A Legendary from the first
   summon makes the whole march faster, and the curve was not refitted for it:
   Stage 10 falls after 2.9 hours for the typical account and 3.4 for the slow
   one (3.5 and 4.1 without the shard). Each of the first ten stages takes the
