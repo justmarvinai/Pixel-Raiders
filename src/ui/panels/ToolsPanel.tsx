@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { BALANCE, MAX_STARS } from '@/data/balance';
 import { CHAMPIONS } from '@/data/champions';
 import { DAY, HOUR } from '@/engine/calendar';
+import { awakenCap } from '@/engine/account';
 import { levelCap } from '@/engine/stats';
 import { fmt, fmtUntil, stageTitle } from '@/game/format';
 import { teamPower, useGame } from '@/game/store';
 import { tickOnce } from '@/game/ticker';
+import { ARTIFACTS } from '@/data/artifacts';
 import { CURRENCIES } from '@/data/currencies';
 import { SHARD_ORDER, SHARDS } from '@/data/summon';
 import { AffinityIcon, Button, ChampionSprite, Icon, Stars } from '../kit';
@@ -37,7 +39,7 @@ export function ToolsPanel() {
     } else return;
     refresh();
   };
-  const setHero = (id: string, patch: { level?: number; stars?: number }) => {
+  const setHero = (id: string, patch: { level?: number; stars?: number; awaken?: number }) => {
     g().devSetHero(id, patch);
     if (g().team.includes(id)) refresh();
   };
@@ -64,7 +66,7 @@ export function ToolsPanel() {
   const sel = heroes[selected];
   return (
     <Modal title="Testing Tools" width={1320}>
-      <p className="dim">Shortcuts for testing: set levels and stars by hand, jump through the stages, hand out shards and materials, move the calendar. Squad changes restart the current wave.</p>
+      <p className="dim">Shortcuts for testing: set levels, stars and blue stars by hand, jump through the stages, hand out shards, materials and artifacts, move the calendar. Squad changes restart the current wave.</p>
       <div className="tools-grid">
         <section>
           <h3>
@@ -113,6 +115,15 @@ export function ToolsPanel() {
                 <span className="tools-btns">
                   <Button small onClick={() => setHero(selected, { stars: sel.stars - 1 })}>-1</Button>
                   <Button small onClick={() => setHero(selected, { stars: sel.stars + 1 })}>+1</Button>
+                </span>
+              </div>
+              <div className="tools-line">
+                <span>
+                  Blue stars {sel.awaken} / {awakenCap(sel)}
+                </span>
+                <span className="tools-btns">
+                  <Button small onClick={() => setHero(selected, { awaken: sel.awaken - 1 })}>-1</Button>
+                  <Button small onClick={() => setHero(selected, { awaken: sel.awaken + 1 })}>+1</Button>
                 </span>
               </div>
             </div>
@@ -213,6 +224,9 @@ export function ToolsPanel() {
           <div className="tools-btns" style={{ marginTop: 12 }}>
             <Button small onClick={() => g().devUnlockAll()}>
               Unlock every champion
+            </Button>
+            <Button small onClick={() => g().devGiveArtifacts()}>
+              <Icon name={ARTIFACTS.banner.icon} scale={2} /> One of each artifact
             </Button>
             <Button small className={flags.allSpeeds ? 'is-down' : ''} onClick={() => g().setFlag('allSpeeds', !flags.allSpeeds)}>
               <Icon name={flags.allSpeeds ? 'check' : 'cross'} scale={2} /> All speeds

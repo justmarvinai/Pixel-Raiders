@@ -47,6 +47,8 @@ screen get fixes, and ascension and gear upgrades cost more. Saves carry over
   shown on the raid list, the boss page and in the Tactics. During a fight
   the boss's skills and passive sit under its health bar, with the turns
   until each is ready and the last one used lit; hover one for its text.
+- **Testing tools (T):** blue stars for the chosen champion, and **One of
+  each artifact**.
 
 ### Changed
 

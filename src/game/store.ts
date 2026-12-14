@@ -9,6 +9,7 @@ import { COMMANDER_NAME_MAX, DEFAULT_COMMANDER_NAME, STARTERS, STARTER_GIFT } fr
 import type { ShardId } from '@/data/summon';
 import type { GearFilter } from '@/data/types';
 import { RAID_BY_ID, type RaidId } from '@/data/raids';
+import { ARTIFACT_ORDER, ARTIFACT_RULES } from '@/data/artifacts';
 import {
   addCurrencies,
   arrangeSquad,
@@ -48,7 +49,7 @@ import type { Clock } from '@/engine/calendar';
 import { buyCamp, buyOffer, rollShop, type ShelfId } from '@/engine/merchant';
 import { awayRewards, type WaveRewards } from '@/engine/progression';
 import { claimChallenge, claimChest, claimEvent, claimPath, claimQuest, rollPeriods, ruleMods, type PathClaim, type Period, type Rollover } from '@/engine/quests';
-import { artifactOf, placesOf } from '@/engine/artifacts';
+import { artifactOf, gainArtifact, placesOf } from '@/engine/artifacts';
 import { cleanLineup, finishRaid, raidBeaten, settleRaid, startRaid, suggestLineup, type Lineup, type RaidResult, type RaidState } from '@/engine/raids';
 import { learn, resetTree, treeTotals, unlearn } from '@/engine/skilltree';
 import { Rng, hashSeed } from '@/engine/rng';
@@ -164,6 +165,8 @@ interface Actions {
   /** Testing helpers (Testing Tools panel). */
   devSetHero(id: string, patch: Partial<Pick<ChampionProgress, 'level' | 'stars' | 'awaken'>>): void;
   devUnlockAll(): void;
+  /** Testing: one of each artifact into the collection. */
+  devGiveArtifacts(): void;
   devSetCommander(level: number): void;
   /** Move the calendar forward by `ms`, or back to real time with null. */
   devShiftClock(ms: number | null): void;
@@ -490,21 +493,32 @@ export const useGame = create<GameState>()((set, get) => ({
     set({ ...newSave(Date.now()), away: null, session: { gold: 0, heroXp: 0 } });
   },
 
-  devSetHero: (id, patch) =>
+  devSetHero: (id, patch) => {
     set((s) => {
       const p = { ...s.heroes[id], ...patch };
       p.stars = Math.max(1, Math.min(MAX_STARS, p.stars));
       p.level = Math.max(1, Math.min(levelCap(p.stars), p.level));
-      p.awaken = Math.min(p.awaken, awakenCap(p));
+      p.awaken = Math.max(0, Math.min(p.awaken, awakenCap(p)));
       p.xp = 0;
       return { heroes: { ...s.heroes, [id]: p } };
-    }),
+    });
+    // Below the blue stars an artifact needs, the worn one goes back to the collection, as a save is mended on load.
+    const s = get();
+    const worn = s.artifacts.find((a) => a.owner === id);
+    if (worn && s.heroes[id].awaken < ARTIFACT_RULES.awaken) s.removeArtifact(worn.id);
+  },
   devUnlockAll: () =>
     set((s) => {
       const heroes = { ...s.heroes };
       for (const c of CHAMPIONS) heroes[c.id] ??= freshHero(c.id);
       return { heroes };
     }),
+  devGiveArtifacts: () => {
+    change(set, get, (acc) => {
+      for (const id of ARTIFACT_ORDER) gainArtifact(acc, id);
+      return true;
+    });
+  },
   devSetCommander: (level) => {
     // Skill Points follow the levels, as if they had been earned (none taken back from the tree).
     set((s) => {
