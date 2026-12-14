@@ -89,7 +89,7 @@ export const GEAR = {
     gold: [0, 4, 10, 22, 45, 80, 130],
     goldExp: 1.6,
     /** Rarer gear is dearer to upgrade. */
-    rarityCost: { common: 1, rare: 1.5, epic: 2.25, legendary: 3.5, mythical: 5 } as Record<GearRarity, number>,
+    rarityCost: { common: 1, rare: 1.25, epic: 1.6, legendary: 2.2, mythical: 3 } as Record<GearRarity, number>,
   },
 
   /** Raise the star tier: every value of the item grows with it (index = current stars). */

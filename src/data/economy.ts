@@ -48,7 +48,8 @@ export const WAVE_DROPS: Record<'elite' | 'midboss' | 'boss', DropRule[]> = {
   midboss: [
     { id: 'star_ore', base: 8, perStage: 4 },
     { id: 'aether', base: 1 },
-    { id: 'starstones', base: 15, perStage: 5 },
+    // Starstones come only from the two bosses: together about what a stage gave when elites dropped some too.
+    { id: 'starstones', base: 18, perStage: 6 },
     { id: 'shard_stone', base: 3 },
     { id: 'shard_arcane', base: 1 },
     { id: 'tome_rare', base: 1 },
@@ -57,7 +58,7 @@ export const WAVE_DROPS: Record<'elite' | 'midboss' | 'boss', DropRule[]> = {
   boss: [
     { id: 'star_ore', base: 20, perStage: 8 },
     { id: 'aether', base: 2, perStage: 1 },
-    { id: 'starstones', base: 35, perStage: 10 },
+    { id: 'starstones', base: 42, perStage: 14 },
     { id: 'shard_arcane', base: 2 },
     { id: 'shard_astral', base: 1 },
     { id: 'tome_rare', base: 1 },
