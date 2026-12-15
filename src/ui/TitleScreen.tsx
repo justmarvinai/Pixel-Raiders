@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { audio } from '@/audio/audio';
-import { CURRENT_MILESTONE, STUDIO } from '@/data/features';
+import { STUDIO } from '@/data/features';
 import { MUSIC, SFX, TITLE_SOUND } from '@/data/fx';
 import { stageAt } from '@/data/stages';
 import { useGame } from '@/game/store';
@@ -183,7 +183,7 @@ function MainMenu({ ready }: { ready: boolean }) {
       {menu && ready && !leaving && <Menu key={started ? 'saved' : 'fresh'} items={items} active={!overlay} />}
       {menu && !ready && <div className="tt-loading">{t('Loading...')}</div>}
       <div className="tt-foot">
-        {STUDIO.name} · v0.0.1 · M{CURRENT_MILESTONE}
+        {STUDIO.name} · v{__VERSION__}
       </div>
       {menu && ready && <div className="tt-hint">{t('Arrows to choose · Enter to confirm')}</div>}
       <div className="tt-curtain" />

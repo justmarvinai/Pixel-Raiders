@@ -6,3 +6,6 @@ declare module 'zzfx' {
 
 /** Whether this build carries the testing tools (see vite.config.ts). */
 declare const __TOOLS__: boolean;
+
+/** The game's version, from package.json. */
+declare const __VERSION__: string;

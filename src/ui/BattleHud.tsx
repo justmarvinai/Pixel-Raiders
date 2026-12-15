@@ -1,6 +1,6 @@
 import { audio } from '@/audio/audio';
 import { BALANCE } from '@/data/balance';
-import { CURRENT_MILESTONE, featureOpen } from '@/data/features';
+import { featureOpen } from '@/data/features';
 import { cycleLook, stageAt } from '@/data/stages';
 import { GEAR_SFX } from '@/data/fx';
 import { GEAR_SLOTS } from '@/data/gear';
@@ -296,7 +296,7 @@ export function BattleHud() {
         </div>
       )}
       <div className="hud-version">
-        v0.0.1 · M{CURRENT_MILESTONE}
+        v{__VERSION__}
       </div>
       {paused && (
         <div className="paused-tag">

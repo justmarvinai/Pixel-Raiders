@@ -102,7 +102,11 @@ in-game purchases, Electron/Steam packaging (kept in mind, done after 0.0.1).
    controls, then leads through the first summons (the Event Shard first),
    the Raiders menu and adding champions to the squad. It can be skipped at any step and its
    position is saved. Later, one-off tips explain training, Starstones and
-   affinities the first time each comes up.
+   affinities the first time each comes up, and each later menu (Inventory,
+   Quests, Challenges, Merchant, Events, Skill Tree, Raids) shows a short
+   guide the first time it opens; the side menu marks it **New** until then.
+   **Help** (key H) keeps every guide to read again, the keys and the credits,
+   and can start the tour again.
 
 The first Legendary comes at once: the starter gift's Event Shard calls one
 for sure, so the first summon of the game is a Legendary. The second is
@@ -976,13 +980,21 @@ Local save, versioned with migrations. Autosave on a timer and on key events.
 The save holds the whole account: Commander, currencies, champions, squad,
 summon guarantee counters, run position, settings, tour progress and the
 raids (Raid Keys, best tries, kills, formations and the try in progress).
-Export/import to a file. Storage sits behind an adapter so the Electron build
-can switch to a save file (and Steam Cloud) without touching game code.
+Settings saves it to a file or as text and loads it back, and a backup keeps
+the save from before an import, a new game, a wipe or an update. Storage sits
+behind an adapter so the Electron build can switch to a save file (and Steam
+Cloud) without touching game code.
+
+**Settings:** music, effects and ambience volumes, battle speed, damage
+numbers, Auto skills, screen shake and flashes (Off, Low, Full), tips and
+guides, Light graphics for older computers, and the language. 0.0.1 is in
+English, with all text in one catalogue so other languages can follow
+(`docs/ARCHITECTURE.md`).
 
 ---
 
 ## 16. Release definition for 0.0.1
 
-All of sections 3–15 implemented; 40 champions; 14 gear sets; 10 stage themes
+All of sections 3–15 implemented; 41 champions; 14 gear sets; 10 stage themes
 with endless cycles; quests, challenges, events, skill tree; settings;
 onboarding; balance pass with the simulator; runs as a static site on Vercel.

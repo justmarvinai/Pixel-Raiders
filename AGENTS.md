@@ -26,6 +26,7 @@ npm run art          # regenerate code-drawn pixel art (backdrops, UI kit, title
 npm run music        # render the soundtrack from the code scores (needs ffmpeg)
 npm run shots        # headless screenshots of the running game into .shots/
 npm run trailer      # film and cut the teaser from the running game (needs ffmpeg)
+npm run text         # list every line of text for translators (src/data/lang/catalog.json)
 ```
 
 ## Layout
@@ -86,6 +87,9 @@ Never the other way.
 - Follow `docs/ART_DIRECTION.md`. Pixel art only for generated art,
   `image-rendering: pixelated`, no browser-default UI.
 - Every player action and every combat event gets visual and audio feedback.
+- Text the player reads goes through `t()` / `tn()` / `<T>` with the English
+  line as the key; data strings are wrapped where they are shown. Run
+  `npm run text` after adding lines (`docs/ARCHITECTURE.md`, Text and languages).
 - All animation timing goes through the scene clock so game speed applies.
 
 ### Assets
