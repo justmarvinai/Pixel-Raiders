@@ -2,13 +2,15 @@ import { BALANCE, BASE_STARS, MAX_STARS } from '@/data/balance';
 import { CHAMPION_BY_ID, currentChampionId } from '@/data/champions';
 import { CURRENCIES, type CurrencyId } from '@/data/currencies';
 import { AWAKEN, awakenCost } from '@/data/economy';
-import { featureOpen } from '@/data/features';
+import { FEATURES, featureOpen } from '@/data/features';
 import { ALL_MAINS, GEAR, GEAR_RARITIES, GEAR_SETS, GEAR_SLOTS, GEAR_STATS, MAIN_STATS, MASS_FILTER, SET_ORDER, SUB_STATS } from '@/data/gear';
 import { DEFAULT_COMMANDER_NAME } from '@/data/starter';
 import { PATH_STEPS } from '@/data/quests';
 import { RAID_KEYS, RAIDS, type RaidId } from '@/data/raids';
 import { PLAYER_LEVEL_CAP, heroXpToNext } from '@/data/scaling';
+import { DEFAULT_SETTINGS, LANGUAGES, STRENGTHS } from '@/data/settings';
 import { SHARD_ORDER } from '@/data/summon';
+import { GUIDE_SEEN } from '@/data/tutorial';
 import type { GearFilter, GearRarity, GearSlot, GearStat } from '@/data/types';
 import { AFFINITY_ORDER } from '@/data/affinities';
 import { ARTIFACTS, ARTIFACT_RULES, type ArtifactId } from '@/data/artifacts';
@@ -20,9 +22,12 @@ import { cleanTree } from '@/engine/skilltree';
 import type { GearItem, GearSub } from '@/engine/gear';
 import { Rng, hashSeed } from '@/engine/rng';
 import { heroXpNeed, levelCap, levelForGrowth, type ChampionProgress } from '@/engine/stats';
-import type { SaveData } from './types';
+import type { SaveData, Settings } from './types';
 
 /**
+ * Version 11: settings for the release (Milestone 7): screen shake and full-screen flashes in three steps
+ * (shake was on or off), tips on or off, the language. A started save has seen the menus it can open, so
+ * their first-visit guides are marked as read.
  * Version 10: artifacts (worn from 3 blue stars on, found in raid chests). A squad that would fill more places
  * than it has (a Warlord's Banner bearer fills two) is trimmed from the back.
  * Version 9: raids.
@@ -39,30 +44,34 @@ import type { SaveData } from './types';
  * Version 3: the first champion art replaced placeholders (Milestone 3; see RENAMED_CHAMPIONS).
  * Version 2: champions are collected (Milestone 2). Version 1 was the Milestone 1 test build with every legendary unlocked.
  */
-export const SAVE_VERSION = 10;
+export const SAVE_VERSION = 11;
 const KEY = 'pixel-raiders/save';
+/** The save as it was before the last import, wipe or upgrade to a newer version: one step back. */
+const BACKUP_KEY = 'pixel-raiders/backup';
 
-/** Where the save lives. The Electron build swaps this for a file on disk. */
+/** Where the save lives. The Electron build swaps this for files on disk. `slot` is the save or its backup. */
 export interface SaveStorage {
-  read(): string | null;
-  write(data: string): void;
+  read(slot?: 'backup'): string | null;
+  write(data: string, slot?: 'backup'): void;
   clear(): void;
 }
 
 const memory = new Map<string, string>();
 const browserStorage: SaveStorage = {
-  read: () => {
+  read: (slot) => {
+    const key = slot ? BACKUP_KEY : KEY;
     try {
-      return localStorage.getItem(KEY);
+      return localStorage.getItem(key);
     } catch {
-      return memory.get(KEY) ?? null;
+      return memory.get(key) ?? null;
     }
   },
-  write: (data) => {
+  write: (data, slot) => {
+    const key = slot ? BACKUP_KEY : KEY;
     try {
-      localStorage.setItem(KEY, data);
+      localStorage.setItem(key, data);
     } catch {
-      memory.set(KEY, data);
+      memory.set(key, data);
     }
   },
   clear: () => {
@@ -95,7 +104,7 @@ export function newSave(now: number): SaveData {
     massFilters: { sell: freshFilter(), salvage: freshFilter() },
     team: [],
     run: { stage: 1, wave: 1, mode: 'push', trainingRound: 0, powerAtDefeat: 0, retryGain: BALANCE.training.retryGain.min, autoRetry: true, bestStage: 1, bestWave: 1 },
-    settings: { speed: 1, music: 0.5, sfx: 0.7, ambience: 0.5, muted: false, screenShake: true, damageNumbers: true, autoSkills: true },
+    settings: { ...DEFAULT_SETTINGS },
     stats: zeroTally(),
     flags: { started: false, tutorial: 'start', tips: [], allSpeeds: false, clockShift: 0 },
     upgrades: { awayCap: 0, awayRate: 0 },
@@ -131,7 +140,7 @@ export function migrate(raw: unknown, now: number): SaveData {
   const base = newSave(now);
   if (!isObj(raw)) return base;
   // The Milestone 1 test build handed out every legendary; those saves start over but keep their settings.
-  if (typeof raw.v !== 'number' || raw.v < 2) return { ...base, settings: withDefaults(base.settings, raw.settings) };
+  if (typeof raw.v !== 'number' || raw.v < 2) return { ...base, settings: cleanSettings(withDefaults(base.settings, raw.settings), raw.settings) };
 
   const savedVersion = raw.v;
   const save = withDefaults(base, raw);
@@ -154,6 +163,10 @@ export function migrate(raw: unknown, now: number): SaveData {
   // A started game needs at least one champion; anything else goes back to the intro.
   if (save.team.length === 0) save.flags.started = false;
   save.flags.tips = save.flags.tips.filter((t) => typeof t === 'string');
+  // Milestone 7: the first-visit guides are new; a player already in the game knows the menus open to them.
+  if (savedVersion < 11 && save.flags.started)
+    for (const f of FEATURES) if (featureOpen(f.id, int(save.player.level, 1, PLAYER_LEVEL_CAP)) && !save.flags.tips.includes(GUIDE_SEEN(f.id))) save.flags.tips.push(GUIDE_SEEN(f.id));
+  save.settings = cleanSettings(save.settings, raw.settings);
   if (!Number.isFinite(save.flags.clockShift) || save.flags.clockShift < 0) save.flags.clockShift = 0;
   save.settings.speed = Math.max(1, Math.min(save.settings.speed, maxSpeed(save)));
 
@@ -274,6 +287,24 @@ function cleanFilter(raw: unknown): GearFilter {
 
 const int = (x: unknown, min: number, max: number, fallback = min) => (typeof x === 'number' && Number.isFinite(x) ? Math.max(min, Math.min(max, Math.round(x))) : fallback);
 
+/** Settings within their ranges. Before version 11 screen shake was on or off (`screenShake`). */
+function cleanSettings(settings: Settings, raw: unknown): Settings {
+  const old = isObj(raw) ? raw : {};
+  const { screenShake: _gone, ...rest } = settings as Settings & { screenShake?: unknown };
+  const step = (x: unknown, fallback: number) => (STRENGTHS.some((s) => s.value === x) ? (x as number) : fallback);
+  const share = (x: number, fallback: number) => (Number.isFinite(x) ? Math.max(0, Math.min(1, x)) : fallback);
+  return {
+    ...rest,
+    music: share(rest.music, DEFAULT_SETTINGS.music),
+    sfx: share(rest.sfx, DEFAULT_SETTINGS.sfx),
+    ambience: share(rest.ambience, DEFAULT_SETTINGS.ambience),
+    shake: step(old.shake, old.screenShake === false ? 0 : DEFAULT_SETTINGS.shake),
+    flashes: step(old.flashes, DEFAULT_SETTINGS.flashes),
+    language: LANGUAGES.find((l) => l.id === rest.language)?.id ?? DEFAULT_SETTINGS.language,
+    lightGraphics: rest.lightGraphics === true,
+  };
+}
+
 /** Keep the items that make sense; worn items follow renamed champions and go back to the bag if their owner is gone. */
 /** Artifacts with a known kind and a unique id (`taken`: gear ids); each champion wears at most one, and only from 3 blue stars on. */
 function cleanArtifacts(raw: unknown, renamed: (id: string) => string, heroes: Record<string, ChampionProgress>, taken: Set<number>): ArtifactItem[] {
@@ -343,7 +374,32 @@ export function loadSave(now: number): SaveData | null {
   const text = storage.read();
   if (!text) return null;
   try {
-    return migrate(JSON.parse(text), now);
+    const raw: unknown = JSON.parse(text);
+    // A save from an older build is kept as it was before the upgrade changes it.
+    if (isObj(raw) && typeof raw.v === 'number' && raw.v < SAVE_VERSION) keepBackup(text, now);
+    return migrate(raw, now);
+  } catch {
+    return null;
+  }
+}
+
+/** The backup slot: the save before the last import, wipe or upgrade, and when it was put there. */
+export interface Backup {
+  at: number;
+  save: SaveData;
+}
+
+/** Put a save (its stored text) into the backup slot. */
+export function keepBackup(text: string, now: number) {
+  storage.write(JSON.stringify({ at: now, data: text }), 'backup');
+}
+
+export function readBackup(now: number): Backup | null {
+  try {
+    const raw: unknown = JSON.parse(storage.read('backup') ?? 'null');
+    if (!isObj(raw) || typeof raw.data !== 'string' || typeof raw.at !== 'number') return null;
+    const save = migrate(JSON.parse(raw.data), now);
+    return save.flags.started ? { at: raw.at, save } : null;
   } catch {
     return null;
   }
@@ -357,15 +413,26 @@ export function clearSave() {
   storage.clear();
 }
 
-/** Text the player can copy to back up or move a save. */
+/** Text the player can copy, or download as a file, to back up or move a save. */
 export function exportSave(save: SaveData): string {
   return btoa(unescape(encodeURIComponent(JSON.stringify(save))));
 }
 
+/** A save from exported text (or the plain JSON of one). Null when it is not a started game. */
 export function importSave(text: string, now: number): SaveData | null {
+  const body = text.trim();
   try {
-    return migrate(JSON.parse(decodeURIComponent(escape(atob(text.trim())))), now);
+    const raw: unknown = JSON.parse(body.startsWith('{') ? body : decodeURIComponent(escape(atob(body))));
+    if (!isObj(raw) || typeof raw.v !== 'number') return null;
+    const save = migrate(raw, now);
+    return save.flags.started ? save : null;
   } catch {
     return null;
   }
+}
+
+/** The name of a downloaded save: the Commander and the day, e.g. pixel-raiders-aria-2026-12-15.txt. */
+export function saveFileName(save: SaveData, now: number): string {
+  const name = save.player.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'commander';
+  return `pixel-raiders-${name}-${new Date(now).toISOString().slice(0, 10)}.txt`;
 }

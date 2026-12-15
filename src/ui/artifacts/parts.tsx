@@ -5,6 +5,7 @@ import { CHAMPION_BY_ID } from '@/data/champions';
 import { featureOpen } from '@/data/features';
 import { artifactOf, type ArtifactItem } from '@/engine/artifacts';
 import { useGame } from '@/game/store';
+import { t } from '@/game/text';
 import { ChampionSprite, Icon } from '../kit';
 import { Tip } from '../tooltip';
 import { GEAR_RARITY_NAME } from '../heroes/text';
@@ -25,7 +26,7 @@ export function useArtifactBy(): Record<string, ArtifactId> {
 /** Where artifacts come from, for empty slots and lists. */
 export function useArtifactSource(): string {
   const raids = useGame((s) => featureOpen('raids', s.player.level));
-  return raids ? 'Raid chests hold them: the bigger the chest, the likelier and the rarer.' : 'Raid chests hold them, once the Raids open.';
+  return raids ? t('Raid chests hold them: the bigger the chest, the likelier and the rarer.') : t('Raid chests hold them, once the Raids open.');
 }
 
 /** What it gives in green, what it takes in red. */
@@ -35,13 +36,13 @@ export function ArtifactEffects({ def, className = '' }: { def: ArtifactDef; cla
       {def.boons.map((b) => (
         <li key={b} className="is-boon">
           <i>+</i>
-          <span>{b}</span>
+          <span>{t(b)}</span>
         </li>
       ))}
       {def.banes.map((b) => (
         <li key={b} className="is-bane">
           <i>−</i>
-          <span>{b}</span>
+          <span>{t(b)}</span>
         </li>
       ))}
     </ul>
@@ -57,14 +58,14 @@ export function ArtifactTip({ id, item, note }: { id: ArtifactId; item?: Artifac
       <div className="artip-head">
         <Icon name={def.icon} scale={3} />
         <div>
-          <b className={`rar-${def.rarity}`}>{def.name}</b>
-          <p className="dim">{GEAR_RARITY_NAME[def.rarity]} artifact</p>
+          <b className={`rar-${def.rarity}`}>{t(def.name)}</b>
+          <p className="dim">{t('{rarity} artifact', { rarity: GEAR_RARITY_NAME[def.rarity] })}</p>
         </div>
       </div>
       <ArtifactEffects def={def} />
-      <p className="ar-lore">“{def.lore}”</p>
-      {owner && <p className="dim">Worn by {owner.name}</p>}
-      {item?.locked && <p className="dim">Locked: cannot be sold.</p>}
+      <p className="ar-lore">“{t(def.lore)}”</p>
+      {owner && <p className="dim">{t('Worn by {name}', { name: t(owner.name) })}</p>}
+      {item?.locked && <p className="dim">{t('Locked: cannot be sold.')}</p>}
       {note}
     </div>
   );
@@ -74,10 +75,10 @@ export function ArtifactTip({ id, item, note }: { id: ArtifactId; item?: Artifac
 export function ArtifactReward({ id }: { id: ArtifactId }) {
   const def = ARTIFACTS[id];
   return (
-    <Tip tip={<ArtifactTip id={id} note={<p className="dim">Comes with the reward, into the Inventory.</p>} />}>
+    <Tip tip={<ArtifactTip id={id} note={<p className="dim">{t('Comes with the reward, into the Inventory.')}</p>} />}>
       <span className={`rw-champ rar-${def.rarity}`}>
         <Icon name={def.icon} scale={2} />
-        <span>{def.name}</span>
+        <span>{t(def.name)}</span>
       </span>
     </Tip>
   );
@@ -123,7 +124,7 @@ export function ArtifactTile({
         )}
       </span>
       <span className={`at-rar rar-${def.rarity}`}>{GEAR_RARITY_NAME[def.rarity]}</span>
-      {item.fresh && <span className="gt-new">New</span>}
+      {item.fresh && <span className="gt-new">{t('New')}</span>}
     </button>
   );
   if (tip === null) return tile;
@@ -138,7 +139,7 @@ export function ArtifactSlotEmpty({ locked, selected = false, onClick }: { locke
         <Icon name="slot_artifact" scale={4} className="gt-glyph" />
         {locked && <Icon name="lock" scale={2} className="at-lock" />}
       </span>
-      <span className="gt-slot-name">{locked ? `${ARTIFACT_RULES.awaken} blue stars` : 'Artifact'}</span>
+      <span className="gt-slot-name">{locked ? t('{n} blue stars', { n: ARTIFACT_RULES.awaken }) : t('Artifact')}</span>
     </button>
   );
 }

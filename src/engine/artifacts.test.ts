@@ -13,6 +13,7 @@ import { finishRaid, freshRaids, raidBlock, raidHeroes, suggestLineup } from './
 import { Rng } from './rng';
 import { heroStats } from './stats';
 import { buildWave, heroSpec } from './waves';
+import { line } from '@/data/text';
 
 const stats = (o: Partial<Stats> = {}): Stats => ({ hp: 1000, atk: 100, def: 50, spd: 100, critRate: 0, critDmg: 50, acc: 0, res: 0, ...o });
 const skill = (o: Partial<SkillDef> = {}): SkillDef => ({ id: 's', name: 'S', desc: '', icon: 'gl_slash', cooldown: 0, target: 'enemy', effects: [{ type: 'damage', mult: 1 }], fx: { kind: 'melee' }, ...o });
@@ -206,7 +207,7 @@ describe('Wearing artifacts', () => {
   it('needs 3 blue stars', () => {
     const acc = account(['bronzebark'], ['glassheart']);
     acc.heroes.bronzebark.awaken = 2;
-    expect(wearArtifactCheck(acc, 100, 'bronzebark')).toMatchObject({ ok: false, reason: 'Needs 3 blue stars' });
+    expect(wearArtifactCheck(acc, 100, 'bronzebark')).toMatchObject({ ok: false, reason: line('Needs {n} blue stars', { n: 3 }) });
     expect(wearArtifact(acc, 100, 'bronzebark')).toBe(false);
     acc.heroes.bronzebark.awaken = 3;
     expect(wearArtifact(acc, 100, 'bronzebark')).toBe(true);

@@ -4,8 +4,10 @@ import { ENEMIES } from '@/data/enemies';
 import { stageTitle } from '@/game/format';
 import { useHud } from '@/game/hud';
 import { useGame } from '@/game/store';
+import { t } from '@/game/text';
 import type { HudUnit } from '@/game/types';
 import { Icon, UnitSprite } from '../kit';
+import { T } from '../text';
 import { Tip } from '../tooltip';
 
 const CHIP_SCALE = 1.5;
@@ -46,22 +48,23 @@ export function BattleStrip() {
   const fighting = phase === 'fight' && !paused;
 
   const status = paused
-    ? 'Paused'
+    ? t('Paused')
     : training
-      ? 'Training at camp'
+      ? t('Training at camp')
       : phase === 'travel' || phase === 'boot'
-        ? 'On the march'
+        ? t('On the march')
         : phase === 'victory'
-          ? 'Wave cleared'
+          ? t('Wave cleared')
           : phase === 'defeat'
-            ? 'Squad beaten'
+            ? t('Squad beaten')
             : kind === 'boss'
-              ? 'Stage boss'
+              ? t('Stage boss')
               : kind === 'midboss'
-                ? 'Warlord'
+                ? t('Warlord')
                 : kind === 'elite'
-                  ? 'Elite wave'
-                  : 'In battle';
+                  ? t('Elite wave')
+                  : t('In battle');
+  const wave = <span className="num">{run.wave}</span>;
 
   return (
     <Tip
@@ -69,15 +72,15 @@ export function BattleStrip() {
       className="mb-host"
       tip={
         <>
-          <b>The march goes on</b>
-          <p>Your squad keeps fighting while you are in a menu. Close the menu (Esc) to watch it.</p>
+          <b>{t('The march goes on')}</b>
+          <p>{t('Your squad keeps fighting while you are in a menu. Close the menu (Esc) to watch it.')}</p>
         </>
       }
     >
       <div className={`mb fx-iron_24 ${training ? 'is-training' : ''} ${fighting ? 'is-fighting' : ''} is-${phase}`}>
         <div className="mb-where">
           <span className="mb-stage">
-            Stage <span className="num">{run.stage}</span>
+            <T text="Stage {n}" values={{ n: <span className="num">{run.stage}</span> }} />
           </span>
           <span className="mb-name">
             {stageTitle(run.stage)}
@@ -85,8 +88,7 @@ export function BattleStrip() {
         </div>
         <div className="mb-wave">
           <span>
-            {training ? 'Held at wave ' : 'Wave '}
-            <span className="num">{run.wave}</span>
+            {training ? <T text="Held at wave {n}" values={{ n: wave }} /> : <T text="Wave {n}" values={{ n: wave }} />}
             {!training && <span className="num dim"> / {per}</span>}
           </span>
           <div className="mb-bar">

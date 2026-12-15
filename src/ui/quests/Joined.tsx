@@ -5,11 +5,13 @@ import { CHAMPION_BY_ID } from '@/data/champions';
 import { REWARD_SFX } from '@/data/fx';
 import { fmt } from '@/game/format';
 import { useGame } from '@/game/store';
+import { t } from '@/game/text';
 import { placesFilled } from '@/engine/artifacts';
 import { plateUrl, refuse } from '../heroes/parts';
 import { RARITY_INFO, ROLE_INFO } from '../heroes/text';
 import { AffinityIcon, Button, ChampionSprite, Icon } from '../kit';
 import { Modal } from '../panels/Modal';
+import { T } from '../text';
 import { closeModal, live, openWindow } from '../uiStore';
 
 /**
@@ -38,42 +40,45 @@ export function JoinedPanel({ id, soulfire }: { id: string; soulfire: number }) 
   };
 
   return (
-    <Modal title={duplicate ? 'An old friend returns' : `A ${RARITY_INFO[def.rarity].name} joins`} width={980}>
+    <Modal title={duplicate ? t('An old friend returns') : t('A {rarity} joins', { rarity: RARITY_INFO[def.rarity].name })} width={980}>
       <div className="jn">
         <div className={`jn-plate rar-${def.rarity}`} style={{ backgroundImage: `url(${plateUrl(def.rarity)})` }}>
           <ChampionSprite def={def} dir="south" scale={6} />
           <div className="jn-rays" />
         </div>
         <div className="jn-text">
-          <div className={`jn-name rar-${def.rarity}`}>{def.name}</div>
+          <div className={`jn-name rar-${def.rarity}`}>{t(def.name)}</div>
           <div className="jn-title">
             <AffinityIcon affinity={def.affinity} />
             <span>
-              {def.title} · {RARITY_INFO[def.rarity].name} {ROLE_INFO[def.role].name}
+              {t(def.title)} · {RARITY_INFO[def.rarity].name} {ROLE_INFO[def.role].name}
             </span>
           </div>
-          <p className="jn-lore">“{def.lore}”</p>
+          <p className="jn-lore">“{t(def.lore)}”</p>
           {duplicate ? (
             <p>
-              {def.name} already fights under your banner, so the call turns into <Icon name="soulfire" scale={2} /> <b>{fmt(soulfire)} Soulfire</b> for awakening.
+              <T
+                text="{name} already fights under your banner, so the call turns into {icon} {soulfire} for awakening."
+                values={{ name: t(def.name), icon: <Icon name="soulfire" scale={2} />, soulfire: <b>{t('{n} Soulfire', { n: fmt(soulfire) })}</b> }}
+              />
             </p>
           ) : (
-            <p>The first chapter of the Path of the Raider is done, and {def.name} answers. No shard can call this champion.</p>
+            <p>{t('The first chapter of the Path of the Raider is done, and {name} answers. No shard can call this champion.', { name: t(def.name) })}</p>
           )}
-          {!duplicate && !inSquad && full && <p className="dim">The squad is full: swap someone out in Raiders to bring {def.name} along.</p>}
+          {!duplicate && !inSquad && full && <p className="dim">{t('The squad is full: swap someone out in Raiders to bring {name} along.', { name: t(def.name) })}</p>}
         </div>
       </div>
       <div className="modal-actions">
         {!duplicate && !inSquad && !full && (
           <Button silent className="hz-go" onClick={(e) => add(e.currentTarget)}>
-            Add to squad
+            {t('Add to squad')}
           </Button>
         )}
         <Button kind="iron" onClick={() => openWindow('heroes', id)}>
-          See in Raiders
+          {t('See in Raiders')}
         </Button>
         <Button kind="iron" onClick={closeModal}>
-          Later
+          {t('Later')}
         </Button>
       </div>
     </Modal>

@@ -18,11 +18,18 @@ import './ui/styles/intro.css';
 import './ui/styles/tutorial.css';
 import { useHud } from './game/hud';
 import { useGame } from './game/store';
+import { setLanguage } from './game/text';
 import { App } from './ui/App';
 import { live, useUi } from './ui/uiStore';
 
 // Development only: lets the screenshot tools drive the game from the console.
 if (import.meta.env.DEV) Object.assign(window, { __pr: { game: useGame, ui: useUi, hud: useHud, live } });
+
+// The text follows the player's language from the first frame on.
+setLanguage(useGame.getState().settings.language);
+useGame.subscribe((s, prev) => {
+  if (s.settings.language !== prev.settings.language) setLanguage(s.settings.language);
+});
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

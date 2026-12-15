@@ -10,6 +10,7 @@ import { treeTotals, type TreeTotals } from '@/engine/skilltree';
 import type { ChampionProgress } from '@/engine/stats';
 import { fmt } from '@/game/format';
 import { accountOf, useGame } from '@/game/store';
+import { t } from '@/game/text';
 import { Icon } from '../kit';
 import { Tip } from '../tooltip';
 
@@ -18,8 +19,8 @@ export const freshProgress = (def: ChampionDef): ChampionProgress => ({ level: 1
 
 /** "Stone Shard (5%), Arcane Shard (20%)": the shards that can call a rarity. */
 export function shardsFor(rarity: Rarity): string {
-  const list = SHARD_ORDER.filter((id) => (SHARDS[id].rates[rarity] ?? 0) > 0).map((id) => `${SHARDS[id].name} (${SHARDS[id].rates[rarity]}%)`);
-  return list.length ? list.join(', ') : 'no shard yet';
+  const list = SHARD_ORDER.filter((id) => (SHARDS[id].rates[rarity] ?? 0) > 0).map((id) => t('{shard} ({rate}%)', { shard: t(SHARDS[id].name), rate: SHARDS[id].rates[rarity]! }));
+  return list.length ? list.join(', ') : t('no shard yet');
 }
 
 /** The account the rules (ascendCheck, goals, prices, ...) read, kept in step with the save. */
@@ -71,8 +72,8 @@ export function Purse({ id, scale = 2 }: { id: CurrencyId; scale?: number }) {
     <Tip
       tip={
         <>
-          <b>{c.name}</b>
-          <p>{c.desc}</p>
+          <b>{t(c.name)}</b>
+          <p>{t(c.desc)}</p>
         </>
       }
     >
@@ -101,11 +102,9 @@ export function Price({ cost }: { cost: Drops }) {
             key={id}
             tip={
               <>
-                <b>{c.name}</b>
-                <p>{c.desc}</p>
-                <p className="dim">
-                  You have {fmt(have)}, this needs {fmt(need)}.
-                </p>
+                <b>{t(c.name)}</b>
+                <p>{t(c.desc)}</p>
+                <p className="dim">{t('You have {have}, this needs {need}.', { have: fmt(have), need: fmt(need) })}</p>
               </>
             }
           >

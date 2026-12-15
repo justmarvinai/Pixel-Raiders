@@ -10,11 +10,13 @@ import { msUntil, type Clock } from '@/engine/calendar';
 import { chestTier, raidAffinity, raidKeys, type RaidBlock, type RaidResult } from '@/engine/raids';
 import { fmt, fmtUntil } from '@/game/format';
 import { useGame } from '@/game/store';
+import { t, tn } from '@/game/text';
 import { ArtifactTile } from '../artifacts/parts';
 import { GearTile } from '../gear/parts';
-import { GEAR_RARITY_NAME, GEAR_RARITY_ORDER, plural } from '../heroes/text';
+import { GEAR_RARITY_NAME, GEAR_RARITY_ORDER } from '../heroes/text';
 import { Button, Icon, asset } from '../kit';
 import { Reward } from '../rewards';
+import { T } from '../text';
 import { Tip } from '../tooltip';
 
 /** The 32x32 chest sprite, closed or open (the box is the same in both, so they swap in place). */
@@ -23,13 +25,13 @@ export function ChestArt({ tier, open = false, scale = 3, className = '' }: { ti
 }
 
 /** "250K damage", or "Kill" for the last chest. */
-export const chestNeed = (raid: RaidDef, tier: number) => (tier > raid.thresholds.length ? 'Kill the boss' : `${fmt(raid.thresholds[tier - 1])} damage`);
+export const chestNeed = (raid: RaidDef, tier: number) => (tier > raid.thresholds.length ? t('Kill the boss') : t('{damage} damage', { damage: fmt(raid.thresholds[tier - 1]) }));
 
 /** The gear a chest holds, in words: "1-2 pieces, 4-5 stars". */
 function gearLine(chest: RaidChestDef): string {
   const [a, b] = chest.gear;
   const stars = chest.stars.length > 1 ? `${chest.stars[0]}-${chest.stars[chest.stars.length - 1]}` : `${chest.stars[0]}`;
-  return `${a === b ? plural(a, 'gear piece') : `${a}-${b} gear pieces`}, ${stars} stars`;
+  return a === b ? tn(a, '{n} gear piece, {stars} stars', '{n} gear pieces, {stars} stars', { stars }) : t('{from}-{to} gear pieces, {stars} stars', { from: a, to: b, stars });
 }
 
 /** The chance, in whole percent, that a gear piece from this chest is Mythical. */
@@ -41,12 +43,12 @@ export function ChestTip({ raid, chest }: { raid: RaidDef; chest: RaidChestDef }
   const odds = GEAR_RARITY_ORDER.filter((r) => chest.rarity[r]);
   return (
     <>
-      <b>{chest.name}</b>
-      <p className="dim">{chest.tier > raid.thresholds.length ? `For killing ${raid.boss.name} in one try.` : `For ${fmt(raid.thresholds[chest.tier - 1])} damage or more in one try.`}</p>
+      <b>{t(chest.name)}</b>
+      <p className="dim">{chest.tier > raid.thresholds.length ? t('For killing {boss} in one try.', { boss: t(raid.boss.name) }) : t('For {damage} damage or more in one try.', { damage: fmt(raid.thresholds[chest.tier - 1]) })}</p>
       <p>
         <Reward drops={chest.drops} />
       </p>
-      <p>{gearLine(chest)}. Each piece is</p>
+      <p>{t('{gear}. Each piece is', { gear: gearLine(chest) })}</p>
       <p>
         {odds.map((r, i) => (
           <span key={r} className={`rar-${r}`}>
@@ -55,7 +57,7 @@ export function ChestTip({ raid, chest }: { raid: RaidDef; chest: RaidChestDef }
           </span>
         ))}
       </p>
-      <p className="accent-text">{Math.round((ARTIFACT_RULES.chance[chest.tier - 1] ?? 0) * 100)}% chance of an artifact.</p>
+      <p className="accent-text">{t('{pct}% chance of an artifact.', { pct: Math.round((ARTIFACT_RULES.chance[chest.tier - 1] ?? 0) * 100) })}</p>
     </>
   );
 }
@@ -70,9 +72,9 @@ export function ChestLadder({ raid }: { raid: RaidDef }) {
         <Tip key={chest.tier} block tip={<ChestTip raid={raid} chest={chest} />}>
           <div className={`rd-chest ${chest.tier <= reached ? 'is-reached' : ''} ${chest.tier === raid.chests.length ? 'is-kill' : ''}`}>
             <ChestArt tier={chest.tier} scale={2} className="rd-chest-art" />
-            <span className="rd-chest-name">{chest.name}</span>
+            <span className="rd-chest-name">{t(chest.name)}</span>
             <span className="rd-chest-need">{chestNeed(raid, chest.tier)}</span>
-            <span className="rd-chest-gear rar-mythical">{mythicalOdds(chest)}% Mythical</span>
+            <span className="rd-chest-gear rar-mythical">{t('{pct}% Mythical', { pct: mythicalOdds(chest) })}</span>
             {chest.tier <= reached && <Icon name="check" scale={2} className="rd-chest-tick" />}
           </div>
         </Tip>
@@ -90,9 +92,9 @@ export function KeyRow({ clock }: { clock: Clock }) {
       block
       tip={
         <>
-          <b>Raid Keys</b>
+          <b>{t('Raid Keys')}</b>
           <p>
-            Every try at a raid costs one. They come back by themselves, one every {RAID_KEYS.everyMs / 3_600_000} hours, up to {RAID_KEYS.max}: {RAID_KEYS.max} every {(RAID_KEYS.max * RAID_KEYS.everyMs) / 3_600_000} hours. Time spent full is lost, so spend one when all {RAID_KEYS.max} are in.
+            {t('Every try at a raid costs one. They come back by themselves, one every {hours} hours, up to {max}: {max} every {total} hours. Time spent full is lost, so spend one when all {max} are in.', { hours: RAID_KEYS.everyMs / 3_600_000, max: RAID_KEYS.max, total: (RAID_KEYS.max * RAID_KEYS.everyMs) / 3_600_000 })}
           </p>
         </>
       }
@@ -106,7 +108,7 @@ export function KeyRow({ clock }: { clock: Clock }) {
         <span className="rd-key-count">
           {k.keys} / {RAID_KEYS.max}
         </span>
-        <span className="rd-key-next dim">{k.next === null ? 'Full' : `Next in ${fmtUntil(k.next - clock.now)}`}</span>
+        <span className="rd-key-next dim">{k.next === null ? t('Full') : t('Next in {time}', { time: fmtUntil(k.next - clock.now) })}</span>
       </div>
     </Tip>
   );
@@ -123,9 +125,9 @@ export function affinitySides(affinity: Affinity): { strong?: Affinity; weak?: A
 /** The boss's affinity today, in one line for the Tactics list. */
 export function affinityTactic(affinity: Affinity): string {
   const { strong, weak } = affinitySides(affinity);
-  const name = AFFINITIES[affinity].name;
-  if (!strong || !weak) return `${name} today: no champion has the upper hand, and none the lower.`;
-  return `${name} today: ${AFFINITIES[strong].name} champions have the upper hand, ${AFFINITIES[weak].name} champions the lower.`;
+  const name = t(AFFINITIES[affinity].name);
+  if (!strong || !weak) return t('{affinity} today: no champion has the upper hand, and none the lower.', { affinity: name });
+  return t('{affinity} today: {strong} champions have the upper hand, {weak} champions the lower.', { affinity: name, strong: t(AFFINITIES[strong].name), weak: t(AFFINITIES[weak].name) });
 }
 
 const pctOf = (x: number) => `${Math.round(Math.abs(x - 1) * 100)}%`;
@@ -135,24 +137,28 @@ export function RaidAffinityTip({ raid, affinity, clock }: { raid: RaidDef; affi
   const a = AFFINITIES[affinity];
   const { strong, weak } = affinitySides(affinity);
   const b = BALANCE.affinity;
-  const next = clock ? [1, 2, 3].map((d) => AFFINITIES[raidAffinity(raid, clock.berlinDay + d)].name) : [];
+  const next = clock ? [1, 2, 3].map((d) => t(AFFINITIES[raidAffinity(raid, clock.berlinDay + d)].name)) : [];
   return (
     <>
-      <b style={{ color: a.color }}>{a.name} today</b>
+      <b style={{ color: a.color }}>{t('{affinity} today', { affinity: t(a.name) })}</b>
       {strong && weak ? (
         <>
           <p>
-            <span style={{ color: AFFINITIES[strong].color }}>{AFFINITIES[strong].name}</span> champions deal {pctOf(b.advantageDmg)} more damage to {raid.boss.name}, with +{b.advantageCrit}% crit chance, and take {pctOf(b.disadvantageDmg)} less from {raid.boss.name}.
+            <T
+              text="{strong} champions deal {more} more damage to {boss}, with +{crit}% crit chance, and take {less} less from {boss}."
+              values={{ strong: <span style={{ color: AFFINITIES[strong].color }}>{t(AFFINITIES[strong].name)}</span>, more: pctOf(b.advantageDmg), boss: t(raid.boss.name), crit: b.advantageCrit, less: pctOf(b.disadvantageDmg) }}
+            />
           </p>
           <p>
-            <span style={{ color: AFFINITIES[weak].color }}>{AFFINITIES[weak].name}</span> champions deal {pctOf(b.disadvantageDmg)} less and take {pctOf(b.advantageDmg)} more.
+            <T text="{weak} champions deal {less} less and take {more} more." values={{ weak: <span style={{ color: AFFINITIES[weak].color }}>{t(AFFINITIES[weak].name)}</span>, less: pctOf(b.disadvantageDmg), more: pctOf(b.advantageDmg) }} />
           </p>
         </>
       ) : (
-        <p>Rift is neutral: every champion fights {raid.boss.name} on even terms.</p>
+        <p>{t('Rift is neutral: every champion fights {boss} on even terms.', { boss: t(raid.boss.name) })}</p>
       )}
       <p className="dim">
-        Raid bosses change affinity every day at midnight, German time{clock ? ` (in ${fmtUntil(msUntil(clock, 'berlinDay'))})` : ''}.{next.length > 0 && ` Next: ${next.join(', then ')}.`}
+        {clock ? t('Raid bosses change affinity every day at midnight, German time (in {time}).', { time: fmtUntil(msUntil(clock, 'berlinDay')) }) : t('Raid bosses change affinity every day at midnight, German time.')}
+        {next.length > 0 && ` ${t('Next: {affinities}.', { affinities: next.join(t(', then ')) })}`}
       </p>
     </>
   );
@@ -163,15 +169,15 @@ export function blockText(block: RaidBlock, raid: RaidDef, clock: Clock): string
   const keys = raidKeys(useGame.getState().raids, clock.now);
   switch (block) {
     case 'level':
-      return `Opens at Commander level ${raid.level}.`;
+      return t('Opens at Commander level {level}.', { level: raid.level });
     case 'killed':
-      return `${raid.boss.name} is beaten for today. It rises again at midnight, German time (in ${fmtUntil(msUntil(clock, 'berlinDay'))}).`;
+      return t('{boss} is beaten for today. It rises again at midnight, German time (in {time}).', { boss: t(raid.boss.name), time: fmtUntil(msUntil(clock, 'berlinDay')) });
     case 'keys':
-      return `No Raid Key left. The next one comes in ${fmtUntil((keys.next ?? clock.now) - clock.now)}.`;
+      return t('No Raid Key left. The next one comes in {time}.', { time: fmtUntil((keys.next ?? clock.now) - clock.now) });
     case 'squad':
-      return 'Place at least one champion in the formation.';
+      return t('Place at least one champion in the formation.');
     case 'places':
-      return `The formation fills more than its ${RAID_SQUAD} places: a Warlord's Banner bearer fills two. Take someone out.`;
+      return t('The formation fills more than its {n} places: a Warlord\'s Banner bearer fills two. Take someone out.', { n: RAID_SQUAD });
   }
 }
 
@@ -187,7 +193,7 @@ const BEST_RARITY = (gear: readonly { rarity: GearRarity }[]) => GEAR_RARITY_ORD
 /** Seconds after the results open when the artifact appears: once the chest is open and the gear is out. */
 const artifactAt = (result: RaidResult) => 0.9 + 0.35 + result.gear.length * 0.18 + 0.3;
 
-export function RaidResults({ result, onDone, done = 'Back to the Raids', note }: { result: RaidResult; onDone: () => void; done?: string; note?: string }) {
+export function RaidResults({ result, onDone, done = t('Back to the Raids'), note }: { result: RaidResult; onDone: () => void; done?: string; note?: string }) {
   const raid = RAID_BY_ID[result.raid];
   const chest = result.tier > 0 ? raid.chests[result.tier - 1] : null;
   const [open, setOpen] = useState(false);
@@ -219,11 +225,11 @@ export function RaidResults({ result, onDone, done = 'Back to the Raids', note }
 
   return (
     <div className="rr">
-      <div className={`rr-title f-banner ${result.killed ? 'is-kill' : ''}`}>{result.killed ? `${raid.boss.name} falls!` : 'The try is over'}</div>
+      <div className={`rr-title f-banner ${result.killed ? 'is-kill' : ''}`}>{result.killed ? t('{boss} falls!', { boss: t(raid.boss.name) }) : t('The try is over')}</div>
       <div className="rr-damage">
-        <span className="dim">Damage dealt</span>
+        <span className="dim">{t('Damage dealt')}</span>
         <b>{Math.round(result.damage).toLocaleString('en-US')}</b>
-        {result.best && <span className="rr-best">New best!</span>}
+        {result.best && <span className="rr-best">{t('New best!')}</span>}
       </div>
       {chest ? (
         <>
@@ -231,7 +237,7 @@ export function RaidResults({ result, onDone, done = 'Back to the Raids', note }
             <span className="rr-rays" />
             <ChestArt tier={chest.tier} open={open} scale={6} />
           </div>
-          <div className="rr-name">{chest.name}</div>
+          <div className="rr-name">{t(chest.name)}</div>
           <div className={`rr-loot ${open ? 'is-open' : ''}`}>
             <Reward drops={result.drops} big />
             {/* the gear, and beside it the artifact if the chest held one: one row, so the window keeps its height */}
@@ -248,9 +254,9 @@ export function RaidResults({ result, onDone, done = 'Back to the Raids', note }
                 <div className={`rr-artifact is-${ARTIFACTS[result.artifact.def].rarity}`} style={{ animationDelay: `${artifactAt(result) - 0.9}s` }}>
                   <ArtifactTile item={{ ...result.artifact, fresh: false }} showOwner={false} />
                   <div className="rr-artifact-text">
-                    <span className="rr-artifact-label">Artifact found!</span>
-                    <b className={`rar-${ARTIFACTS[result.artifact.def].rarity}`}>{ARTIFACTS[result.artifact.def].name}</b>
-                    <span className="dim">In the Inventory, under Artifacts</span>
+                    <span className="rr-artifact-label">{t('Artifact found!')}</span>
+                    <b className={`rar-${ARTIFACTS[result.artifact.def].rarity}`}>{t(ARTIFACTS[result.artifact.def].name)}</b>
+                    <span className="dim">{t('In the Inventory, under Artifacts')}</span>
                   </div>
                 </div>
               )}
@@ -259,16 +265,16 @@ export function RaidResults({ result, onDone, done = 'Back to the Raids', note }
         </>
       ) : (
         <div className="rr-none">
-          <p>No chest this time: the {raid.chests[0].name} needs {fmt(raid.thresholds[0])} damage in one try.</p>
-          <p className="dim">Try other champions, rows, gear sets or skills against its passive and affinity.</p>
+          <p>{t('No chest this time: the {chest} needs {damage} damage in one try.', { chest: t(raid.chests[0].name), damage: fmt(raid.thresholds[0]) })}</p>
+          <p className="dim">{t('Try other champions, rows, gear sets or skills against its passive and affinity.')}</p>
         </div>
       )}
       {result.killed ? (
-        <p className="rr-note">{raid.boss.name} is beaten for today and rises again at midnight, German time.</p>
+        <p className="rr-note">{t('{boss} is beaten for today and rises again at midnight, German time.', { boss: t(raid.boss.name) })}</p>
       ) : (
         next && (
           <p className="rr-note dim">
-            Next chest: {next.name} at {fmt(raid.thresholds[next.tier - 1])} damage.
+            {t('Next chest: {chest} at {damage} damage.', { chest: t(next.name), damage: fmt(raid.thresholds[next.tier - 1]) })}
           </p>
         )
       )}

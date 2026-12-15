@@ -7,6 +7,7 @@ import { BALANCE } from '@/data/balance';
 import type { Drops } from '@/data/currencies';
 import { CAMP, MERCHANT, type CampUpgrade, type OfferDef } from '@/data/merchant';
 import { goldPerKill, goldPerWave, waveSize } from '@/data/scaling';
+import { line } from '@/data/text';
 import { addCurrencies, tally, type Account, type Check, type ShopState } from './account';
 import type { Clock } from './calendar';
 import { Rng, hashSeed } from './rng';
@@ -75,8 +76,8 @@ const canPay = (acc: Account, cost: Drops) => (Object.entries(cost) as [keyof Dr
 
 export function buyCheck(acc: Account, id: ShelfId, offer: OfferDef): Check {
   const cost = priceOf(offer, acc.cleared);
-  if (sold(acc, id).includes(offer.id)) return { ok: false, reason: 'Sold out', cost };
-  if (!canPay(acc, cost)) return { ok: false, reason: 'gems' in cost ? 'Not enough Gems' : 'Not enough Gold', cost };
+  if (sold(acc, id).includes(offer.id)) return { ok: false, reason: line('Sold out'), cost };
+  if (!canPay(acc, cost)) return { ok: false, reason: 'gems' in cost ? line('Not enough Gems') : line('Not enough Gold'), cost };
   return { ok: true, cost };
 }
 
@@ -104,9 +105,9 @@ export interface CampCheck extends Check {
 
 export function campCheck(acc: Account, which: CampUpgrade): CampCheck {
   const tier = acc.upgrades[which];
-  if (tier >= CAMP_LIMIT[which]) return { ok: false, reason: 'Fully upgraded', cost: {}, tier, max: true };
+  if (tier >= CAMP_LIMIT[which]) return { ok: false, reason: line('Fully upgraded'), cost: {}, tier, max: true };
   const cost: Drops = { gems: CAMP[which].gems[tier + 1] };
-  if (!canPay(acc, cost)) return { ok: false, reason: 'Not enough Gems', cost, tier, max: false };
+  if (!canPay(acc, cost)) return { ok: false, reason: line('Not enough Gems'), cost, tier, max: false };
   return { ok: true, cost, tier, max: false };
 }
 

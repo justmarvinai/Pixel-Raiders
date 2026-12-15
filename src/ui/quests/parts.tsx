@@ -5,6 +5,7 @@ import type { MeasureId } from '@/data/quests';
 import { QUEST_SETS, questReady, type Period } from '@/engine/quests';
 import { fmt } from '@/game/format';
 import { accountOf, useGame } from '@/game/store';
+import { t } from '@/game/text';
 import { refuse } from '../heroes/parts';
 import { Bar, Button, Icon } from '../kit';
 import { Reward, rewardFeedback } from '../rewards';
@@ -15,7 +16,8 @@ function goalText(measure: MeasureId | undefined, value: number, target: number)
   if (measure !== 'playSeconds') return `${fmt(value)} / ${fmt(target)}`;
   const hours = target >= 3600;
   const unit = hours ? 3600 : 60;
-  return `${fmt(Math.floor(value / unit))} / ${fmt(target / unit)} ${hours ? 'h' : 'min'}`;
+  const values = { value: fmt(Math.floor(value / unit)), target: fmt(target / unit) };
+  return hours ? t('{value} / {target} h', values) : t('{value} / {target} min', values);
 }
 
 /** Progress toward a target: a thin bar and "value / target". */
@@ -74,11 +76,11 @@ export function GoalRow({
       <div className="qz-row-act">
         {claimed ? (
           <span className="qz-claimed">
-            <Icon name="check" scale={2} /> Claimed
+            <Icon name="check" scale={2} /> {t('Claimed')}
           </span>
         ) : ready ? (
           <Button silent className="hz-go" onClick={(e) => onClaim(e.currentTarget)}>
-            Claim
+            {t('Claim')}
           </Button>
         ) : null}
       </div>

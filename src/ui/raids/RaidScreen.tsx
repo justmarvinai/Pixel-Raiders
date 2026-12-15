@@ -10,11 +10,12 @@ import { useHud } from '@/game/hud';
 import { RaidDirector, useRaid } from '@/game/raid';
 import { maxSpeed } from '@/game/save';
 import { useGame } from '@/game/store';
+import { t, tn } from '@/game/text';
 import type { HudStatus } from '@/game/types';
 import type { BattleScene } from '@/render/scene';
 import { FIELD, type SceneDriver } from '../BattleCanvas';
-import { plural } from '../heroes/text';
 import { AffinityIcon, Bar, Button, ChampionSprite, Icon, SkillIcon, StatusTip } from '../kit';
+import { T } from '../text';
 import { Tip } from '../tooltip';
 import { leaveRaid, live, useUi } from '../uiStore';
 import { ChestArt, ChestTip, RaidAffinityTip, RaidResults, chestNeed } from './parts';
@@ -70,14 +71,14 @@ function TopBar({ raid }: { raid: RaidDef }) {
   return (
     <header className="rs-top">
       <div className="hud-plate fx-iron_24">
-        <span className="hud-plate-tag">Raid</span>
-        <span className="hud-plate-name">{raid.place}</span>
+        <span className="hud-plate-tag">{t('Raid')}</span>
+        <span className="hud-plate-name">{t(raid.place)}</span>
       </div>
       <div className="rs-controls">
         {BALANCE.speeds.map(({ speed: sp, after }) => {
           const locked = sp > fastest;
           return (
-            <Tip key={sp} tip={locked ? `Speed x${sp} unlocks when you clear Stage ${after}.` : `Game speed x${sp} (key ${sp})`}>
+            <Tip key={sp} tip={locked ? t('Speed x{n} unlocks when you clear Stage {stage}.', { n: sp, stage: after }) : t('Game speed x{n} (key {key})', { n: sp, key: sp })}>
               <button
                 type="button"
                 disabled={locked}
@@ -93,7 +94,7 @@ function TopBar({ raid }: { raid: RaidDef }) {
             </Tip>
           );
         })}
-        <Tip tip={paused ? 'Resume (Space)' : 'Pause (Space)'}>
+        <Tip tip={paused ? t('Resume (Space)') : t('Pause (Space)')}>
           <button
             type="button"
             className={`ctl-btn ctl-pause fx-tab ${paused ? 'is-on' : ''}`}
@@ -111,13 +112,13 @@ function TopBar({ raid }: { raid: RaidDef }) {
           tip={
             beaten ? (
               <>
-                <b>Skip to the end</b>
-                <p>Fights the rest of the try at once. The result is the same as watching it: the try is already decided by your formation.</p>
+                <b>{t('Skip to the end')}</b>
+                <p>{t('Fights the rest of the try at once. The result is the same as watching it: the try is already decided by your formation.')}</p>
               </>
             ) : (
               <>
-                <b>Skip is locked</b>
-                <p>Beat {raid.boss.name} once and you can skip its fights from then on. The first kill is fought out in full.</p>
+                <b>{t('Skip is locked')}</b>
+                <p>{t('Beat {boss} once and you can skip its fights from then on. The first kill is fought out in full.', { boss: t(raid.boss.name) })}</p>
               </>
             )
           }
@@ -134,7 +135,7 @@ function TopBar({ raid }: { raid: RaidDef }) {
             }}
           >
             {!beaten && <Icon name="lock" scale={2} />}
-            <span>Skip</span>
+            <span>{t('Skip')}</span>
           </button>
         </Tip>
       </div>
@@ -155,7 +156,7 @@ function Ladder({ raid }: { raid: RaidDef }) {
   return (
     <aside className="rs-ladder">
       <div className="rs-dmg">
-        <span className="mn-label">Damage</span>
+        <span className="mn-label">{t('Damage')}</span>
         <b>{fmt(damage)}</b>
       </div>
       {[...raid.chests].reverse().map((chest) => {
@@ -168,7 +169,7 @@ function Ladder({ raid }: { raid: RaidDef }) {
             <div className={`rs-rung ${got ? 'is-got' : ''} ${next ? 'is-next' : ''} ${got && flash && chest.tier === tier ? 'is-new' : ''}`}>
               <ChestArt tier={chest.tier} open={got} scale={2} className="rs-rung-art" />
               <span className="rs-rung-text">
-                <span className="rs-rung-name">{chest.name}</span>
+                <span className="rs-rung-name">{t(chest.name)}</span>
                 <span className="rs-rung-need">{chestNeed(raid, chest.tier)}</span>
               </span>
               {next && <Bar value={Math.max(0, Math.min(1, (damage - from) / (to - from)))} color="var(--ember3)" height={6} className="rs-rung-bar" />}
@@ -209,18 +210,18 @@ function BossAbilities({ raid }: { raid: RaidDef }) {
             key={lit ? `${sk.id}:${used.n}` : sk.id}
             tip={
               <>
-                <b>{sk.name}</b>
-                <p className="dim">{basic ? 'Basic attack' : `Cooldown ${plural(sk.cooldown, 'turn')}`}</p>
-                <p>{sk.desc}</p>
-                {!basic && <p className="dim">{cd > 0 ? `Ready in ${plural(cd, 'turn')} of the boss.` : 'Ready: the boss may use it on its next turn.'}</p>}
+                <b>{t(sk.name)}</b>
+                <p className="dim">{basic ? t('Basic attack') : tn(sk.cooldown, 'Cooldown {n} turn', 'Cooldown {n} turns')}</p>
+                <p>{t(sk.desc)}</p>
+                {!basic && <p className="dim">{cd > 0 ? tn(cd, 'Ready in {n} turn of the boss.', 'Ready in {n} turns of the boss.') : t('Ready: the boss may use it on its next turn.')}</p>}
               </>
             }
           >
             <span className={`rs-ab ${lit ? 'is-used' : ''} ${!basic && cd === 0 ? 'is-ready' : ''}`}>
               <SkillIcon element={b.element} glyph={sk.icon} scale={2} />
               <span className="rs-ab-text">
-                <span className="rs-ab-name">{sk.name}</span>
-                <span className="rs-ab-cd">{basic ? 'Basic' : cd > 0 ? <>in <span className="num">{cd}</span></> : 'Ready'}</span>
+                <span className="rs-ab-name">{t(sk.name)}</span>
+                <span className="rs-ab-cd">{basic ? t('Basic') : cd > 0 ? <T text="in {n}" values={{ n: <span className="num">{cd}</span> }} /> : t('Ready')}</span>
               </span>
             </span>
           </Tip>
@@ -229,17 +230,17 @@ function BossAbilities({ raid }: { raid: RaidDef }) {
       <Tip
         tip={
           <>
-            <b>{b.passive.name}</b>
-            <p className="dim">Passive</p>
-            <p>{b.passive.desc}</p>
+            <b>{t(b.passive.name)}</b>
+            <p className="dim">{t('Passive')}</p>
+            <p>{t(b.passive.desc)}</p>
           </>
         }
       >
         <span className="rs-ab is-passive">
           <SkillIcon element={b.element} glyph={b.passive.icon} passive scale={2} />
           <span className="rs-ab-text">
-            <span className="rs-ab-name">{b.passive.name}</span>
-            <span className="rs-ab-cd">Passive</span>
+            <span className="rs-ab-name">{t(b.passive.name)}</span>
+            <span className="rs-ab-cd">{t('Passive')}</span>
           </span>
         </span>
       </Tip>
@@ -262,7 +263,7 @@ function BossBar({ raid }: { raid: RaidDef }) {
       <div className="rs-banner fx-iron_46">
         <div className="rs-boss-head">
           <Icon name="skull" scale={2} />
-          <span className="rs-boss-name">{boss.name}</span>
+          <span className="rs-boss-name">{t(boss.name)}</span>
           <Tip tip={<RaidAffinityTip raid={raid} affinity={boss.affinity} />}>
             <span className="boss-affinity">
               <AffinityIcon affinity={boss.affinity} />
@@ -272,19 +273,19 @@ function BossBar({ raid }: { raid: RaidDef }) {
           <Tip
             tip={
               <>
-                <b>Fury {fury > 0 ? `x${fury}` : ''}</b>
-                <p>{def.desc}</p>
+                <b>{t('Fury')} {fury > 0 ? `x${fury}` : ''}</b>
+                <p>{t(def.desc)}</p>
                 <p className="dim">
-                  Next stack in {toFury} boss turn{toFury === 1 ? '' : 's'}.
+                  {tn(toFury, 'Next stack in {n} boss turn.', 'Next stack in {n} boss turns.')}
                 </p>
               </>
             }
           >
             <span className={`rs-fury ${fury > 0 ? 'is-on' : ''}`}>
               <Icon name={def.icon} scale={2} />
-              Fury <span className="num">{fury}</span>
+              <T text="Fury {n}" values={{ n: <span className="num">{fury}</span> }} />
               <small>
-                next in <span className="num">{toFury}</span>
+                <T text="next in {n}" values={{ n: <span className="num">{toFury}</span> }} />
               </small>
             </span>
           </Tip>
@@ -316,11 +317,11 @@ function Dealt({ uid, name }: { uid: string; name: string }) {
       block
       tip={
         <>
-          <b>Damage to the boss</b>
+          <b>{t('Damage to the boss')}</b>
           <p>
-            {name} has dealt {fmt(dealt)} this try: {share}% of the squad’s. Hits and reflected hits count, and so does the damage over time of every Burn, Poison or Bleed they laid.
+            {t('{name} has dealt {dealt} this try: {share}% of the squad’s. Hits and reflected hits count, and so does the damage over time of every Burn, Poison or Bleed they laid.', { name, dealt: fmt(dealt), share })}
           </p>
-          <p className="dim">The best dealer’s bar is full.</p>
+          <p className="dim">{t('The best dealer’s bar is full.')}</p>
         </>
       }
     >
@@ -347,8 +348,8 @@ function SquadCard({ uid, row }: { uid: string; row: number }) {
           {!u.alive && <Icon name="skull" scale={2} className="rs-card-skull" />}
         </span>
         <span className="rs-card-info">
-          <span className={`rs-card-name rar-${def.rarity}`}>{def.name}</span>
-          <span className="rs-card-row">{RAID_ROWS[row]?.name}</span>
+          <span className={`rs-card-name rar-${def.rarity}`}>{t(def.name)}</span>
+          <span className="rs-card-row">{RAID_ROWS[row] && t(RAID_ROWS[row].name)}</span>
         </span>
       </div>
       <Bar value={u.hp / u.maxHp} color="linear-gradient(#7af05c, #3fae36)" height={24} className="rs-card-hp">
@@ -359,7 +360,7 @@ function SquadCard({ uid, row }: { uid: string; row: number }) {
       <div className="rs-card-statuses">
         <Statuses list={u.statuses} max={5} />
       </div>
-      <Dealt uid={uid} name={def.name} />
+      <Dealt uid={uid} name={t(def.name)} />
     </div>
   );
 }
@@ -395,11 +396,11 @@ export function RaidScreen() {
       <div className="rs-field" style={{ left: FIELD.x, top: FIELD.y, width: FIELD.w, height: FIELD.h }}>
         {paused && phase !== 'end' && (
           <div className="paused-tag">
-            <span>Paused</span>
-            <small>Space to resume</small>
+            <span>{t('Paused')}</span>
+            <small>{t('Space to resume')}</small>
           </div>
         )}
-        {skipping && phase !== 'end' && <div className="rs-skipping f-banner">Fighting to the end…</div>}
+        {skipping && phase !== 'end' && <div className="rs-skipping f-banner">{t('Fighting to the end…')}</div>}
       </div>
       <Squad raid={raid} />
       {phase === 'end' && (
@@ -409,10 +410,10 @@ export function RaidScreen() {
               <RaidResults result={result} onDone={leaveRaid} />
             ) : (
               <div className="rr">
-                <div className="rr-title f-banner">No try in progress</div>
+                <div className="rr-title f-banner">{t('No try in progress')}</div>
                 <div className="rr-actions">
                   <Button kind="iron" onClick={leaveRaid}>
-                    Back to the Raids
+                    {t('Back to the Raids')}
                   </Button>
                 </div>
               </div>

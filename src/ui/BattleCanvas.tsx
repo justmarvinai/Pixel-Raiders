@@ -1,7 +1,9 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { BattleDirector } from '@/game/director';
 import { useHud } from '@/game/hud';
+import { LIGHT_GRAPHICS } from '@/data/settings';
 import { useGame } from '@/game/store';
+import { t } from '@/game/text';
 import { BattleScene } from '@/render/scene';
 import { FIELD_AT, SCREEN, VIEW } from '@/render/config';
 import { StatusTip } from './kit';
@@ -45,8 +47,11 @@ export function BattleCanvas({ start = startBattle }: { start?: (scene: BattleSc
   const stageRef = useRef(stage);
   stageRef.current = stage;
 
-  const wPx = Math.max(1, Math.round(SCREEN.w * stage.scale * stage.dpr));
-  const hPx = Math.max(1, Math.round(SCREEN.h * stage.scale * stage.dpr));
+  // Device pixels, or fewer with light graphics: the browser scales the canvas up, pixelated.
+  const light = useGame((s) => s.settings.lightGraphics);
+  const density = light ? LIGHT_GRAPHICS.resolution : stage.dpr;
+  const wPx = Math.max(1, Math.round(SCREEN.w * stage.scale * density));
+  const hPx = Math.max(1, Math.round(SCREEN.h * stage.scale * density));
   sizeRef.current = { w: wPx, h: hPx };
 
   useEffect(() => {
@@ -62,7 +67,9 @@ export function BattleCanvas({ start = startBattle }: { start?: (scene: BattleSc
       sceneRef.current = s;
       s.resize(sizeRef.current.w, sizeRef.current.h);
       const settings = useGame.getState().settings;
-      s.shakeEnabled = settings.screenShake;
+      s.frameCap = settings.lightGraphics ? LIGHT_GRAPHICS.fps : 0;
+      s.shakeScale = settings.shake;
+      s.flashScale = settings.flashes;
       s.numbersEnabled = settings.damageNumbers;
       // Buff and debuff icons above the units explain themselves on hover.
       s.onStatusHover = (info) => {
@@ -70,15 +77,17 @@ export function BattleCanvas({ start = startBattle }: { start?: (scene: BattleSc
         const u = useHud.getState().units[info.uid];
         const st = u?.statuses.find((x) => x.id === info.status);
         const g = stageRef.current;
-        showTipAt(<StatusTip id={info.status} stacks={st?.stacks} turns={st?.turns} owner={u?.name} />, (info.clientX - g.left) / g.scale, (info.clientY - g.top) / g.scale);
+        showTipAt(<StatusTip id={info.status} stacks={st?.stacks} turns={st?.turns} owner={u && t(u.name)} />, (info.clientX - g.left) / g.scale, (info.clientY - g.top) / g.scale);
       };
       live.scene = s;
       driver = start(s);
     });
     const unsub = useGame.subscribe((g) => {
       if (!scene) return;
-      scene.shakeEnabled = g.settings.screenShake;
+      scene.shakeScale = g.settings.shake;
+      scene.flashScale = g.settings.flashes;
       scene.numbersEnabled = g.settings.damageNumbers;
+      scene.frameCap = g.settings.lightGraphics ? LIGHT_GRAPHICS.fps : 0;
     });
     return () => {
       dead = true;
@@ -99,7 +108,7 @@ export function BattleCanvas({ start = startBattle }: { start?: (scene: BattleSc
     <div
       ref={host}
       className="battle-canvas"
-      style={{ left: snap(stage.left), top: snap(stage.top), width: wPx / stage.dpr, height: hPx / stage.dpr }}
+      style={{ left: snap(stage.left), top: snap(stage.top), width: wPx / density, height: hPx / density }}
     />
   );
 }

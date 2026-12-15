@@ -720,6 +720,7 @@ in the later cycles), where Arcana champions have the edge. Is that the
 right feel for the endless part, or would you like it steeper (more
 training, more need to rebuild the squad) or gentler?
 Default: keep it as built until your test.
+Answer: Default (taken at the start of Milestone 7, under your rule for open choices). The endless march stays as built.
 
 **Q2. Art for the elites, mid-bosses and bosses.** The thirty specials still
 use the placeholder knight, each in its own colour. When their art comes,
@@ -727,17 +728,22 @@ the pipeline of the normal enemies takes it: a folder `assets/Enemies/<Name>`
 named as in `docs/CONTENT.md` §3 (for example `assets/Enemies/Stormcaller
 Varn`) with the 8-direction stills, and the record drops its colour.
 Default: yes; until then they keep their colours on the placeholder.
+Answer: Default (taken at the start of Milestone 7, under your rule for open choices). 0.0.1 ships with the 31 specials (30 plus the Echo Warden) on
+the coloured placeholder; the list of the missing models went to you with the
+0.0.1 summary, and each one drops in as soon as its folder arrives.
 
 **Q3. Boss music.** Every stage theme now has its own battle music, and the
 waves 50 and 100 share one boss theme. Should each theme's bosses get a
 variation of their stage's music instead?
 Default: keep the one boss theme: an instant "boss!" signal, and the
 download stays small.
+Answer: Default (taken at the start of Milestone 7, under your rule for open choices). One boss theme.
 
 **Q4. Cycle lights.** From Stage 11 the themes come round in another light:
 Day, Dusk, Night, Blood Moon, then Day again. Is the light enough variety, or
 should later cycles also bring weather (rain, snow, fog)?
 Default: the four lights; weather can come later.
+Answer: Default (taken at the start of Milestone 7, under your rule for open choices). The four lights.
 
 ---
 
@@ -764,16 +770,19 @@ do as much. Xal’Veryth still never falls. If Ghor’Malag should hold out
 against a squad nobody planned, its HP would have to go from 8M to about
 18M; 12M only moves the kills some 50 levels later.
 Default: still as built until your test.
+Answer: Default (taken at the start of Milestone 7, under your rule for open choices). As built.
 
 **R2. One set of keys for all raids.** The 3 keys every 6 hours are shared:
 a key can go to either raid. Or should each raid have its own keys?
 Default: shared. One clock to watch, and a player picks the raid that pays
 what they need.
+Answer: Default (taken at the start of Milestone 7, under your rule for open choices). Shared keys (now one every 2 hours, up to 3).
 
 **R3. What counts as damage.** The HP the boss loses in the try: hits,
 reflected damage and damage over time. What its own shields absorb does not
 count.
 Default: as described.
+Answer: Default (taken at the start of Milestone 7, under your rule for open choices).
 
 **R4. Auto skills in raids.** In a raid the champions always use their skills
 as soon as they are ready, even with Auto skills off in the march, so a try
@@ -781,6 +790,7 @@ is decided by the formation, the gear and the sets, and Skip gives the same
 result as watching. Should raids allow casting by hand?
 Default: always auto. A raid is theorycrafting before the fight, not clicking
 during it.
+Answer: Default (taken at the start of Milestone 7, under your rule for open choices). Always auto.
 
 **R5. The rows.** Front Row (2): takes the basic attack and the sweeps aimed
 at the front, DEF +25%. Middle Row (3): out of reach of the attacks aimed at
@@ -788,22 +798,26 @@ the front and the back row, damage +10%. Back Row (3): out of reach of the
 basic attack, heals and shields +20%, but some skills strike it. When a row
 has fallen, the next one is the front.
 Default: as described.
+Answer: Default (taken at the start of Milestone 7, under your rule for open choices).
 
 **R6. Fury.** Every 20 of its turns the boss gains a stack: its damage ×1.5
 per stack (the stacks multiply) and +10% SPD. Most tries end at the second to
 fifth stack.
 Default: as described.
+Answer: Default (taken at the start of Milestone 7, under your rule for open choices).
 
 **R7. Mythical gear.** Main stat and substats ×1.25 and all four substats
 from the start; 1% to 12% of the pieces in the Iron to Golden Chest are
 Mythical, 25% in the Mythic Hoard. Selling or salvaging one asks twice; it is
 not locked by itself.
 Default: as described.
+Answer: Default (taken at the start of Milestone 7, under your rule for open choices).
 
 **R8. What the raids pay.** You chose Gold and Soulfire for the first raid.
 For Xal’Veryth I picked Starstones and Skill Tomes (Rare, Epic, Legendary),
 the materials a late squad runs short of.
 Default: Starstones and Tomes.
+Answer: Default (taken at the start of Milestone 7, under your rule for open choices). Starstones and Tomes.
 
 **R9. Quests and challenges for raids.** The game already counts raid tries
 and kills, but no quest or challenge asks for them yet.
@@ -813,6 +827,7 @@ Update (artifacts batch): the Raids challenge chapter and raid steps in the
 Path (chapters IV to VII) are in. Still no daily raid quest: raids open at
 Commander level 50, and a daily that a newer player cannot finish would make
 ten of twelve harder for them.
+Answer: Default (taken at the start of Milestone 7, under your rule for open choices). No daily raid quest.
 
 ## S. Open questions from the artifacts batch and the Event Shard
 
@@ -828,17 +843,20 @@ on a 5% roll for days. Keep them, or make artifacts strictly raid-only (the
 two rewards become Mythic Shards and that step moves after the first
 artifact found)?
 Default: keep them.
+Answer: Default (taken at the start of Milestone 7, under your rule for open choices). Both Path artifacts stay.
 
 **S2. How often artifacts drop.** 5%, 8%, 12%, 20% and 35% per chest from
 Iron to the Mythic Hoard; the better the chest, the rarer the artifact
 (`ARTIFACT_RULES` in `src/data/artifacts.ts`). With a few tries a day, a new
 raider finds the first one in a few days. More, fewer, or right?
 Default: as built.
+Answer: Default (taken at the start of Milestone 7, under your rule for open choices).
 
 **S3. Twelve daily quests, any ten.** You asked for ten quests to open the
 daily chest instead of five. There are twelve to choose from, so a day with
 no gear to upgrade or no Merchant visit still opens it.
 Default: twelve, any ten.
+Answer: Default (taken at the start of Milestone 7, under your rule for open choices).
 
 **S4. The Event Shard for saves that already exist.** New players get the
 Event Shard – Legendary with the starter gift, as you asked. A save that
@@ -846,6 +864,7 @@ began before this build has already passed the starter pick, so it gets
 none (to test one there, Testing Tools → the Event Shard's +1). Should
 existing saves get one once as well?
 Default: no, it is a welcome gift for new players.
+Answer: Default (taken at the start of Milestone 7, under your rule for open choices). New players only.
 
 **S5 ⭐ The faster start.** The Event Shard's Legendary speeds up the whole
 march. In the simulator Stage 10 falls after 2.9 hours for the typical
@@ -857,3 +876,29 @@ first Legendary should feel strong. Keep it, or refit Stages 2–10 so the
 first hours take as long as before (the Legendary then sets the pace instead
 of beating it)?
 Default: keep the faster start.
+Answer: Default (taken at the start of Milestone 7, under your rule for open choices). The faster start stays.
+
+---
+
+## T. Open questions from Milestone 7 (0.0.1)
+
+Built with the defaults below. Each can change after your test.
+
+**T1 ⭐ Testing tools in the release.** The Testing Tools (key T) stay in the
+development and preview builds. On the release site (the Vercel production
+deployment) they are hidden, so a player cannot hand themselves Gems; add
+`?tools` to the address to get them there anyway. Keep them hidden in the
+release?
+Default: hidden in the release, `?tools` for you.
+
+**T2. Menu guides for saves that already exist.** Every menu now has a short
+guide the first time it opens. A save from before 0.0.1 has already seen the
+menus open to it, so it gets the guides only for menus it has not reached
+yet. Settings → Tips → "Show them all again" brings every guide back.
+Default: as built.
+
+**T3. Light graphics.** A new option in Settings → Battle for older
+computers: the battle is drawn at half resolution (the pixel art stays
+whole, only the small text is coarser) and at 30 frames a second. Off by
+default.
+Default: off by default; the player turns it on.

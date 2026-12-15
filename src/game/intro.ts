@@ -4,6 +4,7 @@ import { hashSeed } from '@/engine/rng';
 import type { ChampionProgress } from '@/engine/stats';
 import { buildScripted, heroSpec } from '@/engine/waves';
 import { hud, useHud } from './hud';
+import { t } from './text';
 import type { IntroSceneApi } from './types';
 
 type FightBeat = Extract<IntroBeat, { kind: 'fight' }>;
@@ -161,7 +162,7 @@ export class IntroDirector {
         if (beat.music) this.ui.music(beat.music);
         return this.fight(beat, index);
       case 'cataclysm':
-        return this.scene.cataclysm(this.bossUid, beat.title, beat.sub);
+        return this.scene.cataclysm(this.bossUid, t(beat.title), t(beat.sub));
     }
   }
 
@@ -183,7 +184,7 @@ export class IntroDirector {
     this.fresh = false;
     if (this.disposed) return;
 
-    const barks = new Barks(beat.barks ?? [], battle, (uid, text) => this.scene.say(uid, text, INTRO_TIMING.bark));
+    const barks = new Barks(beat.barks ?? [], battle, (uid, text) => this.scene.say(uid, t(text), INTRO_TIMING.bark));
     this.ui.tip(beat.tip ?? null);
     hud.phase('fight');
     barks.fire('start');

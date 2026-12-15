@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { useGame } from '@/game/store';
 
 /** The whole UI is authored on a fixed 1920x1080 canvas and scaled to the window. */
 export const STAGE = { w: 1920, h: 1080 };
@@ -39,8 +40,11 @@ export function StageProvider({ children }: { children: ReactNode }) {
 /** The scaled 1920x1080 surface. Clicks pass through wherever nothing is drawn. */
 export function Stage({ children }: { children: ReactNode }) {
   const { scale, left, top } = useStage();
+  // The player's shake and flash strengths, for the CSS animations that shake or flash (the summon burst).
+  const shake = useGame((s) => s.settings.shake);
+  const flash = useGame((s) => s.settings.flashes);
   return (
-    <div id="stage" style={{ transform: `translate(${left}px, ${top}px) scale(${scale})` }}>
+    <div id="stage" style={{ transform: `translate(${left}px, ${top}px) scale(${scale})`, ['--shake' as string]: shake, ['--flash' as string]: flash }}>
       {children}
     </div>
   );

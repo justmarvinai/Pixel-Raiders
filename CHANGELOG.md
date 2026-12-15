@@ -4,6 +4,91 @@ All notable changes to Pixel Raiders are recorded here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Sections used:
 **Added**, **Changed**, **Fixed**, **Balance**, **Removed**.
 
+## [0.0.1] — The first release
+
+Pixel Raiders 0.0.1, the polish milestone (M7) and the first full release.
+The player-facing release notes are in `RELEASE_NOTES.md`. Saves carry over
+(save version 11); the save from before the update is kept as a backup.
+
+### Added
+
+- **Settings, rebuilt** in five groups (Sound, Battle, Comfort, Game, Save):
+  - screen shake and full-screen flashes, each Off, Low or Full (shake was
+    on or off; flashes are crits, a boss's arrival and the summon burst);
+  - **Light graphics** for older computers: the battle is drawn at half
+    resolution and 30 frames a second;
+  - tips and menu guides on or off, and "Show them all again";
+  - the language (English for 0.0.1; the text is ready for more).
+- **Save files:** save the game to a file, copy it as text, or load one
+  (a file, pasted text or plain JSON) in Settings. A **backup** keeps the
+  save from before an import, a new game, a wipe or an update to a newer
+  save version, and Settings brings it back.
+- **Menu guides:** the first time the Inventory, Quests, Challenges,
+  Merchant, Events, Skill Tree or Raids opens, a short guide points at its
+  parts (Skip, Next, Got it). The side menu marks a newly opened menu **New**
+  until its guide has been read, and the tip that announces a new menu has
+  **Open** and **Later** buttons.
+- **Help (H, or the info button on the top bar):** every guide to read
+  again at any time (the basics, one topic per menu, good-to-know tips), the
+  keys and the mouse, the credits, and a button to take the guided tour
+  again.
+- **Language-ready text:** every line the player reads goes through one
+  catalogue, so other languages can be added without touching the screens.
+  `npm run text` lists the lines (2,252 today) in
+  `src/data/lang/catalog.json`; how to add a language is in
+  `docs/ARCHITECTURE.md` (Text and languages).
+- The version (v0.0.1) on the title screen and the battle screen.
+
+### Changed
+
+- The **Testing Tools** (T) stay in development and preview builds; the
+  release build on Vercel hides them (add `?tools` to the address to get
+  them).
+- Raid Keys are explained as they work: one every 2 hours, up to 3.
+- The game's code ships in `bundle/` with a year-long cache on Vercel
+  (new builds get new file names), and the page has a description and
+  sharing card text.
+
+### Performance
+
+- A long battle on the production build (Stage 16, a squad of eight, ×2,
+  four minutes, the CPU slowed four times): the game's logic and the UI
+  take 2–5% of the time, memory stays at 12–17 MB with no growth, and the
+  page's elements and listeners hold steady. Drawing the battle is the
+  only real cost on a weak graphics chip, which is what Light graphics
+  halves (a quarter of the pixels, half the frames).
+
+### Balance
+
+- No balance changes. The simulator and the raid tool were run again as a
+  check: the four starters clear Stages 1–10 in 12 to 28 minutes each at ×1
+  without a wipe, and the raid damage stays inside the ranges in
+  `docs/BALANCE.md`.
+
+## [0.0.1-m6.7] — Teaser trailer
+
+A 29-second teaser of the alpha, cut from the game itself:
+`marketing/trailer/pixel-raiders-teaser-v0.0.1-ALPHA_01.mp4` (1080p, 60 fps,
+AAC stereo). Nothing in the game changes.
+
+### Added
+
+- **Teaser trailer:** it opens on an alpha notice ("Alpha build ·
+  v0.0.1-ALPHA_01 · Early footage of a game in development. It does not
+  resemble the fully released version."), then shows the march with the full
+  battle screen, endless waves, synergies (buffs, shields, skill cut-ins), a
+  Legendary summon, Magmaros, the Molten Heart at wave 100, the Xal'Veryth raid
+  and the menus (Raiders, gear, Skill Tree, artifacts). It ends on the title
+  screen as the sword lands, with the tagline "Endless Autobattler + Hero
+  Collector RPG" and the alpha notice again. A build mark ("ALPHA BUILD
+  v0.0.1-ALPHA_01") stays in the corner over all the footage.
+- **Its sound:** a teaser cut of the title theme, made with the game's own
+  synth, with the game's own sound effects under it (no supplied music).
+- **`npm run trailer`:** films the takes again in headless Chromium on a
+  virtual clock and cuts them to the cue's beats (needs `npm run dev` and
+  ffmpeg). The shot list, cuts and every word on screen are in
+  `tools/trailer/shots.ts`.
+
 ## [0.0.1-m6.6] — Stars on the squad cards
 
 The squad cards on the battle screen show how far each champion has grown.

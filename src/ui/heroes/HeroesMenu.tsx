@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { audio } from '@/audio/audio';
 import { CHAMPION_BY_ID } from '@/data/champions';
+import { t } from '@/game/text';
 import type { Pickable } from '../gear/HeroGear';
 import { useUi } from '../uiStore';
 import { MenuScreen, useEscapeBack } from '../menu/Menu';
@@ -53,7 +54,7 @@ export function HeroesMenu() {
   });
 
   return (
-    <MenuScreen id="heroes" title="Raiders" tone="camp">
+    <MenuScreen id="heroes" title={t('Raiders')} tone="camp">
       <div className={open ? 'is-hidden' : undefined}>
         <Roster view={view} onView={setView} list={list} onOpen={show} dnd={dnd} />
       </div>

@@ -11,9 +11,11 @@ import { artifactOf, placesOf } from '@/engine/artifacts';
 import { championPower } from '@/engine/stats';
 import { fmt } from '@/game/format';
 import { teamPower, useGame } from '@/game/store';
+import { t, tn } from '@/game/text';
 import type { SaveData } from '@/game/types';
 import { AffinityIcon, Button, ChampionSprite, Icon } from '../kit';
 import { popRewards } from '../rewards';
+import { T } from '../text';
 import { Tip } from '../tooltip';
 import { live } from '../uiStore';
 import { useArtifactBy } from '../artifacts/parts';
@@ -36,9 +38,10 @@ export interface RosterView {
 
 export const ROSTER_VIEW: RosterView = { rarity: 'all', role: 'all', affinity: 'all', sort: 'power', unsummoned: false };
 
-const RARITY_OPTIONS: Option<RosterView['rarity']>[] = [{ id: 'all', name: 'All' }, ...RARITY_ORDER.map((r) => ({ id: r, name: RARITY_INFO[r].name, icon: <span className={`hz-gem is-${r}`} /> }))];
-const ROLE_OPTIONS: Option<RosterView['role']>[] = [{ id: 'all', name: 'All' }, ...ROLE_ORDER.map((r) => ({ id: r, name: ROLE_INFO[r].name, icon: <Icon name={`role_${r}`} scale={2} /> }))];
-const AFFINITY_OPTIONS: Option<RosterView['affinity']>[] = [{ id: 'all', name: 'All' }, ...AFFINITY_ORDER.map((a) => ({ id: a, name: AFFINITIES[a].name, icon: <AffinityIcon affinity={a} /> }))];
+// The names are getters, so the lists show the player's language (they are made before it is set).
+const RARITY_OPTIONS: Option<RosterView['rarity']>[] = [{ id: 'all', get name() { return t('All'); } }, ...RARITY_ORDER.map((r) => ({ id: r, get name() { return RARITY_INFO[r].name; }, icon: <span className={`hz-gem is-${r}`} /> }))];
+const ROLE_OPTIONS: Option<RosterView['role']>[] = [{ id: 'all', get name() { return t('All'); } }, ...ROLE_ORDER.map((r) => ({ id: r, get name() { return ROLE_INFO[r].name; }, icon: <Icon name={`role_${r}`} scale={2} /> }))];
+const AFFINITY_OPTIONS: Option<RosterView['affinity']>[] = [{ id: 'all', get name() { return t('All'); } }, ...AFFINITY_ORDER.map((a) => ({ id: a, get name() { return t(AFFINITIES[a].name); }, icon: <AffinityIcon affinity={a} /> }))];
 
 /** Affinity and role at a glance, in the lower corners of a portrait. */
 export function Tags({ def, className }: { def: ChampionDef; className: string }) {
@@ -91,29 +94,29 @@ function AutoEquipAll() {
     if (n === 0) {
       audio.ui('mark');
       el.animate([{ filter: 'brightness(1.6)' }, { filter: 'none' }], { duration: 300, easing: 'steps(3)' });
-      popRewards(el, {}, [{ icon: 'check', text: 'Already the best' }]);
+      popRewards(el, {}, [{ icon: 'check', text: t('Already the best') }]);
       return;
     }
     audio.sfx(GEAR_SFX.equip, { volume: 0.8 });
     audio.ui('levelUp', 0.4);
     const gain = teamPower(g()) - before;
     popRewards(el, {}, [
-      { icon: 'slot_weapon', text: `${n} ${n === 1 ? 'piece' : 'pieces'} changed` },
-      { icon: 'power', text: `${gain >= 0 ? '+' : ''}${fmt(gain)} power` },
+      { icon: 'slot_weapon', text: tn(n, '{n} piece changed', '{n} pieces changed') },
+      { icon: 'power', text: t('{gain} power', { gain: `${gain >= 0 ? '+' : ''}${fmt(gain)}` }) },
     ]);
   };
   return (
     <Tip
       tip={
         <>
-          <b>Auto Equip all</b>
-          <p>Puts the gear with the highest stats on every champion in the squad: the bag and what the squad wears are shared out, the biggest gain first.</p>
-          <p className="dim">Only the raw stats of each piece count, not set effects, so a set can break. Gear on the bench stays where it is.</p>
+          <b>{t('Auto Equip all')}</b>
+          <p>{t('Puts the gear with the highest stats on every champion in the squad: the bag and what the squad wears are shared out, the biggest gain first.')}</p>
+          <p className="dim">{t('Only the raw stats of each piece count, not set effects, so a set can break. Gear on the bench stays where it is.')}</p>
         </>
       }
     >
       <Button small silent kind="iron" className="hs-auto" onClick={(e) => run(e.currentTarget)}>
-        Auto Equip all
+        {t('Auto Equip all')}
       </Button>
     </Tip>
   );
@@ -161,16 +164,16 @@ function SquadBand({ onOpen, dnd }: { onOpen: (id: string) => void; dnd: SquadDr
         <Tip
           tip={
             <>
-              <b>Squad</b>
-              <p>The squad has {max} places. Slot 1 stands in the front line; later slots stand further back. Only the squad earns XP.</p>
-              <p>A champion carrying a Warlord's Banner fills two places.</p>
-              <p className="dim">Squad power adds up the power of everyone in it.</p>
+              <b>{t('Squad')}</b>
+              <p>{t('The squad has {max} places. Slot 1 stands in the front line; later slots stand further back. Only the squad earns XP.', { max })}</p>
+              <p>{t('A champion carrying a Warlord\'s Banner fills two places.')}</p>
+              <p className="dim">{t('Squad power adds up the power of everyone in it.')}</p>
             </>
           }
         >
           <div className="hs-info">
             <span className="mn-label">
-              Squad{' '}
+              {t('Squad')}{' '}
               <span className="num">
                 <b>{filled}</b> / {max}
               </span>
@@ -193,11 +196,9 @@ function SquadBand({ onOpen, dnd }: { onOpen: (id: string) => void; dnd: SquadDr
                 <Tip
                   tip={
                     <>
-                      <b className={`rar-${art.rarity}`}>{art.name}</b>
-                      <p>
-                        {who?.name} carries it, so it fills two places. {art.boons[0]}.
-                      </p>
-                      <p className="dim">Take it off on {who?.name}'s Gear tab to free the place.</p>
+                      <b className={`rar-${art.rarity}`}>{t(art.name)}</b>
+                      <p>{t('{name} carries it, so it fills two places. {boon}.', { name: who ? t(who.name) : '', boon: t(art.boons[0]) })}</p>
+                      <p className="dim">{t('Take it off on {name}\'s Gear tab to free the place.', { name: who ? t(who.name) : '' })}</p>
                     </>
                   }
                 >
@@ -205,7 +206,7 @@ function SquadBand({ onOpen, dnd }: { onOpen: (id: string) => void; dnd: SquadDr
                     <span className="hs-art">
                       <Icon name={art.icon} scale={4} />
                     </span>
-                    <span className={`hs-name rar-${art.rarity}`}>Banner</span>
+                    <span className={`hs-name rar-${art.rarity}`}>{t('Banner')}</span>
                   </span>
                 </Tip>
               </div>
@@ -218,7 +219,7 @@ function SquadBand({ onOpen, dnd }: { onOpen: (id: string) => void; dnd: SquadDr
           return (
             <div className={`hs-cell ${dropClass(dnd, String(i))}`} key={n} data-drop={i}>
               {n > 0 && (
-                <Tip tip={team[i] ? `Swap slots ${i} and ${i + 1}` : 'Nothing to swap yet'}>
+                <Tip tip={team[i] ? t('Swap slots {a} and {b}', { a: i, b: i + 1 }) : t('Nothing to swap yet')}>
                   <button type="button" className={`hs-swap ${team[i] ? '' : 'is-off'}`} onMouseEnter={() => audio.ui('hover')} onClick={() => swap(i - 1)}>
                     <Icon name="arrow_left" scale={2} />
                     <Icon name="arrow_right" scale={2} />
@@ -226,7 +227,7 @@ function SquadBand({ onOpen, dnd }: { onOpen: (id: string) => void; dnd: SquadDr
                 </Tip>
               )}
               {def && p ? (
-                <Tip tip={<ChampionTip def={def} note={`Slot ${i + 1}${i === 0 ? ', the front line' : ''}. Click to open; drag to move, or onto empty space below to take off the squad.`} />}>
+                <Tip tip={<ChampionTip def={def} note={i === 0 ? t('Slot {n}, the front line. Click to open; drag to move, or onto empty space below to take off the squad.', { n: i + 1 }) : t('Slot {n}. Click to open; drag to move, or onto empty space below to take off the squad.', { n: i + 1 })} />}>
                   <button
                     type="button"
                     className={`hs-slot is-${def.rarity} ${dnd.drag?.id === def.id ? 'is-carried' : ''}`}
@@ -242,18 +243,18 @@ function SquadBand({ onOpen, dnd }: { onOpen: (id: string) => void; dnd: SquadDr
                       <span className="hs-num">{i + 1}</span>
                       <Tags def={def} className="hs-tags" />
                     </span>
-                    <span className={`hs-name rar-${def.rarity}`}>{def.name}</span>
-                    <span className="hs-level">Lv {p.level}</span>
+                    <span className={`hs-name rar-${def.rarity}`}>{t(def.name)}</span>
+                    <span className="hs-level">{t('Lv {level}', { level: p.level })}</span>
                   </button>
                 </Tip>
               ) : (
-                <Tip tip={`Slot ${i + 1} is free. Drag a champion here, or open one below and press Add to squad.`}>
+                <Tip tip={t('Slot {n} is free. Drag a champion here, or open one below and press Add to squad.', { n: i + 1 })}>
                   <span className="hs-slot is-empty">
                     <span className="hs-art">
                       <Icon name="plus" scale={2} />
                       <span className="hs-num">{i + 1}</span>
                     </span>
-                    <span className="hs-name">Free</span>
+                    <span className="hs-name">{t('Free')}</span>
                   </span>
                 </Tip>
               )}
@@ -263,16 +264,12 @@ function SquadBand({ onOpen, dnd }: { onOpen: (id: string) => void; dnd: SquadDr
       </div>
       <p className="hs-hint">
         {dnd.drag ? (
-          <>
-            Drop on a slot to place or swap,
-            <br />
-            on empty space below to take off the squad.
-          </>
+          <T text="Drop on a slot to place or swap,{br}on empty space below to take off the squad." values={{ br: <br /> }} />
         ) : (
           <>
-            Drag champions to arrange the squad.
+            {t('Drag champions to arrange the squad.')}
             <br />
-            Slot 1 is the front line. A change restarts the wave.
+            {t('Slot 1 is the front line. A change restarts the wave.')}
           </>
         )}
       </p>
@@ -291,8 +288,10 @@ function Card({ def, slot, pick, onOpen, dnd }: { def: ChampionDef; slot: number
           def={def}
           note={
             owned
-              ? `${slot >= 0 ? `In the squad, slot ${slot + 1}.` : 'On the bench.'} Click to open; drag onto a squad slot to ${slot >= 0 ? 'move' : 'deploy'}.`
-              : `Not summoned yet. Answers to: ${shardsFor(def.rarity)}.`
+              ? slot >= 0
+                ? t('In the squad, slot {n}. Click to open; drag onto a squad slot to move.', { n: slot + 1 })
+                : t('On the bench. Click to open; drag onto a squad slot to deploy.')
+              : t('Not summoned yet. Answers to: {shards}.', { shards: shardsFor(def.rarity) })
           }
         />
       }
@@ -314,9 +313,9 @@ function Card({ def, slot, pick, onOpen, dnd }: { def: ChampionDef; slot: number
         </span>
         <Tags def={def} className="hr-card-tags" />
         {slot >= 0 && <span className="hr-card-slot">{slot + 1}</span>}
-        {owned && <span className="hr-card-level">Lv {p.level}</span>}
-        <span className={`hr-card-name ${owned ? `rar-${def.rarity}` : ''}`}>{def.name}</span>
-        {owned ? <StarRow stars={p.stars} awaken={p.awaken} /> : <span className="hr-card-note">Not summoned</span>}
+        {owned && <span className="hr-card-level">{t('Lv {level}', { level: p.level })}</span>}
+        <span className={`hr-card-name ${owned ? `rar-${def.rarity}` : ''}`}>{t(def.name)}</span>
+        {owned ? <StarRow stars={p.stars} awaken={p.awaken} /> : <span className="hr-card-note">{t('Not summoned')}</span>}
       </button>
     </Tip>
   );
@@ -339,26 +338,26 @@ export function Roster({ view, onView, list, onOpen, dnd }: { view: RosterView; 
         <Tip
           tip={
             <>
-              <b>Collection</b>
-              <p>Champions that have answered your call, out of everyone who can.</p>
+              <b>{t('Collection')}</b>
+              <p>{t('Champions that have answered your call, out of everyone who can.')}</p>
             </>
           }
         >
           <span className="mn-label">
-            Champions{' '}
+            {t('Champions')}{' '}
             <span className="num">
               <b>{owned}</b> / {CHAMPIONS.length}
             </span>
           </span>
         </Tip>
-        <Select label="Rarity" all="all" value={view.rarity} options={RARITY_OPTIONS} onChange={(rarity) => set({ rarity })} />
-        <Select label="Role" all="all" value={view.role} options={ROLE_OPTIONS} onChange={(role) => set({ role })} />
-        <Select label="Affinity" all="all" value={view.affinity} options={AFFINITY_OPTIONS} onChange={(affinity) => set({ affinity })} />
+        <Select label={t('Rarity')} all="all" value={view.rarity} options={RARITY_OPTIONS} onChange={(rarity) => set({ rarity })} />
+        <Select label={t('Role')} all="all" value={view.role} options={ROLE_OPTIONS} onChange={(role) => set({ role })} />
+        <Select label={t('Affinity')} all="all" value={view.affinity} options={AFFINITY_OPTIONS} onChange={(affinity) => set({ affinity })} />
         <span className="mn-gap" />
-        <Toggle on={view.unsummoned} onChange={(unsummoned) => set({ unsummoned })} tip="Also list the champions you have not summoned yet, to see who is out there.">
-          Show unsummoned
+        <Toggle on={view.unsummoned} onChange={(unsummoned) => set({ unsummoned })} tip={t('Also list the champions you have not summoned yet, to see who is out there.')}>
+          {t('Show unsummoned')}
         </Toggle>
-        <Select label="Sort" value={view.sort} options={SORTS} onChange={(sort) => set({ sort })} right />
+        <Select label={t('Sort')} value={view.sort} options={SORTS} onChange={(sort) => set({ sort })} right />
       </div>
       <div className={`hr-scroll ${dropClass(dnd, 'bench')}`} data-drop="bench">
         <div className="hr-grid">
@@ -368,10 +367,10 @@ export function Roster({ view, onView, list, onOpen, dnd }: { view: RosterView; 
         </div>
         {list.length === 0 && (
           <div className="mn-empty">
-            <p>No champion matches these filters.</p>
+            <p>{t('No champion matches these filters.')}</p>
             {filtered && (
               <button type="button" className="mn-backlink" onClick={() => set({ rarity: 'all', role: 'all', affinity: 'all' })}>
-                Clear the filters
+                {t('Clear the filters')}
               </button>
             )}
           </div>

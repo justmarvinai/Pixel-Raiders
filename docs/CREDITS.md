@@ -19,6 +19,7 @@ Pixel Raiders is a game by **PALLY GAMES**. The in-game credits
 | UI sounds (clicks, coins, level-up, victory, defeat) | `src/audio/audio.ts` | Synthesised at runtime with zzfx |
 | Music (title, intro dungeon, a battle theme for each of the ten stage themes, boss, camp, summoning, the two raid arenas) | `public/assets/audio/music/` | Original compositions written as code scores and rendered by our own synth, reproducible with `npm run music` (`tools/audio/`) |
 | Studio ident sting, rift thunder, falling shard | `public/assets/audio/stings/` | Made with the same synth (`tools/audio/stings.ts`), reproducible with `npm run music` |
+| Teaser trailer | `marketing/trailer/` | Filmed from the game with `npm run trailer` (`tools/trailer/`): only the game's own footage and sound effects, an original cue from our synth (`tools/trailer/score.ts`), words in Jersey 25 and Jersey 10. None of the supplied music |
 | Game design, code, balance data | `src/`, `docs/` | — |
 
 ## Supplied by the project owner

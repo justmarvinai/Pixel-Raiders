@@ -7,20 +7,23 @@ import { wearArtifactCheck } from '@/engine/account';
 import type { ArtifactItem } from '@/engine/artifacts';
 import { championPower } from '@/engine/stats';
 import { useGame } from '@/game/store';
+import { say, t } from '@/game/text';
 import { openArtifacts } from '../uiStore';
 import { Button, Icon } from '../kit';
 import { Tip } from '../tooltip';
 import { refuse, useAccount, useTreeTotals } from '../heroes/parts';
 import { BackLink } from '../menu/Menu';
 import { Select, Toggle } from '../menu/Select';
+import { T } from '../text';
 import { LinkButton } from '../gear/HeroGear';
 import { Compare, Delta, useWorn } from '../gear/parts';
 import { ArtifactEffects, ArtifactTile, useArtifactSource } from './parts';
 
 type PickSort = 'power' | 'rarity';
-const PICK_SORTS: { id: PickSort; name: string }[] = [
-  { id: 'power', name: 'Power gain' },
-  { id: 'rarity', name: 'Rarity' },
+/** Built when shown, so the names are in the player's language. */
+const pickSorts = (): { id: PickSort; name: string }[] => [
+  { id: 'power', name: t('Power gain') },
+  { id: 'rarity', name: t('Rarity') },
 ];
 const rank = (id: ArtifactId) => ARTIFACT_RARITIES.indexOf(ARTIFACTS[id].rarity);
 
@@ -84,41 +87,41 @@ export function ArtifactPicker({ heroId, onClose }: { heroId: string; onClose: (
   return (
     <div className="hc-tab gp ap">
       <div className="mn-toolbar">
-        <BackLink onClick={onClose}>All gear</BackLink>
+        <BackLink onClick={onClose}>{t('All gear')}</BackLink>
         <span className="gp-title">
           <Icon name="slot_artifact" scale={2} />
           <span>
-            Artifact for <b className={`rar-${def.rarity}`}>{def.name}</b>
+            <T text="Artifact for {name}" values={{ name: <b className={`rar-${def.rarity}`}>{t(def.name)}</b> }} />
           </span>
         </span>
         <span className="mn-gap" />
-        <Toggle on={withOthers} onChange={setWithOthers} tip="Also list artifacts other champions wear. Taking one moves it over.">
-          Worn by others
+        <Toggle on={withOthers} onChange={setWithOthers} tip={t('Also list artifacts other champions wear. Taking one moves it over.')}>
+          {t('Worn by others')}
         </Toggle>
-        <Select label="Sort" value={sort} options={PICK_SORTS} onChange={setSort} right />
+        <Select label={t('Sort')} value={sort} options={pickSorts()} onChange={setSort} right />
       </div>
 
       {current && (
         <div className="gp-row is-current mn-pane">
           <ArtifactTile item={current} showOwner={false} />
           <div className="ap-text">
-            <b className={`ap-name rar-${ARTIFACTS[current.def].rarity}`}>{ARTIFACTS[current.def].name}</b>
+            <b className={`ap-name rar-${ARTIFACTS[current.def].rarity}`}>{t(ARTIFACTS[current.def].name)}</b>
             <ArtifactEffects def={ARTIFACTS[current.def]} />
           </div>
           <div className="gp-side">
-            <span className="accent-text">Wearing now</span>
+            <span className="accent-text">{t('Wearing now')}</span>
             <span className="gp-btns">
               <LinkButton
-                tip="Open it among the Artifacts in the Inventory: lock or sell it there."
+                tip={t('Open it among the Artifacts in the Inventory: lock or sell it there.')}
                 onClick={() => {
                   audio.ui('open');
                   openArtifacts(current.id);
                 }}
               >
-                Inventory
+                {t('Inventory')}
               </LinkButton>
               <Button small kind="red" silent onClick={remove}>
-                Remove
+                {t('Remove')}
               </Button>
             </span>
           </div>
@@ -135,12 +138,12 @@ export function ArtifactPicker({ heroId, onClose }: { heroId: string; onClose: (
               <ArtifactTile
                 item={item}
                 count={count}
-                tip={<Compare def={def} p={p} before={worn} after={worn} artifact={current?.def} to={item.def} title={`${def.name} with ${art.name}`} />}
+                tip={<Compare def={def} p={p} before={worn} after={worn} artifact={current?.def} to={item.def} title={t('{name} with {item}', { name: t(def.name), item: t(art.name) })} />}
                 onClick={(el) => wear(item, el)}
               />
               <div className="ap-text">
                 <b className={`ap-name rar-${art.rarity}`}>
-                  {art.name}
+                  {t(art.name)}
                   {count > 1 && <span className="dim"> ×{count}</span>}
                 </b>
                 <ArtifactEffects def={art} />
@@ -149,8 +152,8 @@ export function ArtifactPicker({ heroId, onClose }: { heroId: string; onClose: (
                 <Tip
                   tip={
                     <>
-                      <b>Power</b>
-                      <p>How the champion's Power rating changes with it. Some artifacts pay off in ways Power cannot show: gold, XP, or the rest of the squad.</p>
+                      <b>{t('Power')}</b>
+                      <p>{t('How the champion\'s Power rating changes with it. Some artifacts pay off in ways Power cannot show: gold, XP, or the rest of the squad.')}</p>
                     </>
                   }
                 >
@@ -158,10 +161,10 @@ export function ArtifactPicker({ heroId, onClose }: { heroId: string; onClose: (
                     <Icon name="power" scale={2} /> <Delta v={gain} />
                   </span>
                 </Tip>
-                {owner && <span className="dim gp-note">Worn by {owner.name}</span>}
-                {!check.ok && <span className="hz-reason gp-note ap-reason">{check.reason}</span>}
+                {owner && <span className="dim gp-note">{t('Worn by {name}', { name: t(owner.name) })}</span>}
+                {!check.ok && <span className="hz-reason gp-note ap-reason">{say(check.reason)}</span>}
                 <Button small kind={check.ok && gain > 0 ? 'ember' : 'iron'} silent className={check.ok ? '' : 'is-off'} onClick={(e) => wear(item, e.currentTarget)}>
-                  {owner ? 'Take' : 'Wear'}
+                  {owner ? t('Take') : t('Wear')}
                 </Button>
               </div>
             </div>
@@ -169,7 +172,7 @@ export function ArtifactPicker({ heroId, onClose }: { heroId: string; onClose: (
         })}
         {rows.length === 0 && (
           <div className="mn-empty">
-            No artifacts {withOthers ? 'anywhere' : current ? 'left in the collection' : 'in the collection'} yet.
+            {withOthers ? t('No artifacts anywhere yet.') : current ? t('No artifacts left in the collection yet.') : t('No artifacts in the collection yet.')}
             <br />
             <span className="dim">{source}</span>
           </div>

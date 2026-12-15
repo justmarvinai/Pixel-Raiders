@@ -9,12 +9,14 @@ import { mainValue, salvageOre, sellValue, upgradeChance, type GearItem } from '
 import { championPower } from '@/engine/stats';
 import { fmt, pct } from '@/game/format';
 import { useGame } from '@/game/store';
+import { say, t } from '@/game/text';
 import { Bar, Button, ChampionSprite, Icon, Stars } from '../kit';
 import { Tip } from '../tooltip';
 import { Price, Purse, refuse, useAccount, useTreeTotals } from '../heroes/parts';
 import { GEAR_RARITY_NAME } from '../heroes/text';
 import { BackLink } from '../menu/Menu';
 import { useArtifactBy } from '../artifacts/parts';
+import { T } from '../text';
 import { LinkButton } from './HeroGear';
 import { Compare, Delta, GEAR_PX, ItemStats, SetLine, gearArt, itemName, statParts, useWornBy, withItem } from './parts';
 
@@ -30,10 +32,11 @@ export const precious = (g: GearItem) => g.rarity === 'epic' || g.rarity === 'le
 const nextMilestone = (level: number) => GEAR.subLevels.find((l) => l > level) ?? GEAR.maxLevel;
 
 type Work = 'upgrade' | 'enhance' | 'awaken';
-const WORK: { id: Work; name: string }[] = [
-  { id: 'upgrade', name: 'Upgrade' },
-  { id: 'enhance', name: 'Enhance' },
-  { id: 'awaken', name: 'Awaken' },
+/** Built when shown, so the names are in the player's language. */
+const workTabs = (): { id: Work; name: string }[] => [
+  { id: 'upgrade', name: t('Upgrade') },
+  { id: 'enhance', name: t('Enhance') },
+  { id: 'awaken', name: t('Awaken') },
 ];
 
 /** Who could wear the item, with what it would do to their power. */
@@ -62,13 +65,13 @@ function ChooseChampion({ item, onDone }: { item: GearItem; onDone: () => void }
   return (
     <div className="ip-choose">
       <div className="ip-choose-head">
-        <BackLink onClick={onDone}>Back</BackLink>
-        <span>{item.owner ? 'Move to…' : 'Equip on…'}</span>
-        <span className="dim">Power change if they wear it</span>
+        <BackLink onClick={onDone}>{t('Back')}</BackLink>
+        <span>{item.owner ? t('Move to…') : t('Equip on…')}</span>
+        <span className="dim">{t('Power change if they wear it')}</span>
       </div>
       <div className="ip-choose-list">
         {rows.map(({ def, p, mine, now, gain, slot }) => (
-          <Tip key={def.id} block tip={<Compare def={def} p={p} before={mine} after={withItem(mine, item)} artifact={arts[def.id]} title={`${def.name} with ${itemName(item)}`} />}>
+          <Tip key={def.id} block tip={<Compare def={def} p={p} before={mine} after={withItem(mine, item)} artifact={arts[def.id]} title={t('{name} with {item}', { name: t(def.name), item: itemName(item) })} />}>
             <button
               type="button"
               className="ip-choose-row"
@@ -79,9 +82,9 @@ function ChooseChampion({ item, onDone }: { item: GearItem; onDone: () => void }
               }}
             >
               <ChampionSprite def={def} scale={2} />
-              <span className={`ip-choose-name rar-${def.rarity}`}>{def.name}</span>
-              <span className="dim">Lv {p.level}</span>
-              {slot >= 0 ? <span className="ip-squad-tag">Squad {slot + 1}</span> : <span />}
+              <span className={`ip-choose-name rar-${def.rarity}`}>{t(def.name)}</span>
+              <span className="dim">{t('Lv {level}', { level: p.level })}</span>
+              {slot >= 0 ? <span className="ip-squad-tag">{t('Squad {n}', { n: slot + 1 })}</span> : <span />}
               <span className="ip-choose-power">
                 <Icon name="power" scale={2} />
                 {fmt(now)}
@@ -90,7 +93,7 @@ function ChooseChampion({ item, onDone }: { item: GearItem; onDone: () => void }
             </button>
           </Tip>
         ))}
-        {rows.length === 0 && <p className="dim ip-choose-none">Nobody else to give it to yet.</p>}
+        {rows.length === 0 && <p className="dim ip-choose-none">{t('Nobody else to give it to yet.')}</p>}
       </div>
     </div>
   );
@@ -128,7 +131,7 @@ export function ItemPanel({ item, onNotice }: { item: GearItem; onNotice: (n: No
   const awk = awakenGearCheck(acc, item.id);
   const maxed = item.level >= GEAR.maxLevel;
   const target = nextMilestone(item.level);
-  const blocked = item.locked ? 'Locked items cannot be sold or salvaged. Unlock it first.' : owner ? `${owner.name} is wearing it. Unequip it first.` : null;
+  const blocked = item.locked ? t('Locked items cannot be sold or salvaged. Unlock it first.') : owner ? t('{name} is wearing it. Unequip it first.', { name: t(owner.name) }) : null;
   const gold = sellValue(item);
   const ore = salvageOre(item);
   const aetherChance = GEAR.salvage.aether[item.rarity];
@@ -150,10 +153,10 @@ export function ItemPanel({ item, onNotice }: { item: GearItem; onNotice: (n: No
     if (ok > 0) {
       audio.sfx(GEAR_SFX.upgrade, { volume: 0.9 });
       audio.ui('levelUp', 0.5);
-      play('up', failed > 0 ? `+${now.level}! (${failed} failed)` : `+${now.level}!`);
+      play('up', failed > 0 ? t('+{level}! ({n} failed)', { level: now.level, n: failed }) : `+${now.level}!`);
     } else {
       audio.sfx(GEAR_SFX.upgradeFail, { volume: 0.9 });
-      play('fail', `Failed: next try ${pct(upgradeChance(now))}`);
+      play('fail', t('Failed: next try {chance}', { chance: pct(upgradeChance(now)) }));
     }
   };
 
@@ -161,13 +164,13 @@ export function ItemPanel({ item, onNotice }: { item: GearItem; onNotice: (n: No
     if (!g().enhanceGear(item.id)) return refuse(el);
     audio.sfx(GEAR_SFX.enhance, { volume: 0.9 });
     audio.ui('levelUp');
-    play('enhance', `${item.stars + 1} stars!`);
+    play('enhance', t('{n} stars!', { n: item.stars + 1 }));
   };
   const doAwaken = (el: HTMLElement) => {
     if (!g().awakenGear(item.id)) return refuse(el);
     audio.sfx(GEAR_SFX.awaken, { volume: 0.9 });
     audio.ui('victory', 0.6);
-    play('awaken', 'Awakened!');
+    play('awaken', t('Awakened!'));
   };
   const doLock = () => {
     g().lockGear(item.id, !item.locked);
@@ -190,12 +193,17 @@ export function ItemPanel({ item, onNotice }: { item: GearItem; onNotice: (n: No
       const got = g().sellGear([item.id]);
       audio.sfx(GEAR_SFX.sell, { volume: 0.8 });
       audio.ui('coin');
-      onNotice({ icon: 'gold', text: `Sold ${itemName(item)} for ${fmt(got)} Gold` });
+      onNotice({ icon: 'gold', text: t('Sold {item} for {gold} Gold', { item: itemName(item), gold: fmt(got) }) });
     } else {
       const got: Drops = g().salvageGear([item.id]);
       audio.sfx(GEAR_SFX.salvage, { volume: 0.8 });
       audio.ui('coin');
-      onNotice({ icon: 'star_ore', text: `Salvaged ${itemName(item)}: +${fmt(got.star_ore ?? 0)} Star Ore${got.aether ? `, +${got.aether} Aether Crystal` : ''}` });
+      onNotice({
+        icon: 'star_ore',
+        text: got.aether
+          ? t('Salvaged {item}: +{ore} Star Ore, +{aether} Aether Crystal', { item: itemName(item), ore: fmt(got.star_ore ?? 0), aether: got.aether })
+          : t('Salvaged {item}: +{ore} Star Ore', { item: itemName(item), ore: fmt(got.star_ore ?? 0) }),
+      });
     }
   };
 
@@ -203,7 +211,7 @@ export function ItemPanel({ item, onNotice }: { item: GearItem; onNotice: (n: No
   const nowMain = statParts(item.main, mainValue(item));
   const starMain = item.stars < GEAR.maxStars ? statParts(item.main, mainValue({ ...item, stars: item.stars + 1 })) : null;
   const awakenSub = item.awaken < GEAR.maxAwaken && (GEAR.awaken.subAt as readonly number[]).includes(item.awaken + 1);
-  const subNote = maxed ? '' : (GEAR.subLevels as readonly number[]).includes(item.level + 1) ? (item.subs.length < GEAR.maxSubs ? ' · new substat' : ' · boosts a substat') : '';
+  const subNote = maxed ? '' : (GEAR.subLevels as readonly number[]).includes(item.level + 1) ? ` · ${item.subs.length < GEAR.maxSubs ? t('new substat') : t('boosts a substat')}` : '';
 
   return (
     <div className="ip mn-pane">
@@ -226,13 +234,13 @@ export function ItemPanel({ item, onNotice }: { item: GearItem; onNotice: (n: No
         <div className="ip-id">
           <div className={`ip-name rar-${item.rarity}`}>{itemName(item)}</div>
           <div className="ip-kind">
-            {GEAR_RARITY_NAME[item.rarity]} {SLOT_NAMES[item.slot].toLowerCase()} · {GEAR_SETS[item.set].name} set
+            {t('{rarity} {slot} · {set} set', { rarity: GEAR_RARITY_NAME[item.rarity], slot: t(SLOT_NAMES[item.slot]).toLowerCase(), set: t(GEAR_SETS[item.set].name) })}
           </div>
           <Tip
             tip={
               <>
-                <b>Stars</b>
-                <p>Gold stars set the item's tier: Enhance adds one. Blue stars come from Awaken.</p>
+                <b>{t('Stars')}</b>
+                <p>{t('Gold stars set the item\'s tier: Enhance adds one. Blue stars come from Awaken.')}</p>
               </>
             }
           >
@@ -242,9 +250,9 @@ export function ItemPanel({ item, onNotice }: { item: GearItem; onNotice: (n: No
             block
             tip={
               <>
-                <b>Upgrade level</b>
+                <b>{t('Upgrade level')}</b>
                 <p>
-                  Each level raises the main stat. At +{GEAR.subLevels.join(', +')} the item gains a substat, or boosts one once it has {GEAR.maxSubs}.
+                  {t('Each level raises the main stat. At +{levels} the item gains a substat, or boosts one once it has {max}.', { levels: GEAR.subLevels.join(', +'), max: GEAR.maxSubs })}
                 </p>
               </>
             }
@@ -257,8 +265,8 @@ export function ItemPanel({ item, onNotice }: { item: GearItem; onNotice: (n: No
         <Tip
           tip={
             <>
-              <b>{item.locked ? 'Unlock' : 'Lock'}</b>
-              <p>Locked items cannot be sold or salvaged, one by one or in bulk.</p>
+              <b>{item.locked ? t('Unlock') : t('Lock')}</b>
+              <p>{t('Locked items cannot be sold or salvaged, one by one or in bulk.')}</p>
             </>
           }
         >
@@ -273,21 +281,21 @@ export function ItemPanel({ item, onNotice }: { item: GearItem; onNotice: (n: No
           <>
             <ChampionSprite def={owner} scale={2} />
             <span>
-              Worn by <span className={`rar-${owner.rarity}`}>{owner.name}</span>
+              <T text="Worn by {name}" values={{ name: <span className={`rar-${owner.rarity}`}>{t(owner.name)}</span> }} />
             </span>
           </>
         ) : (
-          <span className="dim">In the bag: nobody wears it.</span>
+          <span className="dim">{t('In the bag: nobody wears it.')}</span>
         )}
         <span className="mn-gap" />
         {owner && (
-          <LinkButton tip="Take it off: it goes back to the bag." onClick={doUnequip}>
-            Unequip
+          <LinkButton tip={t('Take it off: it goes back to the bag.')} onClick={doUnequip}>
+            {t('Unequip')}
           </LinkButton>
         )}
         {!choosing && (
           <Button small kind="iron" onClick={() => setChoosing(true)}>
-            {owner ? 'Move to…' : 'Equip on…'}
+            {owner ? t('Move to…') : t('Equip on…')}
           </Button>
         )}
       </div>
@@ -298,18 +306,18 @@ export function ItemPanel({ item, onNotice }: { item: GearItem; onNotice: (n: No
         <>
           <div className="ip-info">
             <div className="ip-col">
-              <h3>Stats</h3>
+              <h3>{t('Stats')}</h3>
               <ItemStats item={item} />
             </div>
             <div className="ip-col">
-              <h3>Set</h3>
+              <h3>{t('Set')}</h3>
               <SetLine set={item.set} />
             </div>
           </div>
 
           <div className="ip-work">
             <div className="mn-tabs">
-              {WORK.map((w) => (
+              {workTabs().map((w) => (
                 <button
                   type="button"
                   key={w.id}
@@ -329,16 +337,16 @@ export function ItemPanel({ item, onNotice }: { item: GearItem; onNotice: (n: No
             {work === 'upgrade' && (
               <div className="ip-work-body">
                 <div className="ip-work-head">
-                  <span>{maxed ? 'Fully upgraded.' : <>+{item.level} → <b>+{item.level + 1}</b>, <b>{pct(up.chance)}</b> chance{subNote}</>}</span>
+                  <span>{maxed ? t('Fully upgraded.') : <><T text="+{level} → {next}, {chance} chance" values={{ level: item.level, next: <b>+{item.level + 1}</b>, chance: <b>{pct(up.chance)}</b> }} />{subNote}</>}</span>
                   <Purse id="gold" />
                 </div>
                 <p className="ip-work-text">
                   {maxed ? (
-                    'Enhance and Awaken still make it stronger.'
+                    t('Enhance and Awaken still make it stronger.')
                   ) : (
                     <>
                       {nowMain.label} {nowMain.value} → {nextMain?.value}
-                      {item.fails > 0 && <span className="dim"> · {item.fails} failed so far</span>}
+                      {item.fails > 0 && <span className="dim"> · {t('{n} failed so far', { n: item.fails })}</span>}
                     </>
                   )}
                 </p>
@@ -350,30 +358,30 @@ export function ItemPanel({ item, onNotice }: { item: GearItem; onNotice: (n: No
                       <Tip
                         tip={
                           <>
-                            <b>Upgrade to +{target}</b>
-                            <p>Keeps trying until the item reaches +{target} or the gold runs out. Every failed try makes the next one likelier.</p>
+                            <b>{t('Upgrade to +{level}', { level: target })}</b>
+                            <p>{t('Keeps trying until the item reaches +{level} or the gold runs out. Every failed try makes the next one likelier.', { level: target })}</p>
                           </>
                         }
                       >
                         <Button small silent kind="iron" className={up.ok ? '' : 'is-off'} onClick={(e) => attempt(e.currentTarget, target)}>
-                          To +{target}
+                          {t('To +{level}', { level: target })}
                         </Button>
                       </Tip>
                     )}
                     <Tip
                       tip={
                         <>
-                          <b>Upgrade</b>
-                          <p>A failure costs the gold but never harms the item, and raises the chance of the next try.</p>
+                          <b>{t('Upgrade')}</b>
+                          <p>{t('A failure costs the gold but never harms the item, and raises the chance of the next try.')}</p>
                           <p className="dim">
-                            Rarer gear is dearer to upgrade: {GEAR_RARITY_NAME[item.rarity]} items cost ×{GEAR.upgrade.rarityCost[item.rarity]} the gold of Common ones.
+                            {t('Rarer gear is dearer to upgrade: {rarity} items cost ×{n} the gold of Common ones.', { rarity: GEAR_RARITY_NAME[item.rarity], n: GEAR.upgrade.rarityCost[item.rarity] })}
                           </p>
-                          {!up.ok && <p className="hz-reason">{up.reason}</p>}
+                          {!up.ok && <p className="hz-reason">{say(up.reason)}</p>}
                         </>
                       }
                     >
                       <Button small silent className={up.ok ? '' : 'is-off'} onClick={(e) => attempt(e.currentTarget, item.level + 1)}>
-                        Upgrade
+                        {t('Upgrade')}
                       </Button>
                     </Tip>
                   </div>
@@ -384,7 +392,7 @@ export function ItemPanel({ item, onNotice }: { item: GearItem; onNotice: (n: No
             {work === 'enhance' && (
               <div className="ip-work-body">
                 <div className="ip-work-head">
-                  <span>{item.stars >= GEAR.maxStars ? 'Six stars: the highest tier.' : <>{item.stars} → <b>{item.stars + 1} stars</b>, every stat grows</>}</span>
+                  <span>{item.stars >= GEAR.maxStars ? t('{n} stars: the highest tier.', { n: GEAR.maxStars }) : <T text="{now} → {next}, every stat grows" values={{ now: item.stars, next: <b>{t('{n} stars', { n: item.stars + 1 })}</b> }} />}</span>
                   <Purse id="star_ore" />
                 </div>
                 {item.stars < GEAR.maxStars && (
@@ -398,14 +406,14 @@ export function ItemPanel({ item, onNotice }: { item: GearItem; onNotice: (n: No
                       <Tip
                         tip={
                           <>
-                            <b>Enhance</b>
-                            <p>Raises the star tier. Main stat and substats all grow. Star Ore comes from elites, bosses and salvaging.</p>
-                            {!enh.ok && <p className="hz-reason">{enh.reason}</p>}
+                            <b>{t('Enhance')}</b>
+                            <p>{t('Raises the star tier. Main stat and substats all grow. Star Ore comes from elites, bosses and salvaging.')}</p>
+                            {!enh.ok && <p className="hz-reason">{say(enh.reason)}</p>}
                           </>
                         }
                       >
                         <Button small silent className={enh.ok ? '' : 'is-off'} onClick={(e) => doEnhance(e.currentTarget)}>
-                          Enhance
+                          {t('Enhance')}
                         </Button>
                       </Tip>
                     </div>
@@ -417,14 +425,13 @@ export function ItemPanel({ item, onNotice }: { item: GearItem; onNotice: (n: No
             {work === 'awaken' && (
               <div className="ip-work-body">
                 <div className="ip-work-head">
-                  <span>{item.awaken >= GEAR.maxAwaken ? 'Fully awakened.' : <>Blue star <b>{item.awaken + 1}</b> of {GEAR.maxAwaken}</>}</span>
+                  <span>{item.awaken >= GEAR.maxAwaken ? t('Fully awakened.') : <T text="Blue star {n} of {max}" values={{ n: <b>{item.awaken + 1}</b>, max: GEAR.maxAwaken }} />}</span>
                   <Purse id="aether" />
                 </div>
                 {item.awaken < GEAR.maxAwaken && (
                   <>
                     <p className="ip-work-text">
-                      Main stat +{pct(GEAR.awaken.mainPct)}
-                      {awakenSub ? `, substats +${pct(GEAR.awaken.subPct)}` : ''}
+                      {awakenSub ? t('Main stat +{main}, substats +{sub}', { main: pct(GEAR.awaken.mainPct), sub: pct(GEAR.awaken.subPct) }) : t('Main stat +{main}', { main: pct(GEAR.awaken.mainPct) })}
                     </p>
                     <div className="ip-work-foot">
                       <Price cost={awk.cost} />
@@ -432,17 +439,16 @@ export function ItemPanel({ item, onNotice }: { item: GearItem; onNotice: (n: No
                       <Tip
                         tip={
                           <>
-                            <b>Awaken</b>
+                            <b>{t('Awaken')}</b>
                             <p>
-                              Each blue star adds {pct(GEAR.awaken.mainPct)} to the main stat; at {GEAR.awaken.subAt.join(' and ')} the substats grow {pct(GEAR.awaken.subPct)} as well. Aether Crystals drop from bosses and
-                              from salvaging Epic and Legendary gear.
+                              {t('Each blue star adds {main} to the main stat; at {at} the substats grow {sub} as well. Aether Crystals drop from bosses and from salvaging Epic and Legendary gear.', { main: pct(GEAR.awaken.mainPct), at: GEAR.awaken.subAt.join(` ${t('and')} `), sub: pct(GEAR.awaken.subPct) })}
                             </p>
-                            {!awk.ok && <p className="hz-reason">{awk.reason}</p>}
+                            {!awk.ok && <p className="hz-reason">{say(awk.reason)}</p>}
                           </>
                         }
                       >
                         <Button small silent className={awk.ok ? '' : 'is-off'} onClick={(e) => doAwaken(e.currentTarget)}>
-                          Awaken
+                          {t('Awaken')}
                         </Button>
                       </Tip>
                     </div>
@@ -455,31 +461,31 @@ export function ItemPanel({ item, onNotice }: { item: GearItem; onNotice: (n: No
       )}
 
       <div className="ip-foot">
-        <span className="ip-hint dim">{blocked ?? 'Gear changes reach the battle from the next wave.'}</span>
+        <span className="ip-hint dim">{blocked ?? t('Gear changes reach the battle from the next wave.')}</span>
         <Tip
           tip={
             <>
-              <b>Sell</b>
-              <p>Turn the item into gold for good.</p>
+              <b>{t('Sell')}</b>
+              <p>{t('Turn the item into gold for good.')}</p>
               {blocked && <p className="hz-reason">{blocked}</p>}
             </>
           }
         >
           <Button small silent kind={armed === 'sell' ? 'red' : 'ember'} className={blocked ? 'is-off' : ''} onClick={(e) => dispose('sell', e.currentTarget)}>
-            {armed === 'sell' ? 'Sure? Sell' : 'Sell'} <Icon name="gold" scale={2} /> {fmt(gold)}
+            {armed === 'sell' ? t('Sure? Sell') : t('Sell')} <Icon name="gold" scale={2} /> {fmt(gold)}
           </Button>
         </Tip>
         <Tip
           tip={
             <>
-              <b>Salvage</b>
-              <p>Break the item down into Star Ore{aetherChance > 0 ? `, with a ${pct(aetherChance)} chance of an Aether Crystal` : ''}.</p>
+              <b>{t('Salvage')}</b>
+              <p>{aetherChance > 0 ? t('Break the item down into Star Ore, with a {chance} chance of an Aether Crystal.', { chance: pct(aetherChance) }) : t('Break the item down into Star Ore.')}</p>
               {blocked && <p className="hz-reason">{blocked}</p>}
             </>
           }
         >
           <Button small silent kind={armed === 'salvage' ? 'red' : 'iron'} className={blocked ? 'is-off' : ''} onClick={(e) => dispose('salvage', e.currentTarget)}>
-            {armed === 'salvage' ? 'Sure? Salvage' : 'Salvage'} <Icon name="star_ore" scale={2} /> {fmt(ore)}
+            {armed === 'salvage' ? t('Sure? Salvage') : t('Salvage')} <Icon name="star_ore" scale={2} /> {fmt(ore)}
             {aetherChance > 0 && <Icon name="aether" scale={2} />}
           </Button>
         </Tip>

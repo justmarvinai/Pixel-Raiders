@@ -9,7 +9,7 @@ import { freshHero } from '@/engine/account';
 import { CHALLENGE_TIERS } from '@/engine/quests';
 import { freshRaids } from '@/engine/raids';
 import { growthLevel, heroXpNeed } from '@/engine/stats';
-import { SAVE_VERSION, maxSpeed, migrate, newSave } from './save';
+import { SAVE_VERSION, exportSave, importSave, maxSpeed, migrate, newSave } from './save';
 
 describe('save', () => {
   it('starts a new game without champions, before the prologue', () => {
@@ -341,5 +341,35 @@ describe('save', () => {
       artifacts: [{ id: 1, def: 'banner', owner: 'seraphine' }],
     };
     expect(migrate(JSON.parse(JSON.stringify(raw)), 5000).team).toEqual(ids.slice(0, 4));
+  });
+
+  it('brings a played save from every older version up to date, the same way twice and through a save file', () => {
+    const now = 1_700_000_000_000;
+    const base = newSave(now);
+    const played = {
+      ...base,
+      player: { level: 40, xp: 0, name: 'Aria' },
+      heroes: { bronzebark: { ...freshHero('bronzebark'), level: 30, stars: 2 }, seraphine: { ...freshHero('seraphine'), level: 12 } },
+      team: ['bronzebark', 'seraphine'],
+      run: { ...base.run, stage: 9, wave: 41, bestStage: 9, bestWave: 41 },
+      // Settings as builds before version 11 stored them: screen shake on or off.
+      settings: { speed: 2, music: 0.3, sfx: 0.8, ambience: 0.4, muted: false, screenShake: false, damageNumbers: true, autoSkills: true },
+      flags: { ...base.flags, started: true, tutorial: 'end', tips: ['battle'] },
+    };
+    for (let v = 2; v <= SAVE_VERSION; v++) {
+      const s = migrate(JSON.parse(JSON.stringify({ ...played, v })), now);
+      expect(s.v).toBe(SAVE_VERSION);
+      expect(s.flags.started).toBe(true);
+      expect(Object.keys(s.heroes).sort()).toEqual(['bronzebark', 'seraphine']);
+      expect(s.settings).toMatchObject({ speed: 2, music: 0.3, shake: 0, flashes: 1, language: 'en' });
+      expect(s.settings).not.toHaveProperty('screenShake');
+      // Saves already in the game see no first-visit guides for menus they know; a current save keeps its own.
+      expect(s.flags.tips.includes('guide:inventory')).toBe(v < 11);
+      expect(migrate(JSON.parse(JSON.stringify(s)), now)).toEqual(s);
+      expect(importSave(exportSave(s), now)).toEqual(s);
+      expect(importSave(JSON.stringify(s), now)).toEqual(s);
+    }
+    expect(importSave(exportSave(newSave(now)), now)).toBeNull();
+    expect(importSave('not a save', now)).toBeNull();
   });
 });

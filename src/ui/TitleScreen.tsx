@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { audio } from '@/audio/audio';
-import { CURRENT_MILESTONE, STUDIO } from '@/data/features';
+import { STUDIO } from '@/data/features';
 import { MUSIC, SFX, TITLE_SOUND } from '@/data/fx';
 import { stageAt } from '@/data/stages';
 import { useGame } from '@/game/store';
-import type { Settings } from '@/game/types';
+import { t } from '@/game/text';
 import { SettingsPanel } from './panels/SettingsPanel';
 import { STAGE, useStage } from './stage';
 import { loadTitleArt } from './title/art';
@@ -137,17 +137,16 @@ function MainMenu({ ready }: { ready: boolean }) {
     setTimeout(() => {
       const g = useGame.getState();
       if (fresh) {
-        // A new journey keeps the player's sound and display choices.
-        const { music, sfx, ambience, muted, screenShake, damageNumbers, autoSkills } = g.settings;
+        // A new journey keeps the player's sound, display and language choices; only the battle speed starts over.
+        const { speed: _speed, ...keep } = g.settings;
         g.hardReset();
-        const next = useGame.getState();
-        for (const [k, v] of Object.entries({ music, sfx, ambience, muted, screenShake, damageNumbers, autoSkills })) next.setSetting(k as keyof Settings, v);
+        useGame.setState((s) => ({ settings: { ...s.settings, ...keep } }));
       } else g.applyAway((Date.now() - g.lastSeen) / 1000);
       enterGame();
     }, LEAVE_MS);
   }, []);
 
-  const where = `${stageAt(run.stage).def.name} · Stage ${run.stage} · Wave ${run.wave}`;
+  const where = t('{place} · Stage {stage} · Wave {wave}', { place: t(stageAt(run.stage).def.name), stage: run.stage, wave: run.wave });
 
   const items = useMemo<MenuItem[]>(() => {
     const click = (fn: () => void) => () => {
@@ -158,19 +157,19 @@ function MainMenu({ ready }: { ready: boolean }) {
     if (started)
       list.push({
         id: 'continue',
-        label: 'Continue',
+        label: t('Continue'),
         note: (
           <>
-            Commander {name} · Lv {level}
+            {t('Commander {name} · Lv {level}', { name, level })}
             <br />
             {where}
           </>
         ),
         onPick: () => leave(false),
       });
-    list.push({ id: 'new', label: 'New Game', onPick: started ? click(() => setConfirm(true)) : () => leave(false) });
-    list.push({ id: 'settings', label: 'Settings', onPick: click(() => openModal({ kind: 'settings' })) });
-    list.push({ id: 'credits', label: 'Credits', onPick: click(() => openModal({ kind: 'credits' })) });
+    list.push({ id: 'new', label: t('New Game'), onPick: started ? click(() => setConfirm(true)) : () => leave(false) });
+    list.push({ id: 'settings', label: t('Settings'), onPick: click(() => openModal({ kind: 'settings' })) });
+    list.push({ id: 'credits', label: t('Credits'), onPick: click(() => openModal({ kind: 'credits' })) });
     return list;
   }, [started, name, level, where, leave]);
 
@@ -182,11 +181,11 @@ function MainMenu({ ready }: { ready: boolean }) {
       <div className="tt-vignette" />
       <Logo />
       {menu && ready && !leaving && <Menu key={started ? 'saved' : 'fresh'} items={items} active={!overlay} />}
-      {menu && !ready && <div className="tt-loading">Loading...</div>}
+      {menu && !ready && <div className="tt-loading">{t('Loading...')}</div>}
       <div className="tt-foot">
-        {STUDIO.name} · v0.0.1 · M{CURRENT_MILESTONE}
+        {STUDIO.name} · v{__VERSION__}
       </div>
-      {menu && ready && <div className="tt-hint">Arrows to choose · Enter to confirm</div>}
+      {menu && ready && <div className="tt-hint">{t('Arrows to choose · Enter to confirm')}</div>}
       <div className="tt-curtain" />
       {modal?.kind === 'settings' && <SettingsPanel />}
       {modal?.kind === 'credits' && <CreditsPanel />}

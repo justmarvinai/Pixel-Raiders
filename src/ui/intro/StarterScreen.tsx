@@ -7,11 +7,12 @@ import { COMMANDER_NAME_MAX, STARTERS, STARTER_GIFT, STARTER_NOTES } from '@/dat
 import type { ChampionDef, SkillDef, Stats } from '@/data/types';
 import { championStats } from '@/engine/stats';
 import { useGame } from '@/game/store';
+import { t } from '@/game/text';
+import { ROLE_INFO } from '../heroes/text';
 import { AffinityIcon, AffinityTip, Button, ChampionSprite, Cost, Icon, SkillIcon, Stars, asset } from '../kit';
 import { Tip } from '../tooltip';
 import { useUi } from '../uiStore';
 
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const BARS: { key: keyof Stats; label: string; icon: string }[] = [
   { key: 'hp', label: 'Health', icon: 'hp' },
   { key: 'atk', label: 'Attack', icon: 'atk' },
@@ -25,16 +26,16 @@ function SkillRow({ def, skill, label }: { def: ChampionDef; skill: SkillDef; la
       block
       tip={
         <>
-          <b>{skill.name}</b>
-          <p className="dim">{skill.cooldown > 0 ? `${label} · cooldown ${skill.cooldown} turns` : label}</p>
-          <p>{skill.desc}</p>
+          <b>{t(skill.name)}</b>
+          <p className="dim">{skill.cooldown > 0 ? t('{label} · cooldown {n} turns', { label, n: skill.cooldown }) : label}</p>
+          <p>{t(skill.desc)}</p>
         </>
       }
     >
       <div className="starter-skill">
         <SkillIcon element={def.element} glyph={skill.icon} scale={2} />
         <div>
-          <b>{skill.name}</b>
+          <b>{t(skill.name)}</b>
           <small>{label}</small>
         </div>
       </div>
@@ -59,20 +60,20 @@ function StarterCard({ def, stats, best, picked, dimmed, onPick }: { def: Champi
         <ChampionSprite def={def} scale={8} dir="south" className="starter-sprite" />
         <span className="starter-shadow" />
       </div>
-      <div className={`starter-name rar-${def.rarity}`}>{def.name}</div>
-      <div className="starter-title">{def.title}</div>
+      <div className={`starter-name rar-${def.rarity}`}>{t(def.name)}</div>
+      <div className="starter-title">{t(def.title)}</div>
       <Stars count={BASE_STARS[def.rarity]} scale={2} />
       <div className="starter-tags">
         <span>
-          <Icon name={`role_${def.role}`} scale={2} /> {cap(def.role)}
+          <Icon name={`role_${def.role}`} scale={2} /> {ROLE_INFO[def.role].name}
         </span>
         <Tip tip={<AffinityTip affinity={def.affinity} />}>
           <span style={{ color: aff.color }}>
-            <AffinityIcon affinity={def.affinity} /> {aff.name}
+            <AffinityIcon affinity={def.affinity} /> {t(aff.name)}
           </span>
         </Tip>
       </div>
-      <p className="starter-note">{STARTER_NOTES[def.id] ?? def.lore}</p>
+      <p className="starter-note">{t(STARTER_NOTES[def.id] ?? def.lore)}</p>
       <div className="starter-bars">
         {BARS.map((b) => (
           <div key={b.key} className="starter-bar">
@@ -84,8 +85,8 @@ function StarterCard({ def, stats, best, picked, dimmed, onPick }: { def: Champi
         ))}
       </div>
       <div className="starter-skills">
-        <SkillRow def={def} skill={def.basic} label="Basic attack" />
-        {def.skill && <SkillRow def={def} skill={def.skill} label="Skill" />}
+        <SkillRow def={def} skill={def.basic} label={t('Basic attack')} />
+        {def.skill && <SkillRow def={def} skill={def.skill} label={t('Skill')} />}
       </div>
     </button>
   );
@@ -123,8 +124,8 @@ export function StarterScreen() {
         ))}
       </div>
       <header className="starter-head">
-        <h1>Whom does your banner call back?</h1>
-        <p>Choose one raider to lead your company. The other three are still out there, beyond the rift; summoning may yet bring them home.</p>
+        <h1>{t('Whom does your banner call back?')}</h1>
+        <p>{t('Choose one raider to lead your company. The other three are still out there, beyond the rift; summoning may yet bring them home.')}</p>
       </header>
       <div className="starter-cards">
         {defs.map((d, i) => (
@@ -135,13 +136,13 @@ export function StarterScreen() {
         {chosen ? (
           <>
             <label className="starter-namefield">
-              <span>Your name, Commander</span>
+              <span>{t('Your name, Commander')}</span>
               <input
                 type="text"
                 className="text-input"
                 value={name}
                 maxLength={COMMANDER_NAME_MAX}
-                placeholder="Commander"
+                placeholder={t('Commander')}
                 spellCheck={false}
                 autoFocus
                 onChange={(e) => setName(e.target.value)}
@@ -149,16 +150,16 @@ export function StarterScreen() {
               />
             </label>
             <div className="starter-gift">
-              <span>You also start with</span>
+              <span>{t('You also start with')}</span>
               <Cost cost={STARTER_GIFT} sign="x" />
             </div>
             <Button className="starter-go" data-tut="starter-go" onClick={begin}>
-              March with {chosen.name}
+              {t('March with {name}', { name: t(chosen.name) })}
             </Button>
           </>
         ) : (
           <span className="starter-hint">
-            <Icon name="info" scale={2} /> Pick a raider. Hover skills and tags to read what they do.
+            <Icon name="info" scale={2} /> {t('Pick a raider. Hover skills and tags to read what they do.')}
           </span>
         )}
       </footer>

@@ -731,6 +731,20 @@
   color: var(--ember3);
 }
 
+/* a menu with a first-visit guide still to read */
+.menu-when.is-new {
+  color: var(--ember4);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  animation: menu-new 1.6s ease-in-out infinite;
+}
+
+@keyframes menu-new {
+  50% {
+    color: var(--ember3);
+  }
+}
+
 .menu-item.is-locked .menu-label {
   color: var(--muted);
 }
@@ -1302,6 +1316,53 @@
   height: 120px;
 }
 
+/* A choice of a few steps (Off · Low · Full, x1 · x2 · x3), the chosen one lit. */
+.setting-steps {
+  display: flex;
+  gap: 8px;
+}
+
+.setting-steps .btn {
+  min-width: 92px;
+}
+
+.save-paste {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.save-paste .save-text {
+  flex: 1;
+  height: 96px;
+}
+
+.save-confirm {
+  margin: 8px 0 12px;
+  padding: 10px 16px 4px;
+}
+
+.save-confirm p {
+  margin: 0 0 6px;
+}
+
+.save-backup {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 6px 0 10px;
+}
+
+.save-backup p {
+  margin: 0;
+}
+
+.mn-select-label:empty {
+  display: none;
+}
+
 .roster {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -1691,4 +1752,122 @@
   font-weight: bold;
   line-height: 32px;
   color: var(--text);
+}
+
+/* ============================================================ help (key H) */
+.help {
+  height: 780px;
+  display: flex;
+  flex-direction: column;
+}
+
+.help .mn-tabs .tip-host + .tip-host {
+  margin-left: 12px;
+}
+
+.help-guide {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 24px;
+}
+
+.help-topics {
+  width: 330px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+}
+
+.help-topic {
+  flex: none;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 0 18px;
+  text-align: left;
+  font-weight: bold;
+  color: var(--muted);
+  background: rgba(20, 16, 13, 0.84);
+  box-shadow: inset 0 0 0 3px rgba(61, 50, 41, 0.6);
+}
+
+.help-topic:hover {
+  color: var(--text);
+  box-shadow: inset 0 0 0 3px var(--accent1);
+}
+
+.help-topic.is-on {
+  color: var(--accent4);
+  background: rgba(58, 42, 20, 0.5);
+  box-shadow:
+    inset 0 0 0 3px var(--accent2),
+    inset 9px 0 0 var(--ember3);
+}
+
+.help-page {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 6px 18px 12px 6px;
+}
+
+.help-lead {
+  margin: 0 0 6px;
+  color: var(--accent4);
+}
+
+.help-entry h3 {
+  margin: 21px 0 6px;
+  font-size: 26px;
+  color: var(--ember3);
+}
+
+.help-entry p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.help-keys {
+  flex: 1;
+  display: flex;
+  gap: 48px;
+  padding: 12px 6px;
+}
+
+.help-keys-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.help-key {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.help-key kbd {
+  min-width: 150px;
+  flex: none;
+  padding: 6px 12px;
+  font: inherit;
+  font-weight: bold;
+  text-align: center;
+  white-space: pre;
+  color: var(--accent4);
+  background: rgba(20, 16, 13, 0.84);
+  box-shadow:
+    inset 0 0 0 3px rgba(61, 50, 41, 0.9),
+    inset 0 -6px 0 rgba(0, 0, 0, 0.35);
+}
+
+.help-credits {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }

@@ -1,6 +1,7 @@
 import { useEffect, type CSSProperties, type ReactNode } from 'react';
 import { audio } from '@/audio/audio';
 import { useGame } from '@/game/store';
+import { t } from '@/game/text';
 import { Icon } from '../kit';
 import { Tip } from '../tooltip';
 import { closeWindow, useUi } from '../uiStore';
@@ -42,7 +43,7 @@ export function MenuScreen({
       <header className="mn-head">
         <div className="mn-title fx-iron_24">{title}</div>
         <BattleStrip />
-        <Tip tip="Back to the battle (Esc)">
+        <Tip tip={t('Back to the battle (Esc)')}>
           <button
             type="button"
             className="icon-btn f-plate mn-close"

@@ -210,9 +210,10 @@ Tested and merged.
   keeps marching on its Skill Points: about 20 to 30 minutes a stage at ×1,
   never hours (questions O2 and Q1)
 
-## Between M6 and M7 🚧
+## Between M6 and M7 ✅
 
 New content before the polish milestone, one feature per pull request.
+Tested and merged, except the teaser, which ships with 0.0.1.
 
 - **The prologue, reworked** 🧪: illustrated story panels, three chambers
   with their own backdrops and title cards, dialogue with emotes and a voice
@@ -221,7 +222,7 @@ New content before the polish milestone, one feature per pull request.
 - **Raids** 🧪: a Raids menu from Commander level 50 that pauses the march;
   Ghor'Malag, the Worldbreaker (level 50, Gold and Soulfire) and Xal'Veryth,
   the Devourer of Souls (level 100, Starstones and Tomes) in arenas of their
-  own, with their own music. Raid Keys (3 every 6 hours), an eight-champion
+  own, with their own music. Raid Keys (one every 2 hours, up to 3), an eight-champion
   formation in three rows, Fury every 20 boss turns, damage chests per try,
   a daily lock after a kill, and the new red Mythical gear
 - **Ember** 🧪: the whole UI restyled in the look chosen from the second
@@ -239,15 +240,40 @@ New content before the polish milestone, one feature per pull request.
 - **The Event Shard** 🧪: an Event Shard – Legendary in the starter gift, so
   a new player's first summon is a Legendary; the raid tool measures several
   careers per starter
+- **Teaser trailer** 🧪: a 29-second alpha teaser cut from the game itself
+  (`marketing/trailer/`), with an alpha notice, captions, a build mark and an
+  original cue; `npm run trailer` films and cuts it again
 
-## M7 — Polish and 0.0.1 ⬜
+## M7 — Polish and 0.0.1 🧪
 
-- Onboarding pass over the later features (the prologue and the first tour
-  exist since M2), tooltips, settings (audio, shake, speed, language-ready text)
-- Performance and memory pass, low-spec check
-- Save export/import, save migration tests
-- Full QA pass, final balance, release notes
-- **Release 0.0.1 on Vercel**
+The first release, **0.0.1** (`RELEASE_NOTES.md`).
+
+- Onboarding: a short guide the first time each later menu opens, "New"
+  marks in the side menu, Open/Later on unlock tips, and Help (H) with
+  every guide to read again, the keys, the credits and the tour
+- Settings rebuilt: shake and flashes Off/Low/Full, tips and guides, the
+  language, Light graphics for older computers; save to a file, copy as
+  text, load, and a backup of the save from before an import, a new game,
+  a wipe or an update
+- Language-ready text: every line through one catalogue (`npm run text`),
+  English for 0.0.1 (question A4)
+- Performance and memory measured on the production build; Light graphics
+  for weak graphics chips
+- Save migration test over every version, QA pass, balance check (no
+  changes), release notes
+- The release build hides the testing tools (`?tools` brings them back) and
+  caches its code for good
+- **Release 0.0.1 on Vercel** when this is merged
+
+## After 0.0.1 — updates
+
+The game keeps growing after 0.0.1, one update at a time, each with its pull
+request and a pause for testing:
+
+- Art for the 31 elites, mid-bosses and bosses as it arrives (question Q2)
+- More champions, stages, raids and artifacts, as content records
+- More languages on the text catalogue (`docs/ARCHITECTURE.md`, Text and
+  languages)
 
 ## After 0.0.1 — Steam
 
@@ -255,4 +281,5 @@ New content before the polish milestone, one feature per pull request.
   allowed from the start, so the studio ident no longer waits for a key
 - Steamworks: achievements, cloud saves, rich presence
 - Controller and Steam Deck check
-- Store assets and build pipeline
+- Store assets (the alpha teaser exists; a launch trailer from the final
+  build) and build pipeline

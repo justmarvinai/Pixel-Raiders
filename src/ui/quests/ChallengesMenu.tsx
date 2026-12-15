@@ -5,6 +5,7 @@ import { addDrops } from '@/data/economy';
 import { CHALLENGES, type ChallengeTier } from '@/data/quests';
 import { challengeClaimed, challengeReady, measure } from '@/engine/quests';
 import { accountOf, useGame } from '@/game/store';
+import { t } from '@/game/text';
 import { refuse, useAccount } from '../heroes/parts';
 import { Button, Icon } from '../kit';
 import { MenuScreen } from '../menu/Menu';
@@ -50,9 +51,9 @@ export function ChallengesMenu() {
   }, [open]);
 
   return (
-    <MenuScreen id="challenges" title="Challenges" tone="road">
+    <MenuScreen id="challenges" title={t('Challenges')} tone="road">
       <div className="mn-page cz-page">
-        <nav className="cz-chapters">
+        <nav className="cz-chapters" data-tut="cz-chapters">
           {CHALLENGES.map((c) => {
             const done = c.tiers.filter((t) => challengeClaimed(acc, t.id)).length;
             const n = c.tiers.filter((t) => challengeReady(acc, t)).length;
@@ -71,7 +72,7 @@ export function ChallengesMenu() {
                   <Icon name={c.icon} scale={3} />
                 </span>
                 <span className="cz-chapter-text">
-                  <span className="cz-chapter-name">{c.name}</span>
+                  <span className="cz-chapter-name">{t(c.name)}</span>
                   <span className="cz-chapter-count">
                     {done} / {c.tiers.length}
                   </span>
@@ -81,25 +82,25 @@ export function ChallengesMenu() {
             );
           })}
         </nav>
-        <section className="cz-tiers mn-pane">
+        <section className="cz-tiers mn-pane" data-tut="cz-tiers">
           <header className="cz-head">
             <span className="cz-head-icon">
               <Icon name={chapter.icon} scale={4} />
             </span>
             <div className="cz-head-text">
-              <div className="cz-head-name">{chapter.name}</div>
-              <p>{chapter.desc}</p>
-              <p className="dim">{chapter.hint}</p>
+              <div className="cz-head-name">{t(chapter.name)}</div>
+              <p>{t(chapter.desc)}</p>
+              <p className="dim">{t(chapter.hint)}</p>
             </div>
             {ready > 1 && (
               <Button silent onClick={(e) => claimAll(e.currentTarget, chapter.tiers)}>
-                Claim all ({ready})
+                {t('Claim all ({n})', { n: ready })}
               </Button>
             )}
           </header>
           <div className="qz-list cz-list" ref={list}>
-            {chapter.tiers.map((t) => (
-              <GoalRow key={t.id} name={t.name} measure={t.goal.measure} value={measure(acc, t.goal.measure)} target={t.goal.target} reward={t.reward} claimed={challengeClaimed(acc, t.id)} onClaim={(el) => claimTier(el, t.id)} />
+            {chapter.tiers.map((tier) => (
+              <GoalRow key={tier.id} name={t(tier.name)} measure={tier.goal.measure} value={measure(acc, tier.goal.measure)} target={tier.goal.target} reward={tier.reward} claimed={challengeClaimed(acc, tier.id)} onClaim={(el) => claimTier(el, tier.id)} />
             ))}
           </div>
         </section>

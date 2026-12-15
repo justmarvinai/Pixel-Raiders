@@ -1,6 +1,6 @@
 {
   "name": "pixel-raiders",
-  "version": "0.0.1-m6.6",
+  "version": "0.0.1",
   "private": true,
   "type": "module",
   "description": "Pixel Raiders - endless-wave auto-battler and hero collection RPG",
@@ -17,7 +17,9 @@
     "assets": "tsx tools/assets.ts",
     "art": "tsx tools/art/index.ts",
     "music": "tsx tools/audio/music.ts",
-    "shots": "node tools/shots.mjs"
+    "shots": "node tools/shots.mjs",
+    "trailer": "tsx tools/trailer/index.ts",
+    "text": "tsx tools/text.ts"
   },
   "dependencies": {
     "@fontsource/jacquard-24": "^5.3.1",

@@ -14,13 +14,15 @@ import { ARTIFACTS } from '@/data/artifacts';
 import { chestTier, raidAffinity, raidBeaten, raidBlock, raidClosed, suggestLineup, type Lineup } from '@/engine/raids';
 import { fmt } from '@/game/format';
 import { raidLineup, useGame } from '@/game/store';
+import { t, tn } from '@/game/text';
 import { DragGhost, dropClass, useCarry, type SquadDrag } from '../heroes/drag';
 import { refuse, useAccount } from '../heroes/parts';
 import { Tags } from '../heroes/Roster';
-import { ROLE_INFO, plural } from '../heroes/text';
+import { ROLE_INFO } from '../heroes/text';
 import { AffinityIcon, Button, ChampionSprite, Icon, SkillIcon, UnitSprite, asset } from '../kit';
 import { MenuScreen } from '../menu/Menu';
 import { useClock } from '../rewards';
+import { T } from '../text';
 import { Tip } from '../tooltip';
 import { fightRaid, useUi } from '../uiStore';
 import { ChestLadder, KeyRow, RaidAffinityTip, affinityTactic, blockText } from './parts';
@@ -85,10 +87,10 @@ export function RaidsMenu() {
   };
 
   return (
-    <MenuScreen id="raids" title="Raids" backdrop={<RaidBackdrop id={raid.backdrop} />}>
+    <MenuScreen id="raids" title={t('Raids')} backdrop={<RaidBackdrop id={raid.backdrop} />}>
       <div className="mn-page rd">
-        <div className="rd-left">
-          <div className="mn-label">Raid bosses</div>
+        <div className="rd-left" data-tut="raid-bosses">
+          <div className="mn-label">{t('Raid bosses')}</div>
           {RAIDS.map((r) => (
             <RaidCard key={r.id} raid={r} on={r.id === id} onPick={() => pick(r.id)} clock={clock} />
           ))}
@@ -113,11 +115,11 @@ function RaidCard({ raid, on, onPick, clock }: { raid: RaidDef; on: boolean; onP
       block
       tip={
         <>
-          <b>{raid.name}</b>
+          <b>{t(raid.name)}</b>
           <p className="dim">
-            {raid.place} · opens at Commander level {raid.level}
+            {t('{place} · opens at Commander level {level}', { place: t(raid.place), level: raid.level })}
           </p>
-          <p>{raid.lore}</p>
+          <p>{t(raid.lore)}</p>
         </>
       }
     >
@@ -132,21 +134,21 @@ function RaidCard({ raid, on, onPick, clock }: { raid: RaidDef; on: boolean; onP
         </span>
         <span className="rd-card-text">
           <span className="rd-card-name">
-            {raid.boss.name}
+            {t(raid.boss.name)}
             <AffinityIcon affinity={raidAffinity(raid, clock.berlinDay)} />
           </span>
-          <span className="rd-card-sub">{raid.place}</span>
+          <span className="rd-card-sub">{t(raid.place)}</span>
           <span className={`rd-card-status ${closed ? 'is-closed' : ''}`}>
             {locked ? (
               <>
-                <Icon name="lock" scale={2} /> Commander level {raid.level}
+                <Icon name="lock" scale={2} /> {t('Commander level {level}', { level: raid.level })}
               </>
             ) : closed ? (
-              'Beaten today'
+              t('Beaten today')
             ) : best > 0 ? (
-              `Best ${fmt(best)}${tier > 0 ? ` · ${raid.chests[tier - 1].name}` : ''}`
+              tier > 0 ? t('Best {best} · {chest}', { best: fmt(best), chest: t(raid.chests[tier - 1].name) }) : t('Best {best}', { best: fmt(best) })
             ) : (
-              'Not tried yet'
+              t('Not tried yet')
             )}
           </span>
           <span className="rd-card-pays">
@@ -154,7 +156,7 @@ function RaidCard({ raid, on, onPick, clock }: { raid: RaidDef; on: boolean; onP
               <Icon key={c} name={CURRENCIES[c].icon} scale={2} />
             ))}
             <Icon name="menu_inventory" scale={2} />
-            <span className="rar-mythical">Mythical</span>
+            <span className="rar-mythical">{t('Mythical')}</span>
           </span>
         </span>
       </button>
@@ -166,16 +168,17 @@ function RaidCard({ raid, on, onPick, clock }: { raid: RaidDef; on: boolean; onP
 function Rules({ raid, affinity }: { raid: RaidDef; affinity: Affinity }) {
   return (
     <div className="rd-pane rd-rules mn-pane">
-      <div className="mn-label">Tactics</div>
+      <div className="mn-label">{t('Tactics')}</div>
       <ul>
-        {[affinityTactic(affinity), ...raid.tips].map((t) => (
-          <li key={t}>{t}</li>
+        <li>{affinityTactic(affinity)}</li>
+        {raid.tips.map((tip) => (
+          <li key={tip}>{t(tip)}</li>
         ))}
       </ul>
-      <div className="mn-label">Every raid</div>
+      <div className="mn-label">{t('Every raid')}</div>
       <ul className="dim">
-        <li>{STATUSES.raidEnrage.desc}</li>
-        <li>A kill pays the Mythic Hoard and unlocks Suggest and Skip for that boss. It returns at midnight, German time, with a new affinity.</li>
+        <li>{t(STATUSES.raidEnrage.desc)}</li>
+        <li>{t('A kill pays the Mythic Hoard and unlocks Suggest and Skip for that boss. It returns at midnight, German time, with a new affinity.')}</li>
       </ul>
     </div>
   );
@@ -188,10 +191,10 @@ function BossSkill({ raid, skill, passive, label }: { raid: RaidDef; skill?: Ski
       <SkillIcon element={raid.boss.element} glyph={s.icon} passive={!!passive} scale={2} />
       <div className="rd-skill-text">
         <div className="rd-skill-head">
-          <span className="rd-skill-name">{s.name}</span>
+          <span className="rd-skill-name">{t(s.name)}</span>
           <span className="dim">{label}</span>
         </div>
-        <p>{s.desc}</p>
+        <p>{t(s.desc)}</p>
       </div>
     </div>
   );
@@ -203,27 +206,27 @@ function BossPane({ raid, affinity, clock }: { raid: RaidDef; affinity: Affinity
     <div className="rd-boss mn-pane">
       <div className="rd-boss-head">
         <div className="rd-boss-names">
-          <span className="rd-boss-title">{raid.title}</span>
-          <span className="rd-boss-name">{b.name}</span>
+          <span className="rd-boss-title">{t(raid.title)}</span>
+          <span className="rd-boss-name">{t(b.name)}</span>
         </div>
         <Tip tip={<RaidAffinityTip raid={raid} affinity={affinity} clock={clock} />}>
           <span className="rd-boss-aff">
             <AffinityIcon affinity={affinity} scale={3} />
             <span className="rd-boss-aff-text">
-              <small>Today</small>
-              <b style={{ color: AFFINITIES[affinity].color }}>{AFFINITIES[affinity].name}</b>
+              <small>{t('Today')}</small>
+              <b style={{ color: AFFINITIES[affinity].color }}>{t(AFFINITIES[affinity].name)}</b>
             </span>
           </span>
         </Tip>
         <Tip
           tip={
             <>
-              <b>{b.name}</b>
+              <b>{t(b.name)}</b>
               <p>
-                {fmt(b.stats.hp)} HP · ATK {fmt(b.stats.atk)} · DEF {fmt(b.stats.def)} · SPD {b.stats.spd}
+                {t('{hp} HP · ATK {atk} · DEF {def} · SPD {spd}', { hp: fmt(b.stats.hp), atk: fmt(b.stats.atk), def: fmt(b.stats.def), spd: b.stats.spd })}
               </p>
               <p className="dim">
-                Accuracy {b.stats.acc} against your champions’ Resistance; Resistance {b.stats.res} against your Accuracy.
+                {t('Accuracy {acc} against your champions’ Resistance; Resistance {res} against your Accuracy.', { acc: b.stats.acc, res: b.stats.res })}
               </p>
             </>
           }
@@ -233,17 +236,17 @@ function BossPane({ raid, affinity, clock }: { raid: RaidDef; affinity: Affinity
           </span>
         </Tip>
       </div>
-      <p className="rd-lore">{raid.lore}</p>
-      <div className="mn-label">Abilities</div>
+      <p className="rd-lore">{t(raid.lore)}</p>
+      <div className="mn-label">{t('Abilities')}</div>
       <div className="rd-skills">
-        <BossSkill raid={raid} skill={b.basic} label="Basic attack" />
+        <BossSkill raid={raid} skill={b.basic} label={t('Basic attack')} />
         {b.skills.map((s) => (
-          <BossSkill key={s.id} raid={raid} skill={s} label={`Cooldown ${plural(s.cooldown, 'turn')}`} />
+          <BossSkill key={s.id} raid={raid} skill={s} label={tn(s.cooldown, 'Cooldown {n} turn', 'Cooldown {n} turns')} />
         ))}
-        <BossSkill raid={raid} passive={b.passive} label="Passive" />
+        <BossSkill raid={raid} passive={b.passive} label={t('Passive')} />
       </div>
       <div className="mn-label">
-        Chests <span className="mn-label-note">one per try: damage never adds up</span>
+        {t('Chests')} <span className="mn-label-note">{t('one per try: damage never adds up')}</span>
       </div>
       <ChestLadder raid={raid} />
     </div>
@@ -317,15 +320,15 @@ function Formation({ raid, affinity, clock }: { raid: RaidDef; affinity: Affinit
   };
 
   return (
-    <div className="rd-form mn-pane">
+    <div className="rd-form mn-pane" data-tut="raid-form">
       <DragGhost dnd={dnd} />
       <div className="rd-form-head">
-        <div className="mn-label">Formation</div>
+        <div className="mn-label">{t('Formation')}</div>
         <Tip
           tip={
             <>
-              <b>Formation power</b>
-              <p>The champions’ power added up, gear and Skill Tree included. Rows, sets and skills against this boss matter as much.</p>
+              <b>{t('Formation power')}</b>
+              <p>{t('The champions’ power added up, gear and Skill Tree included. Rows, sets and skills against this boss matter as much.')}</p>
             </>
           }
         >
@@ -336,8 +339,8 @@ function Formation({ raid, affinity, clock }: { raid: RaidDef; affinity: Affinit
         <Tip
           tip={
             <>
-              <b>Places</b>
-              <p>The formation has {RAID_SQUAD} places. A champion carrying a Warlord's Banner fills two.</p>
+              <b>{t('Places')}</b>
+              <p>{t('The formation has {n} places. A champion carrying a Warlord\'s Banner fills two.', { n: RAID_SQUAD })}</p>
             </>
           }
         >
@@ -349,11 +352,11 @@ function Formation({ raid, affinity, clock }: { raid: RaidDef; affinity: Affinit
         <Tip
           tip={
             beaten ? (
-              'A formation from your strongest champions: defenders in front, supports at the back.'
+              t('A formation from your strongest champions: defenders in front, supports at the back.')
             ) : (
               <>
-                <b>Suggest is locked</b>
-                <p>Beat {raid.boss.name} once with a formation of your own, and the game will suggest formations for this raid from then on.</p>
+                <b>{t('Suggest is locked')}</b>
+                <p>{t('Beat {boss} once with a formation of your own, and the game will suggest formations for this raid from then on.', { boss: t(raid.boss.name) })}</p>
               </>
             )
           }
@@ -370,7 +373,7 @@ function Formation({ raid, affinity, clock }: { raid: RaidDef; affinity: Affinit
             }}
           >
             {!beaten && <Icon name="lock" scale={2} />}
-            Suggest
+            {t('Suggest')}
           </Button>
         </Tip>
         <Button
@@ -382,7 +385,7 @@ function Formation({ raid, affinity, clock }: { raid: RaidDef; affinity: Affinit
             audio.ui('close');
           }}
         >
-          Clear
+          {t('Clear')}
         </Button>
       </div>
 
@@ -393,14 +396,14 @@ function Formation({ raid, affinity, clock }: { raid: RaidDef; affinity: Affinit
               block
               tip={
                 <>
-                  <b>{RAID_ROWS[row].name}</b>
-                  <p>{RAID_ROWS[row].desc}</p>
+                  <b>{t(RAID_ROWS[row].name)}</b>
+                  <p>{t(RAID_ROWS[row].desc)}</p>
                 </>
               }
             >
               <div className="rd-row-head">
                 <Icon name={RAID_ROWS[row].icon} scale={2} />
-                <span>{RAID_ROWS[row].name}</span>
+                <span>{t(RAID_ROWS[row].name)}</span>
               </div>
             </Tip>
             {placesOf(row).map((place) => (
@@ -433,10 +436,10 @@ function Formation({ raid, affinity, clock }: { raid: RaidDef; affinity: Affinit
 
       <p className="rd-hint dim">
         {sel !== null
-          ? 'Now pick a champion below for the chosen place.'
+          ? t('Now pick a champion below for the chosen place.')
           : banner && filled >= RAID_SQUAD
-            ? 'The formation is full: the Banner bearer fills two places, so one place stays open.'
-            : 'Click a champion to add or remove them, or drag them onto a place. Right-click a place to empty it.'}
+            ? t('The formation is full: the Banner bearer fills two places, so one place stays open.')
+            : t('Click a champion to add or remove them, or drag them onto a place. Right-click a place to empty it.')}
       </p>
 
       <div className={`rd-roster ${dropClass(dnd, 'bench')}`} data-drop="bench">
@@ -445,12 +448,12 @@ function Formation({ raid, affinity, clock }: { raid: RaidDef; affinity: Affinit
         ))}
       </div>
 
-      <div className="rd-fight">
+      <div className="rd-fight" data-tut="raid-fight">
         <KeyRow clock={clock} />
-        <span className="rd-block">{block ? blockText(block, raid, clock) : `Fight ${raid.boss.name} with ${plural(count, 'champion')}.`}</span>
-        <Tip tip={block ? blockText(block, raid, clock) : 'Spend a Raid Key on a try. Only this try’s damage counts for its chest.'}>
+        <span className="rd-block">{block ? blockText(block, raid, clock) : tn(count, 'Fight {boss} with {n} champion.', 'Fight {boss} with {n} champions.', { boss: t(raid.boss.name) })}</span>
+        <Tip tip={block ? blockText(block, raid, clock) : t('Spend a Raid Key on a try. Only this try’s damage counts for its chest.')}>
           <Button kind="ember" className={`rd-fight-btn ${block ? 'is-off' : ''}`} silent onClick={(e) => fight(e.currentTarget)}>
-            Fight <Icon name="raid_key" scale={2} /> 1
+            {t('Fight')} <Icon name="raid_key" scale={2} /> 1
           </Button>
         </Tip>
       </div>
@@ -479,7 +482,7 @@ function Slot({ affinity, id, place, sel, dnd, onClick, onRemove }: { affinity: 
       {def ? (
         <>
           <ChampionSprite def={def} dir="south-east" scale={3} className="rd-slot-art" />
-          <span className={`rd-slot-name rar-${def.rarity}`}>{def.name}</span>
+          <span className={`rd-slot-name rar-${def.rarity}`}>{t(def.name)}</span>
           <Edge hero={def.affinity} boss={affinity} />
           {art && (
             <span className={`rd-slot-artifact card-artifact is-${art.rarity}`}>
@@ -508,15 +511,18 @@ function Slot({ affinity, id, place, sel, dnd, onClick, onRemove }: { affinity: 
     <Tip
       tip={
         <>
-          <b className={`rar-${def.rarity}`}>{def.name}</b>
+          <b className={`rar-${def.rarity}`}>{t(def.name)}</b>
           <p className="dim">
-            {ROLE_INFO[def.role].name} · {row.name}
+            {ROLE_INFO[def.role].name} · {t(row.name)}
           </p>
-          <p>{row.desc}</p>
+          <p>{t(row.desc)}</p>
           {art && (
             <p>
-              Wears <span className={`rar-${art.rarity}`}>{art.name}</span>
-              {(art.places ?? 1) > 1 ? `: fills ${art.places} places.` : '.'}
+              {(art.places ?? 1) > 1 ? (
+                <T text="Wears {artifact}: fills {n} places." values={{ artifact: <span className={`rar-${art.rarity}`}>{t(art.name)}</span>, n: art.places }} />
+              ) : (
+                <T text="Wears {artifact}." values={{ artifact: <span className={`rar-${art.rarity}`}>{t(art.name)}</span> }} />
+              )}
             </p>
           )}
         </>
@@ -542,12 +548,12 @@ function RosterCard({ raid, affinity, id, at, power, dnd, onClick }: { raid: Rai
     <Tip
       tip={
         <>
-          <b className={`rar-${def.rarity}`}>{def.name}</b>
+          <b className={`rar-${def.rarity}`}>{t(def.name)}</b>
           <p className="dim">
-            {ROLE_INFO[def.role].name} · Lv {p.level} · power {fmt(power)}
+            {t('{role} · Lv {level} · power {power}', { role: ROLE_INFO[def.role].name, level: p.level, power: fmt(power) })}
           </p>
-          {e !== 0 && <p className={e > 0 ? 'good-text' : 'bad-text'}>{e > 0 ? `Strong against ${raid.boss.name} today: more damage, more crits, less taken.` : `Weak against ${raid.boss.name} today: less damage, more taken.`}</p>}
-          <p>{at >= 0 ? `In the ${RAID_ROWS[RAID_PLACES[at]].name}. Click to take them out.` : 'Click to add, or drag onto a place.'}</p>
+          {e !== 0 && <p className={e > 0 ? 'good-text' : 'bad-text'}>{e > 0 ? t('Strong against {boss} today: more damage, more crits, less taken.', { boss: t(raid.boss.name) }) : t('Weak against {boss} today: less damage, more taken.', { boss: t(raid.boss.name) })}</p>}
+          <p>{at >= 0 ? t('In the {row}. Click to take them out.', { row: t(RAID_ROWS[RAID_PLACES[at]].name) }) : t('Click to add, or drag onto a place.')}</p>
         </>
       }
     >
@@ -562,10 +568,10 @@ function RosterCard({ raid, affinity, id, at, power, dnd, onClick }: { raid: Rai
           <ChampionSprite def={def} scale={3} />
         </span>
         <Tags def={def} className="rd-pick-tags" />
-        <span className="rd-pick-name">{def.name}</span>
+        <span className="rd-pick-name">{t(def.name)}</span>
         <span className="rd-pick-power">{fmt(power)}</span>
         {e !== 0 && <Edge hero={def.affinity} boss={affinity} />}
-        {at >= 0 && <span className="rd-pick-row">{RAID_ROWS[RAID_PLACES[at]].name.split(' ')[0]}</span>}
+        {at >= 0 && <span className="rd-pick-row">{t(RAID_ROWS[RAID_PLACES[at]].name).split(' ')[0]}</span>}
       </button>
     </Tip>
   );

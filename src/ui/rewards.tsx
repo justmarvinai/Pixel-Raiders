@@ -7,6 +7,7 @@ import { REWARD_SFX } from '@/data/fx';
 import type { Clock } from '@/engine/calendar';
 import { clockNow } from '@/game/clock';
 import { fmt } from '@/game/format';
+import { t } from '@/game/text';
 import { RARITY_INFO } from './heroes/text';
 import { ChampionSprite, Icon } from './kit';
 import { STAGE } from './stage';
@@ -22,8 +23,8 @@ export function CurrencyTip({ id, note }: { id: CurrencyId; note?: string }) {
   const c = CURRENCIES[id];
   return (
     <>
-      <b>{c.name}</b>
-      <p>{c.desc}</p>
+      <b>{t(c.name)}</b>
+      <p>{t(c.desc)}</p>
       {note && <p className="dim">{note}</p>}
     </>
   );
@@ -55,16 +56,16 @@ export function ChampionReward({ id }: { id: string }) {
       tip={
         <>
           <b className={`rar-${def.rarity}`}>
-            {def.name}, {def.title}
+            {t(def.name)}, {t(def.title)}
           </b>
-          <p className="dim">{RARITY_INFO[def.rarity].name} champion</p>
-          <p>Joins your banner. No shard calls {def.name}: the Path of the Raider is the only way.</p>
+          <p className="dim">{t('{rarity} champion', { rarity: RARITY_INFO[def.rarity].name })}</p>
+          <p>{t('Joins your banner. No shard calls {name}: the Path of the Raider is the only way.', { name: t(def.name) })}</p>
         </>
       }
     >
       <span className={`rw-champ rar-${def.rarity}`}>
         <ChampionSprite def={def} dir="south" scale={1} />
-        <span>{def.name}</span>
+        <span>{t(def.name)}</span>
       </span>
     </Tip>
   );

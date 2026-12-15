@@ -25,6 +25,8 @@ npm run assets       # rebuild public/assets from raw assets/ (needs ffmpeg)
 npm run art          # regenerate code-drawn pixel art (backdrops, UI kit, title, summon)
 npm run music        # render the soundtrack from the code scores (needs ffmpeg)
 npm run shots        # headless screenshots of the running game into .shots/
+npm run trailer      # film and cut the teaser from the running game (needs ffmpeg)
+npm run text         # list every line of text for translators (src/data/lang/catalog.json)
 ```
 
 ## Layout
@@ -41,7 +43,8 @@ src/audio/       audio manager
 src/ui/          React screens, widgets, styles (title, intro, tutorial,
                  heroes, summon, panels)
 tools/           asset pipeline, art and music generators, simulator,
-                 curve fitter, screenshots
+                 curve fitter, screenshots, teaser trailer
+marketing/       the teaser trailer (made by `npm run trailer`)
 docs/            design and technical docs (docs/design: UI proposals)
 ```
 
@@ -84,6 +87,9 @@ Never the other way.
 - Follow `docs/ART_DIRECTION.md`. Pixel art only for generated art,
   `image-rendering: pixelated`, no browser-default UI.
 - Every player action and every combat event gets visual and audio feedback.
+- Text the player reads goes through `t()` / `tn()` / `<T>` with the English
+  line as the key; data strings are wrapped where they are shown. Run
+  `npm run text` after adding lines (`docs/ARCHITECTURE.md`, Text and languages).
 - All animation timing goes through the scene clock so game speed applies.
 
 ### Assets
@@ -107,8 +113,8 @@ Never the other way.
 3. Look at the result: run the game (or `npm run shots`) and check the screen
    you changed. UI that has not been looked at is not done.
 4. Update `CHANGELOG.md` (and `ROADMAP.md` status) with user-visible changes.
-5. Commit in small, descriptive commits. Do not commit `dist/`, `node_modules/`
-   or `.shots/`.
+5. Commit in small, descriptive commits. Do not commit `dist/`, `node_modules/`,
+   `.shots/` or `.trailer/`.
 
 ## Definition of done for a feature
 

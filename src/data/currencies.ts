@@ -19,8 +19,8 @@ export type CurrencyId =
 export interface CurrencyDef {
   id: CurrencyId;
   name: string;
-  /** Plural, when it is not the name plus "s". */
-  plural?: string;
+  /** The name for more than one (its own line for translators). */
+  plural: string;
   /** Icon name in the UI atlas. */
   icon: string;
   desc: string;
@@ -31,17 +31,17 @@ export const CURRENCIES: Record<CurrencyId, CurrencyDef> = {
   gems: { id: 'gems', name: 'Gems', plural: 'Gems', icon: 'gem', desc: 'Rare. Earned from Commander levels, quests, challenges, the Path of the Raider and events. Spent at the Merchant.' },
   starstones: { id: 'starstones', name: 'Starstones', plural: 'Starstones', icon: 'starstone', desc: 'Dropped by the bosses of waves 50 and 100, and found in raid chests. Used to ascend champions.' },
   soulfire: { id: 'soulfire', name: 'Soulfire', plural: 'Soulfire', icon: 'soulfire', desc: 'What is left when a champion you already own answers the call again. Stage bosses carry some too. Used to awaken champions.' },
-  shard_stone: { id: 'shard_stone', name: 'Stone Shard', icon: 'shard_stone', desc: 'A common splinter of the Gate. Calls Common, Rare and sometimes Epic champions.' },
-  shard_arcane: { id: 'shard_arcane', name: 'Arcane Shard', icon: 'shard_arcane', desc: 'Calls Rare and Epic champions, with a small chance of a Legendary.' },
-  shard_astral: { id: 'shard_astral', name: 'Astral Shard', icon: 'shard_astral', desc: 'Calls Epic champions, with a fair chance of a Legendary.' },
-  shard_mythic: { id: 'shard_mythic', name: 'Mythic Shard', icon: 'shard_mythic', desc: 'The rarest shard. Calls Epic champions and has the best chance of a Legendary.' },
+  shard_stone: { id: 'shard_stone', name: 'Stone Shard', plural: 'Stone Shards', icon: 'shard_stone', desc: 'A common splinter of the Gate. Calls Common, Rare and sometimes Epic champions.' },
+  shard_arcane: { id: 'shard_arcane', name: 'Arcane Shard', plural: 'Arcane Shards', icon: 'shard_arcane', desc: 'Calls Rare and Epic champions, with a small chance of a Legendary.' },
+  shard_astral: { id: 'shard_astral', name: 'Astral Shard', plural: 'Astral Shards', icon: 'shard_astral', desc: 'Calls Epic champions, with a fair chance of a Legendary.' },
+  shard_mythic: { id: 'shard_mythic', name: 'Mythic Shard', plural: 'Mythic Shards', icon: 'shard_mythic', desc: 'The rarest shard. Calls Epic champions and has the best chance of a Legendary.' },
   shard_event_legendary: { id: 'shard_event_legendary', name: 'Event Shard – Legendary', plural: 'Event Shards – Legendary', icon: 'shard_event_legendary', desc: 'A gift for a new raider. Calls one Legendary champion for sure, any of those the Gate can call. It breaks after one use.' },
-  tome_rare: { id: 'tome_rare', name: 'Rare Tome', icon: 'tome_rare', desc: 'Upgrades a skill of a Common or Rare champion.' },
-  tome_epic: { id: 'tome_epic', name: 'Epic Tome', icon: 'tome_epic', desc: 'Upgrades a skill of an Epic champion.' },
-  tome_legendary: { id: 'tome_legendary', name: 'Legendary Tome', icon: 'tome_legendary', desc: 'Upgrades a skill of a Legendary champion.' },
+  tome_rare: { id: 'tome_rare', name: 'Rare Tome', plural: 'Rare Tomes', icon: 'tome_rare', desc: 'Upgrades a skill of a Common or Rare champion.' },
+  tome_epic: { id: 'tome_epic', name: 'Epic Tome', plural: 'Epic Tomes', icon: 'tome_epic', desc: 'Upgrades a skill of an Epic champion.' },
+  tome_legendary: { id: 'tome_legendary', name: 'Legendary Tome', plural: 'Legendary Tomes', icon: 'tome_legendary', desc: 'Upgrades a skill of a Legendary champion.' },
   star_ore: { id: 'star_ore', name: 'Star Ore', plural: 'Star Ore', icon: 'star_ore', desc: 'Salvaged from gear, and dropped by elites and bosses. Enhances gear to more stars.' },
-  aether: { id: 'aether', name: 'Aether Crystal', icon: 'aether', desc: 'Bosses carry a few, and salvaged Epic and Legendary gear sometimes leaves one. Awakens gear.' },
-  skill_point: { id: 'skill_point', name: 'Skill Point', icon: 'skill_point', desc: 'One for every Commander level, more from challenges. Learns a rank in the Skill Tree.' },
+  aether: { id: 'aether', name: 'Aether Crystal', plural: 'Aether Crystals', icon: 'aether', desc: 'Bosses carry a few, and salvaged Epic and Legendary gear sometimes leaves one. Awakens gear.' },
+  skill_point: { id: 'skill_point', name: 'Skill Point', plural: 'Skill Points', icon: 'skill_point', desc: 'One for every Commander level, more from challenges. Learns a rank in the Skill Tree.' },
 };
 
 /** Shown in the top bar. */

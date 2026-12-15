@@ -12,6 +12,7 @@ import { fmt } from '@/game/format';
 import { useHud } from '@/game/hud';
 import { maxSpeed } from '@/game/save';
 import { useGame } from '@/game/store';
+import { t, tn } from '@/game/text';
 import type { HudUnit } from '@/game/types';
 import { AffinityIcon, ChampionSprite, Icon, SkillIcon, Stars, StatusTip } from './kit';
 import { ArtifactTip, useArtifact } from './artifacts/parts';
@@ -28,17 +29,17 @@ function openRaiders() {
 
 /** What clicking a skill does while auto skills are off. */
 function manualNote(name: string, wait: number, armed: boolean): string {
-  if (armed) return `Armed: ${name} casts it on the next turn it is ready. Click to take it back.`;
-  if (wait === 0) return `Ready. Click to cast it on ${name}'s next turn.`;
-  return `Ready in ${wait} turn${wait > 1 ? 's' : ''}. Click to cast it as soon as it is.`;
+  if (armed) return t('Armed: {name} casts it on the next turn it is ready. Click to take it back.', { name });
+  if (wait === 0) return t('Ready. Click to cast it on {name}\'s next turn.', { name });
+  return tn(wait, 'Ready in {n} turn. Click to cast it as soon as it is.', 'Ready in {n} turns. Click to cast it as soon as it is.');
 }
 
 function SkillTip({ skill, label, note }: { skill: SkillDef; label: string; note?: string }) {
   return (
     <>
-      <b>{skill.name}</b>
-      <p className="dim">{skill.cooldown > 0 ? `${label} · cooldown ${skill.cooldown} turns` : label}</p>
-      <p>{skill.desc}</p>
+      <b>{t(skill.name)}</b>
+      <p className="dim">{skill.cooldown > 0 ? t('{label} · cooldown {n} turns', { label, n: skill.cooldown }) : label}</p>
+      <p>{t(skill.desc)}</p>
       {note && <p className="accent-text">{note}</p>}
     </>
   );
@@ -47,9 +48,9 @@ function SkillTip({ skill, label, note }: { skill: SkillDef; label: string; note
 function PassiveTip({ passive }: { passive: PassiveDef }) {
   return (
     <>
-      <b>{passive.name}</b>
-      <p className="dim">Passive</p>
-      <p>{passive.desc}</p>
+      <b>{t(passive.name)}</b>
+      <p className="dim">{t('Passive')}</p>
+      <p>{t(passive.desc)}</p>
     </>
   );
 }
@@ -143,17 +144,17 @@ function BannerCard({ id, artifact }: { id: string; artifact: ArtifactId }) {
       className="hero-card-host"
       tip={
         <>
-          <b className={`rar-${def.rarity}`}>{def.name}</b>
+          <b className={`rar-${def.rarity}`}>{t(def.name)}</b>
           <p>
-            {who?.name ?? 'Its bearer'} carries it, so it fills {def.places} places in the squad. {def.boons[0]}.
+            {t('{who} carries it, so it fills {places} places in the squad. {boon}.', { who: who ? t(who.name) : t('Its bearer'), places: placesOf(artifact), boon: t(def.boons[0]) })}
           </p>
-          <p className="dim">Take it off in Raiders to free the place.</p>
+          <p className="dim">{t('Take it off in Raiders to free the place.')}</p>
         </>
       }
     >
       <button type="button" className="hero-card is-empty is-banner fx-card_empty" onMouseEnter={() => audio.ui('hover')} onClick={openRaiders}>
         <Icon name={def.icon} scale={4} />
-        <span>{def.name}</span>
+        <span>{t(def.name)}</span>
       </button>
     </Tip>
   );
@@ -194,11 +195,11 @@ function HeroCard({ id }: { id: string }) {
       </Tip>
       <ArtifactBadge artifact={artifact} />
       <div className="hero-info">
-        <div className={`hero-name rar-${def.rarity}`}>{def.name}</div>
+        <div className={`hero-name rar-${def.rarity}`}>{t(def.name)}</div>
         <div className="hero-meta">
           <Stars count={p.stars} awaken={p.awaken} small />
           <span className="hero-level">
-            <small>Lv</small> <span className="num">{p.level}</span>
+            <small>{t('Lv')}</small> <span className="num">{p.level}</span>
           </span>
         </div>
         <div className="hero-xp">
@@ -211,10 +212,10 @@ function HeroCard({ id }: { id: string }) {
       <div className="hero-skills">
         {skills.map((sk, i) => {
           const wait = turnsToReady(unit?.cooldowns[i] ?? 0);
-          if (!manual || i === 0) return <SkillSlot key={sk.id} def={def} skill={sk} label={i === 0 ? 'Basic attack' : 'Skill'} wait={wait} />;
+          if (!manual || i === 0) return <SkillSlot key={sk.id} def={def} skill={sk} label={i === 0 ? t('Basic attack') : t('Skill')} wait={wait} />;
           const isArmed = armed === i;
           return (
-            <Tip key={sk.id} tip={<SkillTip skill={sk} label="Skill" note={manualNote(def.name, wait, isArmed)} />}>
+            <Tip key={sk.id} tip={<SkillTip skill={sk} label={t('Skill')} note={manualNote(t(def.name), wait, isArmed)} />}>
               <button
                 type="button"
                 className={`skill-slot is-manual ${wait > 0 ? 'on-cd' : dead ? '' : 'is-ready'} ${isArmed ? 'is-armed' : ''}`}
@@ -250,10 +251,10 @@ function HeroCard({ id }: { id: string }) {
           <Tip
             tip={
               <>
-                <b>More effects</b>
+                <b>{t('More effects')}</b>
                 {statuses.slice(shown.length).map((s) => (
                   <p key={s.id}>
-                    <span style={{ color: STATUSES[s.id].color }}>{STATUSES[s.id].name}</span>
+                    <span style={{ color: STATUSES[s.id].color }}>{t(STATUSES[s.id].name)}</span>
                     {s.stacks > 1 ? ` x${s.stacks}` : ''}
                   </p>
                 ))}
@@ -290,11 +291,11 @@ function Controls() {
   };
   return (
     <div className="controls" data-tut="controls">
-      <Control label="Speed">
+      <Control label={t('Speed')}>
         {BALANCE.speeds.map(({ speed: sp, after }) => {
           const locked = sp > fastest;
           return (
-            <Tip key={sp} tip={locked ? `Speed x${sp} unlocks when you clear Stage ${after}.` : `Game speed x${sp} (key ${sp})`}>
+            <Tip key={sp} tip={locked ? t('Speed x{n} unlocks when you clear Stage {stage}.', { n: sp, stage: after }) : t('Game speed x{n} (key {n})', { n: sp })}>
               <button
                 type="button"
                 disabled={locked}
@@ -309,28 +310,28 @@ function Controls() {
         })}
       </Control>
       <div className="ctl-pair">
-        <Control label="Skills">
+        <Control label={t('Skills')}>
           <Tip
             tip={
               <>
-                <b>Auto skills: {autoSkills ? 'on' : 'off'} (A)</b>
-                <p>{autoSkills ? 'Raiders cast their skills as soon as they are ready.' : 'Raiders only attack until you click a skill on their card; they cast it on their next turn it is ready.'}</p>
-                <p className="dim">{autoSkills ? 'Turn it off to choose the moment yourself, like saving an area skill for a full wave.' : 'Turn it on to let the squad decide again.'}</p>
+                <b>{autoSkills ? t('Auto skills: on (A)') : t('Auto skills: off (A)')}</b>
+                <p>{autoSkills ? t('Raiders cast their skills as soon as they are ready.') : t('Raiders only attack until you click a skill on their card; they cast it on their next turn it is ready.')}</p>
+                <p className="dim">{autoSkills ? t('Turn it off to choose the moment yourself, like saving an area skill for a full wave.') : t('Turn it on to let the squad decide again.')}</p>
               </>
             }
           >
             <button type="button" className={`ctl-btn ctl-auto ${autoSkills ? 'fx-tab_ash is-lit' : 'fx-tab'}`} onMouseEnter={() => audio.ui('hover')} onClick={press(() => setSetting('autoSkills', !autoSkills))}>
-              <span>{autoSkills ? 'Auto' : 'Manual'}</span>
+              <span>{autoSkills ? t('Auto') : t('Manual')}</span>
             </button>
           </Tip>
         </Control>
-        <Control label={paused ? 'Resume' : 'Pause'}>
+        <Control label={paused ? t('Resume') : t('Pause')}>
           <Tip
             tip={
               <>
-                <b>{paused ? 'Resume' : 'Pause'} (Space)</b>
-                <p>Pause lets the current move finish, then holds the battle.</p>
-                <p className="dim">To pick a target, click an enemy on the field: the squad attacks it first.</p>
+                <b>{paused ? t('Resume (Space)') : t('Pause (Space)')}</b>
+                <p>{t('Pause lets the current move finish, then holds the battle.')}</p>
+                <p className="dim">{t('To pick a target, click an enemy on the field: the squad attacks it first.')}</p>
               </>
             }
           >
@@ -360,10 +361,10 @@ export function HeroBar() {
           </Fragment>
         ))}
         {Array.from({ length: Math.max(0, BALANCE.team.max - filled) }, (_, i) => (
-          <Tip key={`empty-${i}`} block className="hero-card-host" tip="A free place in the squad. Click to pick a champion in Raiders.">
+          <Tip key={`empty-${i}`} block className="hero-card-host" tip={t('A free place in the squad. Click to pick a champion in Raiders.')}>
             <button type="button" className="hero-card is-empty fx-card_empty" onMouseEnter={() => audio.ui('hover')} onClick={openRaiders}>
               <Icon name="plus" scale={2} />
-              <span>Empty slot</span>
+              <span>{t('Empty slot')}</span>
             </button>
           </Tip>
         ))}

@@ -1,5 +1,6 @@
 import type { CurrencyId } from '@/data/currencies';
 import type { Tally } from '@/data/quests';
+import type { Language } from '@/data/settings';
 import type { CycleLook } from '@/data/stages';
 import type { ShardId } from '@/data/summon';
 import type { Affinity, EnemyRank, GearFilter, GearRarity, StatusId } from '@/data/types';
@@ -18,10 +19,18 @@ export interface Settings {
   sfx: number;
   ambience: number;
   muted: boolean;
-  screenShake: boolean;
+  /** Screen shake: 0 off, 0.5 low, 1 full (STRENGTHS in src/data/settings.ts). */
+  shake: number;
+  /** Full-screen flashes (a crit, a boss's arrival, the summon burst), the same steps. */
+  flashes: number;
   damageNumbers: boolean;
   /** Champions cast their skills on their own; off, the player arms each cast. */
   autoSkills: boolean;
+  /** One-off tips and the first-visit guides of the menus. */
+  tips: boolean;
+  language: Language;
+  /** For older computers: the battle drawn at a lower resolution and frame rate (LIGHT_GRAPHICS). */
+  lightGraphics: boolean;
 }
 
 export type RunMode = 'push' | 'training';

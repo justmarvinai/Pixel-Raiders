@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { audio } from '@/audio/audio';
 import { STUDIO } from '@/data/features';
 import { TITLE_SOUND } from '@/data/fx';
+import { t } from '@/game/text';
 
 /** How long the ident holds once its sting plays, and its fade out, in ms (pairs with title.css). */
 const HOLD_MS = 2300;
@@ -69,9 +70,9 @@ export function StudioIdent({ ready, onDone }: { ready: boolean; onDone: () => v
       <div className="ident-mark">
         <span className="ident-name">{STUDIO.name}</span>
         <span className="ident-rule" />
-        <span className="ident-presents">presents</span>
+        <span className="ident-presents">{t('presents')}</span>
       </div>
-      {!played && <div className="ident-prompt">{ready ? (waiting ? 'Press any key or click to begin' : '') : 'Loading...'}</div>}
+      {!played && <div className="ident-prompt">{ready ? (waiting ? t('Press any key or click to begin') : '') : t('Loading...')}</div>}
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { TIPS, TUTORIAL_DONE } from '@/data/tutorial';
 import { accountEvent, challengesReady } from '@/engine/quests';
 import { hud } from './hud';
 import { accountOf, useGame } from './store';
+import { t } from './text';
 
 /**
  * Keep the daily systems on the clock while the game runs: a new day, week,
@@ -21,12 +22,12 @@ export function tickOnce() {
   if (!g.flags.started) return;
   const res = g.tick();
   if (Object.keys(res.drops).length > 0) {
-    hud.toast('chest', 'Unclaimed rewards collected', 'level');
+    hud.toast('chest', t('Unclaimed rewards collected'), 'level');
     hud.loot(res.drops);
   }
   const acc = accountOf(useGame.getState());
   const event = accountEvent(acc);
-  if (res.event && event) hud.toast(event.icon, `${event.name} has begun`, 'level');
+  if (res.event && event) hud.toast(event.icon, t('{name} has begun', { name: t(event.name) }), 'level');
   if (g.flags.tutorial !== TUTORIAL_DONE) return;
   if (featureOpen('challenges', g.player.level) && challengesReady(acc) > 0) hud.tip('challenges', g.seeTip('challenges'));
   // A save older than a feature never saw it unlock with a level: explain it once.

@@ -10,10 +10,13 @@ import { bagCount, massPick } from '@/engine/account';
 import { salvageOre, sellValue, type GearItem } from '@/engine/gear';
 import { fmt, pct } from '@/game/format';
 import { useGame } from '@/game/store';
+import { t, tn } from '@/game/text';
 import { Button, Icon } from '../kit';
 import { popRewards } from '../rewards';
+import { T } from '../text';
 import { Tip } from '../tooltip';
 import { useUi, type InventoryTab } from '../uiStore';
+import { ARTIFACT_RULES } from '@/data/artifacts';
 import { ArtifactsTab } from '../artifacts/ArtifactsTab';
 import { Purse, refuse, toggle } from '../heroes/parts';
 import { GEAR_RARITY_NAME, GEAR_RARITY_ORDER } from '../heroes/text';
@@ -24,58 +27,59 @@ import { MassPanel, type MassKind } from './MassPanel';
 import { GearTile, emblemArt } from './parts';
 
 type SortKey = 'newest' | 'rarity' | 'stars' | 'level' | 'set' | 'slot';
-const SORTS: Option<SortKey>[] = [
-  { id: 'newest', name: 'Newest' },
-  { id: 'rarity', name: 'Rarity' },
-  { id: 'stars', name: 'Stars' },
-  { id: 'level', name: 'Level' },
-  { id: 'set', name: 'Set' },
-  { id: 'slot', name: 'Slot' },
+// The option lists are built when shown, so their names are in the player's language.
+const sortOptions = (): Option<SortKey>[] => [
+  { id: 'newest', name: t('Newest') },
+  { id: 'rarity', name: t('Rarity') },
+  { id: 'stars', name: t('Stars') },
+  { id: 'level', name: t('Level') },
+  { id: 'set', name: t('Set') },
+  { id: 'slot', name: t('Slot') },
 ];
 
-const SLOT_OPTIONS: Option<GearSlot | 'all'>[] = [{ id: 'all', name: 'All' }, ...GEAR_SLOTS.map((s) => ({ id: s, name: SLOT_NAMES[s], icon: <Icon name={`slot_${s}`} scale={2} /> }))];
-const RARITY_OPTIONS: Option<GearRarity | 'all'>[] = [{ id: 'all', name: 'All' }, ...GEAR_RARITY_ORDER.map((r) => ({ id: r, name: GEAR_RARITY_NAME[r], icon: <span className={`hz-gem is-${r}`} /> }))];
-const SET_OPTIONS: Option<GearSetId | 'all'>[] = [
-  { id: 'all', name: 'All' },
-  ...SET_ORDER.map((id) => ({ id, name: GEAR_SETS[id].name, icon: <img className="px" src={emblemArt(id)} width={32} height={32} alt="" draggable={false} /> })),
+const slotOptions = (): Option<GearSlot | 'all'>[] => [{ id: 'all', name: t('All') }, ...GEAR_SLOTS.map((s) => ({ id: s, name: t(SLOT_NAMES[s]), icon: <Icon name={`slot_${s}`} scale={2} /> }))];
+const rarityOptions = (): Option<GearRarity | 'all'>[] => [{ id: 'all', name: t('All') }, ...GEAR_RARITY_ORDER.map((r) => ({ id: r, name: GEAR_RARITY_NAME[r], icon: <span className={`hz-gem is-${r}`} /> }))];
+const gearSetOptions = (): Option<GearSetId | 'all'>[] => [
+  { id: 'all', name: t('All') },
+  ...SET_ORDER.map((id) => ({ id, name: t(GEAR_SETS[id].name), icon: <img className="px" src={emblemArt(id)} width={32} height={32} alt="" draggable={false} /> })),
 ];
-const AUTO_SELL: Option<string>[] = [
-  { id: '0', name: 'Off' },
-  { id: '1', name: 'Common' },
-  { id: '2', name: 'Up to Rare' },
-  { id: '3', name: 'Up to Epic' },
+const autoSellOptions = (): Option<string>[] => [
+  { id: '0', name: t('Off') },
+  { id: '1', name: t('Common') },
+  { id: '2', name: t('Up to Rare') },
+  { id: '3', name: t('Up to Epic') },
 ];
 
 const rank = (r: GearRarity) => GEAR_RARITY_ORDER.length - GEAR_RARITY_ORDER.indexOf(r);
 
-const INV_TABS: { id: InventoryTab; name: string }[] = [
-  { id: 'gear', name: 'Gear' },
-  { id: 'artifacts', name: 'Artifacts' },
+const invTabs = (): { id: InventoryTab; name: string }[] => [
+  { id: 'gear', name: t('Gear') },
+  { id: 'artifacts', name: t('Artifacts') },
 ];
 
 /** Nothing selected: where gear comes from and what the materials do. */
 function Guide() {
   return (
     <div className="ip ip-guide mn-pane">
-      <h3>The armoury</h3>
+      <h3>{t('The armoury')}</h3>
       <p>
-        Waves drop gear: {pct(GEAR_DROPS.waves.normal.chance)} of normal waves, every elite, {GEAR_DROPS.waves.midboss.count} pieces from the wave {BALANCE.wave.midbossAt} boss and {GEAR_DROPS.waves.boss.count} from the stage boss.
+        {t('Waves drop gear: {chance} of normal waves, every elite, {midboss} pieces from the wave {wave} boss and {boss} from the stage boss.', { chance: pct(GEAR_DROPS.waves.normal.chance), midboss: GEAR_DROPS.waves.midboss.count, wave: BALANCE.wave.midbossAt, boss: GEAR_DROPS.waves.boss.count })}
       </p>
-      <p className="accent-text">Pick an item on the left to look after it.</p>
-      <h3>Materials</h3>
+      <p className="accent-text">{t('Pick an item on the left to look after it.')}</p>
+      <h3>{t('Materials')}</h3>
       <div className="ip-guide-list">
         {GEAR_MATERIALS.map((id) => (
           <div key={id} className="ip-guide-row">
             <Icon name={CURRENCIES[id].icon} scale={2} />
             <div>
-              <b>{CURRENCIES[id].name}</b>
-              <p>{CURRENCIES[id].desc}</p>
+              <b>{t(CURRENCIES[id].name)}</b>
+              <p>{t(CURRENCIES[id].desc)}</p>
             </div>
             <Purse id={id} />
           </div>
         ))}
       </div>
-      <p className="dim">Upgrading can fail, but a failure never harms the item and makes the next try likelier. Locked items are safe from selling and salvaging.</p>
+      <p className="dim">{t('Upgrading can fail, but a failure never harms the item and makes the next try likelier. Locked items are safe from selling and salvaging.')}</p>
     </div>
   );
 }
@@ -197,13 +201,18 @@ export function InventoryMenu() {
       audio.sfx(GEAR_SFX.sell, { volume: 0.8 });
       audio.ui('coin');
       popRewards(el, { gold });
-      show({ icon: 'gold', text: `Sold ${ids.length} item${ids.length > 1 ? 's' : ''} for ${fmt(gold)} Gold` });
+      show({ icon: 'gold', text: tn(ids.length, 'Sold {n} item for {gold} Gold', 'Sold {n} items for {gold} Gold', { gold: fmt(gold) }) });
     } else {
       const got = g.salvageGear(ids);
       audio.sfx(GEAR_SFX.salvage, { volume: 0.8 });
       audio.ui('coin');
       popRewards(el, got);
-      show({ icon: 'star_ore', text: `Salvaged ${ids.length} item${ids.length > 1 ? 's' : ''}: +${fmt(got.star_ore ?? 0)} Star Ore${got.aether ? `, +${got.aether} Aether` : ''}` });
+      show({
+        icon: 'star_ore',
+        text: got.aether
+          ? tn(ids.length, 'Salvaged {n} item: +{ore} Star Ore, +{aether} Aether', 'Salvaged {n} items: +{ore} Star Ore, +{aether} Aether', { ore: fmt(got.star_ore ?? 0), aether: got.aether })
+          : tn(ids.length, 'Salvaged {n} item: +{ore} Star Ore', 'Salvaged {n} items: +{ore} Star Ore', { ore: fmt(got.star_ore ?? 0) }),
+      });
     }
     setChecked(new Set());
     setArmed(null);
@@ -214,47 +223,47 @@ export function InventoryMenu() {
     const n = g.autoEquip(g.team);
     if (n === 0) {
       audio.ui('mark');
-      show({ icon: 'menu_heroes', text: 'The squad already wears the best gear in the bag' });
+      show({ icon: 'menu_heroes', text: t('The squad already wears the best gear in the bag') });
       return;
     }
     audio.sfx(GEAR_SFX.equip, { volume: 0.8 });
     audio.ui('levelUp', 0.4);
     el.animate([{ filter: 'brightness(1.6)' }, { filter: 'none' }], { duration: 300, easing: 'steps(3)' });
-    show({ icon: 'menu_heroes', text: `Auto-equip changed ${n} slot${n > 1 ? 's' : ''}` });
+    show({ icon: 'menu_heroes', text: tn(n, 'Auto-equip changed {n} slot', 'Auto-equip changed {n} slots') });
   };
 
   const tabs = (
     <div className="mn-tabs inv-tabs">
-      {INV_TABS.map((t) => (
+      {invTabs().map((it) => (
         <Tip
-          key={t.id}
+          key={it.id}
           tip={
-            t.id === 'gear' ? (
-              'Weapons and armour: upgrade, enhance and awaken them.'
+            it.id === 'gear' ? (
+              t('Weapons and armour: upgrade, enhance and awaken them.')
             ) : (
               <>
-                <b>Artifacts</b>
-                <p>One per champion with 3 blue stars: strong boons, each paid for with a bane.</p>
-                {!raidsOpen && <p className="dim">They come from raid chests: the Raids open later.</p>}
+                <b>{t('Artifacts')}</b>
+                <p>{t('One per champion with {n} blue stars: strong boons, each paid for with a bane.', { n: ARTIFACT_RULES.awaken })}</p>
+                {!raidsOpen && <p className="dim">{t('They come from raid chests: the Raids open later.')}</p>}
               </>
             )
           }
         >
           <button
             type="button"
-            className={`mn-tab fx-tab ${tab === t.id ? 'is-on' : ''}`}
-            data-tut={`inv-tab-${t.id}`}
+            className={`mn-tab fx-tab ${tab === it.id ? 'is-on' : ''}`}
+            data-tut={`inv-tab-${it.id}`}
             onMouseEnter={() => audio.ui('hover')}
             onClick={() => {
-              if (tab === t.id) return;
+              if (tab === it.id) return;
               audio.ui('tick');
               endBulk();
-              setTab(t.id);
+              setTab(it.id);
             }}
           >
-            {t.id === 'artifacts' && !raidsOpen && <Icon name="lock" scale={2} />}
-            {t.name}
-            {t.id === 'artifacts' && freshArtifacts > 0 && <span className="qz-dot">{freshArtifacts}</span>}
+            {it.id === 'artifacts' && !raidsOpen && <Icon name="lock" scale={2} />}
+            {it.name}
+            {it.id === 'artifacts' && freshArtifacts > 0 && <span className="qz-dot">{freshArtifacts}</span>}
           </button>
         </Tip>
       ))}
@@ -262,7 +271,7 @@ export function InventoryMenu() {
   );
 
   return (
-    <MenuScreen id="inventory" title="Inventory" tone="armoury">
+    <MenuScreen id="inventory" title={t('Inventory')} tone="armoury">
       <div className="mn-page inv">
         {tab === 'artifacts' ? (
           <ArtifactsTab tabs={tabs} focus={askedTab === 'artifacts' ? focus : null} onNotice={show} />
@@ -271,25 +280,25 @@ export function InventoryMenu() {
             <div className="inv-bag">
               {tabs}
               <div className="mn-toolbar">
-                <Select label="Slot" all="all" value={slot} options={SLOT_OPTIONS} onChange={setSlot} />
-                <Select label="Rarity" all="all" value={rarity} options={RARITY_OPTIONS} onChange={setRarity} />
-                <Select label="Set" all="all" value={setFilter} options={SET_OPTIONS} onChange={setSetFilter} />
+                <Select label={t('Slot')} all="all" value={slot} options={slotOptions()} onChange={setSlot} />
+                <Select label={t('Rarity')} all="all" value={rarity} options={rarityOptions()} onChange={setRarity} />
+                <Select label={t('Set')} all="all" value={setFilter} options={gearSetOptions()} onChange={setSetFilter} />
                 <span className="mn-gap" />
-                <Toggle on={hideWorn} onChange={setHideWorn} tip="Hide the items champions are wearing.">
-                  Hide worn
+                <Toggle on={hideWorn} onChange={setHideWorn} tip={t('Hide the items champions are wearing.')}>
+                  {t('Hide worn')}
                 </Toggle>
-                <Select label="Sort" value={sort} options={SORTS} onChange={setSort} right />
+                <Select label={t('Sort')} value={sort} options={sortOptions()} onChange={setSort} right />
               </div>
 
               <div className="inv-scroll">
-                <div className="inv-grid">
+                <div className="inv-grid" data-tut="inv-grid">
                   {list.map((g) => (
                     <GearTile key={g.id} item={g} selected={!picking && g.id === selected} checked={picking ? checked.has(g.id) : undefined} className={picking && !free(g) ? 'is-blocked' : ''} onClick={(el) => click(g, el)} />
                   ))}
                 </div>
                 {list.length === 0 && (
                   <div className="mn-empty">
-                    <p>{gear.length === 0 ? 'No gear yet. Waves drop it as the squad fights on.' : 'No items match these filters.'}</p>
+                    <p>{gear.length === 0 ? t('No gear yet. Waves drop it as the squad fights on.') : t('No items match these filters.')}</p>
                     {filtered && (
                       <button
                         type="button"
@@ -301,18 +310,18 @@ export function InventoryMenu() {
                           setHideWorn(false);
                         }}
                       >
-                        Clear the filters
+                        {t('Clear the filters')}
                       </button>
                     )}
                   </div>
                 )}
               </div>
 
-              <div className="inv-foot">
+              <div className="inv-foot" data-tut="inv-foot">
                 {picking ? (
                   <>
                     <span className="mn-label">
-                      <b>{chosen.length}</b> picked
+                      <T text="{n} picked" values={{ n: <b>{chosen.length}</b> }} />
                     </span>
                     <button
                       type="button"
@@ -323,7 +332,7 @@ export function InventoryMenu() {
                         setArmed(null);
                       }}
                     >
-                      All shown
+                      {t('All shown')}
                     </button>
                     <button
                       type="button"
@@ -334,12 +343,12 @@ export function InventoryMenu() {
                         setArmed(null);
                       }}
                     >
-                      None
+                      {t('None')}
                     </button>
                     <span className="mn-gap" />
-                    <span className="dim">{mass === 'sell' ? `Worth ${fmt(chosenGold)} Gold` : `Worth ${fmt(chosenOre)} Star Ore`}</span>
+                    <span className="dim">{mass === 'sell' ? t('Worth {gold} Gold', { gold: fmt(chosenGold) }) : t('Worth {ore} Star Ore', { ore: fmt(chosenOre) })}</span>
                     <Button small kind="iron" onClick={endBulk}>
-                      Done
+                      {t('Done')}
                     </Button>
                   </>
                 ) : (
@@ -347,30 +356,30 @@ export function InventoryMenu() {
                     <Tip
                       tip={
                         <>
-                          <b>Bag</b>
-                          <p>Items nobody wears. When the bag is full, new drops are sold on the spot.</p>
+                          <b>{t('Bag')}</b>
+                          <p>{t('Items nobody wears. When the bag is full, new drops are sold on the spot.')}</p>
                           <p className="dim">
-                            {list.length} of {gear.length} items shown, worn ones included.
+                            {t('{shown} of {total} items shown, worn ones included.', { shown: list.length, total: gear.length })}
                           </p>
                         </>
                       }
                     >
                       <span className={`mn-label ${bag >= GEAR.bagSize ? 'inv-full' : ''}`}>
-                        Bag{' '}
+                        {t('Bag')}{' '}
                         <span className="num">
                           <b>{bag}</b> / {GEAR.bagSize}
                         </span>
                       </span>
                     </Tip>
                     <Select
-                      label="Auto-sell"
+                      label={t('Auto-sell')}
                       value={String(autoSell)}
-                      options={AUTO_SELL}
+                      options={autoSellOptions()}
                       onChange={(v) => useGame.getState().setAutoSell(Number(v))}
                       tip={
                         <>
-                          <b>Auto-sell</b>
-                          <p>Sells new drops of the chosen rarities the moment they drop, for gold. Items you already own are never touched.</p>
+                          <b>{t('Auto-sell')}</b>
+                          <p>{t('Sells new drops of the chosen rarities the moment they drop, for gold. Items you already own are never touched.')}</p>
                         </>
                       }
                     />
@@ -378,37 +387,37 @@ export function InventoryMenu() {
                     <Tip
                       tip={
                         <>
-                          <b>Mass Sell</b>
-                          <p>Sell many items for gold at once: choose them by rarity, stars, level, slot, set and stats, or tick them by hand. Worn and locked items are never touched.</p>
+                          <b>{t('Mass Sell')}</b>
+                          <p>{t('Sell many items for gold at once: choose them by rarity, stars, level, slot, set and stats, or tick them by hand. Worn and locked items are never touched.')}</p>
                         </>
                       }
                     >
                       <Button small silent onClick={() => startMass('sell')}>
-                        Mass Sell
+                        {t('Mass Sell')}
                       </Button>
                     </Tip>
                     <Tip
                       tip={
                         <>
-                          <b>Mass Salvage</b>
-                          <p>Salvage many items for Star Ore at once, chosen the same way. Your Mass Sell and Mass Salvage filters are kept apart and remembered.</p>
+                          <b>{t('Mass Salvage')}</b>
+                          <p>{t('Salvage many items for Star Ore at once, chosen the same way. Your Mass Sell and Mass Salvage filters are kept apart and remembered.')}</p>
                         </>
                       }
                     >
                       <Button small silent kind="iron" onClick={() => startMass('salvage')}>
-                        Mass Salvage
+                        {t('Mass Salvage')}
                       </Button>
                     </Tip>
                     <Tip
                       tip={
                         <>
-                          <b>Auto-equip the squad</b>
-                          <p>Each squad champion, in squad order, puts on the strongest gear from the bag (set effects included). Gear on champions outside the squad is left alone.</p>
+                          <b>{t('Auto-equip the squad')}</b>
+                          <p>{t('Each squad champion, in squad order, puts on the strongest gear from the bag (set effects included). Gear on champions outside the squad is left alone.')}</p>
                         </>
                       }
                     >
                       <Button small kind="iron" silent onClick={(e) => autoSquad(e.currentTarget)}>
-                        Auto-equip squad
+                        {t('Auto-equip squad')}
                       </Button>
                     </Tip>
                   </>

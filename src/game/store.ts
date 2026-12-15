@@ -3,13 +3,14 @@ import { BALANCE, MAX_STARS } from '@/data/balance';
 import { CHAMPIONS, CHAMPION_BY_ID } from '@/data/champions';
 import type { CurrencyId, Drops } from '@/data/currencies';
 import type { RuleMods } from '@/data/rules';
-import { featureOpen } from '@/data/features';
+import { FEATURES, featureOpen } from '@/data/features';
 import type { CampUpgrade, OfferDef } from '@/data/merchant';
 import { COMMANDER_NAME_MAX, DEFAULT_COMMANDER_NAME, STARTERS, STARTER_GIFT } from '@/data/starter';
 import type { ShardId } from '@/data/summon';
 import type { GearFilter } from '@/data/types';
 import { RAID_BY_ID, type RaidId } from '@/data/raids';
 import { ARTIFACT_ORDER, ARTIFACT_RULES } from '@/data/artifacts';
+import { TUTORIAL } from '@/data/tutorial';
 import {
   addCurrencies,
   arrangeSquad,
@@ -56,7 +57,7 @@ import { Rng, hashSeed } from '@/engine/rng';
 import { championPower, levelCap, type ChampionProgress } from '@/engine/stats';
 import type { WaveKind } from '@/engine/waves';
 import { clockNow, setClockShift } from './clock';
-import { clearSave, loadSave, maxSpeed, newSave, writeSave } from './save';
+import { clearSave, keepBackup, loadSave, maxSpeed, newSave, readBackup, writeSave } from './save';
 import type { Flags, RunState, SaveData, Settings } from './types';
 
 export type { GearDropResult, GrantResult, PathClaim, RaidResult, Rollover, SummonResult };
@@ -82,7 +83,7 @@ interface Actions {
   patchRun(patch: Partial<RunState>): void;
   setSetting<K extends keyof Settings>(key: K, value: Settings[K]): void;
   setFlag<K extends keyof Flags>(key: K, value: Flags[K]): void;
-  /** Mark a one-off tip as shown. Returns true the first time. */
+  /** Mark a one-off tip (or a menu guide) as shown. Returns true the first time; never while tips are off. */
   seeTip(id: string): boolean;
   setTeam(team: string[]): void;
   /** Add to the first free slot, or remove. The squad never drops below one champion. */
@@ -159,8 +160,16 @@ interface Actions {
   applyAway(seconds: number): void;
   dismissAway(): void;
   touch(now: number, playSeconds: number): void;
+  /** Load another save (an import or the backup); the one being played goes to the backup slot. */
   replaceSave(save: SaveData): void;
+  /** Swap the save being played with the one in the backup slot. False when there is no backup. */
+  restoreBackup(): boolean;
+  /** Wipe the save for a new game; a started one is kept in the backup slot. */
   hardReset(): void;
+  /** Show every one-off tip and menu guide once more (not the notes on features opening: the guides cover them). */
+  replayTips(): void;
+  /** Take the guided tour again from its first step. */
+  replayTour(): void;
 
   /** Testing helpers (Testing Tools panel). */
   devSetHero(id: string, patch: Partial<Pick<ChampionProgress, 'level' | 'stars' | 'awaken'>>): void;
@@ -277,7 +286,7 @@ export const useGame = create<GameState>()((set, get) => ({
   setSetting: (key, value) => set((s) => ({ settings: { ...s.settings, [key]: key === 'speed' ? Math.min(value as number, maxSpeed(s)) : value } })),
   setFlag: (key, value) => set((s) => ({ flags: { ...s.flags, [key]: value } })),
   seeTip: (id) => {
-    if (get().flags.tips.includes(id)) return false;
+    if (!get().settings.tips || get().flags.tips.includes(id)) return false;
     set((s) => ({ flags: { ...s.flags, tips: [...s.flags.tips, id] } }));
     return true;
   },
@@ -487,11 +496,24 @@ export const useGame = create<GameState>()((set, get) => ({
 
   touch: (now, playSeconds) => set((s) => ({ lastSeen: now, stats: { ...s.stats, playSeconds: s.stats.playSeconds + playSeconds } })),
 
-  replaceSave: (save) => set({ ...save, away: null }),
+  replaceSave: (save) => {
+    if (get().flags.started) keepBackup(JSON.stringify(saveOf(get())), Date.now());
+    set({ ...save, away: null });
+    saveNow();
+  },
+  restoreBackup: () => {
+    const backup = readBackup(Date.now());
+    if (!backup) return false;
+    get().replaceSave(backup.save);
+    return true;
+  },
   hardReset: () => {
+    if (get().flags.started) keepBackup(JSON.stringify(saveOf(get())), Date.now());
     clearSave();
     set({ ...newSave(Date.now()), away: null, session: { gold: 0, heroXp: 0 } });
   },
+  replayTips: () => set((s) => ({ flags: { ...s.flags, tips: s.flags.tips.filter((id) => FEATURES.some((f) => f.id === id)) } })),
+  replayTour: () => set((s) => ({ flags: { ...s.flags, tutorial: s.flags.started ? TUTORIAL[0].id : s.flags.tutorial } })),
 
   devSetHero: (id, patch) => {
     set((s) => {

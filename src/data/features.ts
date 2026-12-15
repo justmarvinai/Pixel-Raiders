@@ -8,7 +8,7 @@ export const STUDIO = { name: 'PALLY GAMES', year: 2026 } as const;
  * The side menu: each feature opens a full-screen menu over the battle. `milestone`
  * marks when a feature unlocks during development (see ROADMAP.md).
  */
-export const CURRENT_MILESTONE = 6;
+export const CURRENT_MILESTONE = 7;
 
 export interface FeatureDef {
   id: string;

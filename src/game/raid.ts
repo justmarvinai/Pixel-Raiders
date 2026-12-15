@@ -4,6 +4,7 @@ import type { Battle, BattleEvent } from '@/engine/battle';
 import { activeRaidBattle, bossDamage, raidBeaten, raidBossUid, type RaidResult } from '@/engine/raids';
 import { hud } from './hud';
 import { useGame } from './store';
+import { t } from './text';
 import type { SceneApi } from './types';
 
 export type RaidPhase = 'enter' | 'fight' | 'end';
@@ -120,7 +121,7 @@ export class RaidDirector {
       await this.scene.victory({ heroXp: 0, levelUps: [], boss: true });
     } else {
       hud.phase('defeat');
-      await this.scene.defeat(`The squad has fallen. ${raid.boss.name} took the full blow of the try.`);
+      await this.scene.defeat(t('The squad has fallen. {boss} took the full blow of the try.', { boss: t(raid.boss.name) }));
     }
     if (this.disposed) return;
     const result = useGame.getState().endRaid(raid.id, damage, killed);

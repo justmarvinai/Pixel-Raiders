@@ -15,7 +15,9 @@ import type { GearItem } from '@/engine/gear';
 import { championPower, championStats, heroStats, heroXpNeed, levelCap, upgradedSkill, type ChampionProgress } from '@/engine/stats';
 import { fmt, pct } from '@/game/format';
 import { useGame } from '@/game/store';
+import { say, t, tn } from '@/game/text';
 import { AffinityIcon, AffinityTip, Bar, Button, ChampionSprite, Icon, SkillIcon } from '../kit';
+import { T } from '../text';
 import { Tip } from '../tooltip';
 import { live, openWindow } from '../uiStore';
 import { ArtifactPicker } from '../artifacts/ArtifactPicker';
@@ -24,7 +26,7 @@ import { GearPicker, HeroGear, type Pickable } from '../gear/HeroGear';
 import { useWorn } from '../gear/parts';
 import { BackLink } from '../menu/Menu';
 import { Price, Purse, StarRow, freshProgress, plateUrl, refuse, shardsFor, useAccount, useTreeTotals } from './parts';
-import { RARITY_INFO, ROLE_INFO, STAT_INFO, STAT_ORDER, plural } from './text';
+import { RARITY_INFO, ROLE_INFO, STAT_INFO, STAT_ORDER } from './text';
 
 /** A short celebration to play on the champion page. `n` makes every one unique so it replays. */
 export interface Fx {
@@ -38,9 +40,9 @@ export interface Fx {
 export type ChampionTab = 'overview' | 'skills' | 'gear';
 
 const TABS: { id: ChampionTab; name: string }[] = [
-  { id: 'overview', name: 'Overview' },
-  { id: 'skills', name: 'Skills' },
-  { id: 'gear', name: 'Gear' },
+  { id: 'overview', get name() { return t('Overview'); } },
+  { id: 'skills', get name() { return t('Skills'); } },
+  { id: 'gear', get name() { return t('Gear'); } },
 ];
 
 // ------------------------------------------------------------------- the left column
@@ -82,10 +84,10 @@ function SquadAction({ id, slot }: { id: string; slot: number }) {
   const last = slot >= 0 && size <= BALANCE.team.min;
   const reason = full
     ? need > 1
-      ? `Not enough room: with the ${ARTIFACTS[artifact!].name} it fills ${need} places, and ${free} ${free === 1 ? 'is' : 'are'} free. Remove someone first.`
-      : `The squad is full (${BALANCE.team.max} places). Remove someone first.`
+      ? tn(free, 'Not enough room: with the {artifact} it fills {need} places, and {n} is free. Remove someone first.', 'Not enough room: with the {artifact} it fills {need} places, and {n} are free. Remove someone first.', { artifact: t(ARTIFACTS[artifact!].name), need })
+      : t('The squad is full ({max} places). Remove someone first.', { max: BALANCE.team.max })
     : last
-      ? 'The squad needs at least one champion.'
+      ? t('The squad needs at least one champion.')
       : null;
   const toggle = (el: HTMLElement) => {
     if (!useGame.getState().toggleTeam(id)) return refuse(el);
@@ -96,24 +98,25 @@ function SquadAction({ id, slot }: { id: string; slot: number }) {
     <div className="hc-act">
       <p>
         {slot >= 0 ? (
-          <>
-            In the squad, slot <b>{slot + 1}</b>
-            {slot === 0 ? ' (front line)' : ''}
-          </>
+          slot === 0 ? (
+            <T text="In the squad, slot {slot} (front line)" values={{ slot: <b>{slot + 1}</b> }} />
+          ) : (
+            <T text="In the squad, slot {slot}" values={{ slot: <b>{slot + 1}</b> }} />
+          )
         ) : (
-          'On the bench. Only the squad earns XP.'
+          t('On the bench. Only the squad earns XP.')
         )}
       </p>
       <Tip
         tip={
           <>
-            <b>{slot >= 0 ? 'Remove from squad' : 'Add to squad'}</b>
-            <p>{reason ?? 'Changing the squad restarts the current wave.'}</p>
+            <b>{slot >= 0 ? t('Remove from squad') : t('Add to squad')}</b>
+            <p>{reason ?? t('Changing the squad restarts the current wave.')}</p>
           </>
         }
       >
         <Button silent kind={slot >= 0 ? 'red' : 'ember'} className={reason ? 'is-off' : slot < 0 ? 'hz-go' : ''} data-tut="hero-squad-btn" onClick={(e) => toggle(e.currentTarget)}>
-          {slot >= 0 ? 'Remove from squad' : 'Add to squad'}
+          {slot >= 0 ? t('Remove from squad') : t('Add to squad')}
         </Button>
       </Tip>
     </div>
@@ -130,8 +133,8 @@ function Side({ def, p, owned, fx, worn, slot }: { def: ChampionDef; p: Champion
   return (
     <aside className="hc-side mn-pane">
       <Plate def={def} p={p} owned={owned} burst={burst} />
-      <div className={`hc-name rar-${def.rarity}`}>{def.name}</div>
-      <div className="hc-title">{def.title}</div>
+      <div className={`hc-name rar-${def.rarity}`}>{t(def.name)}</div>
+      <div className="hc-title">{t(def.title)}</div>
       <div className="hc-tags">
         <Tip
           tip={
@@ -162,16 +165,16 @@ function Side({ def, p, owned, fx, worn, slot }: { def: ChampionDef; p: Champion
         <Tip tip={<AffinityTip affinity={def.affinity} />}>
           <span className="hc-tag" style={{ color: aff.color }}>
             <AffinityIcon affinity={def.affinity} />
-            {aff.name}
+            {t(aff.name)}
           </span>
         </Tip>
       </div>
       <Tip
         tip={
           <>
-            <b>Stars</b>
-            <p>Gold stars come from ascending: each one raises the level cap and all base stats, and starts the champion again at level 1, stronger than at the old cap.</p>
-            <p>Blue stars come from awakening: one for every gold star.</p>
+            <b>{t('Stars')}</b>
+            <p>{t('Gold stars come from ascending: each one raises the level cap and all base stats, and starts the champion again at level 1, stronger than at the old cap.')}</p>
+            <p>{t('Blue stars come from awakening: one for every gold star.')}</p>
           </>
         }
       >
@@ -179,13 +182,13 @@ function Side({ def, p, owned, fx, worn, slot }: { def: ChampionDef; p: Champion
       </Tip>
       <div className="hc-level">
         <span>
-          Level <b>{owned ? p.level : 1}</b> / {max}
+          <T text="Level {level} / {max}" values={{ level: <b>{owned ? p.level : 1}</b>, max }} />
         </span>
         <Tip
           tip={
             <>
-              <b>Power</b>
-              <p>One rating built from all of this champion's stats, skill upgrades, gear (set effects included), its artifact and the Skill Tree.</p>
+              <b>{t('Power')}</b>
+              <p>{t('One rating built from all of this champion\'s stats, skill upgrades, gear (set effects included), its artifact and the Skill Tree.')}</p>
             </>
           }
         >
@@ -199,21 +202,21 @@ function Side({ def, p, owned, fx, worn, slot }: { def: ChampionDef; p: Champion
         block
         tip={
           <>
-            <b>Experience</b>
-            <p>Earned in battle by the champions in the squad. Training pays a little too.</p>
-            <p className="dim">The level cap depends on stars: {LEVEL_CAP.slice(1).join(' / ')}. Ascending starts again at level 1, and the levels of a higher star cost less XP each.</p>
+            <b>{t('Experience')}</b>
+            <p>{t('Earned in battle by the champions in the squad. Training pays a little too.')}</p>
+            <p className="dim">{t('The level cap depends on stars: {caps}. Ascending starts again at level 1, and the levels of a higher star cost less XP each.', { caps: LEVEL_CAP.slice(1).join(' / ') })}</p>
           </>
         }
       >
         <Bar value={!owned ? 0 : capped ? 1 : p.xp / heroXpNeed(def, p)} color={capped ? 'linear-gradient(#ffd766, #c8892a)' : 'linear-gradient(#6fd0ff, #2f86d8)'} height={24} className={`hc-xp ${!owned ? 'is-none' : capped ? 'is-full' : ''}`}>
-          {!owned ? 'Not summoned yet' : capped ? (p.stars >= MAX_STARS ? 'Highest level reached' : 'Level cap: ascend to go further') : `${fmt(p.xp)} / ${fmt(heroXpNeed(def, p))} XP`}
+          {!owned ? t('Not summoned yet') : capped ? (p.stars >= MAX_STARS ? t('Highest level reached') : t('Level cap: ascend to go further')) : t('{xp} / {need} XP', { xp: fmt(p.xp), need: fmt(heroXpNeed(def, p)) })}
         </Bar>
       </Tip>
       {owned ? (
         <SquadAction id={def.id} slot={slot} />
       ) : (
         <div className="hc-act">
-          <p>Answers to {shardsFor(def.rarity)}.</p>
+          <p>{t('Answers to {shards}.', { shards: shardsFor(def.rarity) })}</p>
           <Button
             kind="iron"
             onClick={() => {
@@ -221,7 +224,7 @@ function Side({ def, p, owned, fx, worn, slot }: { def: ChampionDef; p: Champion
               openWindow('summon');
             }}
           >
-            To the Summoning Gate <Icon name="arrow_right" scale={2} />
+            {t('To the Summoning Gate')} <Icon name="arrow_right" scale={2} />
           </Button>
         </div>
       )}
@@ -266,59 +269,59 @@ function Growth({ def, p, onFx }: { def: ChampionDef; p: ChampionProgress; onFx:
 
   return (
     <div className="hc-grow">
-      <GrowCard icon="star" title="Ascend" purse="starstones">
+      <GrowCard icon="star" title={t('Ascend')} purse="starstones">
         {p.stars >= MAX_STARS ? (
-          <p className="hc-grow-text">Fully ascended. This champion can reach level {LEVEL_CAP[MAX_STARS]}.</p>
+          <p className="hc-grow-text">{t('Fully ascended. This champion can reach level {level}.', { level: LEVEL_CAP[MAX_STARS] })}</p>
         ) : (
           <>
             <p className="hc-grow-text">
-              {to} stars: HP, ATK and DEF <b>+{pct(starGain)}</b> at once, then back to level 1 with a cap of <b>{LEVEL_CAP[to]}</b>.
+              <T text="{stars} stars: HP, ATK and DEF {gain} at once, then back to level 1 with a cap of {cap}." values={{ stars: to, gain: <b>+{pct(starGain)}</b>, cap: <b>{LEVEL_CAP[to]}</b> }} />
             </p>
             <div className="hc-grow-foot">
               <Price cost={asc.cost} />
               <Tip
                 tip={
                   <>
-                    <b>Ascend to {to} stars</b>
+                    <b>{t('Ascend to {stars} stars', { stars: to })}</b>
                     <p>
-                      The champion starts again at level 1 of {to} stars, already stronger than at level {LEVEL_CAP[p.stars]} now, and can climb to level {LEVEL_CAP[to]}. It can also hold {Math.min(AWAKEN.max, to)} blue stars.
+                      {t('The champion starts again at level 1 of {stars} stars, already stronger than at level {now} now, and can climb to level {cap}. It can also hold {blue} blue stars.', { stars: to, now: LEVEL_CAP[p.stars], cap: LEVEL_CAP[to], blue: Math.min(AWAKEN.max, to) })}
                     </p>
-                    <p>Starstones drop from the bosses of waves {BALANCE.wave.midbossAt} and {BALANCE.wave.bossAt}, and from raid chests.</p>
-                    {!asc.ok && <p className="hz-reason">{asc.reason}</p>}
+                    <p>{t('Starstones drop from the bosses of waves {mid} and {boss}, and from raid chests.', { mid: BALANCE.wave.midbossAt, boss: BALANCE.wave.bossAt })}</p>
+                    {!asc.ok && <p className="hz-reason">{say(asc.reason)}</p>}
                   </>
                 }
               >
                 <Button silent className={asc.ok ? 'hz-go' : 'is-off'} data-tut="hero-ascend" onClick={(e) => ascend(e.currentTarget)}>
-                  Ascend
+                  {t('Ascend')}
                 </Button>
               </Tip>
             </div>
           </>
         )}
       </GrowCard>
-      <GrowCard icon="star_blue" title="Awaken" purse="soulfire">
+      <GrowCard icon="star_blue" title={t('Awaken')} purse="soulfire">
         {p.awaken >= AWAKEN.max ? (
-          <p className="hc-grow-text">Fully awakened: HP, ATK and DEF +{pct(AWAKEN_STAT * AWAKEN.max)}.</p>
+          <p className="hc-grow-text">{t('Fully awakened: HP, ATK and DEF +{gain}.', { gain: pct(AWAKEN_STAT * AWAKEN.max) })}</p>
         ) : (
           <>
             <p className="hc-grow-text">
-              Blue star {p.awaken + 1} of {AWAKEN.max}: HP, ATK and DEF <b>+{pct(AWAKEN_STAT)}</b>.
-              {p.awaken >= awakenCap(p) && <span className="hc-grow-note"> Needs {p.awaken + 1} gold stars: ascend first.</span>}
+              <T text="Blue star {n} of {max}: HP, ATK and DEF {gain}." values={{ n: p.awaken + 1, max: AWAKEN.max, gain: <b>+{pct(AWAKEN_STAT)}</b> }} />
+              {p.awaken >= awakenCap(p) && <span className="hc-grow-note"> {t('Needs {n} gold stars: ascend first.', { n: p.awaken + 1 })}</span>}
             </p>
             <div className="hc-grow-foot">
               <Price cost={awk.cost} />
               <Tip
                 tip={
                   <>
-                    <b>Awaken</b>
-                    <p>A champion holds one blue star for every gold star: {awakenCap(p)} at {p.stars} stars.</p>
-                    <p>Soulfire comes from summoning a champion you already own (the copy turns into Soulfire) and from stage bosses.</p>
-                    {!awk.ok && <p className="hz-reason">{awk.reason}</p>}
+                    <b>{t('Awaken')}</b>
+                    <p>{t('A champion holds one blue star for every gold star: {cap} at {stars} stars.', { cap: awakenCap(p), stars: p.stars })}</p>
+                    <p>{t('Soulfire comes from summoning a champion you already own (the copy turns into Soulfire) and from stage bosses.')}</p>
+                    {!awk.ok && <p className="hz-reason">{say(awk.reason)}</p>}
                   </>
                 }
               >
                 <Button silent className={awk.ok ? 'hz-go' : 'is-off'} onClick={(e) => awaken(e.currentTarget)}>
-                  Awaken
+                  {t('Awaken')}
                 </Button>
               </Tip>
             </div>
@@ -338,7 +341,7 @@ function Overview({ def, p, owned, worn, onFx }: { def: ChampionDef; p: Champion
   const stats = heroStats(def, p, worn, tree, artifact);
   return (
     <div className="hc-tab">
-      <h3>Stats{!owned && <small>for a fresh copy at level 1</small>}</h3>
+      <h3>{t('Stats')}{!owned && <small>{t('for a fresh copy at level 1')}</small>}</h3>
       <div className="hc-stats">
         {STAT_ORDER.map((k) => {
           const info = STAT_INFO[k];
@@ -356,10 +359,10 @@ function Overview({ def, p, owned, worn, onFx }: { def: ChampionDef; p: Champion
                   <p>{info.desc}</p>
                   {extra !== 0 && (
                     <p className="dim">
-                      {fmt(base[k])} from the champion
-                      {fromGear !== 0 && `, ${fromGear > 0 ? '+' : ''}${fmt(fromGear)} from gear`}
-                      {fromArtifact !== 0 && `, ${fromArtifact > 0 ? '+' : ''}${fmt(fromArtifact)} from the artifact`}
-                      {fromTree !== 0 && `, ${fromTree > 0 ? '+' : ''}${fmt(fromTree)} from the Skill Tree`}.
+                      {t('{n} from the champion', { n: fmt(base[k]) })}
+                      {fromGear !== 0 && `, ${t('{n} from gear', { n: `${fromGear > 0 ? '+' : ''}${fmt(fromGear)}` })}`}
+                      {fromArtifact !== 0 && `, ${t('{n} from the artifact', { n: `${fromArtifact > 0 ? '+' : ''}${fmt(fromArtifact)}` })}`}
+                      {fromTree !== 0 && `, ${t('{n} from the Skill Tree', { n: `${fromTree > 0 ? '+' : ''}${fmt(fromTree)}` })}`}.
                     </p>
                   )}
                 </>
@@ -380,11 +383,11 @@ function Overview({ def, p, owned, worn, onFx }: { def: ChampionDef; p: Champion
       </div>
       {owned && (
         <>
-          <h3>Grow</h3>
+          <h3>{t('Grow')}</h3>
           <Growth def={def} p={p} onFx={onFx} />
         </>
       )}
-      <p className="hc-lore">“{def.lore}”</p>
+      <p className="hc-lore">“{t(def.lore)}”</p>
     </div>
   );
 }
@@ -397,13 +400,11 @@ function Pips({ skill, done, fresh }: { skill: SkillDef; done: number; fresh: nu
     <Tip
       tip={
         <>
-          <b>
-            Upgrades {done} / {steps.length}
-          </b>
+          <b>{t('Upgrades {done} / {total}', { done, total: steps.length })}</b>
           {steps.map((s, i) => (
             <p key={i} className={i < done ? 'accent-text' : 'dim'}>
               {i < done ? '+ ' : '· '}
-              {s.label}
+              {t(s.label)}
             </p>
           ))}
         </>
@@ -430,31 +431,31 @@ function SkillRow({ def, skill, index, label, p, check, fx, onUpgrade }: { def: 
       <SkillIcon element={def.element} glyph={skill.icon} scale={3} />
       <div className="hc-skill-text">
         <div className="hc-skill-head">
-          <span className="hc-skill-name">{skill.name}</span>
-          <span className="dim">{now.cooldown > 0 ? `${label} · cooldown ${plural(now.cooldown, 'turn')}` : label}</span>
+          <span className="hc-skill-name">{t(skill.name)}</span>
+          <span className="dim">{now.cooldown > 0 ? tn(now.cooldown, '{label} · cooldown {n} turn', '{label} · cooldown {n} turns', { label }) : label}</span>
         </div>
-        <p>{skill.desc}</p>
+        <p>{t(skill.desc)}</p>
       </div>
       {steps.length > 0 && (
         <div className="hc-skill-side">
           <div className="hc-skill-ups">
-            <span className="dim">Upgrades</span>
+            <span className="dim">{t('Upgrades')}</span>
             <Pips skill={skill} done={done} fresh={fresh} />
           </div>
-          {next ? <p className="hc-skill-next">Next: {next.label}</p> : <p className="hc-skill-next accent-text">Mastered</p>}
+          {next ? <p className="hc-skill-next">{t('Next: {step}', { step: t(next.label) })}</p> : <p className="hc-skill-next accent-text">{t('Mastered')}</p>}
           {check && next && (
             <div className="hc-skill-buy">
               <Price cost={check.cost} />
               <Tip
                 tip={
                   <>
-                    <b>Upgrade {skill.name}</b>
-                    <p>{check.ok ? 'Costs one tome of this champion’s rarity and a gold fee.' : check.reason}</p>
+                    <b>{t('Upgrade {skill}', { skill: t(skill.name) })}</b>
+                    <p>{check.ok ? t('Costs one tome of this champion’s rarity and a gold fee.') : say(check.reason)}</p>
                   </>
                 }
               >
                 <Button small silent kind="iron" className={check.ok ? '' : 'is-off'} onClick={(e) => onUpgrade(index, e.currentTarget)}>
-                  Upgrade
+                  {t('Upgrade')}
                 </Button>
               </Tip>
             </div>
@@ -471,10 +472,10 @@ function PassiveRow({ def, passive }: { def: ChampionDef; passive: PassiveDef })
       <SkillIcon element={def.element} glyph={passive.icon} passive scale={3} />
       <div className="hc-skill-text">
         <div className="hc-skill-head">
-          <span className="hc-skill-name">{passive.name}</span>
-          <span className="dim">Passive · always active</span>
+          <span className="hc-skill-name">{t(passive.name)}</span>
+          <span className="dim">{t('Passive · always active')}</span>
         </div>
-        <p>{passive.desc}</p>
+        <p>{t(passive.desc)}</p>
       </div>
     </div>
   );
@@ -491,7 +492,7 @@ function Skills({ def, p, owned, fx, onFx }: { def: ChampionDef; p: ChampionProg
   return (
     <div className="hc-tab">
       <div className="hc-skills-head">
-        <p className="dim">{owned ? 'A skill upgrade costs one tome of the champion’s rarity and some gold.' : 'What this champion does in battle.'}</p>
+        <p className="dim">{owned ? t('A skill upgrade costs one tome of the champion’s rarity and some gold.') : t('What this champion does in battle.')}</p>
         {owned && (
           <span className="hc-purses">
             {TOME_ORDER.map((t) => (
@@ -502,8 +503,8 @@ function Skills({ def, p, owned, fx, onFx }: { def: ChampionDef; p: ChampionProg
         )}
       </div>
       <div className="hc-skills">
-        <SkillRow def={def} skill={def.basic} index={0} label="Basic attack" p={p} check={owned ? skillUpCheck(acc, def.id, 0) : null} fx={fx} onUpgrade={upgrade} />
-        {def.skill && <SkillRow def={def} skill={def.skill} index={1} label="Skill" p={p} check={owned ? skillUpCheck(acc, def.id, 1) : null} fx={fx} onUpgrade={upgrade} />}
+        <SkillRow def={def} skill={def.basic} index={0} label={t('Basic attack')} p={p} check={owned ? skillUpCheck(acc, def.id, 0) : null} fx={fx} onUpgrade={upgrade} />
+        {def.skill && <SkillRow def={def} skill={def.skill} index={1} label={t('Skill')} p={p} check={owned ? skillUpCheck(acc, def.id, 1) : null} fx={fx} onUpgrade={upgrade} />}
         {def.passive && <PassiveRow def={def} passive={def.passive} />}
       </div>
     </div>
@@ -555,11 +556,11 @@ export function ChampionPage({
   return (
     <div className="mn-page hc">
       <div className="hc-top">
-        <BackLink onClick={onBack}>All champions</BackLink>
+        <BackLink onClick={onBack}>{t('All champions')}</BackLink>
         <span className="mn-gap" />
         {browse && browse.count > 1 && (
           <span className="hc-browse">
-            <Tip tip="Previous champion (←)">
+            <Tip tip={t('Previous champion (←)')}>
               <button type="button" className="icon-btn f-plate" onMouseEnter={() => audio.ui('hover')} onClick={() => step(-1)}>
                 <Icon name="arrow_left" scale={2} />
               </button>
@@ -567,7 +568,7 @@ export function ChampionPage({
             <span>
               {browse.pos + 1} / {browse.count}
             </span>
-            <Tip tip="Next champion (→)">
+            <Tip tip={t('Next champion (→)')}>
               <button type="button" className="icon-btn f-plate" onMouseEnter={() => audio.ui('hover')} onClick={() => step(1)}>
                 <Icon name="arrow_right" scale={2} />
               </button>
