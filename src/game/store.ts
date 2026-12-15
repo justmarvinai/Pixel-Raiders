@@ -10,6 +10,7 @@ import type { ShardId } from '@/data/summon';
 import type { GearFilter } from '@/data/types';
 import { RAID_BY_ID, type RaidId } from '@/data/raids';
 import { ARTIFACT_ORDER, ARTIFACT_RULES } from '@/data/artifacts';
+import { TUTORIAL } from '@/data/tutorial';
 import {
   addCurrencies,
   arrangeSquad,
@@ -56,7 +57,7 @@ import { Rng, hashSeed } from '@/engine/rng';
 import { championPower, levelCap, type ChampionProgress } from '@/engine/stats';
 import type { WaveKind } from '@/engine/waves';
 import { clockNow, setClockShift } from './clock';
-import { clearSave, loadSave, maxSpeed, newSave, writeSave } from './save';
+import { clearSave, keepBackup, loadSave, maxSpeed, newSave, readBackup, writeSave } from './save';
 import type { Flags, RunState, SaveData, Settings } from './types';
 
 export type { GearDropResult, GrantResult, PathClaim, RaidResult, Rollover, SummonResult };
@@ -159,8 +160,14 @@ interface Actions {
   applyAway(seconds: number): void;
   dismissAway(): void;
   touch(now: number, playSeconds: number): void;
+  /** Load another save (an import or the backup); the one being played goes to the backup slot. */
   replaceSave(save: SaveData): void;
+  /** Swap the save being played with the one in the backup slot. False when there is no backup. */
+  restoreBackup(): boolean;
+  /** Wipe the save for a new game; a started one is kept in the backup slot. */
   hardReset(): void;
+  /** Show the guided tour again from its first step, and every tip and menu guide once more. */
+  replayTips(): void;
 
   /** Testing helpers (Testing Tools panel). */
   devSetHero(id: string, patch: Partial<Pick<ChampionProgress, 'level' | 'stars' | 'awaken'>>): void;
@@ -487,11 +494,23 @@ export const useGame = create<GameState>()((set, get) => ({
 
   touch: (now, playSeconds) => set((s) => ({ lastSeen: now, stats: { ...s.stats, playSeconds: s.stats.playSeconds + playSeconds } })),
 
-  replaceSave: (save) => set({ ...save, away: null }),
+  replaceSave: (save) => {
+    if (get().flags.started) keepBackup(JSON.stringify(saveOf(get())), Date.now());
+    set({ ...save, away: null });
+    saveNow();
+  },
+  restoreBackup: () => {
+    const backup = readBackup(Date.now());
+    if (!backup) return false;
+    get().replaceSave(backup.save);
+    return true;
+  },
   hardReset: () => {
+    if (get().flags.started) keepBackup(JSON.stringify(saveOf(get())), Date.now());
     clearSave();
     set({ ...newSave(Date.now()), away: null, session: { gold: 0, heroXp: 0 } });
   },
+  replayTips: () => set((s) => ({ flags: { ...s.flags, tips: [], tutorial: s.flags.started ? TUTORIAL[0].id : s.flags.tutorial } })),
 
   devSetHero: (id, patch) => {
     set((s) => {

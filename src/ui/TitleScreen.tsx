@@ -4,7 +4,6 @@ import { CURRENT_MILESTONE, STUDIO } from '@/data/features';
 import { MUSIC, SFX, TITLE_SOUND } from '@/data/fx';
 import { stageAt } from '@/data/stages';
 import { useGame } from '@/game/store';
-import type { Settings } from '@/game/types';
 import { SettingsPanel } from './panels/SettingsPanel';
 import { STAGE, useStage } from './stage';
 import { loadTitleArt } from './title/art';
@@ -137,11 +136,10 @@ function MainMenu({ ready }: { ready: boolean }) {
     setTimeout(() => {
       const g = useGame.getState();
       if (fresh) {
-        // A new journey keeps the player's sound and display choices.
-        const { music, sfx, ambience, muted, screenShake, damageNumbers, autoSkills } = g.settings;
+        // A new journey keeps the player's sound, display and language choices; only the battle speed starts over.
+        const { speed: _speed, ...keep } = g.settings;
         g.hardReset();
-        const next = useGame.getState();
-        for (const [k, v] of Object.entries({ music, sfx, ambience, muted, screenShake, damageNumbers, autoSkills })) next.setSetting(k as keyof Settings, v);
+        useGame.setState((s) => ({ settings: { ...s.settings, ...keep } }));
       } else g.applyAway((Date.now() - g.lastSeen) / 1000);
       enterGame();
     }, LEAVE_MS);

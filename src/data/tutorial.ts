@@ -114,6 +114,9 @@ export const TUTORIAL: TutorialStep[] = [
 
 export const TUTORIAL_DONE = 'done';
 
+/** The id under which a menu's first-visit guide is remembered as read (in the save's list of tips). */
+export const GUIDE_SEEN = (menu: string) => `guide:${menu}`;
+
 /** One-off notes shown the first time something happens. `when` is checked by the game. */
 export interface TipDef {
   id: string;

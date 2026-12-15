@@ -51,7 +51,9 @@ export class BattleScene implements SceneApi {
   onPick: ((uid: string) => void) | null = null;
   onStatusHover: ((info: { uid: string; status: StatusId; clientX: number; clientY: number } | null) => void) | null = null;
   readonly clock = new Clock();
-  shakeEnabled = true;
+  /** Screen shake and full-screen flash strength, 0 to 1 (the player's settings). */
+  shakeScale = 1;
+  flashScale = 1;
   numbersEnabled = true;
 
   private app!: Application;
@@ -1131,14 +1133,15 @@ export class BattleScene implements SceneApi {
   }
 
   private flash(strength: number, ms: number) {
-    if (this.clock.skipping) return;
+    if (this.clock.skipping || this.flashScale <= 0) return;
+    const peak = strength * this.flashScale;
     void this.clock.tween(ms, (t) => {
-      this.flashRect.alpha = strength * (1 - t);
+      this.flashRect.alpha = peak * (1 - t);
     });
   }
 
   private shake(amount: number) {
-    if (this.shakeEnabled && !this.clock.skipping) this.trauma = Math.min(1, this.trauma + amount * 0.6);
+    if (this.shakeScale > 0 && !this.clock.skipping) this.trauma = Math.min(1, this.trauma + amount * 0.6);
   }
 
   private punch(amount: number, ms: number): Promise<void> {
@@ -1149,7 +1152,7 @@ export class BattleScene implements SceneApi {
 
   private tick(dt: number) {
     if (this.trauma > 0) this.trauma = Math.max(0, this.trauma - dt * 0.0022);
-    const mag = this.trauma * this.trauma * 20;
+    const mag = this.trauma * this.trauma * 20 * this.shakeScale;
     const ox = mag ? rand(-mag, mag) : 0;
     const oy = mag ? rand(-mag, mag) * 0.7 : 0;
     this.world.position.set(Math.round((FIELD_AT.x + VIEW.w / 2 + ox) * this.k) / this.k, Math.round((FIELD_AT.y + VIEW.h / 2 + oy) * this.k) / this.k);

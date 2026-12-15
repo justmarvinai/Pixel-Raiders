@@ -1302,6 +1302,53 @@
   height: 120px;
 }
 
+/* A choice of a few steps (Off · Low · Full, x1 · x2 · x3), the chosen one lit. */
+.setting-steps {
+  display: flex;
+  gap: 8px;
+}
+
+.setting-steps .btn {
+  min-width: 92px;
+}
+
+.save-paste {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.save-paste .save-text {
+  flex: 1;
+  height: 96px;
+}
+
+.save-confirm {
+  margin: 8px 0 12px;
+  padding: 10px 16px 4px;
+}
+
+.save-confirm p {
+  margin: 0 0 6px;
+}
+
+.save-backup {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 6px 0 10px;
+}
+
+.save-backup p {
+  margin: 0;
+}
+
+.mn-select-label:empty {
+  display: none;
+}
+
 .roster {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

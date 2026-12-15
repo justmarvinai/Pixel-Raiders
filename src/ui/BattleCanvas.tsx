@@ -62,7 +62,8 @@ export function BattleCanvas({ start = startBattle }: { start?: (scene: BattleSc
       sceneRef.current = s;
       s.resize(sizeRef.current.w, sizeRef.current.h);
       const settings = useGame.getState().settings;
-      s.shakeEnabled = settings.screenShake;
+      s.shakeScale = settings.shake;
+      s.flashScale = settings.flashes;
       s.numbersEnabled = settings.damageNumbers;
       // Buff and debuff icons above the units explain themselves on hover.
       s.onStatusHover = (info) => {
@@ -77,7 +78,8 @@ export function BattleCanvas({ start = startBattle }: { start?: (scene: BattleSc
     });
     const unsub = useGame.subscribe((g) => {
       if (!scene) return;
-      scene.shakeEnabled = g.settings.screenShake;
+      scene.shakeScale = g.settings.shake;
+      scene.flashScale = g.settings.flashes;
       scene.numbersEnabled = g.settings.damageNumbers;
     });
     return () => {

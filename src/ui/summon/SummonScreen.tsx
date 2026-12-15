@@ -16,7 +16,7 @@ import { Sanctum } from './Sanctum';
  */
 export function SummonScreen() {
   const [selected, setSelected] = useState<ShardId>(() => firstShard(useGame.getState().currencies));
-  const shake = useGame((s) => s.settings.screenShake);
+  const shake = useGame((s) => s.settings.shake > 0);
   const { state, start, skip, reset } = useRitual();
   const { phase, results } = state;
   const busy = phase === 'ritual' || phase === 'reveal';
