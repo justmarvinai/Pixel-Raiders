@@ -301,6 +301,7 @@ function cleanSettings(settings: Settings, raw: unknown): Settings {
     shake: step(old.shake, old.screenShake === false ? 0 : DEFAULT_SETTINGS.shake),
     flashes: step(old.flashes, DEFAULT_SETTINGS.flashes),
     language: LANGUAGES.find((l) => l.id === rest.language)?.id ?? DEFAULT_SETTINGS.language,
+    lightGraphics: rest.lightGraphics === true,
   };
 }
 

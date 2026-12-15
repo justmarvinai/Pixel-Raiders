@@ -1,6 +1,6 @@
 import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { BALANCE } from '@/data/balance';
-import { LANGUAGES, STRENGTHS } from '@/data/settings';
+import { LANGUAGES, LIGHT_GRAPHICS, STRENGTHS } from '@/data/settings';
 import { stageAt } from '@/data/stages';
 import { exportSave, importSave, maxSpeed, readBackup, saveFileName, type Backup } from '@/game/save';
 import { saveNow, saveOf, useGame } from '@/game/store';
@@ -39,7 +39,7 @@ function Slider({ label, k }: { label: string; k: 'music' | 'sfx' | 'ambience' }
   );
 }
 
-function Toggle({ label, k, invert = false, tip }: { label: string; k: keyof Pick<Settings, 'muted' | 'damageNumbers' | 'autoSkills' | 'tips'>; invert?: boolean; tip?: ReactNode }) {
+function Toggle({ label, k, invert = false, tip }: { label: string; k: keyof Pick<Settings, 'muted' | 'damageNumbers' | 'autoSkills' | 'tips' | 'lightGraphics'>; invert?: boolean; tip?: ReactNode }) {
   const value = useGame((s) => s.settings[k]);
   const setSetting = useGame((s) => s.setSetting);
   const on = invert ? !value : value;
@@ -292,6 +292,7 @@ export function SettingsPanel() {
           <Speed />
           <Toggle label={t('Auto skills')} k="autoSkills" tip={t('On, the raiders cast their skills as soon as they are ready. Off, you arm each skill on their card (key A).')} />
           <Toggle label={t('Damage numbers')} k="damageNumbers" />
+          <Toggle label={t('Light graphics')} k="lightGraphics" tip={t('For older computers: the battle is drawn at half resolution and {fps} frames a second. The pixel art stays whole; small text in the battle gets coarser.', { fps: LIGHT_GRAPHICS.fps })} />
           <h3>{t('Comfort')}</h3>
           <Strength label={t('Screen shake')} k="shake" tip={t('How hard the field shakes on big hits, bosses and summons.')} />
           <Strength label={t('Flashes')} k="flashes" tip={t('How bright the full-screen flashes are: critical hits, a boss arriving, a raid boss growing angry, the summon burst.')} />

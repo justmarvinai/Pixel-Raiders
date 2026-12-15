@@ -11,6 +11,12 @@ export const STRENGTHS = [
   { value: 1, name: 'Full' },
 ] as const;
 
+/**
+ * Light graphics, for older computers: the battle is drawn at this share of the screen's
+ * resolution (one half keeps the pixel art whole) and at most this many frames a second.
+ */
+export const LIGHT_GRAPHICS = { resolution: 0.5, fps: 30 } as const;
+
 export const DEFAULT_SETTINGS = {
   speed: 1,
   music: 0.5,
@@ -23,4 +29,5 @@ export const DEFAULT_SETTINGS = {
   autoSkills: true,
   tips: true,
   language: 'en' as Language,
+  lightGraphics: false,
 };

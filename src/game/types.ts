@@ -29,6 +29,8 @@ export interface Settings {
   /** One-off tips and the first-visit guides of the menus. */
   tips: boolean;
   language: Language;
+  /** For older computers: the battle drawn at a lower resolution and frame rate (LIGHT_GRAPHICS). */
+  lightGraphics: boolean;
 }
 
 export type RunMode = 'push' | 'training';

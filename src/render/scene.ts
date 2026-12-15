@@ -129,6 +129,11 @@ export class BattleScene implements SceneApi {
     this.clock.update(ms, speed);
   }
 
+  /** At most this many frames a second (light graphics); 0 draws every frame the screen shows. */
+  set frameCap(fps: number) {
+    if (!this.destroyed) this.app.ticker.maxFPS = fps;
+  }
+
   /** Match the canvas to its on-screen size in device pixels. */
   resize(widthPx: number, heightPx: number) {
     if (this.destroyed) return;

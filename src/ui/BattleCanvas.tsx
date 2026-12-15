@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { BattleDirector } from '@/game/director';
 import { useHud } from '@/game/hud';
+import { LIGHT_GRAPHICS } from '@/data/settings';
 import { useGame } from '@/game/store';
 import { t } from '@/game/text';
 import { BattleScene } from '@/render/scene';
@@ -46,8 +47,11 @@ export function BattleCanvas({ start = startBattle }: { start?: (scene: BattleSc
   const stageRef = useRef(stage);
   stageRef.current = stage;
 
-  const wPx = Math.max(1, Math.round(SCREEN.w * stage.scale * stage.dpr));
-  const hPx = Math.max(1, Math.round(SCREEN.h * stage.scale * stage.dpr));
+  // Device pixels, or fewer with light graphics: the browser scales the canvas up, pixelated.
+  const light = useGame((s) => s.settings.lightGraphics);
+  const density = light ? LIGHT_GRAPHICS.resolution : stage.dpr;
+  const wPx = Math.max(1, Math.round(SCREEN.w * stage.scale * density));
+  const hPx = Math.max(1, Math.round(SCREEN.h * stage.scale * density));
   sizeRef.current = { w: wPx, h: hPx };
 
   useEffect(() => {
@@ -63,6 +67,7 @@ export function BattleCanvas({ start = startBattle }: { start?: (scene: BattleSc
       sceneRef.current = s;
       s.resize(sizeRef.current.w, sizeRef.current.h);
       const settings = useGame.getState().settings;
+      s.frameCap = settings.lightGraphics ? LIGHT_GRAPHICS.fps : 0;
       s.shakeScale = settings.shake;
       s.flashScale = settings.flashes;
       s.numbersEnabled = settings.damageNumbers;
@@ -82,6 +87,7 @@ export function BattleCanvas({ start = startBattle }: { start?: (scene: BattleSc
       scene.shakeScale = g.settings.shake;
       scene.flashScale = g.settings.flashes;
       scene.numbersEnabled = g.settings.damageNumbers;
+      scene.frameCap = g.settings.lightGraphics ? LIGHT_GRAPHICS.fps : 0;
     });
     return () => {
       dead = true;
@@ -102,7 +108,7 @@ export function BattleCanvas({ start = startBattle }: { start?: (scene: BattleSc
     <div
       ref={host}
       className="battle-canvas"
-      style={{ left: snap(stage.left), top: snap(stage.top), width: wPx / stage.dpr, height: hPx / stage.dpr }}
+      style={{ left: snap(stage.left), top: snap(stage.top), width: wPx / density, height: hPx / density }}
     />
   );
 }
