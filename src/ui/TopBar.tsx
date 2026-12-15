@@ -125,7 +125,7 @@ function Commander() {
   );
 }
 
-/** Top right: what the account holds, what the battle earns per minute, and the sound, screen, tools and settings buttons. */
+/** Top right: what the account holds, what the battle earns per minute, and the sound, screen, help and settings buttons. */
 function Treasury() {
   const currencies = useGame((s) => s.currencies);
   const muted = useGame((s) => s.settings.muted);
@@ -184,7 +184,7 @@ function Treasury() {
         <div className="topbar-actions">
           <IconButton icon={muted ? 'sound_off' : 'sound_on'} tip={muted ? 'Unmute (M)' : 'Mute (M)'} onClick={() => setSetting('muted', !muted)} />
           <IconButton icon="fullscreen" tip="Fullscreen (F)" onClick={toggleFullscreen} />
-          <IconButton icon="info" tip="Testing tools (T)" onClick={() => openModal({ kind: 'tools' })} />
+          <IconButton icon="info" tip="Help (H)" onClick={() => openModal({ kind: 'help' })} />
           <IconButton icon="cog" tip="Settings" onClick={() => openModal({ kind: 'settings' })} />
         </div>
       </div>

@@ -430,7 +430,7 @@ function TreePanel({ tree, points, onFocus }: { tree: TreeRanks; points: number;
           </>
         }
       >
-        <div className="tp-points">
+        <div className="tp-points" data-tut="tree-points">
           <Icon name={CURRENCIES.skill_point.icon} scale={4} />
           <div>
             <div className="tp-points-n">{fmt(points)}</div>
@@ -493,7 +493,7 @@ function TreePanel({ tree, points, onFocus }: { tree: TreeRanks; points: number;
         ))}
       </div>
 
-      <div className="tp-foot">
+      <div className="tp-foot" data-tut="tree-foot">
         <p className="dim">
           Click a star to learn a rank, Shift+click for every rank. Right-click takes one back for {fmt(refundGold(level))} Gold. Drag to move, wheel to zoom.
         </p>

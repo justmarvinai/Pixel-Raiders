@@ -3,7 +3,7 @@ import { BALANCE, MAX_STARS } from '@/data/balance';
 import { CHAMPIONS, CHAMPION_BY_ID } from '@/data/champions';
 import type { CurrencyId, Drops } from '@/data/currencies';
 import type { RuleMods } from '@/data/rules';
-import { featureOpen } from '@/data/features';
+import { FEATURES, featureOpen } from '@/data/features';
 import type { CampUpgrade, OfferDef } from '@/data/merchant';
 import { COMMANDER_NAME_MAX, DEFAULT_COMMANDER_NAME, STARTERS, STARTER_GIFT } from '@/data/starter';
 import type { ShardId } from '@/data/summon';
@@ -83,7 +83,7 @@ interface Actions {
   patchRun(patch: Partial<RunState>): void;
   setSetting<K extends keyof Settings>(key: K, value: Settings[K]): void;
   setFlag<K extends keyof Flags>(key: K, value: Flags[K]): void;
-  /** Mark a one-off tip as shown. Returns true the first time. */
+  /** Mark a one-off tip (or a menu guide) as shown. Returns true the first time; never while tips are off. */
   seeTip(id: string): boolean;
   setTeam(team: string[]): void;
   /** Add to the first free slot, or remove. The squad never drops below one champion. */
@@ -166,8 +166,10 @@ interface Actions {
   restoreBackup(): boolean;
   /** Wipe the save for a new game; a started one is kept in the backup slot. */
   hardReset(): void;
-  /** Show the guided tour again from its first step, and every tip and menu guide once more. */
+  /** Show every one-off tip and menu guide once more (not the notes on features opening: the guides cover them). */
   replayTips(): void;
+  /** Take the guided tour again from its first step. */
+  replayTour(): void;
 
   /** Testing helpers (Testing Tools panel). */
   devSetHero(id: string, patch: Partial<Pick<ChampionProgress, 'level' | 'stars' | 'awaken'>>): void;
@@ -284,7 +286,7 @@ export const useGame = create<GameState>()((set, get) => ({
   setSetting: (key, value) => set((s) => ({ settings: { ...s.settings, [key]: key === 'speed' ? Math.min(value as number, maxSpeed(s)) : value } })),
   setFlag: (key, value) => set((s) => ({ flags: { ...s.flags, [key]: value } })),
   seeTip: (id) => {
-    if (get().flags.tips.includes(id)) return false;
+    if (!get().settings.tips || get().flags.tips.includes(id)) return false;
     set((s) => ({ flags: { ...s.flags, tips: [...s.flags.tips, id] } }));
     return true;
   },
@@ -510,7 +512,8 @@ export const useGame = create<GameState>()((set, get) => ({
     clearSave();
     set({ ...newSave(Date.now()), away: null, session: { gold: 0, heroXp: 0 } });
   },
-  replayTips: () => set((s) => ({ flags: { ...s.flags, tips: [], tutorial: s.flags.started ? TUTORIAL[0].id : s.flags.tutorial } })),
+  replayTips: () => set((s) => ({ flags: { ...s.flags, tips: s.flags.tips.filter((id) => FEATURES.some((f) => f.id === id)) } })),
+  replayTour: () => set((s) => ({ flags: { ...s.flags, tutorial: s.flags.started ? TUTORIAL[0].id : s.flags.tutorial } })),
 
   devSetHero: (id, patch) => {
     set((s) => {

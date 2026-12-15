@@ -15,24 +15,31 @@ const CREDITS: { title: string; lines: string[] }[] = [
 export function CreditsPanel() {
   return (
     <Modal title="Credits" width={900}>
-      <div className="tt-credits">
-        <p className="tt-credits-lead">Pixel Raiders</p>
-        <p className="tt-credits-studio">A game by {STUDIO.name}</p>
-        <p className="dim">An endless march through the rifts. No shop, no timers, no tricks: just your raiders and the road.</p>
-        {CREDITS.map((c) => (
-          <section key={c.title}>
-            <h3>{c.title}</h3>
-            {c.lines.map((l) => (
-              <p key={l}>{l}</p>
-            ))}
-          </section>
-        ))}
-        <p className="tt-credits-lead tt-credits-thanks">Thank you for playing.</p>
-        <p className="dim tt-credits-copy">
-          © {STUDIO.year} {STUDIO.name}
-        </p>
-      </div>
+      <Credits />
     </Modal>
+  );
+}
+
+/** Who made the game and with what: on the title screen and in the Help panel. */
+export function Credits() {
+  return (
+    <div className="tt-credits">
+      <p className="tt-credits-lead">Pixel Raiders</p>
+      <p className="tt-credits-studio">A game by {STUDIO.name}</p>
+      <p className="dim">An endless march through the rifts. Nothing to buy with real money, no tricks: just your raiders and the road.</p>
+      {CREDITS.map((c) => (
+        <section key={c.title}>
+          <h3>{c.title}</h3>
+          {c.lines.map((l) => (
+            <p key={l}>{l}</p>
+          ))}
+        </section>
+      ))}
+      <p className="tt-credits-lead tt-credits-thanks">Thank you for playing.</p>
+      <p className="dim tt-credits-copy">
+        © {STUDIO.year} {STUDIO.name}
+      </p>
+    </div>
   );
 }
 

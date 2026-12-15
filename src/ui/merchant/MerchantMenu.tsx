@@ -58,7 +58,7 @@ export function MerchantMenu() {
       <div className="mn-page mc-page">
         <div className="mc-body">
           <div className="mc-main">
-            <div className="mn-tabs">
+            <div className="mn-tabs" data-tut="shop-tabs">
               {SHELVES.map((s) => {
                 const left = MERCHANT[s.id].size - soldNow(acc, s.id, clock).length;
                 return (
@@ -101,7 +101,7 @@ export function MerchantMenu() {
               </div>
             </section>
           </div>
-          <section className="mc-camp mn-pane">
+          <section className="mc-camp mn-pane" data-tut="shop-camp">
             <div className="mn-label">Camp upgrades</div>
             <p className="mc-camp-intro">While the game is closed, the camp keeps a share of the march going. Build it up to earn more, for longer.</p>
             <CampCard acc={acc} which="awayCap" />

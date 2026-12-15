@@ -19,7 +19,7 @@ import { Stage, StageProvider } from './stage';
 import { TitleScreen } from './TitleScreen';
 import { TooltipLayer, hideTip } from './tooltip';
 import { TopBar } from './TopBar';
-import { closeModal, closeWindow, live, openModal, useUi } from './uiStore';
+import { TOOLS, closeModal, closeWindow, live, openModal, useUi } from './uiStore';
 import { RaidPausePanel, RaidReportPanel } from './raids/RaidPanels';
 import { RaidScreen, startRaid } from './raids/RaidScreen';
 import { RaidsMenu } from './raids/RaidsMenu';
@@ -39,6 +39,7 @@ import { StarterScreen } from './intro/StarterScreen';
 import { Tutorial } from './tutorial/Tutorial';
 import { SummonScreen } from './summon/SummonScreen';
 import { AwayPanel, LockedPanel } from './panels/OtherPanels';
+import { HelpPanel } from './panels/HelpPanel';
 import { SettingsPanel } from './panels/SettingsPanel';
 import { ToolsPanel } from './panels/ToolsPanel';
 
@@ -129,7 +130,12 @@ function useHotkeys() {
           if (document.fullscreenElement) void document.exitFullscreen();
           else void document.documentElement.requestFullscreen().catch(() => {});
           break;
+        case 'h':
+          if (ui.modal?.kind === 'help') closeModal();
+          else openModal({ kind: 'help' });
+          break;
         case 't':
+          if (!TOOLS) break;
           if (ui.modal?.kind === 'tools') closeModal();
           else openModal({ kind: 'tools' });
           break;
@@ -197,7 +203,8 @@ function GameScreen() {
       {win === 'skilltree' && <SkillTreeMenu />}
       {win === 'raids' && <RaidsMenu />}
       {modal?.kind === 'settings' && <SettingsPanel />}
-      {modal?.kind === 'tools' && <ToolsPanel />}
+      {modal?.kind === 'help' && <HelpPanel />}
+      {modal?.kind === 'tools' && TOOLS && <ToolsPanel />}
       {modal?.kind === 'locked' && <LockedPanel feature={modal.feature} />}
       {modal?.kind === 'joined' && <JoinedPanel id={modal.id} soulfire={modal.soulfire} />}
       {modal?.kind === 'artifactGift' && <ArtifactGiftPanel itemId={modal.itemId} />}

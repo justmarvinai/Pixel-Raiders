@@ -8,6 +8,7 @@ import type { BattleScene } from '@/render/scene';
 
 export type Modal =
   | { kind: 'settings' }
+  | { kind: 'help' }
   | { kind: 'tools' }
   | { kind: 'credits' }
   | { kind: 'locked'; feature: string }
@@ -45,6 +46,9 @@ interface UiState {
   raidFocus: RaidId | null;
 }
 
+/** The testing tools: in development and preview builds, and in the release with ?tools in the address. */
+export const TOOLS = __TOOLS__ || (typeof location !== 'undefined' && new URLSearchParams(location.search).has('tools'));
+
 export const useUi = create<UiState>()(() => ({ screen: 'title', modal: null, window: null, heroFocus: null, itemFocus: null, invTab: 'gear', questFocus: null, raidFocus: null }));
 export const openModal = (modal: Modal) => useUi.setState({ modal });
 export const closeModal = () => useUi.setState({ modal: null });
@@ -80,6 +84,17 @@ export function enterRaids() {
     marchHeld = true;
   }
   openWindow('raids');
+}
+
+/** The side-menu features that open a menu straight away (the Raids ask first: see openFeature). */
+const MENUS: string[] = ['heroes', 'summon', 'inventory', 'quests', 'challenges', 'merchant', 'events', 'skilltree'] satisfies WindowId[];
+
+/** Open a side-menu feature by its id. The Raids pause the march, so that is asked first while it runs. */
+export function openFeature(id: string) {
+  if (id === 'raids') {
+    if (useHud.getState().paused) enterRaids();
+    else openModal({ kind: 'raidPause' });
+  } else if (MENUS.includes(id)) openWindow(id as WindowId);
 }
 
 /** A Raid Key was spent on `id`: the raid screen takes over from the march. */

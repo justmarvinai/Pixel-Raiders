@@ -282,7 +282,7 @@ export function InventoryMenu() {
               </div>
 
               <div className="inv-scroll">
-                <div className="inv-grid">
+                <div className="inv-grid" data-tut="inv-grid">
                   {list.map((g) => (
                     <GearTile key={g.id} item={g} selected={!picking && g.id === selected} checked={picking ? checked.has(g.id) : undefined} className={picking && !free(g) ? 'is-blocked' : ''} onClick={(el) => click(g, el)} />
                   ))}
@@ -308,7 +308,7 @@ export function InventoryMenu() {
                 )}
               </div>
 
-              <div className="inv-foot">
+              <div className="inv-foot" data-tut="inv-foot">
                 {picking ? (
                   <>
                     <span className="mn-label">

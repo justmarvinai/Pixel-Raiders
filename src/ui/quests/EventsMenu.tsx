@@ -63,7 +63,7 @@ export function EventsMenu() {
   return (
     <MenuScreen id="events" title="Events" tone="festival">
       <div className="mn-page ev-page">
-        <section className="ev-now mn-pane">
+        <section className="ev-now mn-pane" data-tut="ev-now">
           <Icon name={def.icon} scale={6} className="ev-now-art" />
           <div className="ev-now-text">
             <div className="mn-label">
@@ -99,7 +99,7 @@ export function EventsMenu() {
           </Tip>
         </section>
 
-        <section className="ev-track mn-pane">
+        <section className="ev-track mn-pane" data-tut="ev-track">
           <div className="ev-track-head">
             <span className="mn-label">Reward track</span>
             <span className="mn-gap" />

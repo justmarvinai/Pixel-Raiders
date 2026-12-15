@@ -52,7 +52,7 @@ export function QuestsMenu() {
   return (
     <MenuScreen id="quests" title="Quests" tone="road">
       <div className="mn-page qz-page">
-        <div className="mn-tabs">
+        <div className="mn-tabs" data-tut="quests-tabs">
           {TABS.map((t) => {
             const ready = readyOn(acc, t.id);
             return (

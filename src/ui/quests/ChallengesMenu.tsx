@@ -52,7 +52,7 @@ export function ChallengesMenu() {
   return (
     <MenuScreen id="challenges" title="Challenges" tone="road">
       <div className="mn-page cz-page">
-        <nav className="cz-chapters">
+        <nav className="cz-chapters" data-tut="cz-chapters">
           {CHALLENGES.map((c) => {
             const done = c.tiers.filter((t) => challengeClaimed(acc, t.id)).length;
             const n = c.tiers.filter((t) => challengeReady(acc, t)).length;
@@ -81,7 +81,7 @@ export function ChallengesMenu() {
             );
           })}
         </nav>
-        <section className="cz-tiers mn-pane">
+        <section className="cz-tiers mn-pane" data-tut="cz-tiers">
           <header className="cz-head">
             <span className="cz-head-icon">
               <Icon name={chapter.icon} scale={4} />

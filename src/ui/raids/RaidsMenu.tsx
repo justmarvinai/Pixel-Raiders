@@ -87,7 +87,7 @@ export function RaidsMenu() {
   return (
     <MenuScreen id="raids" title="Raids" backdrop={<RaidBackdrop id={raid.backdrop} />}>
       <div className="mn-page rd">
-        <div className="rd-left">
+        <div className="rd-left" data-tut="raid-bosses">
           <div className="mn-label">Raid bosses</div>
           {RAIDS.map((r) => (
             <RaidCard key={r.id} raid={r} on={r.id === id} onPick={() => pick(r.id)} clock={clock} />
@@ -317,7 +317,7 @@ function Formation({ raid, affinity, clock }: { raid: RaidDef; affinity: Affinit
   };
 
   return (
-    <div className="rd-form mn-pane">
+    <div className="rd-form mn-pane" data-tut="raid-form">
       <DragGhost dnd={dnd} />
       <div className="rd-form-head">
         <div className="mn-label">Formation</div>
@@ -445,7 +445,7 @@ function Formation({ raid, affinity, clock }: { raid: RaidDef; affinity: Affinit
         ))}
       </div>
 
-      <div className="rd-fight">
+      <div className="rd-fight" data-tut="raid-fight">
         <KeyRow clock={clock} />
         <span className="rd-block">{block ? blockText(block, raid, clock) : `Fight ${raid.boss.name} with ${plural(count, 'champion')}.`}</span>
         <Tip tip={block ? blockText(block, raid, clock) : 'Spend a Raid Key on a try. Only this try’s damage counts for its chest.'}>

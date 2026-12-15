@@ -6,6 +6,10 @@ import { fileURLToPath } from 'node:url';
 export default defineConfig({
   base: './',
   plugins: [react()],
+  define: {
+    // The testing tools ship in development and preview builds; the release on Vercel hides them (open with ?tools).
+    __TOOLS__: JSON.stringify(process.env.VERCEL_ENV !== 'production'),
+  },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

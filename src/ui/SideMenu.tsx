@@ -2,26 +2,15 @@ import { audio } from '@/audio/audio';
 import { FEATURES, featureLock, featureOpen, type FeatureDef } from '@/data/features';
 import { RAID_KEYS } from '@/data/raids';
 import { EVENT_SHARDS, SHARDS } from '@/data/summon';
+import { GUIDES, GUIDE_SEEN, TUTORIAL_DONE } from '@/data/tutorial';
 import { challengesReady, eventTiersReady, questsReady } from '@/engine/quests';
 import { raidKeys } from '@/engine/raids';
-import { useHud } from '@/game/hud';
 import { useGame } from '@/game/store';
 import { useAccount } from './heroes/parts';
 import { Icon } from './kit';
 import { useClock } from './rewards';
 import { Tip } from './tooltip';
-import { enterRaids, openModal, openWindow, type WindowId } from './uiStore';
-
-const WINDOWS: Record<string, WindowId> = {
-  heroes: 'heroes',
-  summon: 'summon',
-  inventory: 'inventory',
-  quests: 'quests',
-  challenges: 'challenges',
-  merchant: 'merchant',
-  events: 'events',
-  skilltree: 'skilltree',
-};
+import { openFeature, openModal } from './uiStore';
 
 type Lock = ReturnType<typeof featureLock>;
 
@@ -61,7 +50,14 @@ export function lockText(lock: Lock): string {
   return 'level' in lock ? `Unlocks at Commander level ${lock.level}.` : `Arrives with Milestone ${lock.milestone}.`;
 }
 
-function Entry({ f, lock, badge = 0 }: { f: FeatureDef; lock: Lock; badge?: number }) {
+/** Open menus with a first-visit guide still to read: marked New until then (and not while tips are off). */
+function useFresh(): (id: string) => boolean {
+  const seen = useGame((s) => s.flags.tips);
+  const on = useGame((s) => s.settings.tips && s.flags.tutorial === TUTORIAL_DONE);
+  return (id) => on && !!GUIDES[id] && !seen.includes(GUIDE_SEEN(id));
+}
+
+function Entry({ f, lock, badge = 0, fresh = false }: { f: FeatureDef; lock: Lock; badge?: number; fresh?: boolean }) {
   const frame = lock ? 'menu_locked' : badge > 0 ? 'menu_badge' : 'menu';
   return (
     <Tip
@@ -72,6 +68,7 @@ function Entry({ f, lock, badge = 0 }: { f: FeatureDef; lock: Lock; badge?: numb
           <p>{f.desc}</p>
           {lock && <p className="dim">{lockText(lock)}</p>}
           {badge > 0 && <p className="accent-text">{BADGE_TEXT[f.id]?.(badge) ?? `${badge} new`}</p>}
+          {fresh && <p className="accent-text">New: a short guide shows you around the first time you open it.</p>}
         </>
       }
     >
@@ -83,11 +80,7 @@ function Entry({ f, lock, badge = 0 }: { f: FeatureDef; lock: Lock; badge?: numb
         onClick={() => {
           audio.ui(lock ? 'error' : 'click');
           if (lock) openModal({ kind: 'locked', feature: f.id });
-          // The Raids pause the march: ask first while it is running.
-          else if (f.id === 'raids') {
-            if (useHud.getState().paused) enterRaids();
-            else openModal({ kind: 'raidPause' });
-          } else if (WINDOWS[f.id]) openWindow(WINDOWS[f.id]);
+          else openFeature(f.id);
         }}
       >
         <span className="menu-icon">
@@ -101,6 +94,7 @@ function Entry({ f, lock, badge = 0 }: { f: FeatureDef; lock: Lock; badge?: numb
         <span className="menu-text">
           <span className="menu-label">{f.name}</span>
           {lock && <span className="menu-when">{'level' in lock ? `Opens at Lv ${lock.level}` : `Milestone ${lock.milestone}`}</span>}
+          {fresh && <span className="menu-when is-new">New</span>}
         </span>
         {badge > 0 && (
           <span className="menu-badge fx-badge">
@@ -127,6 +121,7 @@ const GROUPS: string[][] = [
 export function SideMenu() {
   const level = useGame((s) => s.player.level);
   const badges = useBadges();
+  const fresh = useFresh();
   const byId = new Map(FEATURES.map((f) => [f.id, f]));
   const listed = new Set(GROUPS.flat());
   // anything not placed in a group goes at the end, so a new feature is never lost
@@ -139,7 +134,7 @@ export function SideMenu() {
             const f = byId.get(id);
             if (!f) return null;
             const lock = featureLock(f.id, level);
-            return <Entry key={f.id} f={f} lock={lock} badge={lock ? 0 : (badges[f.id] ?? 0)} />;
+            return <Entry key={f.id} f={f} lock={lock} badge={lock ? 0 : (badges[f.id] ?? 0)} fresh={!lock && fresh(f.id)} />;
           })}
         </div>
       ))}

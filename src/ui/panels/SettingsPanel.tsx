@@ -114,7 +114,7 @@ function Tips() {
     <>
       <Toggle label={t('Tips and guides')} k="tips" tip={t('One-off tips when something new happens, and a short guide the first time you open a menu.')} />
       <Row label="">
-        <Tip tip={t('The guided tour, every tip and every menu guide show once more.')}>
+        <Tip tip={t('Every tip and every menu guide shows once more. The guided tour can be taken again from Help (key H).')}>
           <span>
             <Button
               small
