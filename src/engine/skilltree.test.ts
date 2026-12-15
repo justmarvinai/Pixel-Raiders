@@ -32,6 +32,7 @@ import {
 } from './skilltree';
 import { championPower, heroStats, levelCap } from './stats';
 import { heroSpec } from './waves';
+import { line } from '@/data/text';
 
 function account(level = 20, points = 50): Account {
   const acc = freshAccount();
@@ -48,14 +49,14 @@ const MIGHT_HEART = ['might.t1', 'might.t2', 'might.t3', 'might.c0', 'might.warr
 
 describe('learning', () => {
   it('opens at Commander level 8', () => {
-    expect(learnCheck(account(7), 'might.t1')).toMatchObject({ ok: false, reason: 'The Skill Tree opens at Commander level 8' });
+    expect(learnCheck(account(7), 'might.t1')).toMatchObject({ ok: false, reason: line('The Skill Tree opens at Commander level {level}', { level: 8 }) });
     expect(learnCheck(account(8), 'might.t1').ok).toBe(true);
   });
 
   it('starts next to the root and grows along the links', () => {
     const acc = account();
     expect(isReachable(acc.tree, 'might.t1')).toBe(true);
-    expect(learnCheck(acc, 'might.t2')).toMatchObject({ ok: false, reason: 'Learn a node next to it first' });
+    expect(learnCheck(acc, 'might.t2')).toMatchObject({ ok: false, reason: line('Learn a node next to it first') });
     expect(learnCheck(acc, TREE_ROOT).ok).toBe(false);
     learn(acc, 'might.t1');
     expect(learnCheck(acc, 'might.t2').ok).toBe(true);
@@ -68,7 +69,7 @@ describe('learning', () => {
     const acc = account(20, 50);
     expect(learn(acc, 'might.t1', 99)).toBe(TREE.minorRanks);
     expect(acc.currencies.skill_point).toBe(50 - TREE.minorRanks * TREE.pointsPerRank);
-    expect(learnCheck(acc, 'might.t1')).toMatchObject({ ok: false, reason: 'Fully learned' });
+    expect(learnCheck(acc, 'might.t1')).toMatchObject({ ok: false, reason: line('Fully learned') });
     expect(pointsSpent(acc.tree)).toBe(TREE.minorRanks);
     expect(pointsEarned(acc)).toBe(50);
   });
@@ -76,7 +77,7 @@ describe('learning', () => {
   it('needs a point', () => {
     const acc = account(20, 1);
     expect(learn(acc, 'might.t1', 3)).toBe(1);
-    expect(learnCheck(acc, 'might.t1')).toMatchObject({ ok: false, reason: 'No Skill Points left' });
+    expect(learnCheck(acc, 'might.t1')).toMatchObject({ ok: false, reason: line('No Skill Points left') });
   });
 
   it('finds the shortest way to a node from what is learned', () => {
@@ -114,7 +115,7 @@ describe('unlearning and the full reset', () => {
     expect(refundGold(20)).toBe(TREE.refundGoldPerLevel * 20);
     expect(unlearn(acc, 'might.t1')).toBe(true);
     expect(acc.tree).toEqual({});
-    expect(unlearnCheck(acc, 'might.t1')).toMatchObject({ ok: false, reason: 'Not learned' });
+    expect(unlearnCheck(acc, 'might.t1')).toMatchObject({ ok: false, reason: line('Not learned') });
   });
 
   it('keeps every learned node joined to the root', () => {
@@ -122,7 +123,7 @@ describe('unlearning and the full reset', () => {
     acc.currencies.gold = 1e6;
     learnAll(acc, MIGHT_HEART);
     learnAll(acc, ['might.c3']);
-    expect(unlearnCheck(acc, 'might.t3')).toMatchObject({ ok: false, reason: 'Other learned nodes hang on this one' });
+    expect(unlearnCheck(acc, 'might.t3')).toMatchObject({ ok: false, reason: line('Other learned nodes hang on this one') });
     // c3 hangs on the notable, not on c0, but the notable hangs on c0.
     expect(unlearnCheck(acc, 'might.c0').ok).toBe(false);
     expect(unlearnCheck(acc, 'might.c3').ok).toBe(true);
@@ -134,16 +135,16 @@ describe('unlearning and the full reset', () => {
   it('needs the Gold', () => {
     const acc = account();
     learn(acc, 'might.t1');
-    expect(unlearnCheck(acc, 'might.t1')).toMatchObject({ ok: false, reason: 'Not enough Gold' });
+    expect(unlearnCheck(acc, 'might.t1')).toMatchObject({ ok: false, reason: line('Not enough Gold') });
   });
 
   it('resets the whole tree for Gems', () => {
     const acc = account(20, 30);
-    expect(resetCheck(acc)).toMatchObject({ ok: false, reason: 'Nothing learned yet' });
+    expect(resetCheck(acc)).toMatchObject({ ok: false, reason: line('Nothing learned yet') });
     learnAll(acc, MIGHT_HEART);
     learn(acc, 'might.t1', 4);
     acc.currencies.gems = TREE.resetGems - 1;
-    expect(resetCheck(acc)).toMatchObject({ ok: false, reason: 'Not enough Gems' });
+    expect(resetCheck(acc)).toMatchObject({ ok: false, reason: line('Not enough Gems') });
     acc.currencies.gems = TREE.resetGems;
     expect(resetTree(acc)).toBe(9);
     expect(acc.tree).toEqual({});

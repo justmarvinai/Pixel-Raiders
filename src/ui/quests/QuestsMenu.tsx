@@ -8,6 +8,7 @@ import { msUntil, type Clock } from '@/engine/calendar';
 import { QUEST_SETS, chestReady, measure, pathCurrent, pathReady, questClaimed, questReady, questValue, questsClaimed, type Period } from '@/engine/quests';
 import { fmtUntil, roman } from '@/game/format';
 import { useGame } from '@/game/store';
+import { t, tn } from '@/game/text';
 import { Purse, plateUrl, useAccount } from '../heroes/parts';
 import { GEAR_RARITY_NAME, RARITY_INFO } from '../heroes/text';
 import { Bar, Button, ChampionSprite, Icon } from '../kit';
@@ -19,12 +20,12 @@ import { useUi, type QuestTab } from '../uiStore';
 import { GoalBar, GoalRow, claimAllQuests, claimChest, claimPathStep, claimQuest } from './parts';
 
 /** What training adds to a daily or weekly quest (see QUEST_TRAINING_TALLY). */
-const TRAINING_NOTE: Record<string, string> = { trainingRounds: 'Training rounds count too', dummies: 'Training dummies count too' };
+const TRAINING_NOTE: Record<string, () => string> = { trainingRounds: () => t('Training rounds count too'), dummies: () => t('Training dummies count too') };
 
-const TABS: { id: QuestTab; name: string }[] = [
-  { id: 'path', name: 'Path of the Raider' },
-  { id: 'day', name: 'Daily' },
-  { id: 'week', name: 'Weekly' },
+const TABS: { id: QuestTab; name: () => string }[] = [
+  { id: 'path', name: () => t('Path of the Raider') },
+  { id: 'day', name: () => t('Daily') },
+  { id: 'week', name: () => t('Weekly') },
 ];
 
 /** Things to claim on a tab: reached quests and an openable chest, or the Path step. */
@@ -50,7 +51,7 @@ export function QuestsMenu() {
   }, [clock.day, clock.week]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <MenuScreen id="quests" title="Quests" tone="road">
+    <MenuScreen id="quests" title={t('Quests')} tone="road">
       <div className="mn-page qz-page">
         <div className="mn-tabs" data-tut="quests-tabs">
           {TABS.map((t) => {
@@ -66,7 +67,7 @@ export function QuestsMenu() {
                   setTab(t.id);
                 }}
               >
-                {t.name}
+                {t.name()}
                 {ready > 0 && <span className="qz-dot">{ready}</span>}
               </button>
             );
@@ -90,7 +91,7 @@ function PathPage({ acc }: { acc: Account }) {
     return (
       <div className="mn-empty qz-path-end">
         <Icon name="gl_crown" scale={6} />
-        <p>You have walked the whole Path of the Raider. New chapters come with later milestones.</p>
+        <p>{t('You have walked the whole Path of the Raider. New chapters come with later milestones.')}</p>
       </div>
     );
   }
@@ -102,15 +103,13 @@ function PathPage({ acc }: { acc: Account }) {
   return (
     <div className="qz-path">
       <section className="qz-steps mn-pane">
-        <div className="mn-label">
-          Chapter {roman(PATH.indexOf(chapter) + 1)} of {roman(PATH.length)}
-        </div>
-        <div className="qz-chapter">{chapter.name}</div>
+        <div className="mn-label">{t('Chapter {n} of {total}', { n: roman(PATH.indexOf(chapter) + 1), total: roman(PATH.length) })}</div>
+        <div className="qz-chapter">{t(chapter.name)}</div>
         <ol className="qz-step-list">
           {steps.map((s, i) => (
             <li key={s.id} className={i < at ? 'is-done' : i === at ? 'is-now' : ''}>
               <span className="qz-step-mark">{i < at ? <Icon name="check" scale={2} /> : i + 1}</span>
-              <span className="qz-step-name">{s.name}</span>
+              <span className="qz-step-name">{t(s.name)}</span>
               <span className="qz-step-reward">
                 {s.champion && <ChampionReward id={s.champion} />}
                 {s.artifact && <ArtifactReward id={s.artifact} />}
@@ -122,20 +121,18 @@ function PathPage({ acc }: { acc: Account }) {
       </section>
       <div className="qz-path-side">
         <section className={`qz-now mn-pane ${ready ? 'is-ready' : ''}`}>
-          <div className="mn-label">
-            Step {at + 1} of {steps.length}
-          </div>
-          <div className="qz-now-name">{step.name}</div>
-          <p className="qz-now-hint">{step.hint}</p>
+          <div className="mn-label">{t('Step {n} of {total}', { n: at + 1, total: steps.length })}</div>
+          <div className="qz-now-name">{t(step.name)}</div>
+          <p className="qz-now-hint">{t(step.hint)}</p>
           <GoalBar value={value} target={step.goal.target} measure={step.goal.measure} />
           <div className="qz-now-foot">
-            <span className="mn-label">Reward</span>
+            <span className="mn-label">{t('Reward')}</span>
             <Reward drops={step.reward} big />
             {step.champion && <ChampionReward id={step.champion} />}
             {step.artifact && <ArtifactReward id={step.artifact} />}
             <span className="mn-gap" />
             <Button silent className={ready ? 'hz-go' : 'is-off'} onClick={(e) => claimPathStep(e.currentTarget)}>
-              {ready ? 'Claim' : 'Not yet'}
+              {ready ? t('Claim') : t('Not yet')}
             </Button>
           </div>
         </section>
@@ -152,24 +149,24 @@ const ROAD_ROWS = 4;
 function Finale({ step, left, chapter }: { step: PathStep; left: number; chapter: number }) {
   const def = step.champion ? CHAMPION_BY_ID[step.champion] : undefined;
   const art = step.artifact ? ARTIFACTS[step.artifact] : undefined;
-  const when = left === 0 ? 'This is the last step of the chapter.' : `${left} more step${left === 1 ? '' : 's'} after this one.`;
+  const when = left === 0 ? t('This is the last step of the chapter.') : tn(left, '{n} more step after this one.', '{n} more steps after this one.');
   // The finished chapters fold into one row, so the road keeps its height as the Path grows.
   const ahead = PATH.slice(chapter, chapter + ROAD_ROWS - (chapter > 0 ? 1 : 0));
   const later = PATH.length - chapter - ahead.length;
   return (
     <section className="qz-finale mn-pane">
-      <div className="mn-label">End of the chapter</div>
+      <div className="mn-label">{t('End of the chapter')}</div>
       {def ? (
         <div className="qz-finale-body">
           <div className="qz-plate" style={{ backgroundImage: `url(${plateUrl(def.rarity)})` }}>
             <ChampionSprite def={def} dir="south" scale={6} />
           </div>
           <div className="qz-finale-text">
-            <div className={`qz-finale-name rar-${def.rarity}`}>{def.name}</div>
+            <div className={`qz-finale-name rar-${def.rarity}`}>{t(def.name)}</div>
             <div className="qz-finale-title">
-              {def.title} · {RARITY_INFO[def.rarity].name}
+              {t(def.title)} · {RARITY_INFO[def.rarity].name}
             </div>
-            <p>Joins your banner when the chapter ends. No shard can call {def.name}.</p>
+            <p>{t('Joins your banner when the chapter ends. No shard can call {name}.', { name: t(def.name) })}</p>
             <p className="dim">{when}</p>
           </div>
         </div>
@@ -181,8 +178,8 @@ function Finale({ step, left, chapter }: { step: PathStep; left: number; chapter
             </div>
           </Tip>
           <div className="qz-finale-text">
-            <div className={`qz-finale-name rar-${art.rarity}`}>{art.name}</div>
-            <div className="qz-finale-title">{GEAR_RARITY_NAME[art.rarity]} artifact, with the last step’s reward</div>
+            <div className={`qz-finale-name rar-${art.rarity}`}>{t(art.name)}</div>
+            <div className="qz-finale-title">{t('{rarity} artifact, with the last step’s reward', { rarity: GEAR_RARITY_NAME[art.rarity] })}</div>
             <ArtifactEffects def={art} />
             <p className="dim">{when}</p>
           </div>
@@ -191,22 +188,23 @@ function Finale({ step, left, chapter }: { step: PathStep; left: number; chapter
         <div className="qz-finale-body">
           <Reward drops={step.reward} big className="qz-finale-reward" />
           <div className="qz-finale-text">
-            <p>Waits at the end of the chapter, with the last step: {step.name.toLowerCase()}.</p>
+            <p>{t('Waits at the end of the chapter, with the last step: {step}.', { step: t(step.name).toLowerCase() })}</p>
             <p className="dim">{when}</p>
           </div>
         </div>
       )}
       <div className="qz-road">
         <div className="mn-label">
-          The road ahead{later > 0 && <span className="mn-label-note">then {later} more</span>}
+          {t('The road ahead')}
+          {later > 0 && <span className="mn-label-note">{t('then {n} more', { n: later })}</span>}
         </div>
         {chapter > 0 && (
           <div className="qz-road-row is-done">
             <span className="qz-road-num">
               <Icon name="check" scale={2} />
             </span>
-            <span className="qz-road-name">{chapter === 1 ? PATH[0].name : `Chapters I–${roman(chapter)}`}</span>
-            <span className="qz-road-reward">Done</span>
+            <span className="qz-road-name">{chapter === 1 ? t(PATH[0].name) : t('Chapters I–{last}', { last: roman(chapter) })}</span>
+            <span className="qz-road-reward">{t('Done')}</span>
           </div>
         )}
         {ahead.map((c, k) => {
@@ -214,7 +212,7 @@ function Finale({ step, left, chapter }: { step: PathStep; left: number; chapter
           return (
             <div key={c.id} className={`qz-road-row ${k === 0 ? 'is-now' : ''}`}>
               <span className="qz-road-num">{roman(chapter + k + 1)}</span>
-              <span className="qz-road-name">{c.name}</span>
+              <span className="qz-road-name">{t(c.name)}</span>
               <span className="qz-road-reward">{last.champion ? <ChampionReward id={last.champion} /> : last.artifact ? <ArtifactReward id={last.artifact} /> : <Reward drops={last.reward} />}</span>
             </div>
           );
@@ -239,8 +237,20 @@ function PeriodPage({ acc, period, clock }: { acc: Account; period: Period; cloc
       <section className={`qz-chest mn-pane ${canOpen ? 'is-ready' : opened ? 'is-open' : ''}`}>
         <Icon name="chest" scale={6} className="qz-chest-art" />
         <div className="qz-chest-text">
-          <div className="mn-label">{day ? 'Daily chest' : 'Weekly chest'}</div>
-          <div className="qz-chest-what">{opened ? `Opened. A new chest comes with the next ${day ? 'day' : 'week'}.` : canOpen ? (all ? 'Every quest is claimed. Open it!' : `${set.need} quests are claimed. Open it!`) : all ? `Claim all ${set.quests.length} quests to open it.` : `Claim any ${set.need} of the ${set.quests.length} quests to open it.`}</div>
+          <div className="mn-label">{day ? t('Daily chest') : t('Weekly chest')}</div>
+          <div className="qz-chest-what">
+            {opened
+              ? day
+                ? t('Opened. A new chest comes with the next day.')
+                : t('Opened. A new chest comes with the next week.')
+              : canOpen
+                ? all
+                  ? t('Every quest is claimed. Open it!')
+                  : t('{n} quests are claimed. Open it!', { n: set.need })
+                : all
+                  ? t('Claim all {n} quests to open it.', { n: set.quests.length })
+                  : t('Claim any {n} of the {total} quests to open it.', { n: set.need, total: set.quests.length })}
+          </div>
           <div className="qz-chest-bar">
             <Bar value={Math.min(1, claimed / set.need)} color={opened ? 'var(--panel3)' : 'var(--ember3)'} height={12} />
             <span>
@@ -252,23 +262,23 @@ function PeriodPage({ acc, period, clock }: { acc: Account; period: Period; cloc
         <div className="qz-chest-act">
           {opened ? (
             <span className="qz-claimed">
-              <Icon name="check" scale={2} /> Opened
+              <Icon name="check" scale={2} /> {t('Opened')}
             </span>
           ) : (
             <Button silent className={canOpen ? 'hz-go' : 'is-off'} onClick={(e) => claimChest(e.currentTarget, period)}>
-              Open
+              {t('Open')}
             </Button>
           )}
         </div>
       </section>
       <div className="mn-toolbar qz-period-bar">
         <span className="mn-label">
-          {day ? 'Resets at midnight' : 'Resets on Monday at midnight'} · <b>{fmtUntil(msUntil(clock, period))}</b>
+          {day ? t('Resets at midnight') : t('Resets on Monday at midnight')} · <b>{fmtUntil(msUntil(clock, period))}</b>
         </span>
         <span className="mn-gap" />
         {ready > 1 && (
           <Button silent small onClick={(e) => claimAllQuests(e.currentTarget, period)}>
-            Claim all ({ready})
+            {t('Claim all ({n})', { n: ready })}
           </Button>
         )}
       </div>
@@ -276,8 +286,8 @@ function PeriodPage({ acc, period, clock }: { acc: Account; period: Period; cloc
         {set.quests.map((q) => (
           <GoalRow
             key={q.id}
-            name={q.name}
-            note={TRAINING_NOTE[QUEST_TRAINING_TALLY[q.tally] ?? '']}
+            name={t(q.name)}
+            note={TRAINING_NOTE[QUEST_TRAINING_TALLY[q.tally] ?? '']?.()}
             measure={q.tally}
             value={questValue(acc, period, q)}
             target={q.target}

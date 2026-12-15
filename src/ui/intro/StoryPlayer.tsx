@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'r
 import { audio } from '@/audio/audio';
 import { CHAMPION_BY_ID } from '@/data/champions';
 import { INTRO, INTRO_TIMING, type StoryPanel, type StoryParticles } from '@/data/intro';
+import { t } from '@/game/text';
 import { ChampionSprite, Icon, asset } from '../kit';
 import { useAdvance, useTyped } from './typing';
 
@@ -138,7 +139,7 @@ export function StoryPlayer({ panels, onDone }: { panels: StoryPanel[]; onDone: 
     };
   }, []);
   const panel = panels[at.panel];
-  const typed = useTyped(m ? (panel?.lines[at.line] ?? '') : '', INTRO_TIMING.captionSpeed);
+  const typed = useTyped(m ? t(panel?.lines[at.line] ?? '') : '', INTRO_TIMING.captionSpeed);
   const advance = useCallback(() => {
     if (!m) return;
     if (!typed.done) return typed.finish();
@@ -166,7 +167,7 @@ export function StoryPlayer({ panels, onDone }: { panels: StoryPanel[]; onDone: 
         <div className="story-lines">
           {panel?.lines.slice(0, at.line).map((l) => (
             <p key={l} className="is-old">
-              {l}
+              {t(l)}
             </p>
           ))}
           <p>
@@ -175,7 +176,7 @@ export function StoryPlayer({ panels, onDone }: { panels: StoryPanel[]; onDone: 
           </p>
         </div>
         <div className={`intro-continue ${m && typed.done ? 'is-ready' : ''}`}>
-          <Icon name="arrow_right" scale={2} /> Click or press Space
+          <Icon name="arrow_right" scale={2} /> {t('Click or press Space')}
         </div>
       </div>
     </div>

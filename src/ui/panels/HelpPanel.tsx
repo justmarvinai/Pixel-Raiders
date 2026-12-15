@@ -3,6 +3,7 @@ import { audio } from '@/audio/audio';
 import { FEATURES, featureLock } from '@/data/features';
 import { GUIDES, TIPS, TUTORIAL, type GuideStep } from '@/data/tutorial';
 import { useGame } from '@/game/store';
+import { t } from '@/game/text';
 import { Button, Icon } from '../kit';
 import { lockText } from '../SideMenu';
 import { Credits } from '../title/panels';
@@ -13,10 +14,10 @@ import { Modal } from './Modal';
 
 type Tab = 'guide' | 'keys' | 'credits';
 
-const TABS: { id: Tab; name: string }[] = [
-  { id: 'guide', name: 'Guide' },
-  { id: 'keys', name: 'Keys' },
-  { id: 'credits', name: 'Credits' },
+const tabs = (): { id: Tab; name: string }[] => [
+  { id: 'guide', name: t('Guide') },
+  { id: 'keys', name: t('Keys') },
+  { id: 'credits', name: t('Credits') },
 ];
 
 interface Topic {
@@ -30,34 +31,35 @@ interface Topic {
 /** Everything the tour, the menu guides and the tips explain, to read again at any time. */
 function topics(name: string): Topic[] {
   const feature = (id: string) => FEATURES.find((f) => f.id === id);
+  const shown = (e: GuideStep) => ({ title: t(e.title), text: t(e.text) });
   return [
-    { id: 'basics', name: 'The basics', icon: 'menu_battle', entries: TUTORIAL.map((s) => ({ title: fill(s.title, name), text: fill(s.text, name) })) },
+    { id: 'basics', name: t('The basics'), icon: 'menu_battle', entries: TUTORIAL.map((s) => ({ title: fill(t(s.title), name), text: fill(t(s.text), name) })) },
     ...Object.entries(GUIDES).flatMap(([id, entries]) => {
       const f = feature(id);
-      return f ? [{ id, name: f.name, icon: f.icon, lead: f.desc, entries }] : [];
+      return f ? [{ id, name: t(f.name), icon: f.icon, lead: t(f.desc), entries: entries.map(shown) }] : [];
     }),
-    { id: 'more', name: 'Good to know', icon: 'gl_star', entries: Object.values(TIPS).filter((t) => !GUIDES[t.id]) },
+    { id: 'more', name: t('Good to know'), icon: 'gl_star', entries: Object.values(TIPS).filter((tip) => !GUIDES[tip.id]).map(shown) },
   ];
 }
 
-const KEYS: [string, string][] = [
-  ['Space', 'Pause the battle, or go on'],
-  ['1  2  3', 'Battle speed, once it is unlocked'],
-  ['A', 'Auto skills on or off'],
-  ['R', 'Head out again after the squad was beaten'],
-  ['M', 'Sound on or off'],
-  ['F', 'Fullscreen'],
-  ['H', 'This help'],
-  ['Esc', 'Close a window or menu'],
+const keys = (): [string, string][] => [
+  [t('Space'), t('Pause the battle, or go on')],
+  ['1  2  3', t('Battle speed, once it is unlocked')],
+  ['A', t('Auto skills on or off')],
+  ['R', t('Head out again after the squad was beaten')],
+  ['M', t('Sound on or off')],
+  ['F', t('Fullscreen')],
+  ['H', t('This help')],
+  [t('Esc'), t('Close a window or menu')],
 ];
 
-const MOUSE: [string, string][] = [
-  ['Hover', 'Anything in the game tells you what it does'],
-  ['Click an enemy', 'The squad attacks it first'],
-  ['Click a skill', 'With Auto skills off: the raider casts it on their next turn'],
-  ['Drag a champion', 'Arrange the squad, or a raid formation'],
-  ['Shift + click', 'Skill Tree: learn every rank of a star'],
-  ['Right-click', 'Skill Tree: take a rank back. Raids: empty a place'],
+const mouse = (): [string, string][] => [
+  [t('Hover'), t('Anything in the game tells you what it does')],
+  [t('Click an enemy'), t('The squad attacks it first')],
+  [t('Click a skill'), t('With Auto skills off: the raider casts it on their next turn')],
+  [t('Drag a champion'), t('Arrange the squad, or a raid formation')],
+  [t('Shift + click'), t('Skill Tree: learn every rank of a star')],
+  [t('Right-click'), t('Skill Tree: take a rank back. Raids: empty a place')],
 ];
 
 function GuideTab() {
@@ -120,10 +122,10 @@ export function HelpPanel() {
   const started = useGame((s) => s.flags.started);
   const replayTour = useGame((s) => s.replayTour);
   return (
-    <Modal title="Help" width={1320}>
+    <Modal title={t('Help')} width={1320}>
       <div className="help">
         <div className="mn-tabs">
-          {TABS.map((t) => (
+          {tabs().map((t) => (
             <button
               key={t.id}
               type="button"
@@ -139,7 +141,7 @@ export function HelpPanel() {
           ))}
           <span className="mn-gap" />
           {started && (
-            <Tip tip={<p>The guided tour of the battle screen, the Summoning Gate and the Raiders, again from its first step.</p>}>
+            <Tip tip={<p>{t('The guided tour of the battle screen, the Summoning Gate and the Raiders, again from its first step.')}</p>}>
               <Button
                 small
                 kind="iron"
@@ -148,7 +150,7 @@ export function HelpPanel() {
                   closeModal();
                 }}
               >
-                Replay the tour
+                {t('Replay the tour')}
               </Button>
             </Tip>
           )}
@@ -163,8 +165,8 @@ export function HelpPanel() {
         {tab === 'guide' && <GuideTab />}
         {tab === 'keys' && (
           <div className="help-keys">
-            <KeyList title="Keys" rows={TOOLS ? [...KEYS, ['T', 'Testing tools']] : KEYS} />
-            <KeyList title="Mouse" rows={MOUSE} />
+            <KeyList title={t('Keys')} rows={TOOLS ? [...keys(), ['T', 'Testing tools']] : keys()} />
+            <KeyList title={t('Mouse')} rows={mouse()} />
           </div>
         )}
         {tab === 'credits' && (

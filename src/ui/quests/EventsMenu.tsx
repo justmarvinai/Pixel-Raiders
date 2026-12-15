@@ -7,25 +7,27 @@ import { dayStart, eventAt, eventSchedule, type Clock, type EventSlot } from '@/
 import { accountEvent, eventPoints } from '@/engine/quests';
 import { fmt, fmtUntil } from '@/game/format';
 import { useGame } from '@/game/store';
+import { t, tn } from '@/game/text';
 import { refuse, useAccount } from '../heroes/parts';
 import { RARITY_INFO, RARITY_ORDER } from '../heroes/text';
 import { Button, Icon } from '../kit';
 import { MenuScreen } from '../menu/Menu';
 import { Reward, rewardFeedback, useClock } from '../rewards';
+import { T } from '../text';
 import { Tip } from '../tooltip';
 
 /** What an event changes about the rules, in words, with an icon each. */
 export function modLines(mods: Partial<RuleMods> | undefined): { icon: string; text: string }[] {
   const out: { icon: string; text: string }[] = [];
   if (!mods) return out;
-  if (mods.gold && mods.gold !== 1) out.push({ icon: 'gold', text: `Gold from waves and enemies ×${mods.gold}` });
+  if (mods.gold && mods.gold !== 1) out.push({ icon: 'gold', text: t('Gold from waves and enemies ×{mult}', { mult: mods.gold }) });
   if (mods.summon) {
     const shard = SHARDS[mods.summon.shard];
     const top = RARITY_ORDER.find((r) => (shard.rates[r] ?? 0) > 0) ?? 'legendary';
-    out.push({ icon: CURRENCIES[shard.currency].icon, text: `${shard.name}s call a ${RARITY_INFO[top].name} ×${mods.summon.mult} as often` });
+    out.push({ icon: CURRENCIES[shard.currency].icon, text: t('{shards} call a {rarity} ×{mult} as often', { shards: t(CURRENCIES[shard.currency].plural), rarity: RARITY_INFO[top].name, mult: mods.summon.mult }) });
   }
-  if (mods.upgradeGold && mods.upgradeGold !== 1) out.push({ icon: 'slot_weapon', text: `Gear upgrades cost ${Math.round((1 - mods.upgradeGold) * 100)}% less gold` });
-  if (mods.gearRolls && mods.gearRolls !== 1) out.push({ icon: 'menu_inventory', text: `Waves drop gear ×${mods.gearRolls}` });
+  if (mods.upgradeGold && mods.upgradeGold !== 1) out.push({ icon: 'slot_weapon', text: t('Gear upgrades cost {pct}% less gold', { pct: Math.round((1 - mods.upgradeGold) * 100) }) });
+  if (mods.gearRolls && mods.gearRolls !== 1) out.push({ icon: 'menu_inventory', text: t('Waves drop gear ×{mult}', { mult: mods.gearRolls }) });
   return out;
 }
 
@@ -61,16 +63,16 @@ export function EventsMenu() {
   const next = eventSchedule(clock.day, 4).slice(1);
 
   return (
-    <MenuScreen id="events" title="Events" tone="festival">
+    <MenuScreen id="events" title={t('Events')} tone="festival">
       <div className="mn-page ev-page">
         <section className="ev-now mn-pane" data-tut="ev-now">
           <Icon name={def.icon} scale={6} className="ev-now-art" />
           <div className="ev-now-text">
             <div className="mn-label">
-              Running now · ends in <b>{fmtUntil(dayStart(slot.end, clock.offset) - clock.now)}</b>
+              <T text="Running now · ends in {time}" values={{ time: <b>{fmtUntil(dayStart(slot.end, clock.offset) - clock.now)}</b> }} />
             </div>
-            <div className="ev-now-name">{def.name}</div>
-            <p>{def.desc}</p>
+            <div className="ev-now-name">{t(def.name)}</div>
+            <p>{t(def.desc)}</p>
             {mods.length > 0 && (
               <div className="ev-mods">
                 {mods.map((m) => (
@@ -85,30 +87,30 @@ export function EventsMenu() {
           <Tip
             tip={
               <>
-                <b>Event points</b>
-                <p>{def.pointsText}</p>
-                <p className="dim">Only what you do while the event runs counts. Rewards you reach but do not claim are paid out when it ends.</p>
+                <b>{t('Event points')}</b>
+                <p>{t(def.pointsText)}</p>
+                <p className="dim">{t('Only what you do while the event runs counts. Rewards you reach but do not claim are paid out when it ends.')}</p>
               </>
             }
           >
             <div className="ev-points">
-              <div className="mn-label">Your points</div>
+              <div className="mn-label">{t('Your points')}</div>
               <div className="ev-points-num">{fmt(points)}</div>
-              <p>{def.pointsText}</p>
+              <p>{t(def.pointsText)}</p>
             </div>
           </Tip>
         </section>
 
         <section className="ev-track mn-pane" data-tut="ev-track">
           <div className="ev-track-head">
-            <span className="mn-label">Reward track</span>
+            <span className="mn-label">{t('Reward track')}</span>
             <span className="mn-gap" />
             {ready > 0 ? (
               <Button silent className="hz-go" onClick={(e) => claimTrack(e.currentTarget)}>
-                Claim {ready} reward{ready === 1 ? '' : 's'}
+                {tn(ready, 'Claim {n} reward', 'Claim {n} rewards')}
               </Button>
             ) : (
-              <span className="ev-track-note">{claimed >= def.track.length ? 'Every reward claimed. Well raided!' : `${fmt(def.track[reached]?.points - points)} points to the next reward`}</span>
+              <span className="ev-track-note">{claimed >= def.track.length ? t('Every reward claimed. Well raided!') : t('{n} points to the next reward', { n: fmt(def.track[reached]?.points - points) })}</span>
             )}
           </div>
           <div className="ev-nodes">
@@ -133,7 +135,7 @@ export function EventsMenu() {
         </section>
 
         <section className="ev-next mn-pane">
-          <div className="mn-label">Coming up</div>
+          <div className="mn-label">{t('Coming up')}</div>
           <div className="ev-next-list">
             {next.map((s) => {
               const e = EVENTS[s.def.id];
@@ -144,20 +146,18 @@ export function EventsMenu() {
                   block
                   tip={
                     <>
-                      <b>{e.name}</b>
-                      <p>{e.desc}</p>
-                      <p className="dim">{e.pointsText}</p>
+                      <b>{t(e.name)}</b>
+                      <p>{t(e.desc)}</p>
+                      <p className="dim">{t(e.pointsText)}</p>
                     </>
                   }
                 >
                   <div className="ev-next-item">
                     <Icon name={e.icon} scale={3} />
                     <div className="ev-next-text">
-                      <div className="ev-next-name">{e.name}</div>
-                      <div className="ev-next-when">
-                        {dateOf(s, clock)} · {s.end - s.start} days · in {fmtUntil(dayStart(s.start, clock.offset) - clock.now)}
-                      </div>
-                      <div className="ev-next-mods">{lines.length ? lines.map((l) => l.text).join(' · ') : 'Points and rewards only'}</div>
+                      <div className="ev-next-name">{t(e.name)}</div>
+                      <div className="ev-next-when">{t('{date} · {days} days · in {time}', { date: dateOf(s, clock), days: s.end - s.start, time: fmtUntil(dayStart(s.start, clock.offset) - clock.now) })}</div>
+                      <div className="ev-next-mods">{lines.length ? lines.map((l) => l.text).join(' · ') : t('Points and rewards only')}</div>
                     </div>
                   </div>
                 </Tip>

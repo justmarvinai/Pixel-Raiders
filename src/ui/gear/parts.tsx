@@ -9,6 +9,7 @@ import type { TreeTotals } from '@/engine/skilltree';
 import { championPower, heroStats, type ChampionProgress } from '@/engine/stats';
 import { fmt } from '@/game/format';
 import { useGame } from '@/game/store';
+import { t } from '@/game/text';
 import { ChampionSprite, Icon, asset } from '../kit';
 import { Tip } from '../tooltip';
 import { useTreeTotals } from '../heroes/parts';
@@ -18,7 +19,7 @@ import { GEAR_RARITY_NAME, STAT_INFO, STAT_ORDER } from '../heroes/text';
 export const GEAR_PX = 48;
 export const gearArt = (set: GearSetId, slot: GearSlot) => asset(`gear/${set}/${slot}.png`);
 export const emblemArt = (set: GearSetId) => asset(`gear/${set}/emblem.png`);
-export const itemName = (it: Pick<GearItem, 'set' | 'slot'>) => `${GEAR_SETS[it.set].name} ${SLOT_NAMES[it.slot]}`;
+export const itemName = (it: Pick<GearItem, 'set' | 'slot'>) => t('{set} {slot}', { set: t(GEAR_SETS[it.set].name), slot: t(SLOT_NAMES[it.slot]) });
 
 /** Items a champion wears, kept stable between renders. */
 export function useWorn(heroId: string): GearItem[] {
@@ -42,7 +43,7 @@ export const withItem = (worn: readonly GearItem[], item: GearItem) => [...worn.
 /** "ATK" and "+12.5%" for a percentage stat, "ATK" and "+120" for a flat one. */
 export function statParts(stat: GearStat, v: number): { label: string; value: string } {
   const def = GEAR_STATS[stat];
-  const label = def.label.replace('%', '');
+  const label = t(def.label.replace('%', ''));
   const sign = v < 0 ? '-' : '+';
   const a = Math.abs(v);
   if (def.pct) return { label, value: `${sign}${+(a * 100).toFixed(1)}%` };
@@ -57,7 +58,7 @@ export function StatLine({ stat, value, main = false, rolls = 0 }: { stat: GearS
       <Icon name={GEAR_STATS[stat].icon} scale={2} />
       <span className="gs-label">{label}</span>
       {rolls > 1 && (
-        <span className="gs-rolls" title={`Boosted ${rolls - 1}×`}>
+        <span className="gs-rolls" title={t('Boosted {n}×', { n: rolls - 1 })}>
           {Array.from({ length: rolls - 1 }, (_, i) => (
             <i key={i} />
           ))}
@@ -80,7 +81,7 @@ export function ItemStats({ item, upcoming = true }: { item: GearItem; upcoming?
       {Array.from({ length: upcoming ? Math.max(0, GEAR.maxSubs - item.subs.length) : 0 }, (_, i) => (
         <div key={`empty-${i}`} className="gs-line is-empty">
           <span className="gs-slot" />
-          <span className="gs-label">{next[i] != null ? `New substat at +${next[i]}` : 'No more substats'}</span>
+          <span className="gs-label">{next[i] != null ? t('New substat at +{level}', { level: next[i] }) : t('No more substats')}</span>
         </div>
       ))}
     </div>
@@ -102,8 +103,8 @@ export function GearStars({ stars, awaken, scale = 2, className = '' }: { stars:
 function setState(set: GearSetId, have: number): string {
   const def = GEAR_SETS[set];
   const times = Math.floor(have / def.pieces);
-  if (times === 0) return `${have}/${def.pieces} pieces`;
-  return times > 1 ? `Active ×${times}` : 'Active';
+  if (times === 0) return t('{have}/{need} pieces', { have, need: def.pieces });
+  return times > 1 ? t('Active ×{n}', { n: times }) : t('Active');
 }
 
 /** A set with its bonus; with `have`, how far along it is. */
@@ -115,10 +116,10 @@ export function SetLine({ set, have }: { set: GearSetId; have?: number }) {
       <img className="px gs-emblem" src={emblemArt(set)} width={32} height={32} alt="" draggable={false} />
       <div className="gs-set-text">
         <div className="gs-set-head">
-          <b>{def.name}</b>
-          <span>{have != null ? setState(set, have) : `${def.pieces} pieces`}</span>
+          <b>{t(def.name)}</b>
+          <span>{have != null ? setState(set, have) : t('{n} pieces', { n: def.pieces })}</span>
         </div>
-        <p>{def.desc}</p>
+        <p>{t(def.desc)}</p>
       </div>
     </div>
   );
@@ -131,15 +132,15 @@ export function ItemTip({ item, note }: { item: GearItem; note?: string }) {
     <div className="gtip">
       <b className={`rar-${item.rarity}`}>{itemName(item)}</b>
       <p className="dim">
-        {GEAR_RARITY_NAME[item.rarity]} {SLOT_NAMES[item.slot]} · +{item.level}
+        {t('{rarity} {slot}', { rarity: GEAR_RARITY_NAME[item.rarity], slot: t(SLOT_NAMES[item.slot]) })} · +{item.level}
       </p>
       <GearStars stars={item.stars} awaken={item.awaken} />
       <ItemStats item={item} />
       <p>
-        <span className="accent-text">{set.name}</span> <span className="dim">({set.pieces} pieces):</span> {set.desc}
+        <span className="accent-text">{t(set.name)}</span> <span className="dim">({t('{n} pieces', { n: set.pieces })}):</span> {t(set.desc)}
       </p>
-      {owner && <p className="dim">Worn by {owner.name}</p>}
-      {item.locked && <p className="dim">Locked: cannot be sold or salvaged.</p>}
+      {owner && <p className="dim">{t('Worn by {name}', { name: t(owner.name) })}</p>}
+      {item.locked && <p className="dim">{t('Locked: cannot be sold or salvaged.')}</p>}
       {note && <p className="accent-text">{note}</p>}
     </div>
   );
@@ -186,7 +187,7 @@ export function GearTile({
         {checked != null && <span className={`gt-check ${checked ? 'is-on' : ''}`}>{checked && <Icon name="check" scale={2} />}</span>}
       </span>
       <GearStars stars={item.stars} awaken={item.awaken} />
-      {item.fresh && <span className="gt-new">New</span>}
+      {item.fresh && <span className="gt-new">{t('New')}</span>}
     </button>
   );
   if (tip === null) return tile;
@@ -200,7 +201,7 @@ export function EmptySlot({ slot, onClick, selected = false }: { slot: GearSlot;
       <span className="gt-box">
         <Icon name={`slot_${slot}`} scale={4} className="gt-glyph" />
       </span>
-      <span className="gt-slot-name">{SLOT_NAMES[slot]}</span>
+      <span className="gt-slot-name">{t(SLOT_NAMES[slot])}</span>
     </button>
   );
 }
@@ -210,7 +211,7 @@ const TOTAL_ORDER: GearStat[] = ['hp', 'hpPct', 'atk', 'atkPct', 'def', 'defPct'
 /** What gear adds to a champion, set bonuses included. */
 export function TotalsList({ totals }: { totals: GearTotals }) {
   const shown = TOTAL_ORDER.filter((k) => totals[k] !== 0);
-  if (shown.length === 0) return <p className="dim gs-none">No gear worn yet.</p>;
+  if (shown.length === 0) return <p className="dim gs-none">{t('No gear worn yet.')}</p>;
   return (
     <div className="gs-totals">
       {shown.map((k) => (
@@ -225,7 +226,7 @@ export function SetList({ items }: { items: readonly GearItem[] }) {
   const counts = setCounts(items);
   const active = new Set(activeSets(items).map((s) => s.set));
   const ids = (Object.keys(counts) as GearSetId[]).sort((a, b) => Number(active.has(b)) - Number(active.has(a)) || (counts[b] ?? 0) - (counts[a] ?? 0));
-  if (ids.length === 0) return <p className="dim gs-none">No set pieces worn yet.</p>;
+  if (ids.length === 0) return <p className="dim gs-none">{t('No set pieces worn yet.')}</p>;
   return (
     <div className="gs-sets">
       {ids.map((id) => (
@@ -293,7 +294,7 @@ export function Compare({
     <div className="gc">
       <b>{title}</b>
       <p className="gc-power">
-        <Icon name="power" scale={2} /> Power <Delta v={power} />
+        <Icon name="power" scale={2} /> {t('Power')} <Delta v={power} />
       </p>
       <div className="gc-grid">
         {STAT_ORDER.map((k) => (
@@ -308,12 +309,12 @@ export function Compare({
       </div>
       {gained.map((s) => (
         <p key={`g-${s.set}`} className="gc-gain">
-          + {GEAR_SETS[s.set].name}: {GEAR_SETS[s.set].desc}
+          + {t(GEAR_SETS[s.set].name)}: {t(GEAR_SETS[s.set].desc)}
         </p>
       ))}
       {lost.map((s) => (
         <p key={`l-${s.set}`} className="gc-loss">
-          − {GEAR_SETS[s.set].name} stops working
+          − {t('{set} stops working', { set: t(GEAR_SETS[s.set].name) })}
         </p>
       ))}
     </div>

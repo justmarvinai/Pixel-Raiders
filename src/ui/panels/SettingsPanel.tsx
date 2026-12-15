@@ -135,7 +135,7 @@ function Tips() {
 }
 
 const when = (at: number) => new Date(at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-const describe = (s: SaveData) => t('{name}, Commander level {level}, {where} Stage {stage}', { name: s.player.name, level: s.player.level, where: stageAt(s.run.bestStage).def.name, stage: s.run.bestStage });
+const describe = (s: SaveData) => t('{name}, Commander level {level}, {where} Stage {stage}', { name: s.player.name, level: s.player.level, where: t(stageAt(s.run.bestStage).def.name), stage: s.run.bestStage });
 
 /** Saving to a file or text, loading one, the backup and the wipe. */
 function SaveSection() {

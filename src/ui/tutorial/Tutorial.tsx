@@ -5,6 +5,7 @@ import { FEATURES, featureOpen } from '@/data/features';
 import { GUIDES, GUIDE_SEEN, TIPS, TUTORIAL, TUTORIAL_DONE, type TutorialPlace } from '@/data/tutorial';
 import { hud, useHud } from '@/game/hud';
 import { useGame } from '@/game/store';
+import { t } from '@/game/text';
 import { Button, Icon } from '../kit';
 import { STAGE, useStage } from '../stage';
 import { openFeature, useUi } from '../uiStore';
@@ -150,19 +151,19 @@ export function Tutorial() {
     return (
       <div className="tut">
         <Bubble
-          title={fill(step.title, name)}
-          text={fill(step.text, name)}
+          title={fill(t(step.title), name)}
+          text={fill(t(step.text), name)}
           box={box}
           place={place}
           footer={
             <Button small kind="iron" className="tut-skip" onClick={() => setFlag('tutorial', TUTORIAL_DONE)}>
-              Skip the tour
+              {t('Skip the tour')}
             </Button>
           }
           action={
             step.wait ? (
               <span className="tut-wait">
-                <Icon name="arrow_right" scale={2} /> Your move
+                <Icon name="arrow_right" scale={2} /> {t('Your move')}
               </span>
             ) : (
               <Button
@@ -173,7 +174,7 @@ export function Tutorial() {
                   go(index + 1);
                 }}
               >
-                {last ? 'Onward' : 'Next'}
+                {last ? t('Onward') : t('Next')}
               </Button>
             )
           }
@@ -192,20 +193,20 @@ export function Tutorial() {
     return (
       <div className="tut">
         <Bubble
-          title={guideStep.title}
-          text={guideStep.text}
+          title={t(guideStep.title)}
+          text={t(guideStep.text)}
           box={box}
           place={place}
           footer={
             !last && (
               <Button small kind="iron" className="tut-skip" onClick={close}>
-                Skip
+                {t('Skip')}
               </Button>
             )
           }
           action={
             <Button small className="tut-next" onClick={() => (last ? close() : guideAt.go(i + 1))}>
-              {last ? 'Got it' : 'Next'}
+              {last ? t('Got it') : t('Next')}
             </Button>
           }
         />
@@ -225,13 +226,13 @@ export function Tutorial() {
     return (
       <div className="tut">
         <Bubble
-          title={tipDef.title}
-          text={tipDef.text}
+          title={t(tipDef.title)}
+          text={t(tipDef.text)}
           box={null}
           footer={
             feature && (
               <Button small kind="iron" className="tut-skip" onClick={() => hud.dismissTip()}>
-                Later
+                {t('Later')}
               </Button>
             )
           }
@@ -245,11 +246,11 @@ export function Tutorial() {
                   openFeature(feature.id);
                 }}
               >
-                Open {feature.name}
+                {t('Open {name}', { name: t(feature.name) })}
               </Button>
             ) : (
               <Button small className="tut-next" onClick={() => hud.dismissTip()}>
-                Got it
+                {t('Got it')}
               </Button>
             )
           }

@@ -5,6 +5,7 @@ import type { GearRarity, GearSetId, GearSlot } from '@/data/types';
 import type { Battle, BattleEvent, Unit, UnitSpec } from '@/engine/battle';
 import type { GearItem } from '@/engine/gear';
 import type { WaveKind } from '@/engine/waves';
+import { t } from './text';
 import type { HudUnit, Phase } from './types';
 
 /** Live battle readout for the UI. Updated as events are shown, so it never runs ahead of the animation. */
@@ -196,12 +197,12 @@ export const hud = {
   loot(drops: Drops) {
     for (const [id, n] of Object.entries(drops) as [CurrencyId, number][]) {
       const c = CURRENCIES[id];
-      if (n > 0) hud.toast(c.icon, `+${n} ${n > 1 ? (c.plural ?? `${c.name}s`) : c.name}`);
+      if (n > 0) hud.toast(c.icon, t('+{n} {name}', { n, name: t(n > 1 ? c.plural : c.name) }));
     }
   },
   /** A gear drop. */
   gear(item: GearItem) {
-    hud.toast('menu_inventory', `${GEAR_SETS[item.set].name} ${SLOT_NAMES[item.slot]}`, 'gear', { set: item.set, slot: item.slot, rarity: item.rarity, stars: item.stars });
+    hud.toast('menu_inventory', t('{set} {slot}', { set: t(GEAR_SETS[item.set].name), slot: t(SLOT_NAMES[item.slot]) }), 'gear', { set: item.set, slot: item.slot, rarity: item.rarity, stars: item.stars });
   },
   /** Queue a one-off tip; `first` tells whether the player has never seen it. */
   tip(id: string, first: boolean) {

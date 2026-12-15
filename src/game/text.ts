@@ -12,7 +12,8 @@ export function setLanguage(language: Language) {
 }
 
 export function t(text: string, values?: Record<string, string | number>): string {
-  const out = lines?.[text] ?? text;
+  // A line a translation has not reached yet stays in English.
+  const out = lines?.[text] || text;
   return values ? out.replace(/\{(\w+)\}/g, (all, key: string) => (key in values ? String(values[key]) : all)) : out;
 }
 
@@ -21,5 +22,5 @@ export function tn(n: number, one: string, other: string, values?: Record<string
   return t(n === 1 ? one : other, { n, ...values });
 }
 
-/** A line made by the engine (a reason a rule refused), in the player's language. */
-export const say = (l: Line | string): string => (typeof l === 'string' ? t(l) : t(l.text, l.values));
+/** A line made by the engine (a reason a rule refused), in the player's language. Nothing for none. */
+export const say = (l: Line | string | undefined): string => (l === undefined ? '' : typeof l === 'string' ? t(l) : t(l.text, l.values));

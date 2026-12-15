@@ -9,8 +9,10 @@ import type { GearSlot } from '@/data/types';
 import { gearTotals, type GearItem } from '@/engine/gear';
 import { artifactOf } from '@/engine/artifacts';
 import { useGame } from '@/game/store';
+import { t } from '@/game/text';
 import { lockText } from '../SideMenu';
 import { Button, Icon } from '../kit';
+import { T } from '../text';
 import { Tip } from '../tooltip';
 import { openInventory } from '../uiStore';
 import { refuse, useTreeTotals } from '../heroes/parts';
@@ -53,7 +55,7 @@ export function HeroGear({ heroId, owned, picking, onPick }: { heroId: string; o
     return (
       <div className="hc-tab hg-closed">
         <Icon name="menu_inventory" scale={4} />
-        <p>{lock ? `Gear opens with the Inventory. ${lockText(lock)}` : `Summon ${def.name} to dress them in gear.`}</p>
+        <p>{lock ? t('Gear opens with the Inventory. {lock}', { lock: lockText(lock) }) : t('Summon {name} to dress them in gear.', { name: t(def.name) })}</p>
       </div>
     );
   }
@@ -83,30 +85,30 @@ export function HeroGear({ heroId, owned, picking, onPick }: { heroId: string; o
   return (
     <div className="hc-tab hg">
       <div className="mn-toolbar">
-        <p className="dim">Click a slot to choose what {def.name} wears.</p>
+        <p className="dim">{t('Click a slot to choose what {name} wears.', { name: t(def.name) })}</p>
         <span className="mn-gap" />
-        <LinkButton tip="Take everything off: it goes back to the bag." onClick={strip}>
-          Unequip all
+        <LinkButton tip={t('Take everything off: it goes back to the bag.')} onClick={strip}>
+          {t('Unequip all')}
         </LinkButton>
         <LinkButton
-          tip="Open the Inventory to upgrade, sell and salvage."
+          tip={t('Open the Inventory to upgrade, sell and salvage.')}
           onClick={() => {
             audio.ui('open');
             openInventory(null);
           }}
         >
-          Inventory <Icon name="arrow_right" scale={2} />
+          {t('Inventory')} <Icon name="arrow_right" scale={2} />
         </LinkButton>
         <Tip
           tip={
             <>
-              <b>Auto-equip</b>
-              <p>Puts on the strongest gear from the bag for {def.name}, set effects included. Items other champions wear are left alone.</p>
+              <b>{t('Auto-equip')}</b>
+              <p>{t('Puts on the strongest gear from the bag for {name}, set effects included. Items other champions wear are left alone.', { name: t(def.name) })}</p>
             </>
           }
         >
           <Button small silent kind="iron" onClick={(e) => auto(e.currentTarget)}>
-            Auto-equip
+            {t('Auto-equip')}
           </Button>
         </Tip>
       </div>
@@ -120,7 +122,7 @@ export function HeroGear({ heroId, owned, picking, onPick }: { heroId: string; o
           return item ? (
             <GearTile key={slot} item={item} showOwner={false} selected={picking === slot} onClick={pick} />
           ) : (
-            <Tip key={slot} tip={`Empty ${SLOT_NAMES[slot].toLowerCase()} slot: pick something to wear.`}>
+            <Tip key={slot} tip={t('Empty {slot} slot: pick something to wear.', { slot: t(SLOT_NAMES[slot]).toLowerCase() })}>
               <EmptySlot slot={slot} selected={picking === slot} onClick={pick} />
             </Tip>
           );
@@ -132,14 +134,12 @@ export function HeroGear({ heroId, owned, picking, onPick }: { heroId: string; o
           <Tip
             tip={
               <>
-                <b>Artifact</b>
-                <p>One artifact per champion: one or two strong boons, paid for with one or two banes.</p>
+                <b>{t('Artifact')}</b>
+                <p>{t('One artifact per champion: one or two strong boons, paid for with one or two banes.')}</p>
                 {canWear ? (
-                  <p className="accent-text">Empty: pick an artifact to wear.</p>
+                  <p className="accent-text">{t('Empty: pick an artifact to wear.')}</p>
                 ) : (
-                  <p className="hz-reason">
-                    Needs {ARTIFACT_RULES.awaken} blue stars: {def.name} has {awaken}. Awaken it on the Overview tab.
-                  </p>
+                  <p className="hz-reason">{t('Needs {need} blue stars: {name} has {have}. Awaken it on the Overview tab.', { need: ARTIFACT_RULES.awaken, name: t(def.name), have: awaken })}</p>
                 )}
                 <p className="dim">{source}</p>
               </>
@@ -151,22 +151,22 @@ export function HeroGear({ heroId, owned, picking, onPick }: { heroId: string; o
       </div>
       <div className="hg-info">
         <div className="hg-col">
-          <h3>Sets</h3>
+          <h3>{t('Sets')}</h3>
           <SetList items={worn} />
         </div>
         <div className="hg-col">
-          <h3>Gear adds</h3>
+          <h3>{t('Gear adds')}</h3>
           <TotalsList totals={totals} />
         </div>
         <div className="hg-col">
-          <h3>Artifact</h3>
+          <h3>{t('Artifact')}</h3>
           {art ? (
             <div className="hg-art">
-              <b className={`rar-${art.rarity}`}>{art.name}</b>
+              <b className={`rar-${art.rarity}`}>{t(art.name)}</b>
               <ArtifactEffects def={art} />
             </div>
           ) : (
-            <p className="dim gs-none">{canWear ? `None worn. ${source}` : `Opens at ${ARTIFACT_RULES.awaken} blue stars (${def.name} has ${awaken}).`}</p>
+            <p className="dim gs-none">{canWear ? t('None worn. {source}', { source }) : t('Opens at {need} blue stars ({name} has {have}).', { need: ARTIFACT_RULES.awaken, name: t(def.name), have: awaken })}</p>
           )}
         </div>
       </div>
@@ -176,10 +176,10 @@ export function HeroGear({ heroId, owned, picking, onPick }: { heroId: string; o
 
 type PickSort = 'power' | 'rarity' | 'stars' | 'level';
 const PICK_SORTS: { id: PickSort; name: string }[] = [
-  { id: 'power', name: 'Power gain' },
-  { id: 'rarity', name: 'Rarity' },
-  { id: 'stars', name: 'Stars' },
-  { id: 'level', name: 'Level' },
+  { id: 'power', get name() { return t('Power gain'); } },
+  { id: 'rarity', get name() { return t('Rarity'); } },
+  { id: 'stars', get name() { return t('Stars'); } },
+  { id: 'level', get name() { return t('Level'); } },
 ];
 const rank = (g: GearItem) => GEAR_RARITY_ORDER.length - GEAR_RARITY_ORDER.indexOf(g.rarity);
 
@@ -222,18 +222,18 @@ export function GearPicker({ heroId, slot, onClose }: { heroId: string; slot: Ge
   return (
     <div className="hc-tab gp">
       <div className="mn-toolbar">
-        <BackLink onClick={onClose}>All gear</BackLink>
+        <BackLink onClick={onClose}>{t('All gear')}</BackLink>
         <span className="gp-title">
           <Icon name={`slot_${slot}`} scale={2} />
           <span>
-            {SLOT_NAMES[slot]} for <b className={`rar-${def.rarity}`}>{def.name}</b>
+            <T text="{slot} for {name}" values={{ slot: t(SLOT_NAMES[slot]), name: <b className={`rar-${def.rarity}`}>{t(def.name)}</b> }} />
           </span>
         </span>
         <span className="mn-gap" />
-        <Toggle on={withOthers} onChange={setWithOthers} tip="Also list items other champions wear. Taking one moves it over.">
-          Worn by others
+        <Toggle on={withOthers} onChange={setWithOthers} tip={t('Also list items other champions wear. Taking one moves it over.')}>
+          {t('Worn by others')}
         </Toggle>
-        <Select label="Sort" value={sort} options={PICK_SORTS} onChange={setSort} right />
+        <Select label={t('Sort')} value={sort} options={PICK_SORTS} onChange={setSort} right />
       </div>
 
       {current && (
@@ -243,19 +243,19 @@ export function GearPicker({ heroId, slot, onClose }: { heroId: string; slot: Ge
             <ItemStats item={current} upcoming={false} />
           </div>
           <div className="gp-side">
-            <span className="accent-text">Wearing now</span>
+            <span className="accent-text">{t('Wearing now')}</span>
             <span className="gp-btns">
               <LinkButton
-                tip="Open this item in the Inventory to upgrade it."
+                tip={t('Open this item in the Inventory to upgrade it.')}
                 onClick={() => {
                   audio.ui('open');
                   openInventory(current.id);
                 }}
               >
-                Upgrade
+                {t('Upgrade')}
               </LinkButton>
               <Button small kind="red" silent onClick={unequip}>
-                Unequip
+                {t('Unequip')}
               </Button>
             </span>
           </div>
@@ -269,7 +269,7 @@ export function GearPicker({ heroId, slot, onClose }: { heroId: string; slot: Ge
           const owner = item.owner ? CHAMPION_BY_ID[item.owner] : null;
           return (
             <div key={item.id} className="gp-row">
-              <GearTile item={item} tip={<Compare def={def} p={p} before={worn} after={after} artifact={artifact} title={`${def.name} with ${itemName(item)}`} />} onClick={() => equip(item)} />
+              <GearTile item={item} tip={<Compare def={def} p={p} before={worn} after={after} artifact={artifact} title={t('{name} with {item}', { name: t(def.name), item: itemName(item) })} />} onClick={() => equip(item)} />
               <div className="gp-stats">
                 <ItemStats item={item} upcoming={false} />
               </div>
@@ -279,17 +279,17 @@ export function GearPicker({ heroId, slot, onClose }: { heroId: string; slot: Ge
                 </span>
                 {gained.map((s) => (
                   <span key={`g-${s.set}`} className="gc-gain gp-note">
-                    Completes {GEAR_SETS[s.set].name}
+                    {t('Completes {set}', { set: t(GEAR_SETS[s.set].name) })}
                   </span>
                 ))}
                 {lost.map((s) => (
                   <span key={`l-${s.set}`} className="gc-loss gp-note">
-                    Breaks {GEAR_SETS[s.set].name}
+                    {t('Breaks {set}', { set: t(GEAR_SETS[s.set].name) })}
                   </span>
                 ))}
-                {owner && <span className="dim gp-note">Worn by {owner.name}</span>}
+                {owner && <span className="dim gp-note">{t('Worn by {name}', { name: t(owner.name) })}</span>}
                 <Button small kind={gain > 0 ? 'ember' : 'iron'} silent onClick={() => equip(item)}>
-                  {owner ? 'Take' : 'Equip'}
+                  {owner ? t('Take') : t('Equip')}
                 </Button>
               </div>
             </div>
@@ -297,9 +297,9 @@ export function GearPicker({ heroId, slot, onClose }: { heroId: string; slot: Ge
         })}
         {rows.length === 0 && (
           <div className="mn-empty">
-            No {SLOT_NAMES[slot].toLowerCase()} {withOthers ? 'anywhere' : 'in the bag'} yet.
+            {withOthers ? t('No {slot} anywhere yet.', { slot: t(SLOT_NAMES[slot]).toLowerCase() }) : t('No {slot} in the bag yet.', { slot: t(SLOT_NAMES[slot]).toLowerCase() })}
             <br />
-            <span className="dim">Waves drop gear as the squad fights on.</span>
+            <span className="dim">{t('Waves drop gear as the squad fights on.')}</span>
           </div>
         )}
       </div>

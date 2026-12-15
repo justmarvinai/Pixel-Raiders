@@ -6,9 +6,11 @@ import { EVENT_SHARDS, SHARDS, SHARD_ORDER, SUMMON, type ShardId } from '@/data/
 import type { Rarity } from '@/data/types';
 import { fmt } from '@/game/format';
 import { useGame } from '@/game/store';
+import { t, tn } from '@/game/text';
 import { Purse } from '../heroes/parts';
-import { RARITY_INFO, plural } from '../heroes/text';
+import { RARITY_INFO } from '../heroes/text';
 import { Button, Icon } from '../kit';
+import { T } from '../text';
 import { Tip } from '../tooltip';
 import { ShardArt } from './art';
 import { RARITY_RANK } from './ritual';
@@ -32,7 +34,7 @@ export function ShardList({ selected, onSelect }: { selected: ShardId; onSelect:
   const currencies = useGame((s) => s.currencies);
   return (
     <aside className="sm-side-panel sm-shards f-panel">
-      <div className="sm-panel-title">Shards</div>
+      <div className="sm-panel-title">{t('Shards')}</div>
       {listedShards(currencies).map((id) => {
         const def = SHARDS[id];
         const have = currencies[def.currency] ?? 0;
@@ -44,8 +46,8 @@ export function ShardList({ selected, onSelect }: { selected: ShardId; onSelect:
             block
             tip={
               <>
-                <b style={{ color: def.color }}>{def.name}</b>
-                <p>{CURRENCIES[def.currency].desc}</p>
+                <b style={{ color: def.color }}>{t(def.name)}</b>
+                <p>{t(CURRENCIES[def.currency].desc)}</p>
               </>
             }
           >
@@ -61,11 +63,11 @@ export function ShardList({ selected, onSelect }: { selected: ShardId; onSelect:
             >
               <ShardArt id={id} zoom={2} />
               <span className="sm-shard-text">
-                <span className="sm-shard-name">{def.name}</span>
-                <span className={`sm-shard-best rar-${top}`}>{gift ? `Guaranteed ${RARITY_INFO[top].name}` : `${RARITY_INFO[top].name} ${def.rates[top]}%`}</span>
+                <span className="sm-shard-name">{t(def.name)}</span>
+                <span className={`sm-shard-best rar-${top}`}>{gift ? t('Guaranteed {rarity}', { rarity: RARITY_INFO[top].name }) : `${RARITY_INFO[top].name} ${def.rates[top]}%`}</span>
               </span>
               <span className="sm-shard-count">{fmt(have)}</span>
-              {gift && <span className="sm-shard-gift">Gift</span>}
+              {gift && <span className="sm-shard-gift">{t('Gift')}</span>}
             </button>
           </Tip>
         );
@@ -84,10 +86,10 @@ export function RatesPanel({ shard }: { shard: ShardId }) {
   return (
     <aside className="sm-side-panel sm-rates f-panel">
       <div className="sm-panel-title" style={{ color: def.color }}>
-        {def.name}
+        {t(def.name)}
       </div>
-      <p className="sm-rates-desc">{CURRENCIES[def.currency].desc}</p>
-      <div className="sm-rates-head">Chances</div>
+      <p className="sm-rates-desc">{t(CURRENCIES[def.currency].desc)}</p>
+      <div className="sm-rates-head">{t('Chances')}</div>
       {list.map((r) => (
         <Tip
           key={r}
@@ -97,7 +99,7 @@ export function RatesPanel({ shard }: { shard: ShardId }) {
               <b className={`rar-${r}`}>{RARITY_INFO[r].name}</b>
               <p>{RARITY_INFO[r].kit}</p>
               <p className="dim">
-                A duplicate becomes {SUMMON.duplicateSoulfire[r]} {CURRENCIES.soulfire.name}.
+                {t('A duplicate becomes {amount} {currency}.', { amount: SUMMON.duplicateSoulfire[r], currency: t(CURRENCIES.soulfire.name) })}
               </p>
             </>
           }
@@ -116,19 +118,24 @@ export function RatesPanel({ shard }: { shard: ShardId }) {
           block
           tip={
             <>
-              <b>Bad-luck protection</b>
+              <b>{t('Bad-luck protection')}</b>
               <p>
-                {plural(def.pity.after - 1, 'summon')} with this shard without a {RARITY_INFO[def.pity.rarity].name} champion guarantee one on the next. The count starts again whenever a {RARITY_INFO[def.pity.rarity].name} answers.
+                {tn(
+                  def.pity.after - 1,
+                  '{n} summon with this shard without a {rarity} champion guarantee one on the next. The count starts again whenever a {rarity} answers.',
+                  '{n} summons with this shard without a {rarity} champion guarantee one on the next. The count starts again whenever a {rarity} answers.',
+                  { rarity: RARITY_INFO[def.pity.rarity].name },
+                )}
               </p>
               <p className="dim">
-                {count} of {def.pity.after} so far.
+                {t('{count} of {total} so far.', { count, total: def.pity.after })}
               </p>
             </>
           }
         >
           <div className="sm-pity">
             <span>
-              Guaranteed <b className={`rar-${def.pity.rarity}`}>{RARITY_INFO[def.pity.rarity].name}</b> within {plural(left, 'summon')}
+              <T text="Guaranteed {rarity} within {summons}" values={{ rarity: <b className={`rar-${def.pity.rarity}`}>{RARITY_INFO[def.pity.rarity].name}</b>, summons: tn(left, '{n} summon', '{n} summons') }} />
             </span>
             <span className={`sm-pity-bar r-${def.pity.rarity}`}>
               <i style={{ width: `${(count / def.pity.after) * 100}%` }} />
@@ -136,7 +143,7 @@ export function RatesPanel({ shard }: { shard: ShardId }) {
           </div>
         </Tip>
       )}
-      <div className="sm-rates-head">Who can answer</div>
+      <div className="sm-rates-head">{t('Who can answer')}</div>
       {list.map((r) => {
         const pool = CHAMPIONS.filter((c) => c.rarity === r && !c.questOnly);
         const owned = pool.filter((c) => heroes[c.id]).length;
@@ -144,7 +151,7 @@ export function RatesPanel({ shard }: { shard: ShardId }) {
           <div key={r} className={`sm-pool r-${r}`}>
             <span className="sm-rate-name">{RARITY_INFO[r].name}</span>
             <span className="sm-pool-count">
-              {owned} / {pool.length} owned
+              {t('{owned} / {total} owned', { owned, total: pool.length })}
             </span>
           </div>
         );
@@ -153,8 +160,8 @@ export function RatesPanel({ shard }: { shard: ShardId }) {
         <Tip
           tip={
             <>
-              <b>Duplicates</b>
-              <p>A champion you already own does not join twice. The Gate pays {CURRENCIES.soulfire.name} instead, used to awaken champions.</p>
+              <b>{t('Duplicates')}</b>
+              <p>{t('A champion you already own does not join twice. The Gate pays {currency} instead, used to awaken champions.', { currency: t(CURRENCIES.soulfire.name) })}</p>
               <div className="sm-dupe-list">
                 {[...RARITY_RANK].reverse().map((r) => (
                   <span key={r}>
@@ -170,7 +177,7 @@ export function RatesPanel({ shard }: { shard: ShardId }) {
         >
           <span className="sm-dupes-info">
             <Icon name="info" scale={2} />
-            Duplicates become Soulfire
+            {t('Duplicates become Soulfire')}
           </span>
         </Tip>
         <Purse id="soulfire" />
@@ -201,16 +208,16 @@ export function SummonBar({ shard, onSummon }: { shard: ShardId; onSummon: (coun
   const tip = (count: number) =>
     none ? (
       <>
-        <b>No {def.name}s</b>
-        <p>Elite waves, bosses and commander levels bring shards.</p>
+        <b>{t('No {shards}', { shards: t(CURRENCIES[def.currency].plural) })}</b>
+        <p>{t('Elite waves, bosses and commander levels bring shards.')}</p>
       </>
     ) : (
       <>
         <b>
-          Summon {count === 1 ? 'one champion' : `${count} champions`}
+          {tn(count, 'Summon one champion', 'Summon {n} champions')}
         </b>
         <p>
-          Breaks {plural(count, def.name)}. You hold {fmt(have)}.
+          {t('Breaks {n} {shard}. You hold {have}.', { n: count, shard: t(count === 1 ? def.name : CURRENCIES[def.currency].plural), have: fmt(have) })}
         </p>
       </>
     );
@@ -219,7 +226,7 @@ export function SummonBar({ shard, onSummon }: { shard: ShardId; onSummon: (coun
       {gift ? (
         <Tip tip={tip(1)}>
           <Button large silent className={`sm-go sm-go-gift ${none ? 'is-off' : ''}`} data-tut="summon-go" onClick={() => press(1)}>
-            <span className="sm-go-text">Summon a {RARITY_INFO[offered(shard)[0]].name}</span>
+            <span className="sm-go-text">{t('Summon a {rarity}', { rarity: RARITY_INFO[offered(shard)[0]].name })}</span>
             <span className="sm-go-cost">
               <Icon name={CURRENCIES[def.currency].icon} scale={2} />1
             </span>
@@ -229,7 +236,7 @@ export function SummonBar({ shard, onSummon }: { shard: ShardId; onSummon: (coun
         <>
           <Tip tip={tip(1)}>
             <Button kind="iron" large silent className={`sm-go ${none ? 'is-off' : ''}`} onClick={() => press(1)}>
-              <span className="sm-go-text">Summon x1</span>
+              <span className="sm-go-text">{t('Summon x{n}', { n: 1 })}</span>
               <span className="sm-go-cost">
                 <Icon name={CURRENCIES[def.currency].icon} scale={2} />1
               </span>
@@ -237,7 +244,7 @@ export function SummonBar({ shard, onSummon }: { shard: ShardId; onSummon: (coun
           </Tip>
           <Tip tip={tip(multi)}>
             <Button large silent className={`sm-go sm-go-multi ${none ? 'is-off' : ''}`} data-tut="summon-go" onClick={() => press(multi)}>
-              <span className="sm-go-text">Summon x{none ? SUMMON.multi : multi}</span>
+              <span className="sm-go-text">{t('Summon x{n}', { n: none ? SUMMON.multi : multi })}</span>
               <span className="sm-go-cost">
                 <Icon name={CURRENCIES[def.currency].icon} scale={2} />
                 {none ? SUMMON.multi : multi}

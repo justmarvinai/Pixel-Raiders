@@ -5,6 +5,7 @@ import type { ChampionDef } from '@/data/types';
 import { heroStats, heroXpNeed, levelCap } from '@/engine/stats';
 import { fmt } from '@/game/format';
 import { useGame } from '@/game/store';
+import { t } from '@/game/text';
 import { useArtifact } from '../artifacts/parts';
 import { useWorn } from '../gear/parts';
 import { AffinityIcon, Icon, Stars } from '../kit';
@@ -27,9 +28,9 @@ export function ChampionTip({ def, note }: { def: ChampionDef; note?: ReactNode 
   const max = p ? levelCap(p.stars) : 0;
   return (
     <>
-      <b className={`rar-${def.rarity}`}>{def.name}</b>
+      <b className={`rar-${def.rarity}`}>{t(def.name)}</b>
       <p className="dim">
-        {def.title} · {RARITY_INFO[def.rarity].name} {ROLE_INFO[def.role].name}
+        {t(def.title)} · {RARITY_INFO[def.rarity].name} {ROLE_INFO[def.role].name}
       </p>
       {p && (
         <p>
@@ -37,7 +38,7 @@ export function ChampionTip({ def, note }: { def: ChampionDef; note?: ReactNode 
         </p>
       )}
       <p>
-        <AffinityIcon affinity={def.affinity} /> <span style={{ color: aff.color }}>{aff.name}</span> <span className="dim">· {aff.desc}</span>
+        <AffinityIcon affinity={def.affinity} /> <span style={{ color: aff.color }}>{t(aff.name)}</span> <span className="dim">· {t(aff.desc)}</span>
       </p>
       {p && s && (
         <>
@@ -68,15 +69,15 @@ export function ChampionTip({ def, note }: { def: ChampionDef; note?: ReactNode 
             </span>
           </div>
           <p className="dim">
-            Level {p.level} / {max}
-            {p.level < max ? ` · ${fmt(p.xp)} / ${fmt(heroXpNeed(def, p))} XP` : ' · level cap for these stars'}
+            {t('Level {level} / {max}', { level: p.level, max })}
+            {p.level < max ? ` · ${t('{xp} / {need} XP', { xp: fmt(p.xp), need: fmt(heroXpNeed(def, p)) })}` : ` · ${t('level cap for these stars')}`}
           </p>
           {art && (
             <p className="ct-art">
               <Icon name={art.icon} scale={2} />
               <span>
-                <span className={`rar-${art.rarity}`}>{art.name}</span>
-                {art.places && art.places > 1 ? <span className="dim"> · fills {art.places} places</span> : null}
+                <span className={`rar-${art.rarity}`}>{t(art.name)}</span>
+                {art.places && art.places > 1 ? <span className="dim"> · {t('fills {n} places', { n: art.places })}</span> : null}
               </span>
             </p>
           )}

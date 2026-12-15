@@ -15,6 +15,7 @@ import { fmt, stageTitle } from './format';
 import { hud, useHud } from './hud';
 import { maxSpeed } from './save';
 import { saveNow, teamPower, useGame, type GrantResult } from './store';
+import { t, tn } from './text';
 import type { LevelUp, SceneApi } from './types';
 
 /**
@@ -212,11 +213,11 @@ export class BattleDirector {
     hud.loot(drops);
     if (res.playerLevels > 0) {
       const g = useGame.getState();
-      hud.toast('xp', `Commander level ${g.player.level}`, 'level');
+      hud.toast('xp', t('Commander level {level}', { level: g.player.level }), 'level');
       for (const f of FEATURES) {
         const at = f.level ?? 1;
         if (f.milestone > CURRENT_MILESTONE || at <= g.player.level - res.playerLevels || at > g.player.level) continue;
-        hud.toast(f.icon, `${f.name} unlocked`, 'level');
+        hud.toast(f.icon, t('{name} unlocked', { name: t(f.name) }), 'level');
         if (f.id in TIPS) hud.tip(f.id, g.seeTip(f.id));
       }
     }
@@ -251,10 +252,11 @@ export class BattleDirector {
     const fastest = maxSpeed(useGame.getState());
     useGame.getState().patchRun({ ...next, ...(better ? { bestStage: next.stage, bestWave: next.wave } : {}) });
     const faster = maxSpeed(useGame.getState());
-    if (faster > fastest) hud.toast('speed', `Speed x${faster} unlocked`, 'level');
+    if (faster > fastest) hud.toast('speed', t('Speed x{speed} unlocked', { speed: faster }), 'level');
     if (next.stage > stage) {
       const { cycle } = stageAt(next.stage);
-      hud.toast('menu_battle', `Stage ${next.stage}: ${stageTitle(next.stage)}${cycle > 1 ? `, ${cycleLook(cycle).name}` : ''}`, 'level');
+      const title = stageTitle(next.stage);
+      hud.toast('menu_battle', cycle > 1 ? t('Stage {stage}: {title}, {look}', { stage: next.stage, title, look: t(cycleLook(cycle).name) }) : t('Stage {stage}: {title}', { stage: next.stage, title }), 'level');
     }
   }
 
@@ -264,7 +266,7 @@ export class BattleDirector {
     if (plan.kind === 'training' || !featureOpen('inventory', g.player.level)) return [];
     const drop = g.dropGear(stage, plan.kind);
     for (const item of drop.kept) hud.gear(item);
-    if (drop.sold.length > 0) hud.toast('gold', `Sold ${drop.sold.length} item${drop.sold.length > 1 ? 's' : ''}: +${fmt(drop.gold)} Gold`);
+    if (drop.sold.length > 0) hud.toast('gold', tn(drop.sold.length, 'Sold {n} item: +{gold} Gold', 'Sold {n} items: +{gold} Gold', { gold: fmt(drop.gold) }));
     if (drop.kept.length > 0) hud.tip('gear', g.seeTip('gear'));
     return drop.kept.map((item) => item.rarity);
   }

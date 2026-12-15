@@ -10,6 +10,7 @@ import { arrangeSquad, ascend, ascendCheck, awaken, awakenCap, awakenCheck, fres
 import { addHeroXp, awayRewards, retryPowerGain, waveRewards } from './progression';
 import { Rng } from './rng';
 import { championStats, growthLevel, heroXpNeed } from './stats';
+import { line } from '@/data/text';
 
 function account(heroes: string[] = []): Account {
   return { ...freshAccount(), heroes: Object.fromEntries(heroes.map((id) => [id, freshHero(id)])) };
@@ -155,7 +156,7 @@ describe('champion growth', () => {
       expect(awakenCheck(acc, 'bronzebark').ok).toBe(false);
       acc.currencies.soulfire = awakenCost('epic', star);
       if (star > hero.stars) {
-        expect(awakenCheck(acc, 'bronzebark').reason).toMatch(/Ascend/);
+        expect(awakenCheck(acc, 'bronzebark').reason?.text).toMatch(/Ascend/);
         expect(awaken(acc, 'bronzebark')).toBe(false);
         hero.stars = star;
       }
@@ -176,7 +177,7 @@ describe('champion growth', () => {
     expect(upgradeSkill(acc, 'bronzebark', 1)).toBe(false);
     acc.currencies[SKILL_UP.tome.epic] = steps + 1;
     for (let i = 0; i < steps; i++) expect(upgradeSkill(acc, 'bronzebark', 1)).toBe(true);
-    expect(skillUpCheck(acc, 'bronzebark', 1).reason).toBe('Fully upgraded');
+    expect(skillUpCheck(acc, 'bronzebark', 1).reason).toEqual(line('Fully upgraded'));
     expect(acc.currencies[SKILL_UP.tome.epic]).toBe(1);
     // Commons have no second skill.
     expect(skillUpCheck(acc, 'flint', 1).ok).toBe(false);

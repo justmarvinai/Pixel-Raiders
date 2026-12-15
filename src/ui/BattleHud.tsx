@@ -8,8 +8,10 @@ import { waveRewards } from '@/engine/progression';
 import { fmt, roman, stageTitle } from '@/game/format';
 import { hud, useHud } from '@/game/hud';
 import { teamPower, useGame } from '@/game/store';
+import { t, tn } from '@/game/text';
 import { AffinityIcon, AffinityTip, Bar, Button, Icon, Mask } from './kit';
 import { GEAR_PX, GearStars, gearArt } from './gear/parts';
+import { T } from './text';
 import { Tip } from './tooltip';
 import { live } from './uiStore';
 import { PathTracker } from './quests/PathTracker';
@@ -18,7 +20,7 @@ import { AffinityInfo } from './AffinityInfo';
 const { perStage, eliteEvery, midbossAt, bossAt } = BALANCE.wave;
 
 type Special = 'boss' | 'warlord' | 'elite';
-const SPECIAL_NAME: Record<Special, string> = { boss: 'Boss', warlord: 'Warlord', elite: 'Elite' };
+const SPECIAL_NAME: Record<Special, () => string> = { boss: () => t('Boss'), warlord: () => t('Warlord'), elite: () => t('Elite') };
 
 /** Who leads wave `n`: the stage boss, the warlord, an elite, or a plain wave. */
 function special(n: number): Special | undefined {
@@ -67,13 +69,13 @@ function StageBanner() {
   return (
     <div className={`stage-banner fx-iron_46 ${training ? 'is-training' : ''}`} data-tut="wave-track">
       <div className="sb-id">
-        <span className="sb-label">Stage</span>
+        <span className="sb-label">{t('Stage')}</span>
         <span className="sb-num num">{run.stage}</span>
       </div>
       <div className="sb-title">
         <b>{stageTitle(run.stage)}</b>
         <span>
-          {cycleLook(cycle).name} · Cycle {roman(cycle)}
+          {t('{look} · Cycle {cycle}', { look: t(cycleLook(cycle).name), cycle: roman(cycle) })}
         </span>
       </div>
       {bossUp ? (
@@ -85,16 +87,16 @@ function StageBanner() {
           tip={
             <>
               <b>
-                Wave {run.wave} of {perStage}
+                {t('Wave {n} of {max}', { n: run.wave, max: perStage })}
               </b>
               <p>
-                Every {eliteEvery}th wave is led by an elite. Wave {midbossAt} is a warlord and wave {bossAt} is the stage boss; only these two drop Starstones.
+                {t('Every {n}th wave is led by an elite. Wave {warlord} is a warlord and wave {boss} is the stage boss; only these two drop Starstones.', { n: eliteEvery, warlord: midbossAt, boss: bossAt })}
               </p>
               {training ? (
-                <p className="accent-text">The squad is training: the march waits at wave {run.wave} until it heads out again.</p>
+                <p className="accent-text">{t('The squad is training: the march waits at wave {n} until it heads out again.', { n: run.wave })}</p>
               ) : (
                 <p className="dim">
-                  Clearing this wave pays {fmt(next.gold)} gold and {fmt(next.heroXp)} XP per champion.
+                  {t('Clearing this wave pays {gold} gold and {xp} XP per champion.', { gold: fmt(next.gold), xp: fmt(next.heroXp) })}
                 </p>
               )}
             </>
@@ -105,23 +107,23 @@ function StageBanner() {
             <span className="sb-wave">
               {training ? (
                 <>
-                  Held at wave <span className="num">{run.wave}</span>
+                  <T text="Held at wave {n}" values={{ n: <span className="num">{run.wave}</span> }} />
                 </>
               ) : (
                 <>
-                  Wave <span className="num">{run.wave}</span>
+                  <T text="Wave {n}" values={{ n: <span className="num">{run.wave}</span> }} />
                   <span className="num dim"> / {perStage}</span>
                 </>
               )}
             </span>
             <span className="sb-ahead">
               {training ? (
-                <span className="sb-training">Training Grounds</span>
+                <span className="sb-training">{t('Training Grounds')}</span>
               ) : (
                 ahead(run.wave).map((a, i) => (
                   <span key={a.n} className={`is-${a.kind}`}>
                     {i > 0 && <span className="dim"> · </span>}
-                    {SPECIAL_NAME[a.kind]} <span className="num">{a.n}</span>
+                    {SPECIAL_NAME[a.kind]()} <span className="num">{a.n}</span>
                   </span>
                 ))
               )}
@@ -148,7 +150,7 @@ function BossBar() {
       <div className="sb-foot">
         <span className="boss-name">
           <Icon name="skull" scale={2} />
-          <span>{boss.name}</span>
+          <span>{t(boss.name)}</span>
         </span>
         <Tip tip={<AffinityTip affinity={boss.affinity} />}>
           <span className="boss-affinity">
@@ -181,7 +183,7 @@ function gearUp(el: HTMLElement) {
   audio.sfx(GEAR_SFX.equip, { volume: 0.8 });
   audio.ui('levelUp', 0.4);
   el.animate([{ filter: 'brightness(1.6)' }, { filter: 'none' }], { duration: 300, easing: 'steps(3)' });
-  hud.toast('menu_heroes', `Squad geared up: ${n} slot${n === 1 ? '' : 's'} changed`);
+  hud.toast('menu_heroes', tn(n, 'Squad geared up: {n} slot changed', 'Squad geared up: {n} slots changed'));
 }
 
 function TrainingBox() {
@@ -190,35 +192,35 @@ function TrainingBox() {
   const power = useGame((s) => teamPower(s));
   const patchRun = useGame((s) => s.patchRun);
   if (run.mode !== 'training') return null;
-  const t = BALANCE.training;
+  const train = BALANCE.training;
   const target = Math.ceil(run.powerAtDefeat * (1 + run.retryGain));
   const progress = target > run.powerAtDefeat ? (power - run.powerAtDefeat) / (target - run.powerAtDefeat) : 1;
-  const roundsLeft = Math.max(0, t.autoRetryRounds - run.trainingRound);
+  const roundsLeft = Math.max(0, train.autoRetryRounds - run.trainingRound);
   return (
     <div className="training-box f-hud">
       <Tip
         block
         tip={
           <>
-            <b>Training Grounds</b>
-            <p>The squad was beaten on wave {run.wave}. It trains here against dummies for a slow trickle of gold and XP until it is ready to go again.</p>
-            <p className="dim">Level up, gear up or change the squad meanwhile, then retry.</p>
+            <b>{t('Training Grounds')}</b>
+            <p>{t('The squad was beaten on wave {n}. It trains here against dummies for a slow trickle of gold and XP until it is ready to go again.', { n: run.wave })}</p>
+            <p className="dim">{t('Level up, gear up or change the squad meanwhile, then retry.')}</p>
           </>
         }
       >
         <div className="training-head">
           <Icon name="target" scale={2} />
-          <span>Training Grounds</span>
-          <small>beaten on wave {run.wave}</small>
+          <span>{t('Training Grounds')}</span>
+          <small>{t('beaten on wave {n}', { n: run.wave })}</small>
         </div>
       </Tip>
       <Tip
         block
         tip={
           <>
-            <b>Auto-retry</b>
+            <b>{t('Auto-retry')}</b>
             <p>
-              The squad heads back out once its power has grown by {Math.round(run.retryGain * 100)}%, or after {t.autoRetryRounds} training rounds, whichever comes first. The closer the lost fight was, the less it needs.
+              {t('The squad heads back out once its power has grown by {gain}%, or after {rounds} training rounds, whichever comes first. The closer the lost fight was, the less it needs.', { gain: Math.round(run.retryGain * 100), rounds: train.autoRetryRounds })}
             </p>
           </>
         }
@@ -228,7 +230,7 @@ function TrainingBox() {
           <span className="num">
             {fmt(power)} / {fmt(target)}
           </span>
-          <small>{run.autoRetry ? `or ${roundsLeft} more round${roundsLeft === 1 ? '' : 's'}` : 'auto-retry off'}</small>
+          <small>{run.autoRetry ? tn(roundsLeft, 'or {n} more round', 'or {n} more rounds') : t('auto-retry off')}</small>
         </div>
         <Bar value={progress} color="var(--ember3)" back="var(--panel3)" height={9} />
       </Tip>
@@ -236,20 +238,20 @@ function TrainingBox() {
         <div className="training-gear">
           <Icon name="slot_weapon" scale={2} />
           <span>
-            {openSlots} empty gear slot{openSlots === 1 ? '' : 's'} in the squad, and the bag has gear for {openSlots === 1 ? 'it' : 'them'}.
+            {tn(openSlots, '{n} empty gear slot in the squad, and the bag has gear for it.', '{n} empty gear slots in the squad, and the bag has gear for them.')}
           </span>
           <Button small kind="iron" onClick={(e) => gearUp(e.currentTarget)}>
-            Auto-equip
+            {t('Auto-equip')}
           </Button>
         </div>
       )}
       <div className="training-actions">
         <Button small kind="iron" onClick={() => live.director?.retry()}>
-          <Icon name="retry" scale={2} /> Retry now
+          <Icon name="retry" scale={2} /> {t('Retry now')}
         </Button>
-        <Tip tip={run.autoRetry ? 'Auto-retry is on: the squad heads out by itself when it is ready. Click to turn it off.' : 'Auto-retry is off: the squad stays until you click Retry now. Click to turn it on.'}>
+        <Tip tip={run.autoRetry ? t('Auto-retry is on: the squad heads out by itself when it is ready. Click to turn it off.') : t('Auto-retry is off: the squad stays until you click Retry now. Click to turn it on.')}>
           <Button small kind={run.autoRetry ? 'ember' : 'iron'} onClick={() => patchRun({ autoRetry: !run.autoRetry })}>
-            <Icon name={run.autoRetry ? 'check' : 'cross'} scale={2} /> Auto-retry
+            <Icon name={run.autoRetry ? 'check' : 'cross'} scale={2} /> {t('Auto-retry')}
           </Button>
         </Tip>
       </div>
@@ -289,7 +291,7 @@ export function BattleHud() {
         <div className="focus-tag fx-iron_18">
           <Icon name="target" scale={2} />
           <span>
-            Focus: <b>{marked.name}</b>
+            <T text="Focus: {name}" values={{ name: <b>{t(marked.name)}</b> }} />
           </span>
         </div>
       )}
@@ -298,8 +300,8 @@ export function BattleHud() {
       </div>
       {paused && (
         <div className="paused-tag">
-          <span>Paused</span>
-          <small>Space to resume</small>
+          <span>{t('Paused')}</span>
+          <small>{t('Space to resume')}</small>
         </div>
       )}
     </div>

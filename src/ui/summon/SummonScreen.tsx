@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { audio } from '@/audio/audio';
 import { SHARDS, type ShardId } from '@/data/summon';
 import { useGame } from '@/game/store';
+import { t } from '@/game/text';
 import { MenuScreen } from '../menu/Menu';
 import { hideTip } from '../tooltip';
 import { RatesPanel, ShardList, SummonBar, firstShard, isGift } from './Panels';
@@ -64,7 +65,7 @@ export function SummonScreen() {
   return (
     <MenuScreen
       id="summon"
-      title="Summoning Gate"
+      title={t('Summoning Gate')}
       className={`sm is-${phase}`}
       style={{ ['--tint' as string]: tint }}
       backdrop={
@@ -84,7 +85,7 @@ export function SummonScreen() {
 
       {busy && (
         <button type="button" className="sm-skip" onClick={skip}>
-          <span>Click or press Space to skip</span>
+          <span>{t('Click or press Space to skip')}</span>
         </button>
       )}
 

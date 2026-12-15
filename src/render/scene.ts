@@ -6,6 +6,7 @@ import { STATUSES } from '@/data/statuses';
 import type { GearRarity, SkillDef, SkillFx, StatusId } from '@/data/types';
 import type { BattleEvent, UnitSpec } from '@/engine/battle';
 import { fmt } from '@/game/format';
+import { t } from '@/game/text';
 import type { LevelUp, SceneApi, WaveIntro } from '@/game/types';
 import { backdropMeta, loadCore, loadUnit, miscTexture, stripFrames } from './assets';
 import { Backdrop } from './backdrop';
@@ -305,12 +306,12 @@ export class BattleScene implements SceneApi {
     if (heroes.length && info.heroXp > 0) {
       const cx = heroes.reduce((a, v) => a + v.x, 0) / heroes.length;
       const top = Math.min(...heroes.map((v) => v.head.y));
-      this.floatText(`+${fmt(info.heroXp)} XP`, cx, top - 40, { fill: COLORS.xp }, 3, 1000);
+      this.floatText(t('+{xp} XP', { xp: fmt(info.heroXp) }), cx, top - 40, { fill: COLORS.xp }, 3, 1000);
     }
     if (info.boss) {
       this.ui('victory');
       this.flash(0.5, 500);
-      void this.banner('Victory', { fill: 0xffd24a }, 1300, VIEW.h * 0.36, 4);
+      void this.banner(t('Victory'), { fill: 0xffd24a }, 1300, VIEW.h * 0.36, 4);
       await this.clock.wait(1100);
     }
     for (const up of info.levelUps) {
@@ -318,8 +319,8 @@ export class BattleScene implements SceneApi {
       if (!v) continue;
       this.fx.spawn(FX.levelUp, this.fxLayer, v.x, v.y, {});
       v.flashColor(0xfff0b0, 0.9, 420);
-      this.floatText('LEVEL UP!', v.x, v.head.y - 30, { fill: COLORS.crit }, 4, 1100);
-      this.floatText(`Lv ${up.level}`, v.x, v.head.y + 6, { fill: 0xffffff }, 3, 1100);
+      this.floatText(t('LEVEL UP!'), v.x, v.head.y - 30, { fill: COLORS.crit }, 4, 1100);
+      this.floatText(t('Lv {level}', { level: up.level }), v.x, v.head.y + 6, { fill: 0xffffff }, 3, 1100);
     }
     if (info.levelUps.length) {
       this.ui('levelUp');
@@ -328,12 +329,12 @@ export class BattleScene implements SceneApi {
     await this.clock.wait(TIME.victory);
   }
 
-  async defeat(sub = 'The squad falls back to the training grounds'): Promise<void> {
+  async defeat(sub = t('The squad falls back to the training grounds')): Promise<void> {
     this.ui('defeat');
     void this.clock.tween(300, (t) => {
       this.dim.alpha = 0.6 * t;
     });
-    void this.banner('Defeated', { fill: 0xff5a4a }, TIME.defeat - 300, VIEW.h * 0.36, 4, sub);
+    void this.banner(t('Defeated'), { fill: 0xff5a4a }, TIME.defeat - 300, VIEW.h * 0.36, 4, sub);
     await this.clock.wait(TIME.defeat);
     await this.fade(1, 320);
     this.dim.alpha = 0;
@@ -538,7 +539,7 @@ export class BattleScene implements SceneApi {
     void this.punch(0.03, 600);
     const mult = (def.dmgMult ?? 1) ** stacks;
     const spd = Math.round((def.mods?.spdPct ?? 0) * stacks * 100);
-    await this.banner(`Fury ${stacks}`, { fill: 0xff4b3b }, 1400, VIEW.h * 0.3, 4, `${boss.spec.name} deals x${mult.toFixed(mult < 10 ? 2 : 1)} damage, +${spd}% speed`);
+    await this.banner(t('Fury {stacks}', { stacks }), { fill: 0xff4b3b }, 1400, VIEW.h * 0.3, 4, t('{name} deals x{mult} damage, +{spd}% speed', { name: t(boss.spec.name), mult: mult.toFixed(mult < 10 ? 2 : 1), spd }));
   }
 
   private async bossIntro(boss: UnitView | undefined, intro: WaveIntro) {
@@ -561,9 +562,9 @@ export class BattleScene implements SceneApi {
     this.shake(0.7);
     this.fx.spawn(FX.bossRoar, this.fxLayer, boss.chest.x, boss.chest.y, { scale: Math.max(1.6, boss.spec.view.scale), flipX: true });
     void boss.hop(26, 420);
-    const title = intro.bossTitle ?? (intro.kind === 'boss' ? 'Stage Boss' : 'Warlord');
+    const title = intro.bossTitle !== undefined ? t(intro.bossTitle) : intro.kind === 'boss' ? t('Stage Boss') : t('Warlord');
     void this.punch(0.035, 700);
-    await this.banner(intro.bossName ?? boss.spec.name, { fill: 0xff8a2a }, TIME.bossIntro, VIEW.h * 0.3, 4, title);
+    await this.banner(t(intro.bossName ?? boss.spec.name), { fill: 0xff8a2a }, TIME.bossIntro, VIEW.h * 0.3, 4, title);
     await this.clock.tween(200, (t) => {
       this.dim.alpha = 0.45 * (1 - t);
     });
@@ -598,7 +599,7 @@ export class BattleScene implements SceneApi {
         const v = this.view(ev.uid);
         if (v) {
           const def = STATUSES[ev.status];
-          this.label(v, def.name.toUpperCase(), Number.parseInt(def.color.slice(1), 16));
+          this.label(v, t(def.name).toUpperCase(), Number.parseInt(def.color.slice(1), 16));
           v.flashColor(Number.parseInt(def.color.slice(1), 16), 0.6, 300);
         }
         await this.clock.wait(TIME.skip);
@@ -783,7 +784,7 @@ export class BattleScene implements SceneApi {
     if (ev.amount === 0 && ev.absorbed > 0) {
       this.fx.spawn(FX.shieldBlock, this.fxLayer, v.chest.x, v.chest.y, { flipX: dir > 0 });
       v.flashColor(COLORS.shield, 0.7, 220);
-      this.label(v, 'BLOCK', COLORS.shield);
+      this.label(v, t('BLOCK'), COLORS.shield);
       this.sfx(SFX.block, { volume: 0.6 });
       return;
     }
@@ -809,14 +810,14 @@ export class BattleScene implements SceneApi {
           v.addStatus(ev.status, ev.stacks);
           const color = Number.parseInt(def.color.slice(1), 16);
           if (ev.status === 'raidEnrage') return this.fury(v, ev.stacks);
-          this.label(v, def.name.toUpperCase(), color);
+          this.label(v, t(def.name).toUpperCase(), color);
           const quiet = def.kind === 'buff' && ctx.allyShown.has(ev.target);
           if (!quiet) {
             const fxId = def.applyFx ?? (def.aura ? undefined : def.kind === 'buff' ? FX.buff : FX.debuff);
             if (fxId) this.fx.spawn(fxId, this.fxLayer, v.chest.x, v.chest.y - 10, {});
           }
         } else {
-          this.label(v, ev.result === 'immune' ? 'IMMUNE' : 'RESIST', COLORS.resist);
+          this.label(v, ev.result === 'immune' ? t('IMMUNE') : t('RESIST'), COLORS.resist);
           if (ev.result === 'resisted') this.sfx(SFX.resist, { volume: 0.35 });
         }
         break;
@@ -835,7 +836,7 @@ export class BattleScene implements SceneApi {
         if (!v) break;
         for (const id of ev.removed) v.removeStatus(id);
         this.fx.spawn(FX.cleanse, this.fxLayer, v.x, v.y, {});
-        this.label(v, 'CLEANSED', 0xbff7ff);
+        this.label(v, t('CLEANSED'), 0xbff7ff);
         break;
       }
       case 'heal': {
@@ -861,20 +862,20 @@ export class BattleScene implements SceneApi {
         const v = this.view(ev.uid);
         if (!v) break;
         v.bumpMeter(ev.delta);
-        this.label(v, `${ev.delta > 0 ? '+' : ''}${ev.delta}% TURN`, ev.delta > 0 ? COLORS.buff : COLORS.debuff);
+        this.label(v, t('{delta}% TURN', { delta: `${ev.delta > 0 ? '+' : ''}${ev.delta}` }), ev.delta > 0 ? COLORS.buff : COLORS.debuff);
         break;
       }
       case 'passive': {
         const v = this.view(ev.uid);
         if (!v) break;
-        this.label(v, ev.name, 0xffe08a, 3, true);
+        this.label(v, t(ev.name), 0xffe08a, 3, true);
         v.flashColor(0xffe08a, 0.5, 300);
         if (ev.fx) this.fx.spawn(ev.fx, this.fxLayer, v.chest.x, v.chest.y, { scale: Math.max(1, v.spec.view.scale * 0.6) });
         break;
       }
       case 'extraTurn': {
         const v = this.view(ev.uid);
-        if (v) this.label(v, 'EXTRA TURN!', 0xffe08a, 3, true);
+        if (v) this.label(v, t('EXTRA TURN!'), 0xffe08a, 3, true);
         break;
       }
       case 'revive': {
@@ -884,7 +885,7 @@ export class BattleScene implements SceneApi {
         return v.dying.then(() => {
           v.restore(ev.hpAfter);
           this.fx.spawn(FX.revive, this.fxLayer, v.x, v.y, {});
-          this.label(v, 'REVIVED', 0xfff2b0, 4, true);
+          this.label(v, t('REVIVED'), 0xfff2b0, 4, true);
           return v.appear(300);
         });
       }
@@ -962,7 +963,7 @@ export class BattleScene implements SceneApi {
     actor.flashColor(0xffffff, 0.8, 300);
     void this.punch(0.025, TIME.cutIn + 200);
     this.ui('open', 0.6);
-    void this.banner(skill.name, { fill: 0xfff0b0 }, TIME.cutIn + 420, 236, 3, actor.spec.name, actor.dir);
+    void this.banner(t(skill.name), { fill: 0xfff0b0 }, TIME.cutIn + 420, 236, 3, t(actor.spec.name), actor.dir);
     await this.clock.wait(TIME.cutIn * 0.6);
   }
 

@@ -15,6 +15,7 @@ import { TALLY_IDS, type Tally, type TallyId } from '@/data/quests';
 import { SHARDS, SHARD_ORDER, SUMMON, type ShardId } from '@/data/summon';
 import type { ChampionDef, GearFilter, GearSlot, Rarity } from '@/data/types';
 import { ARTIFACTS, ARTIFACT_RULES, type ArtifactId } from '@/data/artifacts';
+import { line, type Line } from '@/data/text';
 import { artifactOf, artifactStats, placesOf, xpMult, type ArtifactItem } from './artifacts';
 import { applyGear, itemStats, levelUp, matchesFilter, rollDrops, salvageOre, sellValue, upgradeChance, upgradeGold, zeroTotals, type GearItem, type GearTotals } from './gear';
 import { addHeroXp, addPlayerXp, type WaveRewards } from './progression';
@@ -285,8 +286,8 @@ export function summonOnce(acc: Account, shard: ShardId, rng: Rng, mods: RuleMod
 
 export interface Check {
   ok: boolean;
-  /** Why not, for the UI. */
-  reason?: string;
+  /** Why not, for the UI (which shows it with `say`). */
+  reason?: Line;
   cost: Drops;
 }
 
@@ -297,12 +298,12 @@ const pay = (acc: Pick<Account, 'currencies'>, cost: Drops) => {
 
 export function ascendCheck(acc: Account, id: string): Check {
   const p = acc.heroes[id];
-  if (!p) return { ok: false, reason: 'Not owned', cost: {} };
-  if (p.stars >= MAX_STARS) return { ok: false, reason: 'Already at 6 stars', cost: {} };
+  if (!p) return { ok: false, reason: line('Not owned'), cost: {} };
+  if (p.stars >= MAX_STARS) return { ok: false, reason: line('Already at 6 stars'), cost: {} };
   const to = p.stars + 1;
   const cost: Drops = { starstones: ASCEND.starstones[to], gold: ASCEND.gold[to] };
-  if (p.level < LEVEL_CAP[p.stars]) return { ok: false, reason: `Reach level ${LEVEL_CAP[p.stars]} first`, cost };
-  if (!affordable(acc, cost)) return { ok: false, reason: 'Not enough materials', cost };
+  if (p.level < LEVEL_CAP[p.stars]) return { ok: false, reason: line('Reach level {level} first', { level: LEVEL_CAP[p.stars] }), cost };
+  if (!affordable(acc, cost)) return { ok: false, reason: line('Not enough materials'), cost };
   return { ok: true, cost };
 }
 
@@ -328,11 +329,11 @@ export const awakenCap = (p: Pick<ChampionProgress, 'stars'>) => Math.min(AWAKEN
 export function awakenCheck(acc: Account, id: string): Check {
   const p = acc.heroes[id];
   const def = CHAMPION_BY_ID[id];
-  if (!p || !def) return { ok: false, reason: 'Not owned', cost: {} };
-  if (p.awaken >= AWAKEN.max) return { ok: false, reason: 'Fully awakened', cost: {} };
-  if (p.awaken >= awakenCap(p)) return { ok: false, reason: `Ascend to ${p.stars + 1} stars to awaken further`, cost: { soulfire: awakenCost(def.rarity, p.awaken + 1) } };
+  if (!p || !def) return { ok: false, reason: line('Not owned'), cost: {} };
+  if (p.awaken >= AWAKEN.max) return { ok: false, reason: line('Fully awakened'), cost: {} };
+  if (p.awaken >= awakenCap(p)) return { ok: false, reason: line('Ascend to {stars} stars to awaken further', { stars: p.stars + 1 }), cost: { soulfire: awakenCost(def.rarity, p.awaken + 1) } };
   const cost: Drops = { soulfire: awakenCost(def.rarity, p.awaken + 1) };
-  if (!affordable(acc, cost)) return { ok: false, reason: 'Not enough Soulfire', cost };
+  if (!affordable(acc, cost)) return { ok: false, reason: line('Not enough Soulfire'), cost };
   return { ok: true, cost };
 }
 
@@ -350,12 +351,12 @@ export function skillUpCheck(acc: Account, id: string, index: number): Check {
   const p = acc.heroes[id];
   const def = CHAMPION_BY_ID[id];
   const skill = index === 0 ? def?.basic : def?.skill;
-  if (!p || !def || !skill) return { ok: false, reason: 'No such skill', cost: {} };
+  if (!p || !def || !skill) return { ok: false, reason: line('No such skill'), cost: {} };
   const done = p.skillLv[index] ?? 0;
   const steps = skill.upgrades?.length ?? 0;
-  if (done >= steps) return { ok: false, reason: 'Fully upgraded', cost: {} };
+  if (done >= steps) return { ok: false, reason: line('Fully upgraded'), cost: {} };
   const cost: Drops = { [SKILL_UP.tome[def.rarity]]: SKILL_UP.tomes, gold: SKILL_UP.goldPerStep[def.rarity] * (done + 1) };
-  if (!affordable(acc, cost)) return { ok: false, reason: 'Not enough materials', cost };
+  if (!affordable(acc, cost)) return { ok: false, reason: line('Not enough materials'), cost };
   return { ok: true, cost };
 }
 
@@ -634,11 +635,11 @@ export interface UpgradeCheck extends Check {
 
 export function upgradeGearCheck(acc: Account, itemId: number, mods: RuleMods = NO_MODS): UpgradeCheck {
   const item = acc.gear.find((g) => g.id === itemId);
-  if (!item) return { ok: false, reason: 'No such item', cost: {}, chance: 0 };
-  if (item.level >= GEAR.maxLevel) return { ok: false, reason: `Already at +${GEAR.maxLevel}`, cost: {}, chance: 0 };
+  if (!item) return { ok: false, reason: line('No such item'), cost: {}, chance: 0 };
+  if (item.level >= GEAR.maxLevel) return { ok: false, reason: line('Already at +{level}', { level: GEAR.maxLevel }), cost: {}, chance: 0 };
   const cost: Drops = { gold: Math.round(upgradeGold(item) * mods.upgradeGold) };
   const chance = upgradeChance(item);
-  if (!affordable(acc, cost)) return { ok: false, reason: 'Not enough gold', cost, chance };
+  if (!affordable(acc, cost)) return { ok: false, reason: line('Not enough gold'), cost, chance };
   return { ok: true, cost, chance };
 }
 
@@ -659,10 +660,10 @@ export function upgradeGear(acc: Account, itemId: number, rng: Rng, mods: RuleMo
 
 export function enhanceGearCheck(acc: Account, itemId: number): Check {
   const item = acc.gear.find((g) => g.id === itemId);
-  if (!item) return { ok: false, reason: 'No such item', cost: {} };
-  if (item.stars >= GEAR.maxStars) return { ok: false, reason: `Already at ${GEAR.maxStars} stars`, cost: {} };
+  if (!item) return { ok: false, reason: line('No such item'), cost: {} };
+  if (item.stars >= GEAR.maxStars) return { ok: false, reason: line('Already at {stars} stars', { stars: GEAR.maxStars }), cost: {} };
   const cost: Drops = { star_ore: GEAR.enhance.ore[item.stars], gold: GEAR.enhance.gold[item.stars] };
-  if (!affordable(acc, cost)) return { ok: false, reason: 'Not enough materials', cost };
+  if (!affordable(acc, cost)) return { ok: false, reason: line('Not enough materials'), cost };
   return { ok: true, cost };
 }
 
@@ -677,10 +678,10 @@ export function enhanceGear(acc: Account, itemId: number): boolean {
 
 export function awakenGearCheck(acc: Account, itemId: number): Check {
   const item = acc.gear.find((g) => g.id === itemId);
-  if (!item) return { ok: false, reason: 'No such item', cost: {} };
-  if (item.awaken >= GEAR.maxAwaken) return { ok: false, reason: 'Fully awakened', cost: {} };
+  if (!item) return { ok: false, reason: line('No such item'), cost: {} };
+  if (item.awaken >= GEAR.maxAwaken) return { ok: false, reason: line('Fully awakened'), cost: {} };
   const cost: Drops = { aether: GEAR.awaken.aether[item.awaken] };
-  if (!affordable(acc, cost)) return { ok: false, reason: 'Not enough Aether Crystals', cost };
+  if (!affordable(acc, cost)) return { ok: false, reason: line('Not enough Aether Crystals'), cost };
   return { ok: true, cost };
 }
 
@@ -739,11 +740,11 @@ const placesWith = (acc: Account, item: ArtifactItem, heroId: string) => (id: st
 export function wearArtifactCheck(acc: Account, itemId: number, heroId: string): Check {
   const item = acc.artifacts.find((a) => a.id === itemId);
   const p = acc.heroes[heroId];
-  if (!item || !p) return { ok: false, reason: 'Not owned', cost: {} };
-  if (item.owner === heroId) return { ok: false, reason: 'Already worn', cost: {} };
-  if (p.awaken < ARTIFACT_RULES.awaken) return { ok: false, reason: `Needs ${ARTIFACT_RULES.awaken} blue stars`, cost: {} };
+  if (!item || !p) return { ok: false, reason: line('Not owned'), cost: {} };
+  if (item.owner === heroId) return { ok: false, reason: line('Already worn'), cost: {} };
+  if (p.awaken < ARTIFACT_RULES.awaken) return { ok: false, reason: line('Needs {n} blue stars', { n: ARTIFACT_RULES.awaken }), cost: {} };
   if (acc.team.includes(heroId) && !squadFits(acc.team, placesWith(acc, item, heroId)))
-    return { ok: false, reason: `No room in the squad: it fills ${placesOf(item.def)} places. Take someone out of the squad first.`, cost: {} };
+    return { ok: false, reason: line('No room in the squad: it fills {n} places. Take someone out of the squad first.', { n: placesOf(item.def) }), cost: {} };
   return { ok: true, cost: {} };
 }
 

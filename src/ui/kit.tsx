@@ -9,6 +9,7 @@ import { STATUSES } from '@/data/statuses';
 import type { Affinity, ChampionDef, Element, StatusId } from '@/data/types';
 import { fmt } from '@/game/format';
 import { unitSpritePath } from '@/game/sprites';
+import { t, tn } from '@/game/text';
 import { Tip } from './tooltip';
 
 /** One art pixel of the UI kit in stage pixels. */
@@ -208,8 +209,8 @@ export function AffinityTip({ affinity }: { affinity: Affinity }) {
   const a = AFFINITIES[affinity];
   return (
     <>
-      <b style={{ color: a.color }}>{a.name}</b>
-      <p>{a.desc}</p>
+      <b style={{ color: a.color }}>{t(a.name)}</b>
+      <p>{t(a.desc)}</p>
     </>
   );
 }
@@ -217,18 +218,18 @@ export function AffinityTip({ affinity }: { affinity: Affinity }) {
 /** Tooltip body for a buff or debuff. Without `turns` (unknown) only the description shows. */
 export function StatusTip({ id, stacks = 1, turns, owner }: { id: StatusId; stacks?: number; turns?: number; owner?: string }) {
   const sd = STATUSES[id];
+  const kind = sd.kind === 'buff' ? t('Buff') : t('Debuff');
   return (
     <>
       <b style={{ color: sd.color }}>
-        {sd.name}
+        {t(sd.name)}
         {stacks > 1 ? ` x${stacks}` : ''}
       </b>
       <p className="dim">
-        {sd.kind === 'buff' ? 'Buff' : 'Debuff'}
-        {owner ? ` on ${owner}` : ''}
+        {owner ? t('{kind} on {owner}', { kind, owner }) : kind}
       </p>
-      <p>{sd.desc}</p>
-      {!sd.permanent && turns != null && <p className="dim">{turns} turn{turns === 1 ? '' : 's'} left</p>}
+      <p>{t(sd.desc)}</p>
+      {!sd.permanent && turns != null && <p className="dim">{tn(turns, '{n} turn left', '{n} turns left')}</p>}
     </>
   );
 }
@@ -243,8 +244,8 @@ export function Cost({ cost, have, scale = 2, sign = '' }: { cost: Drops; have?:
           key={id}
           tip={
             <>
-              <b>{CURRENCIES[id].name}</b>
-              <p>{CURRENCIES[id].desc}</p>
+              <b>{t(CURRENCIES[id].name)}</b>
+              <p>{t(CURRENCIES[id].desc)}</p>
             </>
           }
         >

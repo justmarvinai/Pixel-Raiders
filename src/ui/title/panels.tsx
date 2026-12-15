@@ -1,20 +1,23 @@
 import { STUDIO } from '@/data/features';
+import { t } from '@/game/text';
 import { Button } from '../kit';
 import { Modal } from '../panels/Modal';
+import { T } from '../text';
 
-const CREDITS: { title: string; lines: string[] }[] = [
-  { title: 'Champions and enemies', lines: [`Original character art by ${STUDIO.name}`] },
-  { title: 'World, interface and logo', lines: ['Pixel art drawn in code for Pixel Raiders: stages, the title scene, frames, icons'] },
-  { title: 'Music', lines: ['Original soundtrack composed for Pixel Raiders'] },
-  { title: 'Visual effects', lines: ['PVFX Foundry by Studio Deimos (CC0)'] },
-  { title: 'Sound effects and ambience', lines: ['CC0 sound libraries', 'Interface sounds synthesised with zzfx'] },
-  { title: 'Fonts', lines: ['Jersey 10, Jersey 25 and Jacquard 24 (SIL Open Font License 1.1)'] },
-  { title: 'Built with', lines: ['PixiJS · React · Zustand · Howler'] },
+/** Built when shown, so the lines are in the player's language. */
+const credits = (): { title: string; lines: string[] }[] => [
+  { title: t('Champions and enemies'), lines: [t('Original character art by {studio}', { studio: STUDIO.name })] },
+  { title: t('World, interface and logo'), lines: [t('Pixel art drawn in code for Pixel Raiders: stages, the title scene, frames, icons')] },
+  { title: t('Music'), lines: [t('Original soundtrack composed for Pixel Raiders')] },
+  { title: t('Visual effects'), lines: [t('PVFX Foundry by Studio Deimos (CC0)')] },
+  { title: t('Sound effects and ambience'), lines: [t('CC0 sound libraries'), t('Interface sounds synthesised with zzfx')] },
+  { title: t('Fonts'), lines: [t('Jersey 10, Jersey 25 and Jacquard 24 (SIL Open Font License 1.1)')] },
+  { title: t('Built with'), lines: ['PixiJS · React · Zustand · Howler'] },
 ];
 
 export function CreditsPanel() {
   return (
-    <Modal title="Credits" width={900}>
+    <Modal title={t('Credits')} width={900}>
       <Credits />
     </Modal>
   );
@@ -25,9 +28,9 @@ export function Credits() {
   return (
     <div className="tt-credits">
       <p className="tt-credits-lead">Pixel Raiders</p>
-      <p className="tt-credits-studio">A game by {STUDIO.name}</p>
-      <p className="dim">An endless march through the rifts. Nothing to buy with real money, no tricks: just your raiders and the road.</p>
-      {CREDITS.map((c) => (
+      <p className="tt-credits-studio">{t('A game by {studio}', { studio: STUDIO.name })}</p>
+      <p className="dim">{t('An endless march through the rifts. Nothing to buy with real money, no tricks: just your raiders and the road.')}</p>
+      {credits().map((c) => (
         <section key={c.title}>
           <h3>{c.title}</h3>
           {c.lines.map((l) => (
@@ -35,7 +38,7 @@ export function Credits() {
           ))}
         </section>
       ))}
-      <p className="tt-credits-lead tt-credits-thanks">Thank you for playing.</p>
+      <p className="tt-credits-lead tt-credits-thanks">{t('Thank you for playing.')}</p>
       <p className="dim tt-credits-copy">
         © {STUDIO.year} {STUDIO.name}
       </p>
@@ -46,16 +49,16 @@ export function Credits() {
 /** Asked before a new game overwrites a journey in progress. */
 export function NewGameConfirm({ name, where, onCancel, onConfirm }: { name: string; where: string; onCancel: () => void; onConfirm: () => void }) {
   return (
-    <Modal title="New Game" width={760} onClose={onCancel}>
+    <Modal title={t('New Game')} width={760} onClose={onCancel}>
       <div className="tt-confirm">
         <p>
-          Starting over erases the journey of <span className="accent-text">Commander {name}</span> ({where}).
+          <T text="Starting over erases the journey of {who} ({where})." values={{ who: <span className="accent-text">{t('Commander {name}', { name })}</span>, where }} />
         </p>
-        <p className="dim">Every champion, shard and upgrade is lost. This cannot be undone.</p>
+        <p className="dim">{t('Every champion, shard and upgrade is lost. This cannot be undone.')}</p>
         <div className="modal-actions">
-          <Button onClick={onCancel}>Keep my journey</Button>
+          <Button onClick={onCancel}>{t('Keep my journey')}</Button>
           <Button kind="red" onClick={onConfirm}>
-            Start over
+            {t('Start over')}
           </Button>
         </div>
       </div>

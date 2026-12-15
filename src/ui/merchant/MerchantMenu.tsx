@@ -8,16 +8,18 @@ import { msUntil, type Clock } from '@/engine/calendar';
 import { buyCheck, campCheck, shelf, shelfKey, soldNow, wavesToRestock, type ShelfId } from '@/engine/merchant';
 import { fmt, fmtUntil, pct } from '@/game/format';
 import { shopSeed, useGame } from '@/game/store';
+import { say, t, tn } from '@/game/text';
 import { Purse, refuse, useAccount } from '../heroes/parts';
 import { Button, Icon } from '../kit';
 import { MenuScreen } from '../menu/Menu';
 import { CurrencyTip, rewardFeedback, useClock } from '../rewards';
+import { T } from '../text';
 import { Tip } from '../tooltip';
 
-const SHELVES: { id: ShelfId; name: string; when: string }[] = [
-  { id: 'wave', name: 'Wave shelf', when: `New offers every ${MERCHANT.wave.everyWaves} waves cleared` },
-  { id: 'hourly', name: 'Hourly shelf', when: 'New offers every full hour' },
-  { id: 'daily', name: 'Daily shelf', when: 'New offers at midnight, German time' },
+const SHELVES: { id: ShelfId; name: () => string; when: () => string }[] = [
+  { id: 'wave', name: () => t('Wave shelf'), when: () => t('New offers every {n} waves cleared', { n: MERCHANT.wave.everyWaves }) },
+  { id: 'hourly', name: () => t('Hourly shelf'), when: () => t('New offers every full hour') },
+  { id: 'daily', name: () => t('Daily shelf'), when: () => t('New offers at midnight, German time') },
 ];
 
 /** How long until a shelf turns over: waves for the wave shelf, time for the others. */
@@ -25,7 +27,7 @@ function untilNext(id: ShelfId, acc: Account, clock: Clock): string {
   if (id === 'hourly') return fmtUntil(msUntil(clock, 'hour'));
   if (id === 'daily') return fmtUntil(msUntil(clock, 'berlinDay'));
   const n = wavesToRestock(acc.stats.waves);
-  return `${n} wave${n > 1 ? 's' : ''} to go`;
+  return tn(n, '{n} wave to go', '{n} waves to go');
 }
 
 function buy(el: HTMLElement, id: ShelfId, offer: OfferDef) {
@@ -54,7 +56,7 @@ export function MerchantMenu() {
   }, [clock.hour, clock.berlinDay]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <MenuScreen id="merchant" title="Merchant" tone="market">
+    <MenuScreen id="merchant" title={t('Merchant')} tone="market">
       <div className="mn-page mc-page">
         <div className="mc-body">
           <div className="mc-main">
@@ -72,8 +74,8 @@ export function MerchantMenu() {
                       setTab(s.id);
                     }}
                   >
-                    {s.name}
-                    <span className="mc-tab-left">{left > 0 ? `${left}/${MERCHANT[s.id].size}` : 'Sold out'}</span>
+                    {s.name()}
+                    <span className="mc-tab-left">{left > 0 ? `${left}/${MERCHANT[s.id].size}` : t('Sold out')}</span>
                   </button>
                 );
               })}
@@ -85,10 +87,10 @@ export function MerchantMenu() {
             </div>
             <section className="mc-shelf mn-pane">
               <div className="mc-shelf-head">
-                <span className="mc-greeting">Wares for the road. Gems and Gold only; every offer sells once.</span>
+                <span className="mc-greeting">{t('Wares for the road. Gems and Gold only; every offer sells once.')}</span>
                 <span className="mn-gap" />
                 <span className="mc-when">
-                  {def.when} · <b>{untilNext(tab, acc, clock)}</b>
+                  {def.when()} · <b>{untilNext(tab, acc, clock)}</b>
                 </span>
               </div>
               <div className={`mc-offers ${size > 5 ? 'is-rows' : 'is-row'}`}>
@@ -102,14 +104,14 @@ export function MerchantMenu() {
             </section>
           </div>
           <section className="mc-camp mn-pane" data-tut="shop-camp">
-            <div className="mn-label">Camp upgrades</div>
-            <p className="mc-camp-intro">While the game is closed, the camp keeps a share of the march going. Build it up to earn more, for longer.</p>
+            <div className="mn-label">{t('Camp upgrades')}</div>
+            <p className="mc-camp-intro">{t('While the game is closed, the camp keeps a share of the march going. Build it up to earn more, for longer.')}</p>
             <CampCard acc={acc} which="awayCap" />
             <CampCard acc={acc} which="awayRate" />
             <div className="mc-camp-now">
               <Icon name="clock" scale={2} />
               <span>
-                Your camp now: up to <b>{CAMP_VALUE.awayCap.at(acc.upgrades.awayCap)}</b> away, at <b>{CAMP_VALUE.awayRate.at(acc.upgrades.awayRate)}</b> of battle income.
+                <T text="Your camp now: up to {cap} away, at {rate} of battle income." values={{ cap: <b>{CAMP_VALUE.awayCap.at(acc.upgrades.awayCap)}</b>, rate: <b>{CAMP_VALUE.awayRate.at(acc.upgrades.awayRate)}</b> }} />
               </span>
             </div>
           </section>
@@ -125,27 +127,25 @@ function Offer({ acc, shelf, offer, sold, big }: { acc: Account; shelf: ShelfId;
   const [payWith, price] = Object.entries(check.cost)[0] as [CurrencyId, number];
   return (
     <div className={`mc-offer ${sold ? 'is-sold' : ''}`}>
-      <Tip block tip={<CurrencyTip id={offer.item} note={sold ? 'Sold. The shelf restocks when it turns over.' : 'Sells once while this shelf is up.'} />}>
+      <Tip block tip={<CurrencyTip id={offer.item} note={sold ? t('Sold. The shelf restocks when it turns over.') : t('Sells once while this shelf is up.')} />}>
         <div className="mc-offer-art">
           <Icon name={c.icon} scale={big ? 8 : 5} />
           <span className="mc-amount">×{fmt(offer.amount)}</span>
         </div>
       </Tip>
-      <div className="mc-offer-name">{offer.amount > 1 ? (c.plural ?? `${c.name}s`) : c.name}</div>
-      <p className="mc-offer-desc">{c.desc}</p>
+      <div className="mc-offer-name">{t(offer.amount > 1 ? c.plural : c.name)}</div>
+      <p className="mc-offer-desc">{t(c.desc)}</p>
       {sold ? (
         <div className="mc-sold">
-          <Icon name="check" scale={2} /> Sold
+          <Icon name="check" scale={2} /> {t('Sold')}
         </div>
       ) : (
         <Tip
           tip={
             <>
-              <b>
-                Buy for {fmt(price)} {CURRENCIES[payWith].name}
-              </b>
-              {!check.ok && <p className="bad-text">{check.reason}</p>}
-              {payWith === 'gold' && <p className="dim">Gold prices follow how far the squad has marched.</p>}
+              <b>{t('Buy for {n} {currency}', { n: fmt(price), currency: t(CURRENCIES[payWith].name) })}</b>
+              {!check.ok && <p className="bad-text">{say(check.reason)}</p>}
+              {payWith === 'gold' && <p className="dim">{t('Gold prices follow how far the squad has marched.')}</p>}
             </>
           }
         >
@@ -159,9 +159,9 @@ function Offer({ acc, shelf, offer, sold, big }: { acc: Account; shelf: ShelfId;
   );
 }
 
-const CAMP_VALUE: Record<CampUpgrade, { label: string; at: (tier: number) => string }> = {
-  awayCap: { label: 'Keeps going for up to', at: (t) => `${BALANCE.away.capHours[t]} h` },
-  awayRate: { label: 'Share of battle income', at: (t) => pct(BALANCE.away.rate[t]) },
+const CAMP_VALUE: Record<CampUpgrade, { label: () => string; at: (tier: number) => string }> = {
+  awayCap: { label: () => t('Keeps going for up to'), at: (tier) => t('{n} h', { n: BALANCE.away.capHours[tier] }) },
+  awayRate: { label: () => t('Share of battle income'), at: (tier) => pct(BALANCE.away.rate[tier]) },
 };
 
 function CampCard({ acc, which }: { acc: Account; which: CampUpgrade }) {
@@ -175,10 +175,10 @@ function CampCard({ acc, which }: { acc: Account; which: CampUpgrade }) {
   };
   return (
     <div className="mc-up">
-      <div className="mc-up-name">{def.name}</div>
-      <p className="mc-up-desc">{def.desc}</p>
+      <div className="mc-up-name">{t(def.name)}</div>
+      <p className="mc-up-desc">{t(def.desc)}</p>
       <div className="mc-up-value">
-        <span className="mc-up-label">{value.label}</span>
+        <span className="mc-up-label">{value.label()}</span>
         <b>{value.at(check.tier)}</b>
         {!check.max && (
           <>
@@ -196,17 +196,15 @@ function CampCard({ acc, which }: { acc: Account; which: CampUpgrade }) {
         <span className="mn-gap" />
         {check.max ? (
           <span className="mc-max">
-            <Icon name="check" scale={2} /> Fully built
+            <Icon name="check" scale={2} /> {t('Fully built')}
           </span>
         ) : (
           <Tip
             tip={
               <>
-                <b>
-                  Build for {fmt(check.cost.gems ?? 0)} {CURRENCIES.gems.name}
-                </b>
-                {!check.ok && <p className="bad-text">{check.reason}</p>}
-                <p className="dim">Applies from the next time you come back.</p>
+                <b>{t('Build for {n} {currency}', { n: fmt(check.cost.gems ?? 0), currency: t(CURRENCIES.gems.name) })}</b>
+                {!check.ok && <p className="bad-text">{say(check.reason)}</p>}
+                <p className="dim">{t('Applies from the next time you come back.')}</p>
               </>
             }
           >

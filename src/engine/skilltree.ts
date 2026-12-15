@@ -3,11 +3,12 @@
  * learned ranks add up to (champion stats, a passive every champion carries
  * into battle, a power bonus, and the account rules of RuleMods). Pure.
  */
-import { CURRENCIES, type CurrencyId } from '@/data/currencies';
+import type { CurrencyId } from '@/data/currencies';
 import { featureLock } from '@/data/features';
 import { NO_MODS, type RuleMods } from '@/data/rules';
 import { TREE, TREE_BONUS, TREE_BY_ID, TREE_NEIGHBOURS, TREE_NODES, TREE_ROOT, type TreeBonusId } from '@/data/skilltree';
 import type { Mods, PassiveDef, Stats } from '@/data/types';
+import { line } from '@/data/text';
 import type { Check } from './account';
 
 /** Ranks learned, by node id. Replaced (never changed in place) when it changes, so totals can be cached. */
@@ -85,12 +86,12 @@ export function pathTo(tree: TreeRanks, id: string): string[] {
 export function learnCheck(acc: TreeHolder, id: string): Check {
   const node = TREE_BY_ID[id];
   const cost = { skill_point: TREE.pointsPerRank };
-  if (!node || node.kind === 'root') return { ok: false, reason: 'Nothing to learn here', cost: {} };
+  if (!node || node.kind === 'root') return { ok: false, reason: line('Nothing to learn here'), cost: {} };
   const lock = featureLock('skilltree', acc.player.level);
-  if (lock) return { ok: false, reason: 'level' in lock ? `The Skill Tree opens at Commander level ${lock.level}` : 'The Skill Tree is not open yet', cost };
-  if (ranksOf(acc.tree, id) >= node.ranks) return { ok: false, reason: 'Fully learned', cost: {} };
-  if (!isReachable(acc.tree, id)) return { ok: false, reason: 'Learn a node next to it first', cost };
-  if (acc.currencies.skill_point < TREE.pointsPerRank) return { ok: false, reason: `No ${CURRENCIES.skill_point.name}s left`, cost };
+  if (lock) return { ok: false, reason: 'level' in lock ? line('The Skill Tree opens at Commander level {level}', { level: lock.level }) : line('The Skill Tree is not open yet'), cost };
+  if (ranksOf(acc.tree, id) >= node.ranks) return { ok: false, reason: line('Fully learned'), cost: {} };
+  if (!isReachable(acc.tree, id)) return { ok: false, reason: line('Learn a node next to it first'), cost };
+  if (acc.currencies.skill_point < TREE.pointsPerRank) return { ok: false, reason: line('No Skill Points left'), cost };
   return { ok: true, cost };
 }
 
@@ -111,9 +112,9 @@ export const refundGold = (level: number) => TREE.refundGoldPerLevel * level;
 export function unlearnCheck(acc: TreeHolder, id: string): Check {
   const ranks = ranksOf(acc.tree, id);
   const cost = { gold: refundGold(acc.player.level) };
-  if (ranks <= 0) return { ok: false, reason: 'Not learned', cost: {} };
-  if (ranks === 1 && connected(acc.tree, id).size < learned(acc.tree).length - 1) return { ok: false, reason: 'Other learned nodes hang on this one', cost };
-  if (acc.currencies.gold < cost.gold) return { ok: false, reason: 'Not enough Gold', cost };
+  if (ranks <= 0) return { ok: false, reason: line('Not learned'), cost: {} };
+  if (ranks === 1 && connected(acc.tree, id).size < learned(acc.tree).length - 1) return { ok: false, reason: line('Other learned nodes hang on this one'), cost };
+  if (acc.currencies.gold < cost.gold) return { ok: false, reason: line('Not enough Gold'), cost };
   return { ok: true, cost };
 }
 
@@ -133,8 +134,8 @@ export function unlearn(acc: TreeHolder, id: string): boolean {
 
 export function resetCheck(acc: TreeHolder): Check {
   const cost = { gems: TREE.resetGems };
-  if (pointsSpent(acc.tree) <= 0) return { ok: false, reason: 'Nothing learned yet', cost: {} };
-  if (acc.currencies.gems < cost.gems) return { ok: false, reason: 'Not enough Gems', cost };
+  if (pointsSpent(acc.tree) <= 0) return { ok: false, reason: line('Nothing learned yet'), cost: {} };
+  if (acc.currencies.gems < cost.gems) return { ok: false, reason: line('Not enough Gems'), cost };
   return { ok: true, cost };
 }
 

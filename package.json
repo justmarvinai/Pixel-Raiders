@@ -18,7 +18,8 @@
     "art": "tsx tools/art/index.ts",
     "music": "tsx tools/audio/music.ts",
     "shots": "node tools/shots.mjs",
-    "trailer": "tsx tools/trailer/index.ts"
+    "trailer": "tsx tools/trailer/index.ts",
+    "text": "tsx tools/text.ts"
   },
   "dependencies": {
     "@fontsource/jacquard-24": "^5.3.1",

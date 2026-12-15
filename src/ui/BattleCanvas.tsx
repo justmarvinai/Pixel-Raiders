@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { BattleDirector } from '@/game/director';
 import { useHud } from '@/game/hud';
 import { useGame } from '@/game/store';
+import { t } from '@/game/text';
 import { BattleScene } from '@/render/scene';
 import { FIELD_AT, SCREEN, VIEW } from '@/render/config';
 import { StatusTip } from './kit';
@@ -71,7 +72,7 @@ export function BattleCanvas({ start = startBattle }: { start?: (scene: BattleSc
         const u = useHud.getState().units[info.uid];
         const st = u?.statuses.find((x) => x.id === info.status);
         const g = stageRef.current;
-        showTipAt(<StatusTip id={info.status} stacks={st?.stacks} turns={st?.turns} owner={u?.name} />, (info.clientX - g.left) / g.scale, (info.clientY - g.top) / g.scale);
+        showTipAt(<StatusTip id={info.status} stacks={st?.stacks} turns={st?.turns} owner={u && t(u.name)} />, (info.clientX - g.left) / g.scale, (info.clientY - g.top) / g.scale);
       };
       live.scene = s;
       driver = start(s);

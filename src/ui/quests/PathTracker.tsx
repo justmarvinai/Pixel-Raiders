@@ -6,6 +6,7 @@ import { TUTORIAL_DONE } from '@/data/tutorial';
 import { measure, pathCurrent } from '@/engine/quests';
 import { fmt, roman } from '@/game/format';
 import { useGame } from '@/game/store';
+import { t } from '@/game/text';
 import { useAccount } from '../heroes/parts';
 import { Icon } from '../kit';
 import { ArtifactReward } from '../artifacts/parts';
@@ -35,18 +36,16 @@ export function PathTracker() {
       className="goal-host"
       tip={
         <>
-          <b>Path of the Raider</b>
-          <p>{step.hint}</p>
+          <b>{t('Path of the Raider')}</b>
+          <p>{t(step.hint)}</p>
           <div className="tip-gifts">
-            <span className="dim">Reward</span>
+            <span className="dim">{t('Reward')}</span>
             <Reward drops={step.reward} />
             {step.champion && <ChampionReward id={step.champion} />}
             {step.artifact && <ArtifactReward id={step.artifact} />}
           </div>
-          <p className="dim">
-            Chapter {roman(PATH.indexOf(chapter) + 1)}, {chapter.name}: step {chapter.steps.indexOf(step) + 1} of {chapter.steps.length}.
-          </p>
-          {ready ? <p className="accent-text">Done: click to claim the reward.</p> : canOpen && <p className="dim">Click to see the whole chapter in Quests.</p>}
+          <p className="dim">{t('Chapter {num}, {name}: step {step} of {steps}.', { num: roman(PATH.indexOf(chapter) + 1), name: t(chapter.name), step: chapter.steps.indexOf(step) + 1, steps: chapter.steps.length })}</p>
+          {ready ? <p className="accent-text">{t('Done: click to claim the reward.')}</p> : canOpen && <p className="dim">{t('Click to see the whole chapter in Quests.')}</p>}
         </>
       }
     >
@@ -62,13 +61,13 @@ export function PathTracker() {
         }}
       >
         <div className="goal-end fx-goal_ember">
-          <span>{ready ? 'Claim' : 'Next'}</span>
+          <span>{ready ? t('Claim') : t('Next')}</span>
         </div>
         <div className="goal-body">
-          <div className="goal-name">{step.name}</div>
+          <div className="goal-name">{t(step.name)}</div>
           <div className="goal-line">
             {ready ? (
-              <span className="goal-done">Done! Reward</span>
+              <span className="goal-done">{t('Done! Reward')}</span>
             ) : (
               <>
                 <span className="goal-bar">

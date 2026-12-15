@@ -7,7 +7,9 @@ import { stageAt } from '@/data/stages';
 import type { Affinity } from '@/data/types';
 import { pct } from '@/game/format';
 import { useGame } from '@/game/store';
+import { t } from '@/game/text';
 import { AffinityIcon, ChampionSprite, Icon } from './kit';
+import { T } from './text';
 import { Tip } from './tooltip';
 
 const { beats, advantageDmg, advantageCrit, disadvantageDmg } = BALANCE.affinity;
@@ -22,10 +24,10 @@ const CIRCLE: Affinity[] = (() => {
 })();
 
 function Name({ a }: { a: Affinity | undefined }) {
-  if (!a) return <span className="dim">nobody</span>;
+  if (!a) return <span className="dim">{t('nobody')}</span>;
   return (
     <span className="afi-name" style={{ color: AFFINITIES[a].color }}>
-      <AffinityIcon affinity={a} /> {AFFINITIES[a].name}
+      <AffinityIcon affinity={a} /> {t(AFFINITIES[a].name)}
     </span>
   );
 }
@@ -40,8 +42,9 @@ function SquadEdge({ foe }: { foe: Affinity }) {
         const def = CHAMPION_BY_ID[id];
         if (!def) return null;
         const m = mark(def.affinity);
+        const who = { name: t(def.name), affinity: t(AFFINITIES[def.affinity].name) };
         return (
-          <Tip key={id} tip={`${def.name} (${AFFINITIES[def.affinity].name}): ${m === 'is-up' ? 'has the edge here' : m === 'is-down' ? 'is at a disadvantage here' : 'neutral here'}`}>
+          <Tip key={id} tip={m === 'is-up' ? t('{name} ({affinity}): has the edge here', who) : m === 'is-down' ? t('{name} ({affinity}): is at a disadvantage here', who) : t('{name} ({affinity}): neutral here', who)}>
             <span className={`afi-unit ${m}`}>
               <ChampionSprite def={def} scale={2} />
               {m && <Icon name={m === 'is-up' ? 'arrow_up' : 'arrow_down'} scale={2} />}
@@ -91,37 +94,37 @@ export function AffinityInfo() {
 
   return (
     <div className="afi" ref={box}>
-      <Tip tip={open ? 'Close the affinity card' : 'Affinities: who beats whom'}>
+      <Tip tip={open ? t('Close the affinity card') : t('Affinities: who beats whom')}>
         <button type="button" className={`afi-btn fx-iron_18 ${open ? 'is-open' : ''}`} onMouseEnter={() => audio.ui('hover')} onClick={toggle}>
           <span className="afi-tri">
             {CIRCLE.slice(0, 3).map((a) => (
               <AffinityIcon key={a} affinity={a} scale={1} />
             ))}
           </span>
-          Affinities
+          {t('Affinities')}
         </button>
       </Tip>
       {open && (
         <div className="afi-card f-tooltip">
-          <h3>Affinities</h3>
+          <h3>{t('Affinities')}</h3>
           <div className="afi-circle">
             {CIRCLE.map((a, i) => (
               <span key={`${a}-${i}`} className="afi-step">
                 {i > 0 && <Icon name="arrow_right" scale={2} />}
                 <span className="afi-big" style={{ color: AFFINITIES[a].color }}>
                   <AffinityIcon affinity={a} />
-                  {AFFINITIES[a].name}
+                  {t(AFFINITIES[a].name)}
                 </span>
               </span>
             ))}
           </div>
-          <p className="dim">Each one beats the next. Rift stands outside the circle.</p>
+          <p className="dim">{t('Each one beats the next. Rift stands outside the circle.')}</p>
           <table className="afi-table">
             <thead>
               <tr>
                 <th />
-                <th>Strong against</th>
-                <th>Weak against</th>
+                <th>{t('Strong against')}</th>
+                <th>{t('Weak against')}</th>
               </tr>
             </thead>
             <tbody>
@@ -141,22 +144,25 @@ export function AffinityInfo() {
             </tbody>
           </table>
           <p>
-            <b className="good-text">Strong:</b> +{pct(advantageDmg - 1)} damage and +{advantageCrit}% critical chance. <b className="bad-text">Weak:</b> {pct(disadvantageDmg - 1)} damage.
+            <T
+              text="{strong} +{more} damage and +{crit}% critical chance. {weak} {less} damage."
+              values={{ strong: <b className="good-text">{t('Strong:')}</b>, more: pct(advantageDmg - 1), crit: advantageCrit, weak: <b className="bad-text">{t('Weak:')}</b>, less: pct(disadvantageDmg - 1) }}
+            />
           </p>
-          <p className="dim">The same holds for enemies. Rift is never strong or weak against anyone.</p>
+          <p className="dim">{t('The same holds for enemies. Rift is never strong or weak against anyone.')}</p>
           <div className="afi-stage">
             <div className="afi-foe">
-              <span>Enemies of {stageAt(stage).def.name}:</span>
+              <span>{t('Enemies of {stage}:', { stage: t(stageAt(stage).def.name) })}</span>
               <Name a={foe} />
             </div>
             <div className="afi-foe">
               {beatenBy(foe) ? (
                 <>
                   <Name a={beatenBy(foe)} />
-                  <span>raiders have the edge here.</span>
+                  <span>{t('raiders have the edge here.')}</span>
                 </>
               ) : (
-                <span className="dim">Nobody has the edge here.</span>
+                <span className="dim">{t('Nobody has the edge here.')}</span>
               )}
             </div>
             <SquadEdge foe={foe} />

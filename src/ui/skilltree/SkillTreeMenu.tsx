@@ -6,11 +6,13 @@ import { BRANCHES, BRANCH_ANGLE, BRANCH_BY_ID, TREE, TREE_BONUS, TREE_BY_ID, TRE
 import { isReachable, learnCheck, pathTo, pointsSpent, ranksOf, refundGold, resetCheck, treeTotals, unlearnCheck, type TreeRanks } from '@/engine/skilltree';
 import { fmt } from '@/game/format';
 import { accountOf, useGame } from '@/game/store';
+import { say, t } from '@/game/text';
 import { refuse } from '../heroes/parts';
 import { Button, Cost, Icon, Mask } from '../kit';
 import { MenuScreen } from '../menu/Menu';
 import { popRewards } from '../rewards';
 import { useStage } from '../stage';
+import { T } from '../text';
 import { Tip, hideTip } from '../tooltip';
 import { useUi } from '../uiStore';
 import { bonusLines, bonusText, isDownside, nodeKind } from './text';
@@ -115,12 +117,9 @@ function NodeTip({ id }: { id: string }) {
   if (node.kind === 'root') {
     return (
       <>
-        <b style={{ color }}>{node.name}</b>
-        <p>Where every path starts. Learn a star next to it, then grow outwards into the six branches.</p>
-        <p className="dim">
-          {fmt(points)} {CURRENCIES.skill_point.name}
-          {points === 1 ? '' : 's'} to spend.
-        </p>
+        <b style={{ color }}>{t(node.name)}</b>
+        <p>{t('Where every path starts. Learn a star next to it, then grow outwards into the six branches.')}</p>
+        <p className="dim">{t('{n} {currency} to spend.', { n: fmt(points), currency: t(points === 1 ? CURRENCIES.skill_point.name : CURRENCIES.skill_point.plural) })}</p>
       </>
     );
   }
@@ -129,37 +128,34 @@ function NodeTip({ id }: { id: string }) {
   const way = ranks === 0 && !isReachable(tree, id) ? pathTo(tree, id).length : 0;
   const per = bonusLines(node.bonus);
   const now = bonusLines(node.bonus, ranks);
+  const cost = { n: TREE.pointsPerRank, currency: t(CURRENCIES.skill_point.name) };
   return (
     <>
-      <b style={{ color }}>{node.name}</b>
-      <p className="dim">
-        {nodeKind(node)}
-        {node.ranks > 1 ? ` · ${ranks} / ${node.ranks} ranks` : ranks > 0 ? ' · learned' : ''}
-      </p>
+      <b style={{ color }}>{t(node.name)}</b>
+      <p className="dim">{node.ranks > 1 ? t('{kind} · {n} / {max} ranks', { kind: nodeKind(node), n: ranks, max: node.ranks }) : ranks > 0 ? t('{kind} · learned', { kind: nodeKind(node) }) : nodeKind(node)}</p>
       {per.map((l) => (
         <p key={l.id} className={l.bad ? 'bad-text' : ''}>
-          {l.text}
-          {node.ranks > 1 ? ' per rank' : ''}
+          {node.ranks > 1 ? t('{bonus} per rank', { bonus: l.text }) : l.text}
         </p>
       ))}
-      {node.ranks > 1 && ranks > 0 && <p className="accent-text">Now: {now.map((l) => l.text).join(', ')}</p>}
+      {node.ranks > 1 && ranks > 0 && <p className="accent-text">{t('Now: {bonuses}', { bonuses: now.map((l) => l.text).join(', ') })}</p>}
       {learn.ok ? (
         <p className="good-text">
-          Click to learn {node.ranks > 1 ? 'a rank' : 'it'} ({TREE.pointsPerRank} {CURRENCIES.skill_point.name}){node.ranks - ranks > 1 ? '. Shift+click: every rank you can.' : '.'}
+          {node.ranks > 1
+            ? node.ranks - ranks > 1
+              ? t('Click to learn a rank ({n} {currency}). Shift+click: every rank you can.', cost)
+              : t('Click to learn a rank ({n} {currency}).', cost)
+            : t('Click to learn it ({n} {currency}).', cost)}
         </p>
       ) : (
-        ranks < node.ranks && <p className="bad-text">{learn.reason}.</p>
+        ranks < node.ranks && <p className="bad-text">{say(learn.reason)}.</p>
       )}
-      {way > 1 && (
-        <p className="dim">
-          {way} {CURRENCIES.skill_point.name}s along the shortest way, shown on the map.
-        </p>
-      )}
+      {way > 1 && <p className="dim">{t('{n} {currency}s along the shortest way, shown on the map.', { n: way, currency: t(CURRENCIES.skill_point.name) })}</p>}
       {ranks > 0 &&
         (unlearn.ok ? (
-          <p className="dim">Right-click to take a rank back for {fmt(refundGold(level))} Gold.</p>
+          <p className="dim">{t('Right-click to take a rank back for {gold} Gold.', { gold: fmt(refundGold(level)) })}</p>
         ) : (
-          <p className="dim">Cannot be taken back: {unlearn.reason?.toLowerCase()}.</p>
+          <p className="dim">{t('Cannot be taken back: {why}.', { why: say(unlearn.reason).toLowerCase() })}</p>
         ))}
     </>
   );
@@ -355,7 +351,7 @@ function TreeMap({ view, setView, tree, points }: { view: View; setView: (fn: (v
           const side = Math.cos(a) > 0.6 ? 'is-right' : Math.cos(a) < -0.6 ? 'is-left' : '';
           return (
             <div key={b.id} className={`tm-label ${side}`} style={{ left: Math.round(Math.cos(a) * r), top: Math.round(Math.sin(a) * r), color: b.color }}>
-              {b.name}
+              {t(b.name)}
             </div>
           );
         })}
@@ -364,18 +360,18 @@ function TreeMap({ view, setView, tree, points }: { view: View; setView: (fn: (v
         ))}
       </div>
       <div className="tm-controls">
-        <Tip tip="Zoom out (-, or the mouse wheel)">
+        <Tip tip={t('Zoom out (-, or the mouse wheel)')}>
           <button type="button" className="icon-btn f-plate" disabled={z === 0} onMouseEnter={() => audio.ui('hover')} onClick={() => zoomTo(z - 1)}>
             <Icon name="minus" scale={3} />
           </button>
         </Tip>
         <span className="tm-zoom">{Math.round(zoom * 100)}%</span>
-        <Tip tip="Zoom in (+, or the mouse wheel)">
+        <Tip tip={t('Zoom in (+, or the mouse wheel)')}>
           <button type="button" className="icon-btn f-plate" disabled={z === ZOOMS.length - 1} onMouseEnter={() => audio.ui('hover')} onClick={() => zoomTo(z + 1)}>
             <Icon name="plus" scale={3} />
           </button>
         </Tip>
-        <Tip tip="The whole tree (0)">
+        <Tip tip={t('The whole tree (0)')}>
           <button
             type="button"
             className="icon-btn f-plate"
@@ -422,11 +418,9 @@ function TreePanel({ tree, points, onFocus }: { tree: TreeRanks; points: number;
         block
         tip={
           <>
-            <b>{CURRENCIES.skill_point.name}s</b>
-            <p>{CURRENCIES.skill_point.desc}</p>
-            <p className="dim">
-              {fmt(spent + points)} earned so far; the tree has {fmt(TREE_RANKS)} ranks, so choose where they go.
-            </p>
+            <b>{t(CURRENCIES.skill_point.plural)}</b>
+            <p>{t(CURRENCIES.skill_point.desc)}</p>
+            <p className="dim">{t('{earned} earned so far; the tree has {ranks} ranks, so choose where they go.', { earned: fmt(spent + points), ranks: fmt(TREE_RANKS) })}</p>
           </>
         }
       >
@@ -434,15 +428,15 @@ function TreePanel({ tree, points, onFocus }: { tree: TreeRanks; points: number;
           <Icon name={CURRENCIES.skill_point.icon} scale={4} />
           <div>
             <div className="tp-points-n">{fmt(points)}</div>
-            <div className="mn-label">to spend</div>
+            <div className="mn-label">{t('to spend')}</div>
           </div>
           <div className="tp-points-spent">
-            <b>{fmt(spent)}</b> learned
+            <T text="{n} learned" values={{ n: <b>{fmt(spent)}</b> }} />
           </div>
         </div>
       </Tip>
 
-      <div className="mn-label tp-title">Branches</div>
+      <div className="mn-label tp-title">{t('Branches')}</div>
       <div className="tp-branches">
         {BRANCHES.map((b) => (
           <Tip
@@ -450,9 +444,9 @@ function TreePanel({ tree, points, onFocus }: { tree: TreeRanks; points: number;
             block
             tip={
               <>
-                <b style={{ color: b.color }}>{b.name}</b>
-                <p>{b.desc}</p>
-                <p className="dim">Click to look at it.</p>
+                <b style={{ color: b.color }}>{t(b.name)}</b>
+                <p>{t(b.desc)}</p>
+                <p className="dim">{t('Click to look at it.')}</p>
               </>
             }
           >
@@ -467,26 +461,23 @@ function TreePanel({ tree, points, onFocus }: { tree: TreeRanks; points: number;
               }}
             >
               <Icon name={b.icon} scale={2} />
-              <span className="tp-branch-name">{b.name}</span>
+              <span className="tp-branch-name">{t(b.name)}</span>
               <span className="tp-branch-n">{branchPoints(b.id)}</span>
             </button>
           </Tip>
         ))}
       </div>
 
-      <div className="mn-label tp-title">What the tree gives</div>
+      <div className="mn-label tp-title">{t('What the tree gives')}</div>
       <div className="tp-sum">
-        {groups.length === 0 && <p className="dim tp-empty">Nothing yet. Learn a star next to the centre to begin.</p>}
+        {groups.length === 0 && <p className="dim tp-empty">{t('Nothing yet. Learn a star next to the centre to begin.')}</p>}
         {groups.map((g) => (
           <div key={g.id} className="tp-group">
-            <div className="tp-group-name">{g.name}</div>
+            <div className="tp-group-name">{t(g.name)}</div>
             {g.lines.map((l) => (
               <div key={l.id} className={`tp-line ${isDownside(l.id, l.value) ? 'is-bad' : ''}`}>
                 <Icon name={TREE_BONUS[l.id].icon} scale={2} />
-                <span>
-                  {bonusText(l.id, l.value)}
-                  {l.max ? ' (the most it gets)' : ''}
-                </span>
+                <span>{l.max ? t('{bonus} (the most it gets)', { bonus: bonusText(l.id, l.value) }) : bonusText(l.id, l.value)}</span>
               </div>
             ))}
           </div>
@@ -494,16 +485,14 @@ function TreePanel({ tree, points, onFocus }: { tree: TreeRanks; points: number;
       </div>
 
       <div className="tp-foot" data-tut="tree-foot">
-        <p className="dim">
-          Click a star to learn a rank, Shift+click for every rank. Right-click takes one back for {fmt(refundGold(level))} Gold. Drag to move, wheel to zoom.
-        </p>
+        <p className="dim">{t('Click a star to learn a rank, Shift+click for every rank. Right-click takes one back for {gold} Gold. Drag to move, wheel to zoom.', { gold: fmt(refundGold(level)) })}</p>
         <Tip
           block
           tip={
             <>
-              <b>Reset the tree</b>
-              <p>Every rank comes back as a {CURRENCIES.skill_point.name}, to spend again as you like.</p>
-              {!reset.ok && <p className="bad-text">{reset.reason}.</p>}
+              <b>{t('Reset the tree')}</b>
+              <p>{t('Every rank comes back as a {currency}, to spend again as you like.', { currency: t(CURRENCIES.skill_point.name) })}</p>
+              {!reset.ok && <p className="bad-text">{say(reset.reason)}.</p>}
             </>
           }
         >
@@ -527,7 +516,7 @@ function TreePanel({ tree, points, onFocus }: { tree: TreeRanks; points: number;
               popRewards(el, { skill_point: back });
             }}
           >
-            {arming ? 'Click again to reset' : 'Reset tree'} <Cost cost={{ gems: TREE.resetGems }} have={currencies} />
+            {arming ? t('Click again to reset') : t('Reset tree')} <Cost cost={{ gems: TREE.resetGems }} have={currencies} />
           </Button>
         </Tip>
       </div>
@@ -558,7 +547,7 @@ export function SkillTreeMenu() {
     [setView],
   );
   return (
-    <MenuScreen id="skilltree" title="Skill Tree" tone="stars">
+    <MenuScreen id="skilltree" title={t('Skill Tree')} tone="stars">
       <TreeMap view={view} setView={setView} tree={tree} points={points} />
       <TreePanel tree={tree} points={points} onFocus={focus} />
     </MenuScreen>

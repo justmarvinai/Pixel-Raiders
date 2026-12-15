@@ -4,14 +4,14 @@ import { CHAMPION_BY_ID } from '@/data/champions';
 import { INTRO, INTRO_SPEAKERS, INTRO_STAGE, INTRO_TIMING, INTRO_VOICES, type IntroLine } from '@/data/intro';
 import { turnsToReady } from '@/engine/battle';
 import { useHud } from '@/game/hud';
+import { t } from '@/game/text';
 import { FIELD } from '../BattleCanvas';
 import { CardPortrait, CardVitals, PassiveSlot, SkillSlot } from '../HeroBar';
+import { ROLE_INFO } from '../heroes/text';
 import { Button, ChampionSprite, Icon } from '../kit';
 import { finishIntro, useIntro } from './introStore';
 import { StoryPlayer } from './StoryPlayer';
 import { useAdvance, useTyped } from './typing';
-
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Every chamber of the script, for the progress marks in the top bar. */
 const CHAMBERS = INTRO.beats.flatMap((b) => (b.kind === 'chamber' ? [b.numeral] : []));
@@ -20,7 +20,7 @@ function Dialogue({ lines, onLine, onDone }: { lines: IntroLine[]; onLine: (line
   const [i, setI] = useState(0);
   const line = lines[i];
   const pitch = INTRO_VOICES[line?.who ?? ''] ?? 1;
-  const typed = useTyped(line?.text ?? '', INTRO_TIMING.typeSpeed, (k, ch) => {
+  const typed = useTyped(line ? t(line.text) : '', INTRO_TIMING.typeSpeed, (k, ch) => {
     if (k % INTRO_TIMING.blipEvery === 0 && ch !== ' ') audio.ui('blip', 1, pitch * (0.96 + (k % 5) * 0.02));
   });
   useEffect(() => {
@@ -43,8 +43,8 @@ function Dialogue({ lines, onLine, onDone }: { lines: IntroLine[]; onLine: (line
       </div>
       <div className="intro-speech">
         <div className={`intro-speaker ${def ? `rar-${def.rarity}` : ''}`} style={other ? { color: other.color } : undefined}>
-          {def ? def.name : other?.name}
-          {def && <small>{def.title}</small>}
+          {def ? t(def.name) : other && t(other.name)}
+          {def && <small>{t(def.title)}</small>}
         </div>
         <p key={i}>
           {typed.shown}
@@ -78,11 +78,11 @@ function Voice({ lines, onLine, onDone }: { lines: string[]; onLine: () => void;
     <div className="intro-voice" onClick={advance}>
       {lines.slice(0, i + 1).map((l, k) => (
         <p key={l} className={k < i ? 'is-old' : ''}>
-          {l}
+          {t(l)}
         </p>
       ))}
       <div className={`intro-continue ${ready ? 'is-ready' : ''}`}>
-        <Icon name="arrow_right" scale={2} /> {INTRO_SPEAKERS.warden.name}
+        <Icon name="arrow_right" scale={2} /> {t(INTRO_SPEAKERS.warden.name)}
       </div>
     </div>
   );
@@ -106,17 +106,17 @@ function Raiders() {
               <CardPortrait def={def} dead={dead} />
             </div>
             <div className="hero-info">
-              <div className={`hero-name rar-${def.rarity}`}>{def.name}</div>
+              <div className={`hero-name rar-${def.rarity}`}>{t(def.name)}</div>
               <div className="hero-meta">
                 <span className="hero-level">
-                  <Icon name={`role_${def.role}`} scale={2} /> {cap(def.role)}
+                  <Icon name={`role_${def.role}`} scale={2} /> {ROLE_INFO[def.role].name}
                 </span>
               </div>
             </div>
             <CardVitals hp={u?.hp ?? 0} maxHp={u?.maxHp ?? 0} tm={u?.tm ?? 0} shield={u?.shield ?? 0} />
             <div className="hero-skills">
               {skills.map((sk, i) => (
-                <SkillSlot key={sk.id} def={def} skill={sk} label={i === 0 ? 'Basic attack' : 'Skill'} wait={turnsToReady(u?.cooldowns[i] ?? 0)} />
+                <SkillSlot key={sk.id} def={def} skill={sk} label={i === 0 ? t('Basic attack') : t('Skill')} wait={turnsToReady(u?.cooldowns[i] ?? 0)} />
               ))}
               <PassiveSlot def={def} />
             </div>
@@ -135,9 +135,9 @@ export function IntroScreen() {
     <div className="intro">
       <header className="intro-top">
         <div className="hud-plate fx-iron_24">
-          <span className="hud-plate-tag">{chamber ? `Prologue · Chamber ${chamber.numeral}` : 'Prologue'}</span>
+          <span className="hud-plate-tag">{chamber ? t('Prologue · Chamber {numeral}', { numeral: chamber.numeral }) : t('Prologue')}</span>
           <span className="hud-plate-name intro-place" key={chamber?.numeral ?? '-'}>
-            {chamber ? chamber.name : INTRO_STAGE.name}
+            {chamber ? t(chamber.name) : t(INTRO_STAGE.name)}
           </span>
         </div>
         <div className="intro-controls">
@@ -149,7 +149,7 @@ export function IntroScreen() {
             ))}
           </div>
           <Button small className="intro-skip" onClick={finishIntro}>
-            Skip prologue <Icon name="arrow_right" scale={2} />
+            {t('Skip prologue')} <Icon name="arrow_right" scale={2} />
           </Button>
         </div>
       </header>
@@ -157,14 +157,14 @@ export function IntroScreen() {
         {tip && !talk && !voice && (
           <div className="intro-tip f-tooltip" key={tip}>
             <Icon name="info" scale={2} />
-            <span>{tip}</span>
+            <span>{t(tip)}</span>
           </div>
         )}
         {voice && <Voice key={voice.lines[0]} lines={voice.lines} onLine={voice.onLine} onDone={done} />}
         {chamber && (
           <div className={`intro-card ${card ? 'is-on' : ''}`} key={chamber.numeral}>
-            <span>Chamber {chamber.numeral}</span>
-            <b>{chamber.name}</b>
+            <span>{t('Chamber {numeral}', { numeral: chamber.numeral })}</span>
+            <b>{t(chamber.name)}</b>
           </div>
         )}
       </div>

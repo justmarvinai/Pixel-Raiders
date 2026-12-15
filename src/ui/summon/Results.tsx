@@ -6,21 +6,23 @@ import { SHARDS, type ShardId } from '@/data/summon';
 import type { SummonResult } from '@/engine/account';
 import { fmt } from '@/game/format';
 import { useGame } from '@/game/store';
+import { t, tn } from '@/game/text';
 import { plateUrl } from '../heroes/parts';
-import { RARITY_INFO, ROLE_INFO, plural } from '../heroes/text';
+import { RARITY_INFO, ROLE_INFO } from '../heroes/text';
 import { AffinityIcon, AffinityTip, Button, ChampionSprite, Icon, Stars } from '../kit';
+import { T } from '../text';
 import { Tip } from '../tooltip';
 import { ShardArt, Strip, frameSize } from './art';
 
 function Outcome({ result }: { result: SummonResult }) {
   return result.isNew ? (
-    <span className="sm-new">New</span>
+    <span className="sm-new">{t('New')}</span>
   ) : (
     <Tip
       tip={
         <>
-          <b>Duplicate</b>
-          <p>You already own this champion, so the Gate paid {CURRENCIES.soulfire.name} instead.</p>
+          <b>{t('Duplicate')}</b>
+          <p>{t('You already own this champion, so the Gate paid {currency} instead.', { currency: t(CURRENCIES.soulfire.name) })}</p>
         </>
       }
     >
@@ -49,8 +51,8 @@ export function RevealCard({ result }: { result: SummonResult }) {
             <Strip name="burst" at={{ x: BURST.w / 2, y: BURST.h / 2 }} mode="once" />
           </div>
         </div>
-        <div className="sm-reveal-name">{def.name}</div>
-        <div className="sm-reveal-title">{def.title}</div>
+        <div className="sm-reveal-name">{t(def.name)}</div>
+        <div className="sm-reveal-title">{t(def.title)}</div>
         <div className="sm-reveal-stars">
           <Stars count={BASE_STARS[def.rarity]} scale={3} />
         </div>
@@ -58,7 +60,7 @@ export function RevealCard({ result }: { result: SummonResult }) {
           <Tip tip={<AffinityTip affinity={def.affinity} />}>
             <span className="sm-tag">
               <AffinityIcon affinity={def.affinity} scale={2} />
-              <span style={{ color: a.color }}>{a.name}</span>
+              <span style={{ color: a.color }}>{t(a.name)}</span>
             </span>
           </Tip>
           <Tip
@@ -78,13 +80,13 @@ export function RevealCard({ result }: { result: SummonResult }) {
         <div className="sm-reveal-kit">{RARITY_INFO[def.rarity].kit}</div>
         <div className="sm-reveal-outcome">
           {result.isNew ? (
-            <span className="sm-new is-big">New champion</span>
+            <span className="sm-new is-big">{t('New champion')}</span>
           ) : (
             <span className="sm-dupe is-big">
-              Duplicate: <Icon name={CURRENCIES.soulfire.icon} scale={2} />+{result.soulfire} {CURRENCIES.soulfire.name}
+              <T text="Duplicate: {icon}+{amount} {currency}" values={{ icon: <Icon name={CURRENCIES.soulfire.icon} scale={2} />, amount: result.soulfire, currency: t(CURRENCIES.soulfire.name) }} />
             </span>
           )}
-          {result.pity && <span className="sm-pity-note">Guaranteed by bad-luck protection</span>}
+          {result.pity && <span className="sm-pity-note">{t('Guaranteed by bad-luck protection')}</span>}
         </div>
       </div>
     </div>
@@ -104,12 +106,12 @@ function BoardCard({ result, shard, shown }: { result: SummonResult; shard: Shar
     <Tip
       tip={
         <>
-          <b className={`rar-${def.rarity}`}>{def.name}</b>
+          <b className={`rar-${def.rarity}`}>{t(def.name)}</b>
           <p className="dim">
-            {def.title} - {RARITY_INFO[def.rarity].name} {ROLE_INFO[def.role].name}, {AFFINITIES[def.affinity].name}
+            {t(def.title)} - {RARITY_INFO[def.rarity].name} {ROLE_INFO[def.role].name}, {t(AFFINITIES[def.affinity].name)}
           </p>
           <p>{RARITY_INFO[def.rarity].kit}</p>
-          {result.pity && <p className="dim">Guaranteed by bad-luck protection.</p>}
+          {result.pity && <p className="dim">{t('Guaranteed by bad-luck protection.')}</p>}
         </>
       }
     >
@@ -117,7 +119,7 @@ function BoardCard({ result, shard, shown }: { result: SummonResult; shard: Shar
         <div className="sm-card-art" style={{ backgroundImage: `url(${plateUrl(def.rarity)})` }}>
           <ChampionSprite def={def} scale={6} />
         </div>
-        <div className="sm-card-name">{def.name}</div>
+        <div className="sm-card-name">{t(def.name)}</div>
         <div className="sm-card-tags">
           <AffinityIcon affinity={def.affinity} scale={2} />
           <Icon name={`role_${def.role}`} scale={2} />
@@ -155,12 +157,14 @@ export function Summary({ ready, results, shard, onAgain, onDone }: { ready: boo
       {results.length > 1 && (
         <div className="sm-totals">
           <span>
-            <b>{fresh}</b> new {fresh === 1 ? 'champion' : 'champions'}
+            {fresh === 1 ? <T text="{n} new champion" values={{ n: <b>{fresh}</b> }} /> : <T text="{n} new champions" values={{ n: <b>{fresh}</b> }} />}
           </span>
           <span className="sm-totals-sep" />
           <span>
-            {plural(results.length - fresh, 'duplicate')}: <Icon name={CURRENCIES.soulfire.icon} scale={2} />
-            <b>+{fmt(soulfire)}</b> {CURRENCIES.soulfire.name}
+            <T
+              text="{duplicates}: {icon}{amount} {currency}"
+              values={{ duplicates: tn(results.length - fresh, '{n} duplicate', '{n} duplicates'), icon: <Icon name={CURRENCIES.soulfire.icon} scale={2} />, amount: <b>+{fmt(soulfire)}</b>, currency: t(CURRENCIES.soulfire.name) }}
+            />
           </span>
         </div>
       )}
@@ -169,15 +173,15 @@ export function Summary({ ready, results, shard, onAgain, onDone }: { ready: boo
           <Tip
             tip={
               <>
-                <b>Summon again</b>
+                <b>{t('Summon again')}</b>
                 <p>
-                  Breaks {plural(again, def.name)}. You hold {fmt(have)}.
+                  {t('Breaks {n} {shard}. You hold {have}.', { n: again, shard: t(again === 1 ? def.name : CURRENCIES[def.currency].plural), have: fmt(have) })}
                 </p>
               </>
             }
           >
             <Button kind="iron" large silent className="sm-go" onClick={() => onAgain(again)}>
-              <span className="sm-go-text">Summon again</span>
+              <span className="sm-go-text">{t('Summon again')}</span>
               <span className="sm-go-cost">
                 <Icon name={CURRENCIES[def.currency].icon} scale={2} />
                 {again}
@@ -186,7 +190,7 @@ export function Summary({ ready, results, shard, onAgain, onDone }: { ready: boo
           </Tip>
         )}
         <Button large className="sm-go sm-done" onClick={onDone}>
-          <span className="sm-go-text">Done</span>
+          <span className="sm-go-text">{t('Done')}</span>
         </Button>
       </div>
     </div>

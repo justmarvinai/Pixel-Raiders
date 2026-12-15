@@ -6,6 +6,7 @@ import { CURRENT_MILESTONE, FEATURES } from '@/data/features';
 import { PLAYER_LEVEL_CAP, playerXpToNext } from '@/data/scaling';
 import { fmt } from '@/game/format';
 import { teamPower, useGame } from '@/game/store';
+import { t } from '@/game/text';
 import { Bar, Icon } from './kit';
 import { Reward } from './rewards';
 import { Tip } from './tooltip';
@@ -64,18 +65,18 @@ function Commander() {
         block
         tip={
           <>
-            <b>Commander level {player.level}</b>
-            <p>Earned by clearing waves. Every level brings gifts, a Skill Point among them, and some open new menus.</p>
-            <p className="dim">{capped ? 'Maximum level reached.' : `${fmt(player.xp)} / ${fmt(need)} XP to the next level`}</p>
+            <b>{t('Commander level {n}', { n: player.level })}</b>
+            <p>{t('Earned by clearing waves. Every level brings gifts, a Skill Point among them, and some open new menus.')}</p>
+            <p className="dim">{capped ? t('Maximum level reached.') : t('{xp} / {need} XP to the next level', { xp: fmt(player.xp), need: fmt(need) })}</p>
             {!capped && (
               <div className="tip-gifts">
-                <span className="dim">Level {player.level + 1} brings</span>
+                <span className="dim">{t('Level {n} brings', { n: player.level + 1 })}</span>
                 <Reward drops={playerLevelGifts(player.level + 1)} />
               </div>
             )}
             {opens && (
               <p className="accent-text">
-                {opens.name} opens at level {opens.level}.
+                {t('{name} opens at level {level}.', { name: t(opens.name), level: opens.level ?? 1 })}
               </p>
             )}
           </>
@@ -88,11 +89,11 @@ function Commander() {
           <div className="cmd-info">
             <div className="cmd-name">
               <b>{player.name}</b>
-              <span>Commander</span>
+              <span>{t('Commander')}</span>
             </div>
             <div className="cmd-xp">
               <Bar value={progress} color="var(--gold)" back="var(--panel3)" height={9} />
-              <span className="num">{capped ? 'Max' : `${Math.floor(progress * 100)}%`}</span>
+              <span className="num">{capped ? t('Max') : `${Math.floor(progress * 100)}%`}</span>
             </div>
           </div>
         </div>
@@ -101,9 +102,9 @@ function Commander() {
         block
         tip={
           <>
-            <b>Squad power</b>
-            <p>A single rating built from every champion's stats. Compare it with what a wave demands to judge a wall.</p>
-            <p className="accent-text">Click to open Raiders.</p>
+            <b>{t('Squad power')}</b>
+            <p>{t('A single rating built from every champion\'s stats. Compare it with what a wave demands to judge a wall.')}</p>
+            <p className="accent-text">{t('Click to open Raiders.')}</p>
           </>
         }
       >
@@ -117,7 +118,7 @@ function Commander() {
           }}
         >
           <Icon name="power" scale={2} />
-          <span className="dim">Squad power</span>
+          <span className="dim">{t('Squad power')}</span>
           <span className="num">{fmt(power)}</span>
         </button>
       </Tip>
@@ -146,9 +147,9 @@ function Treasury() {
               key={id}
               tip={
                 <>
-                  <b>{c.name}</b>
-                  <p>{c.desc}</p>
-                  <p className="dim">{currencies[id].toLocaleString('en-US')} owned</p>
+                  <b>{t(c.name)}</b>
+                  <p>{t(c.desc)}</p>
+                  <p className="dim">{t('{n} owned', { n: currencies[id].toLocaleString('en-US') })}</p>
                 </>
               }
             >
@@ -166,26 +167,26 @@ function Treasury() {
         <Tip
           tip={
             <>
-              <b>Battle income</b>
-              <p>What the squad has been earning per minute, measured over the last minute.</p>
-              <p className="dim">{mode === 'training' ? 'Training pays a fraction of real waves.' : 'Game speed raises income: faster fights, more waves.'}</p>
+              <b>{t('Battle income')}</b>
+              <p>{t('What the squad has been earning per minute, measured over the last minute.')}</p>
+              <p className="dim">{mode === 'training' ? t('Training pays a fraction of real waves.') : t('Game speed raises income: faster fights, more waves.')}</p>
             </>
           }
         >
           <div className="income">
             <Icon name="gold" scale={2} />
             <span className="num">+{fmt(rates.gold)}</span>
-            <small>/min</small>
+            <small>{t('/min')}</small>
             <Icon name="xp" scale={2} />
             <span className="num">+{fmt(rates.xp)}</span>
-            <small>/min</small>
+            <small>{t('/min')}</small>
           </div>
         </Tip>
         <div className="topbar-actions">
-          <IconButton icon={muted ? 'sound_off' : 'sound_on'} tip={muted ? 'Unmute (M)' : 'Mute (M)'} onClick={() => setSetting('muted', !muted)} />
-          <IconButton icon="fullscreen" tip="Fullscreen (F)" onClick={toggleFullscreen} />
-          <IconButton icon="info" tip="Help (H)" onClick={() => openModal({ kind: 'help' })} />
-          <IconButton icon="cog" tip="Settings" onClick={() => openModal({ kind: 'settings' })} />
+          <IconButton icon={muted ? 'sound_off' : 'sound_on'} tip={muted ? t('Unmute (M)') : t('Mute (M)')} onClick={() => setSetting('muted', !muted)} />
+          <IconButton icon="fullscreen" tip={t('Fullscreen (F)')} onClick={toggleFullscreen} />
+          <IconButton icon="info" tip={t('Help (H)')} onClick={() => openModal({ kind: 'help' })} />
+          <IconButton icon="cog" tip={t('Settings')} onClick={() => openModal({ kind: 'settings' })} />
         </div>
       </div>
     </div>

@@ -1,0 +1,6947 @@
+{
+  ", then ": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "{affinity} today": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "{affinity} today: {strong} champions have the upper hand, {weak} champions the lower.": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "{affinity} today: no champion has the upper hand, and none the lower.": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "{bonus} (the most it gets)": [
+    "src/ui/skilltree/SkillTreeMenu.tsx"
+  ],
+  "{bonus} per rank": [
+    "src/ui/skilltree/SkillTreeMenu.tsx"
+  ],
+  "{boss} falls!": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "{boss} is beaten for today and rises again at midnight, German time.": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "{boss} is beaten for today. It rises again at midnight, German time (in {time}).": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "{count} of {total} so far.": [
+    "src/ui/summon/Panels.tsx"
+  ],
+  "{d}d {h}h": [
+    "src/game/format.ts"
+  ],
+  "{damage} damage": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "{date} · {days} days · in {time}": [
+    "src/ui/quests/EventsMenu.tsx"
+  ],
+  "{delta}% TURN": [
+    "src/render/scene.ts"
+  ],
+  "{duplicates}: {icon}{amount} {currency}": [
+    "src/ui/summon/Results.tsx"
+  ],
+  "{earned} earned so far; the tree has {ranks} ranks, so choose where they go.": [
+    "src/ui/skilltree/SkillTreeMenu.tsx"
+  ],
+  "{found} / {total} found": [
+    "src/ui/artifacts/ArtifactsTab.tsx"
+  ],
+  "{from}-{to} gear pieces, {stars} stars": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "{gain} power": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "{gear}. Each piece is": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "{h}h {m}m": [
+    "src/game/format.ts"
+  ],
+  "{have}/{need} pieces": [
+    "src/ui/gear/parts.tsx"
+  ],
+  "{hp} HP · ATK {atk} · DEF {def} · SPD {spd}": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "{kind} · {n} / {max} ranks": [
+    "src/ui/skilltree/SkillTreeMenu.tsx"
+  ],
+  "{kind} · learned": [
+    "src/ui/skilltree/SkillTreeMenu.tsx"
+  ],
+  "{kind} between {a} and {b}": [
+    "src/ui/skilltree/text.ts"
+  ],
+  "{kind} of {branch}": [
+    "src/ui/skilltree/text.ts"
+  ],
+  "{kind} on {owner}": [
+    "src/ui/kit.tsx"
+  ],
+  "{label} · cooldown {n} turn": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "{label} · cooldown {n} turns": [
+    "src/ui/HeroBar.tsx",
+    "src/ui/heroes/Champion.tsx",
+    "src/ui/intro/StarterScreen.tsx"
+  ],
+  "{look} · Cycle {cycle}": [
+    "src/ui/BattleHud.tsx"
+  ],
+  "{m}m {s}s": [
+    "src/game/format.ts"
+  ],
+  "{n} {currency} to spend.": [
+    "src/ui/skilltree/SkillTreeMenu.tsx"
+  ],
+  "{n} {currency}s along the shortest way, shown on the map.": [
+    "src/ui/skilltree/SkillTreeMenu.tsx"
+  ],
+  "{n} blue stars": [
+    "src/ui/artifacts/parts.tsx"
+  ],
+  "{n} challenge to claim": [
+    "src/ui/SideMenu.tsx"
+  ],
+  "{n} challenges to claim": [
+    "src/ui/SideMenu.tsx"
+  ],
+  "{n} duplicate": [
+    "src/ui/summon/Results.tsx"
+  ],
+  "{n} duplicates": [
+    "src/ui/summon/Results.tsx"
+  ],
+  "{n} empty gear slot in the squad, and the bag has gear for it.": [
+    "src/ui/BattleHud.tsx"
+  ],
+  "{n} empty gear slots in the squad, and the bag has gear for them.": [
+    "src/ui/BattleHud.tsx"
+  ],
+  "{n} event reward to claim": [
+    "src/ui/SideMenu.tsx"
+  ],
+  "{n} event rewards to claim": [
+    "src/ui/SideMenu.tsx"
+  ],
+  "{n} failed so far": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "{n} from gear": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "{n} from the artifact": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "{n} from the champion": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "{n} from the Skill Tree": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "{n} gear piece, {stars} stars": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "{n} gear pieces, {stars} stars": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "{n} gift shard to break": [
+    "src/ui/SideMenu.tsx"
+  ],
+  "{n} gift shards to break": [
+    "src/ui/SideMenu.tsx"
+  ],
+  "{n} h": [
+    "src/ui/merchant/MerchantMenu.tsx"
+  ],
+  "{n} hour": [
+    "src/ui/skilltree/text.ts"
+  ],
+  "{n} hours": [
+    "src/ui/skilltree/text.ts"
+  ],
+  "{n} item ticked": [
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "{n} items ticked": [
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "{n} learned": [
+    "src/ui/skilltree/SkillTreeMenu.tsx"
+  ],
+  "{n} more step after this one.": [
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "{n} more steps after this one.": [
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "{n} new": [
+    "src/ui/SideMenu.tsx"
+  ],
+  "{n} new champion": [
+    "src/ui/summon/Results.tsx"
+  ],
+  "{n} new champions": [
+    "src/ui/summon/Results.tsx"
+  ],
+  "{n} new item": [
+    "src/ui/SideMenu.tsx"
+  ],
+  "{n} new items": [
+    "src/ui/SideMenu.tsx"
+  ],
+  "{n} owned": [
+    "src/ui/TopBar.tsx"
+  ],
+  "{n} picked": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "{n} piece changed": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "{n} pieces": [
+    "src/ui/gear/parts.tsx"
+  ],
+  "{n} pieces changed": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "{n} points to the next reward": [
+    "src/ui/quests/EventsMenu.tsx"
+  ],
+  "{n} quests are claimed. Open it!": [
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "{n} reward to claim": [
+    "src/ui/SideMenu.tsx"
+  ],
+  "{n} rewards to claim": [
+    "src/ui/SideMenu.tsx"
+  ],
+  "{n} Skill Point to spend": [
+    "src/ui/SideMenu.tsx"
+  ],
+  "{n} Skill Points to spend": [
+    "src/ui/SideMenu.tsx"
+  ],
+  "{n} Soulfire": [
+    "src/ui/quests/Joined.tsx"
+  ],
+  "{n} stars": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "{n} stars: the highest tier.": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "{n} stars!": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "{n} summon": [
+    "src/ui/summon/Panels.tsx"
+  ],
+  "{n} summon with this shard without a {rarity} champion guarantee one on the next. The count starts again whenever a {rarity} answers.": [
+    "src/ui/summon/Panels.tsx"
+  ],
+  "{n} summons": [
+    "src/ui/summon/Panels.tsx"
+  ],
+  "{n} summons with this shard without a {rarity} champion guarantee one on the next. The count starts again whenever a {rarity} answers.": [
+    "src/ui/summon/Panels.tsx"
+  ],
+  "{n} turn left": [
+    "src/ui/kit.tsx"
+  ],
+  "{n} turns left": [
+    "src/ui/kit.tsx"
+  ],
+  "{n} wave to go": [
+    "src/ui/merchant/MerchantMenu.tsx"
+  ],
+  "{n} waves to go": [
+    "src/ui/merchant/MerchantMenu.tsx"
+  ],
+  "{n} worn": [
+    "src/ui/artifacts/ArtifactsTab.tsx"
+  ],
+  "{name} ({affinity}): has the edge here": [
+    "src/ui/AffinityInfo.tsx"
+  ],
+  "{name} ({affinity}): is at a disadvantage here": [
+    "src/ui/AffinityInfo.tsx"
+  ],
+  "{name} ({affinity}): neutral here": [
+    "src/ui/AffinityInfo.tsx"
+  ],
+  "{name} {cycle}": [
+    "src/game/format.ts"
+  ],
+  "{name} +{n} Lv": [
+    "src/ui/panels/OtherPanels.tsx"
+  ],
+  "{name} already fights under your banner, so the call turns into {icon} {soulfire} for awakening.": [
+    "src/ui/quests/Joined.tsx"
+  ],
+  "{name} carries it, so it fills two places. {boon}.": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "{name} deals x{mult} damage, +{spd}% speed": [
+    "src/render/scene.ts"
+  ],
+  "{name} has begun": [
+    "src/game/ticker.ts"
+  ],
+  "{name} has dealt {dealt} this try: {share}% of the squad’s. Hits and reflected hits count, and so does the damage over time of every Burn, Poison or Bleed they laid.": [
+    "src/ui/raids/RaidScreen.tsx"
+  ],
+  "{name} is wearing it. Take it off first.": [
+    "src/ui/artifacts/ArtifactsTab.tsx"
+  ],
+  "{name} is wearing it. Unequip it first.": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "{name} opens at level {level}.": [
+    "src/ui/TopBar.tsx"
+  ],
+  "{name} unlocked": [
+    "src/game/director.ts"
+  ],
+  "{name} with {item}": [
+    "src/ui/artifacts/ArtifactPicker.tsx",
+    "src/ui/artifacts/ArtifactsTab.tsx",
+    "src/ui/gear/HeroGear.tsx",
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "{name}, Commander level {level}, {where} Stage {stage}": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "{now} → {next}, every stat grows": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "{owned} / {total} owned": [
+    "src/ui/summon/Panels.tsx"
+  ],
+  "{pct}% chance of an artifact.": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "{pct}% Mythical": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "{place} · opens at Commander level {level}": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "{place} · Stage {stage} · Wave {wave}": [
+    "src/ui/TitleScreen.tsx"
+  ],
+  "{rarity} {slot}": [
+    "src/ui/gear/parts.tsx"
+  ],
+  "{rarity} {slot} · {set} set": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "{rarity} artifact": [
+    "src/ui/artifacts/ArtifactGift.tsx",
+    "src/ui/artifacts/ArtifactsTab.tsx",
+    "src/ui/artifacts/parts.tsx"
+  ],
+  "{rarity} artifact, with the last step’s reward": [
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "{rarity} champion": [
+    "src/ui/rewards.tsx"
+  ],
+  "{rarity} items": [
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "{role} · Lv {level} · power {power}": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "{s}s": [
+    "src/game/format.ts"
+  ],
+  "{set} {slot}": [
+    "src/game/hud.ts",
+    "src/ui/gear/parts.tsx"
+  ],
+  "{set} stops working": [
+    "src/ui/gear/parts.tsx"
+  ],
+  "{shard} ({rate}%)": [
+    "src/ui/heroes/parts.tsx"
+  ],
+  "{shards} call a {rarity} ×{mult} as often": [
+    "src/ui/quests/EventsMenu.tsx"
+  ],
+  "{shown} of {total} items shown, worn ones included.": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "{slot} for {name}": [
+    "src/ui/gear/HeroGear.tsx"
+  ],
+  "{stars} stars: HP, ATK and DEF {gain} at once, then back to level 1 with a cap of {cap}.": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "{strong} +{more} damage and +{crit}% critical chance. {weak} {less} damage.": [
+    "src/ui/AffinityInfo.tsx"
+  ],
+  "{strong} champions deal {more} more damage to {boss}, with +{crit}% crit chance, and take {less} less from {boss}.": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "{value} / {target} h": [
+    "src/ui/quests/parts.tsx"
+  ],
+  "{value} / {target} min": [
+    "src/ui/quests/parts.tsx"
+  ],
+  "{weak} champions deal {less} less and take {more} more.": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "{who} carries it, so it fills {places} places in the squad. {boon}.": [
+    "src/ui/HeroBar.tsx"
+  ],
+  "{xp} / {need} XP": [
+    "src/ui/heroes/Champion.tsx",
+    "src/ui/heroes/ChampionTip.tsx"
+  ],
+  "{xp} / {need} XP to the next level": [
+    "src/ui/TopBar.tsx"
+  ],
+  "/min": [
+    "src/ui/TopBar.tsx"
+  ],
+  "# Accuracy": [
+    "src/data/skilltree.ts"
+  ],
+  "# ATK": [
+    "src/data/skilltree.ts"
+  ],
+  "# champion XP": [
+    "src/data/skilltree.ts"
+  ],
+  "# chance to counterattack when hit": [
+    "src/data/skilltree.ts"
+  ],
+  "# Commander XP": [
+    "src/data/skilltree.ts"
+  ],
+  "# Crit Damage": [
+    "src/data/skilltree.ts"
+  ],
+  "# Crit Rate": [
+    "src/data/skilltree.ts"
+  ],
+  "# damage against elites and bosses": [
+    "src/data/skilltree.ts"
+  ],
+  "# damage against enemies below {execute} HP": [
+    "src/data/skilltree.ts"
+  ],
+  "# damage against enemies your affinity beats": [
+    "src/data/skilltree.ts"
+  ],
+  "# damage dealt": [
+    "src/data/skilltree.ts"
+  ],
+  "# damage taken": [
+    "src/data/skilltree.ts"
+  ],
+  "# DEF": [
+    "src/data/skilltree.ts"
+  ],
+  "# gear drop chance on normal waves": [
+    "src/data/skilltree.ts"
+  ],
+  "# Gold from battle": [
+    "src/data/skilltree.ts"
+  ],
+  "# Gold from training": [
+    "src/data/skilltree.ts"
+  ],
+  "# healing and shields cast": [
+    "src/data/skilltree.ts"
+  ],
+  "# healing received": [
+    "src/data/skilltree.ts"
+  ],
+  "# HP": [
+    "src/data/skilltree.ts"
+  ],
+  "# piece of gear from every elite and boss wave": [
+    "src/data/skilltree.ts"
+  ],
+  "# Resistance": [
+    "src/data/skilltree.ts"
+  ],
+  "# rewards while away": [
+    "src/data/skilltree.ts"
+  ],
+  "# shards from elite and boss waves": [
+    "src/data/skilltree.ts"
+  ],
+  "# Soulfire from duplicates": [
+    "src/data/skilltree.ts"
+  ],
+  "# SPD": [
+    "src/data/skilltree.ts"
+  ],
+  "# Starstone per training round": [
+    "src/data/skilltree.ts"
+  ],
+  "# Starstones from bosses": [
+    "src/data/skilltree.ts"
+  ],
+  "# turn meter at the start of each wave": [
+    "src/data/skilltree.ts"
+  ],
+  "# turn meter for each kill": [
+    "src/data/skilltree.ts"
+  ],
+  "# XP from training": [
+    "src/data/skilltree.ts"
+  ],
+  "+{level} → {next}, {chance} chance": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "+{level}! ({n} failed)": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "+{n} {name}": [
+    "src/game/hud.ts"
+  ],
+  "+{xp} each": [
+    "src/ui/panels/OtherPanels.tsx"
+  ],
+  "+{xp} XP": [
+    "src/render/scene.ts"
+  ],
+  "+10% DEF. Starts every wave behind a shield worth 20% of max HP (3 turns).": [
+    "src/data/gear.ts"
+  ],
+  "+12 C.RATE.": [
+    "src/data/gear.ts"
+  ],
+  "+12% SPD.": [
+    "src/data/gear.ts"
+  ],
+  "+15% ATK.": [
+    "src/data/gear.ts"
+  ],
+  "+15% DEF.": [
+    "src/data/gear.ts"
+  ],
+  "+15% HP. Heals 3% of max HP at the start of each turn (the heal does not stack).": [
+    "src/data/gear.ts"
+  ],
+  "+20 C.DMG.": [
+    "src/data/gear.ts"
+  ],
+  "+25% gold from waves, training and time away while the wearer is in the squad (several Ledgers add up)": [
+    "src/data/artifacts.ts"
+  ],
+  "+40 ACC.": [
+    "src/data/gear.ts"
+  ],
+  "+40 RES.": [
+    "src/data/gear.ts"
+  ],
+  "+60% damage against enemies below 30% HP": [
+    "src/data/artifacts.ts"
+  ],
+  "+60% damage against enemies below 30% HP; a kill fills half its turn meter. All its damage -15%.": [
+    "src/data/artifacts.ts"
+  ],
+  "1 point per champion level gained, 30 per ascension, 25 per awakening, 8 per skill upgrade.": [
+    "src/data/events.ts"
+  ],
+  "1 point per wave cleared, 4 per elite wave, 20 per boss.": [
+    "src/data/events.ts"
+  ],
+  "10 chapters of goals, from the Campaign to Devotion. A number on a chapter counts the tiers ready to claim.": [
+    "src/data/tutorial.ts"
+  ],
+  "12 daily quests reset at midnight and 5 weekly ones on Monday. Each pays Gems and materials; claim 10 of a day, or all of a week, to open its chest. The Path of the Raider is in the Quests menu too.": [
+    "src/data/tutorial.ts"
+  ],
+  "18% chance of an extra turn after acting.": [
+    "src/data/gear.ts"
+  ],
+  "18% chance to Stun the enemies hit for 1 turn.": [
+    "src/data/gear.ts"
+  ],
+  "18% chance to Stun the enemies hit.": [
+    "src/data/gear.ts"
+  ],
+  "2 points per upgrade attempt, 12 per enhancement, 20 per gear awakening, 1 per item sold or salvaged.": [
+    "src/data/events.ts"
+  ],
+  "25 points per boss beaten, 3 per elite wave.": [
+    "src/data/events.ts"
+  ],
+  "30% chance to counterattack when hit.": [
+    "src/data/gear.ts"
+  ],
+  "30% chance to strike back when hit": [
+    "src/data/artifacts.ts"
+  ],
+  "30% chance to strike back when hit.": [
+    "src/data/artifacts.ts"
+  ],
+  "35% chance to Burn anyone who hits him for 2 turns.": [
+    "src/data/champions/index.ts"
+  ],
+  "40% chance to lose each turn.": [
+    "src/data/statuses.ts"
+  ],
+  "50% chance to counterattack when hit.": [
+    "src/data/statuses.ts"
+  ],
+  "A {rarity} joins": [
+    "src/ui/quests/Joined.tsx"
+  ],
+  "A banner can call a raider back through the rift. It has strength for one.": [
+    "src/data/intro.ts"
+  ],
+  "A beam of light on the strongest enemy. 70% chance to Weaken for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "A black wave breaks over all enemies. 50% chance to Slow for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "A blizzard sweeps all enemies with a 30% chance to Slow for 2 turns, then her frost-light heals all allies for 10% of their max HP and grants Regen for 2 turns.": [
+    "src/data/champions/epic.ts"
+  ],
+  "A bounty on every warlord and stage boss of the rift.": [
+    "src/data/events.ts"
+  ],
+  "A cathedral that grew tired of waiting for pilgrims and went out to find them. The bell in its chest rings once for every one it brings home.": [
+    "src/data/champions/index.ts"
+  ],
+  "A challenge is ready to claim. Challenges are long-term goals in 10 chapters, from the Campaign to Devotion, and each tier pays out. Open them from the side menu.": [
+    "src/data/tutorial.ts"
+  ],
+  "A champion at its level cap ascends on its page in Raiders, with Starstones.": [
+    "src/data/quests.ts"
+  ],
+  "A champion carrying a Warlord's Banner fills two places.": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "A champion holds one blue star for every gold star: {cap} at {stars} stars.": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "A champion with {n} blue stars can wear one artifact beside its gear. Each gives one or two strong boons and takes something back with one or two banes, so the right one depends on the champion, its gear and the rest of the squad. Artifacts never level up.": [
+    "src/ui/artifacts/ArtifactsTab.tsx"
+  ],
+  "A champion you already own does not join twice. The Gate pays {currency} instead, used to awaken champions.": [
+    "src/ui/summon/Panels.tsx"
+  ],
+  "A common splinter of the Gate. Calls Common, Rare and sometimes Epic champions.": [
+    "src/data/currencies.ts"
+  ],
+  "A constellation of bonuses": [
+    "src/data/tutorial.ts"
+  ],
+  "A constellation of bonuses for every champion and the whole camp. A Skill Point for every Commander level, more from challenges.": [
+    "src/data/features.ts"
+  ],
+  "A crushing blow on the strongest enemy. 35% chance to Stun for 1 turn.": [
+    "src/data/enemies.ts"
+  ],
+  "A crushing blow on the strongest enemy. 70% chance of Armor Break for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "A dazzling DEF-scaling blow with a 60% chance to Stun for 1 turn. Every enemy has a 75% chance to be Provoked for 1 turn, and she gains Reflect and Defense Up for 2 turns.": [
+    "src/data/champions/epic.ts"
+  ],
+  "A duplicate becomes {amount} {currency}.": [
+    "src/ui/summon/Panels.tsx"
+  ],
+  "A failure costs the gold but never harms the item, and raises the chance of the next try.": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "A forge-beast that broke its chains. The furnace still burns in its chest.": [
+    "src/data/champions/index.ts"
+  ],
+  "A formation from your strongest champions: defenders in front, supports at the back.": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "A free place in the squad. Click to pick a champion in Raiders.": [
+    "src/ui/HeroBar.tsx"
+  ],
+  "A game by {studio}": [
+    "src/ui/title/panels.tsx"
+  ],
+  "A gift for a new raider. Calls one Legendary champion for sure, any of those the Gate can call. It breaks after one use.": [
+    "src/data/currencies.ts"
+  ],
+  "A heavy strike that ignores 30% of DEF. If it kills, Vael’Zhor acts again.": [
+    "src/data/champions/index.ts"
+  ],
+  "A kill fills half of its turn meter": [
+    "src/data/artifacts.ts"
+  ],
+  "A kill pays the Mythic Hoard and unlocks Suggest and Skip for that boss. It returns at midnight, German time, with a new affinity.": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "A killing frost on all enemies. 50% chance to Freeze for 1 turn.": [
+    "src/data/enemies.ts"
+  ],
+  "A palm strike that ignores 20% of DEF.": [
+    "src/data/champions/index.ts"
+  ],
+  "A pillar of fire on the strongest enemy. 70% chance to Burn for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "A precise thrust with DEF-scaling damage. 30% chance to Weaken for 2 turns.": [
+    "src/data/champions/epic.ts"
+  ],
+  "A raid boss grows angrier every 20 of its turns: damage x1.5 per stack (it multiplies) and +10% SPD per stack.": [
+    "src/data/statuses.ts"
+  ],
+  "A shard’s top rarity is # more likely": [
+    "src/data/skilltree.ts"
+  ],
+  "A shield of # of max HP at the start of each wave": [
+    "src/data/skilltree.ts"
+  ],
+  "A single rating built from every champion's stats. Compare it with what a wave demands to judge a wall.": [
+    "src/ui/TopBar.tsx"
+  ],
+  "A skill upgrade costs one tome of the champion’s rarity and some gold.": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "A splinter of the thing the raid bosses guard. Out there, it only hums.": [
+    "src/data/artifacts.ts"
+  ],
+  "A stage is 100 waves. Every 10th wave is led by an elite, wave 50 by a warlord and wave 100 by the stage boss. Only those two bosses drop Starstones.": [
+    "src/data/tutorial.ts"
+  ],
+  "A sweep of molten stone across the whole front row. 60% chance to Burn for 2 turns.": [
+    "src/data/raids.ts"
+  ],
+  "A sweep of the scythe across the front row. 25% chance to Curse for 2 turns.": [
+    "src/data/raids.ts"
+  ],
+  "A tidy bag": [
+    "src/data/tutorial.ts"
+  ],
+  "A titan of obsidian chained beneath the mountain to beat new worlds into shape. The chains broke. Its heart still burns, and every blow of its hammer cracks the ground for a mile.": [
+    "src/data/raids.ts"
+  ],
+  "A wall of mirrors. Draws attacks onto herself, dazzles and reflects them; hard to kill, slow to hurry.": [
+    "src/data/starter.ts"
+  ],
+  "A wolf's tooth that is never quite clean.": [
+    "src/data/artifacts.ts"
+  ],
+  "Abilities": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Absorbs damage.": [
+    "src/data/statuses.ts"
+  ],
+  "ACC": [
+    "src/data/gear.ts"
+  ],
+  "Accuracy": [
+    "src/ui/heroes/text.ts"
+  ],
+  "Accuracy {acc} against your champions’ Resistance; Resistance {res} against your Accuracy.": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Active": [
+    "src/ui/gear/parts.tsx"
+  ],
+  "Active ×{n}": [
+    "src/ui/gear/parts.tsx"
+  ],
+  "Adaptive Plating": [
+    "src/data/champions/index.ts",
+    "src/data/statuses.ts"
+  ],
+  "Add to squad": [
+    "src/ui/heroes/Champion.tsx",
+    "src/ui/quests/Joined.tsx"
+  ],
+  "Aegis": [
+    "src/data/skilltree.ts"
+  ],
+  "Aether Crystal": [
+    "src/data/currencies.ts"
+  ],
+  "Aether Crystals": [
+    "src/data/currencies.ts"
+  ],
+  "Aetheryn": [
+    "src/data/champions/index.ts"
+  ],
+  "Affinities": [
+    "src/data/tutorial.ts",
+    "src/ui/AffinityInfo.tsx"
+  ],
+  "Affinities: who beats whom": [
+    "src/ui/AffinityInfo.tsx"
+  ],
+  "Affinity": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "Affinity Mastery": [
+    "src/data/skilltree.ts"
+  ],
+  "After its own turn: 30% chance to take another turn at once": [
+    "src/data/artifacts.ts"
+  ],
+  "After its own turn: 30% chance to take another turn.": [
+    "src/data/artifacts.ts"
+  ],
+  "Aldric": [
+    "src/data/champions/common.ts"
+  ],
+  "All": [
+    "src/ui/artifacts/ArtifactsTab.tsx",
+    "src/ui/gear/InventoryMenu.tsx",
+    "src/ui/gear/MassPanel.tsx",
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "All allies start each wave with Crit Up for 3 turns. Whenever an ally crits, that ally gains 10% turn meter.": [
+    "src/data/champions/index.ts"
+  ],
+  "All allies start each wave with Regen for 2 turns.": [
+    "src/data/champions/index.ts"
+  ],
+  "All allies, the wearer too: HP, ATK, DEF and SPD +20%": [
+    "src/data/artifacts.ts"
+  ],
+  "All allies: HP, ATK, DEF and SPD +20%.": [
+    "src/data/artifacts.ts"
+  ],
+  "All champions": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "All gear": [
+    "src/ui/artifacts/ArtifactPicker.tsx",
+    "src/ui/gear/HeroGear.tsx"
+  ],
+  "All shown": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "All sound on or off (key M).": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Already at {stars} stars": [
+    "src/engine/account.ts"
+  ],
+  "Already at +{level}": [
+    "src/engine/account.ts"
+  ],
+  "Already at 6 stars": [
+    "src/engine/account.ts"
+  ],
+  "Already the best": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "Already worn": [
+    "src/engine/account.ts"
+  ],
+  "Also list artifacts other champions wear. Taking one moves it over.": [
+    "src/ui/artifacts/ArtifactPicker.tsx"
+  ],
+  "Also list items other champions wear. Taking one moves it over.": [
+    "src/ui/gear/HeroGear.tsx"
+  ],
+  "Also list the champions you have not summoned yet, to see who is out there.": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "Ambience": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Ambush": [
+    "src/data/skilltree.ts"
+  ],
+  "An artifact for your banner": [
+    "src/ui/artifacts/ArtifactGift.tsx"
+  ],
+  "An emperor who would not die, crowned in six horns, ruling a court of the souls he has eaten. His scythe does not cut flesh. It cuts the thread that holds a soul to it.": [
+    "src/data/raids.ts"
+  ],
+  "An endless march through the rifts. Nothing to buy with real money, no tricks: just your raiders and the road.": [
+    "src/ui/title/panels.tsx"
+  ],
+  "An item with any of the ticked substats stays, whatever else matches.": [
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "An old friend returns": [
+    "src/ui/quests/Joined.tsx"
+  ],
+  "and": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Answer the call of the Gate.": [
+    "src/data/quests.ts"
+  ],
+  "Answers to {shards}.": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Any champion with {n} blue stars can wear it: pick the artifact slot on its Gear tab in Raiders.": [
+    "src/ui/artifacts/ArtifactGift.tsx"
+  ],
+  "Anything in the game tells you what it does": [
+    "src/ui/panels/HelpPanel.tsx"
+  ],
+  "Applies from the next time you come back.": [
+    "src/ui/merchant/MerchantMenu.tsx"
+  ],
+  "Arcana": [
+    "src/data/affinities.ts"
+  ],
+  "Arcane Shard": [
+    "src/data/currencies.ts",
+    "src/data/summon.ts"
+  ],
+  "Arcane Shards": [
+    "src/data/currencies.ts"
+  ],
+  "Armed: {name} casts it on the next turn it is ready. Click to take it back.": [
+    "src/ui/HeroBar.tsx"
+  ],
+  "Armor Break": [
+    "src/data/statuses.ts"
+  ],
+  "Arrange the squad, or a raid formation": [
+    "src/ui/panels/HelpPanel.tsx"
+  ],
+  "Arrives with Milestone {n}.": [
+    "src/ui/SideMenu.tsx"
+  ],
+  "Arrows to choose · Enter to confirm": [
+    "src/ui/TitleScreen.tsx"
+  ],
+  "Artifact": [
+    "src/ui/artifacts/parts.tsx",
+    "src/ui/gear/HeroGear.tsx"
+  ],
+  "Artifact changes reach the battle from the next wave.": [
+    "src/ui/artifacts/ArtifactsTab.tsx"
+  ],
+  "Artifact for {name}": [
+    "src/ui/artifacts/ArtifactPicker.tsx"
+  ],
+  "Artifact found!": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "Artifacts": [
+    "src/data/quests.ts",
+    "src/data/tutorial.ts",
+    "src/ui/artifacts/ArtifactsTab.tsx",
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "Ascend": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Ascend a champion": [
+    "src/data/quests.ts"
+  ],
+  "Ascend champions 5 times": [
+    "src/data/quests.ts"
+  ],
+  "Ascend to {stars} stars": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Ascend to {stars} stars to awaken further": [
+    "src/engine/account.ts"
+  ],
+  "Ascend your best champion: Starstones from bosses, gold from everywhere.": [
+    "src/data/quests.ts"
+  ],
+  "Ascend, awaken and upgrade the skills of your best champions.": [
+    "src/data/quests.ts"
+  ],
+  "Ashbound Ravager": [
+    "src/data/enemies.ts"
+  ],
+  "Ashen Cultist": [
+    "src/data/enemies.ts"
+  ],
+  "Ashen Hex": [
+    "src/data/enemies.ts"
+  ],
+  "Ashen Pharaoh Sutekh": [
+    "src/data/enemies.ts"
+  ],
+  "Astral Benediction": [
+    "src/data/champions/index.ts"
+  ],
+  "Astral Shard": [
+    "src/data/currencies.ts",
+    "src/data/summon.ts"
+  ],
+  "Astral Shards": [
+    "src/data/currencies.ts"
+  ],
+  "At the end of the chapter, Raijaku, Storm Oni joins your banner.": [
+    "src/data/quests.ts"
+  ],
+  "At the end of the chapter: a Mythic Shard.": [
+    "src/data/quests.ts"
+  ],
+  "At the end of the chapter: an artifact, the Hourglass of Haste.": [
+    "src/data/quests.ts"
+  ],
+  "At the end of the chapter: an artifact, the Warlord’s Banner.": [
+    "src/data/quests.ts"
+  ],
+  "At the end of the chapter: three Mythic Shards.": [
+    "src/data/quests.ts"
+  ],
+  "At the end of the chapter: two Mythic Shards.": [
+    "src/data/quests.ts"
+  ],
+  "At the start of each of its turns: every enemy is Weakened (ATK -30%) and Marked (takes 25% more damage) for 2 turns": [
+    "src/data/artifacts.ts"
+  ],
+  "At the start of his turn, heals the most wounded ally for 7% of their max HP.": [
+    "src/data/champions/index.ts"
+  ],
+  "ATK": [
+    "src/data/gear.ts"
+  ],
+  "ATK -30%.": [
+    "src/data/statuses.ts"
+  ],
+  "ATK +10% per soul. Xal’Veryth takes one from every champion that falls.": [
+    "src/data/statuses.ts"
+  ],
+  "ATK +20% and SPD +10%.": [
+    "src/data/statuses.ts"
+  ],
+  "ATK +30%.": [
+    "src/data/statuses.ts"
+  ],
+  "ATK +40%": [
+    "src/data/artifacts.ts"
+  ],
+  "ATK +6% per stack (max 8).": [
+    "src/data/statuses.ts"
+  ],
+  "ATK%": [
+    "src/data/gear.ts"
+  ],
+  "Attack": [
+    "src/ui/heroes/text.ts"
+  ],
+  "Attack Up": [
+    "src/data/statuses.ts"
+  ],
+  "Attacker": [
+    "src/ui/heroes/text.ts"
+  ],
+  "Attackers have a 25% chance to be Burned for 2 turns. Burning enemies deal 15% less damage to the wearer.": [
+    "src/data/gear.ts"
+  ],
+  "Attackers may catch fire; burning enemies hit softer.": [
+    "src/data/gear.ts"
+  ],
+  "Attacks one enemy and may apply the stage debuff.": [
+    "src/data/enemies.ts"
+  ],
+  "Attacks one enemy twice.": [
+    "src/data/enemies.ts"
+  ],
+  "Attacks one enemy.": [
+    "src/data/enemies.ts"
+  ],
+  "Attacks one enemy. 15% chance to Slow for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "Attacks one enemy. 25% chance to Poison for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "Attacks one enemy. Deals 30% more damage to targets below half HP.": [
+    "src/data/champions/index.ts"
+  ],
+  "Aurel, the Gilded Sentinel": [
+    "src/data/enemies.ts"
+  ],
+  "Auto": [
+    "src/ui/HeroBar.tsx"
+  ],
+  "Auto Equip all": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "Auto skills": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Auto skills are off. Click a skill on a raider card to arm it: it glows, and the raider casts it on their next turn it is ready. Save area skills for a full wave. Click it again to take it back; turn Auto skills on to let the squad decide again.": [
+    "src/data/tutorial.ts"
+  ],
+  "Auto skills on or off": [
+    "src/ui/panels/HelpPanel.tsx"
+  ],
+  "Auto skills: off (A)": [
+    "src/ui/HeroBar.tsx"
+  ],
+  "Auto skills: on (A)": [
+    "src/ui/HeroBar.tsx"
+  ],
+  "Auto-equip": [
+    "src/ui/BattleHud.tsx",
+    "src/ui/gear/HeroGear.tsx"
+  ],
+  "Auto-equip changed {n} slot": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "Auto-equip changed {n} slots": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "Auto-equip squad": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "Auto-equip the squad": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "Auto-retry": [
+    "src/ui/BattleHud.tsx"
+  ],
+  "Auto-retry is off: the squad stays until you click Retry now. Click to turn it on.": [
+    "src/ui/BattleHud.tsx"
+  ],
+  "Auto-retry is on: the squad heads out by itself when it is ready. Click to turn it off.": [
+    "src/ui/BattleHud.tsx"
+  ],
+  "auto-retry off": [
+    "src/ui/BattleHud.tsx"
+  ],
+  "Auto-sell": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "Avalanche": [
+    "src/data/enemies.ts"
+  ],
+  "Awaken": [
+    "src/ui/gear/ItemPanel.tsx",
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Awaken a champion": [
+    "src/data/quests.ts"
+  ],
+  "Awaken a champion to 3 blue stars": [
+    "src/data/quests.ts"
+  ],
+  "Awaken a champion to 5 blue stars": [
+    "src/data/quests.ts"
+  ],
+  "Awaken a champion to 6 blue stars": [
+    "src/data/quests.ts"
+  ],
+  "Awaken a piece of gear": [
+    "src/data/quests.ts"
+  ],
+  "Awakened!": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Azhara": [
+    "src/data/champions/epic.ts"
+  ],
+  "Back": [
+    "src/ui/artifacts/ArtifactsTab.tsx",
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Back at camp": [
+    "src/data/tutorial.ts"
+  ],
+  "Back Row": [
+    "src/data/raids.ts"
+  ],
+  "Back to battle": [
+    "src/ui/panels/OtherPanels.tsx"
+  ],
+  "Back to the battle (Esc)": [
+    "src/ui/menu/Menu.tsx"
+  ],
+  "Back to the codex of every artifact.": [
+    "src/ui/artifacts/ArtifactsTab.tsx"
+  ],
+  "Back to the Raids": [
+    "src/ui/raids/RaidScreen.tsx",
+    "src/ui/raids/parts.tsx"
+  ],
+  "Backup from {when}:": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Backup restored. The game you played before is now the backup.": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Bad-luck protection": [
+    "src/ui/summon/Panels.tsx"
+  ],
+  "Bag": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "Banned from every tavern on the coast road. The rift had no door policy.": [
+    "src/data/champions/common.ts"
+  ],
+  "Banner": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "Barbed Jab": [
+    "src/data/champions/common.ts"
+  ],
+  "Barnacle Cutlass": [
+    "src/data/enemies.ts"
+  ],
+  "Basic": [
+    "src/ui/raids/RaidScreen.tsx"
+  ],
+  "Basic attack": [
+    "src/ui/HeroBar.tsx",
+    "src/ui/heroes/Champion.tsx",
+    "src/ui/intro/IntroScreen.tsx",
+    "src/ui/intro/StarterScreen.tsx",
+    "src/ui/raids/RaidScreen.tsx",
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Basic attack and one skill.": [
+    "src/ui/heroes/text.ts"
+  ],
+  "Basic attack, a skill and a passive.": [
+    "src/ui/heroes/text.ts"
+  ],
+  "Battle": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Battle income": [
+    "src/ui/TopBar.tsx"
+  ],
+  "Battle speed": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Battle speed, once it is unlocked": [
+    "src/ui/panels/HelpPanel.tsx"
+  ],
+  "Beat {boss} once and you can skip its fights from then on. The first kill is fought out in full.": [
+    "src/ui/raids/RaidScreen.tsx"
+  ],
+  "Beat {boss} once with a formation of your own, and the game will suggest formations for this raid from then on.": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Beat 3 elites": [
+    "src/data/quests.ts"
+  ],
+  "Beat 4 bosses": [
+    "src/data/quests.ts"
+  ],
+  "Beat a raid boss once and Suggest and Skip open for it.": [
+    "src/data/quests.ts"
+  ],
+  "Beat the warlord of Stage 1": [
+    "src/data/quests.ts"
+  ],
+  "Beat the warlord of wave 50": [
+    "src/data/quests.ts"
+  ],
+  "beaten on wave {n}": [
+    "src/ui/BattleHud.tsx"
+  ],
+  "Beaten today": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Beats fast, hits hard, breaks easily.": [
+    "src/data/artifacts.ts"
+  ],
+  "Bends the field around the squad: shields every ally for 24% of his max HP for 3 turns.": [
+    "src/data/champions/epic.ts"
+  ],
+  "Berserker’s Oath": [
+    "src/data/skilltree.ts"
+  ],
+  "Best {best}": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Best {best} · {chest}": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Bites the strongest enemy and heals for half the damage dealt.": [
+    "src/data/enemies.ts"
+  ],
+  "Black Tide": [
+    "src/data/enemies.ts"
+  ],
+  "Bleed": [
+    "src/data/statuses.ts"
+  ],
+  "BLOCK": [
+    "src/render/scene.ts"
+  ],
+  "Blood Moon": [
+    "src/data/stages.ts"
+  ],
+  "Bloodfang Charm": [
+    "src/data/artifacts.ts"
+  ],
+  "Bloodfang Marauder": [
+    "src/data/enemies.ts"
+  ],
+  "Bloodrush": [
+    "src/data/skilltree.ts"
+  ],
+  "Blue star {n} of {max}": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Blue star {n} of {max}: HP, ATK and DEF {gain}.": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Blue stars are capped by stars: ascend first, then awaken.": [
+    "src/data/quests.ts"
+  ],
+  "Blue stars come from awakening: one for every gold star.": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Boarding Hook": [
+    "src/data/enemies.ts"
+  ],
+  "Bog Brute": [
+    "src/data/enemies.ts"
+  ],
+  "Bog Fist": [
+    "src/data/enemies.ts"
+  ],
+  "Bogfather Murl": [
+    "src/data/enemies.ts"
+  ],
+  "Bone Bolt": [
+    "src/data/enemies.ts"
+  ],
+  "Bone Cleaver": [
+    "src/data/champions/epic.ts"
+  ],
+  "Bone Knight": [
+    "src/data/enemies.ts"
+  ],
+  "Bone Storm": [
+    "src/data/enemies.ts"
+  ],
+  "Bonebound Archer": [
+    "src/data/enemies.ts"
+  ],
+  "Bonus damage of a critical hit.": [
+    "src/ui/heroes/text.ts"
+  ],
+  "Boosted {n}×": [
+    "src/ui/gear/parts.tsx"
+  ],
+  "boosts a substat": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Boots": [
+    "src/data/gear.ts"
+  ],
+  "Borik": [
+    "src/data/champions/common.ts"
+  ],
+  "Boss": [
+    "src/ui/BattleHud.tsx"
+  ],
+  "Boss Hunt": [
+    "src/data/events.ts"
+  ],
+  "Boss Hunter": [
+    "src/data/skilltree.ts"
+  ],
+  "Bosses carry a few, and salvaged Epic and Legendary gear sometimes leaves one. Awakens gear.": [
+    "src/data/currencies.ts"
+  ],
+  "Brains one enemy with a heavy shovel. 25% chance to Slow for 2 turns.": [
+    "src/data/champions/index.ts"
+  ],
+  "Bramble Howl": [
+    "src/data/enemies.ts"
+  ],
+  "Branches": [
+    "src/ui/skilltree/SkillTreeMenu.tsx"
+  ],
+  "Brass Shot": [
+    "src/data/champions/epic.ts"
+  ],
+  "Break the item down into Star Ore, with a {chance} chance of an Aether Crystal.": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Break the item down into Star Ore.": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Break the shards": [
+    "src/data/tutorial.ts"
+  ],
+  "Breaks {n} {shard}. You hold {have}.": [
+    "src/ui/summon/Panels.tsx",
+    "src/ui/summon/Results.tsx"
+  ],
+  "Breaks {set}": [
+    "src/ui/gear/HeroGear.tsx"
+  ],
+  "Brings the hammer down on the world: hits every champion and pushes their turn meters back by 30%.": [
+    "src/data/raids.ts"
+  ],
+  "Broadside": [
+    "src/data/enemies.ts"
+  ],
+  "Broke out of the deepest cell in the realm and carried the door with him. He has kept it ever since.": [
+    "src/data/champions/index.ts"
+  ],
+  "Bronzebark": [
+    "src/data/champions/epic.ts"
+  ],
+  "Brood Swarm": [
+    "src/data/champions/index.ts"
+  ],
+  "Buff": [
+    "src/ui/kit.tsx"
+  ],
+  "Build for {n} {currency}": [
+    "src/ui/merchant/MerchantMenu.tsx"
+  ],
+  "Built his launcher from three stolen pots and a gate hinge. Nobody has asked for the hinge back.": [
+    "src/data/champions/index.ts"
+  ],
+  "Built to deal damage.": [
+    "src/ui/heroes/text.ts"
+  ],
+  "Built with": [
+    "src/ui/title/panels.tsx"
+  ],
+  "Bulwark": [
+    "src/data/gear.ts",
+    "src/data/skilltree.ts"
+  ],
+  "Burn": [
+    "src/data/statuses.ts"
+  ],
+  "Bursts with spores that knit the most wounded ally back together.": [
+    "src/data/enemies.ts"
+  ],
+  "But one thread of the old Gate held: a banner, and the hand that carried it. Yours, Commander.": [
+    "src/data/intro.ts"
+  ],
+  "Buy for {n} {currency}": [
+    "src/ui/merchant/MerchantMenu.tsx"
+  ],
+  "Buy something from the Merchant": [
+    "src/data/quests.ts"
+  ],
+  "C.DMG": [
+    "src/data/gear.ts"
+  ],
+  "C.RATE": [
+    "src/data/gear.ts"
+  ],
+  "C.RATE +30.": [
+    "src/data/statuses.ts"
+  ],
+  "Caldera Burst": [
+    "src/data/enemies.ts"
+  ],
+  "Call your first companions": [
+    "src/data/tutorial.ts"
+  ],
+  "Calls Epic champions, with a fair chance of a Legendary.": [
+    "src/data/currencies.ts"
+  ],
+  "Calls Rare and Epic champions, with a small chance of a Legendary.": [
+    "src/data/currencies.ts"
+  ],
+  "Camp upgrades": [
+    "src/data/tutorial.ts",
+    "src/ui/merchant/MerchantMenu.tsx"
+  ],
+  "Campaign": [
+    "src/data/quests.ts"
+  ],
+  "Can only use the basic attack.": [
+    "src/data/statuses.ts"
+  ],
+  "Cancel": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Cannot act.": [
+    "src/data/statuses.ts"
+  ],
+  "Cannot be chosen by single-target attacks.": [
+    "src/data/statuses.ts"
+  ],
+  "Cannot be taken back: {why}.": [
+    "src/ui/skilltree/SkillTreeMenu.tsx"
+  ],
+  "Cannot receive debuffs.": [
+    "src/data/statuses.ts"
+  ],
+  "Captain Saltgrave": [
+    "src/data/enemies.ts"
+  ],
+  "Carved from a bramble that bit back.": [
+    "src/data/artifacts.ts"
+  ],
+  "Cataclysm": [
+    "src/data/enemies.ts"
+  ],
+  "CC0 sound libraries": [
+    "src/ui/title/panels.tsx"
+  ],
+  "Celestial Arbiter": [
+    "src/data/champions/index.ts"
+  ],
+  "Cell Door Bash": [
+    "src/data/champions/index.ts"
+  ],
+  "Censer Swing": [
+    "src/data/champions/index.ts"
+  ],
+  "Chain Reaction": [
+    "src/data/skilltree.ts"
+  ],
+  "Chain Wretch": [
+    "src/data/enemies.ts"
+  ],
+  "Chains of the Forge": [
+    "src/data/raids.ts"
+  ],
+  "Challenges": [
+    "src/data/features.ts",
+    "src/data/tutorial.ts",
+    "src/ui/quests/ChallengesMenu.tsx"
+  ],
+  "Chamber {numeral}": [
+    "src/ui/intro/IntroScreen.tsx"
+  ],
+  "Champion stats": [
+    "src/data/skilltree.ts"
+  ],
+  "Champion Trials": [
+    "src/data/events.ts"
+  ],
+  "Champions": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "Champions and enemies": [
+    "src/ui/title/panels.tsx"
+  ],
+  "Champions gain levels by fighting. Stars cap the level: ascend with Starstones from the bosses of waves 50 and 100 to start the next star at level 1, already stronger. Soulfire awakens (one blue star per gold star), and tomes upgrade skills.": [
+    "src/data/tutorial.ts"
+  ],
+  "Champions that have answered your call, out of everyone who can.": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "Chance for a hit to be critical.": [
+    "src/ui/heroes/text.ts"
+  ],
+  "Chances": [
+    "src/ui/summon/Panels.tsx"
+  ],
+  "Changed your mind?": [
+    "src/data/tutorial.ts"
+  ],
+  "Changing the squad restarts the current wave.": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Chapter {n} of {total}": [
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "Chapter {num}, {name}: step {step} of {steps}.": [
+    "src/ui/quests/PathTracker.tsx"
+  ],
+  "Chapters I–{last}": [
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "Chestplate": [
+    "src/data/gear.ts"
+  ],
+  "Chests": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Choose one raider to lead your company. The other three are still out there, beyond the rift; summoning may yet bring them home.": [
+    "src/ui/intro/StarterScreen.tsx"
+  ],
+  "Choose what goes. Matching items in the bag are ticked on the left, where a click changes your mind about one. Worn and locked items are never touched.": [
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "Cinder Storm": [
+    "src/data/enemies.ts"
+  ],
+  "Cinderjaw Gorrak": [
+    "src/data/enemies.ts"
+  ],
+  "Claim": [
+    "src/ui/quests/PathTracker.tsx",
+    "src/ui/quests/QuestsMenu.tsx",
+    "src/ui/quests/parts.tsx"
+  ],
+  "Claim {n} reward": [
+    "src/ui/quests/EventsMenu.tsx"
+  ],
+  "Claim {n} rewards": [
+    "src/ui/quests/EventsMenu.tsx"
+  ],
+  "Claim 10 daily quests to open the daily chest; the weekly quests open the weekly one.": [
+    "src/data/quests.ts"
+  ],
+  "Claim all ({n})": [
+    "src/ui/quests/ChallengesMenu.tsx",
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "Claim all {n} quests to open it.": [
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "Claim any {n} of the {total} quests to open it.": [
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "Claimed": [
+    "src/ui/quests/parts.tsx"
+  ],
+  "CLEANSED": [
+    "src/render/scene.ts"
+  ],
+  "Clear": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Clear 100 waves": [
+    "src/data/quests.ts"
+  ],
+  "Clear 30 waves": [
+    "src/data/quests.ts"
+  ],
+  "Clear 400 waves": [
+    "src/data/quests.ts"
+  ],
+  "Clear Stage 1": [
+    "src/data/quests.ts"
+  ],
+  "Clear Stage 10": [
+    "src/data/quests.ts"
+  ],
+  "Clear Stage 100": [
+    "src/data/quests.ts"
+  ],
+  "Clear Stage 11": [
+    "src/data/quests.ts"
+  ],
+  "Clear Stage 12": [
+    "src/data/quests.ts"
+  ],
+  "Clear Stage 13": [
+    "src/data/quests.ts"
+  ],
+  "Clear Stage 14": [
+    "src/data/quests.ts"
+  ],
+  "Clear Stage 15": [
+    "src/data/quests.ts"
+  ],
+  "Clear Stage 16": [
+    "src/data/quests.ts"
+  ],
+  "Clear Stage 17": [
+    "src/data/quests.ts"
+  ],
+  "Clear Stage 18": [
+    "src/data/quests.ts"
+  ],
+  "Clear Stage 19": [
+    "src/data/quests.ts"
+  ],
+  "Clear Stage 2": [
+    "src/data/quests.ts"
+  ],
+  "Clear Stage 20": [
+    "src/data/quests.ts"
+  ],
+  "Clear Stage 22": [
+    "src/data/quests.ts"
+  ],
+  "Clear Stage 24": [
+    "src/data/quests.ts"
+  ],
+  "Clear Stage 25": [
+    "src/data/quests.ts"
+  ],
+  "Clear Stage 26": [
+    "src/data/quests.ts"
+  ],
+  "Clear Stage 28": [
+    "src/data/quests.ts"
+  ],
+  "Clear Stage 3": [
+    "src/data/quests.ts"
+  ],
+  "Clear Stage 30": [
+    "src/data/quests.ts"
+  ],
+  "Clear Stage 4": [
+    "src/data/quests.ts"
+  ],
+  "Clear Stage 40": [
+    "src/data/quests.ts"
+  ],
+  "Clear Stage 5": [
+    "src/data/quests.ts"
+  ],
+  "Clear Stage 50": [
+    "src/data/quests.ts"
+  ],
+  "Clear Stage 6": [
+    "src/data/quests.ts"
+  ],
+  "Clear Stage 7": [
+    "src/data/quests.ts"
+  ],
+  "Clear Stage 75": [
+    "src/data/quests.ts"
+  ],
+  "Clear Stage 8": [
+    "src/data/quests.ts"
+  ],
+  "Clear Stage 9": [
+    "src/data/quests.ts"
+  ],
+  "Clear the filters": [
+    "src/ui/artifacts/ArtifactsTab.tsx",
+    "src/ui/gear/InventoryMenu.tsx",
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "Clear wave 10": [
+    "src/data/quests.ts"
+  ],
+  "Clear wave 25": [
+    "src/data/quests.ts"
+  ],
+  "Clearing Stage 25 unlocks battle speed ×3.": [
+    "src/data/quests.ts"
+  ],
+  "Clearing this wave pays {gold} gold and {xp} XP per champion.": [
+    "src/ui/BattleHud.tsx"
+  ],
+  "Cleave": [
+    "src/data/enemies.ts"
+  ],
+  "Cleaver Chop": [
+    "src/data/champions/common.ts"
+  ],
+  "Click a champion to add or remove them, or drag them onto a place. Right-click a place to empty it.": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Click a skill": [
+    "src/ui/panels/HelpPanel.tsx"
+  ],
+  "Click a slot to choose what {name} wears.": [
+    "src/ui/gear/HeroGear.tsx"
+  ],
+  "Click a star to learn a rank, Shift+click for every rank. Right-click takes one back for {gold} Gold. Drag to move, wheel to zoom.": [
+    "src/ui/skilltree/SkillTreeMenu.tsx"
+  ],
+  "Click again to reset": [
+    "src/ui/skilltree/SkillTreeMenu.tsx"
+  ],
+  "Click an enemy": [
+    "src/ui/panels/HelpPanel.tsx"
+  ],
+  "Click or press Space": [
+    "src/ui/intro/StoryPlayer.tsx"
+  ],
+  "Click or press Space to skip": [
+    "src/ui/summon/SummonScreen.tsx"
+  ],
+  "Click the Echo Mender to focus it: the whole squad attacks a focused enemy first.": [
+    "src/data/intro.ts"
+  ],
+  "Click to add, or drag onto a place.": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Click to learn a rank ({n} {currency}).": [
+    "src/ui/skilltree/SkillTreeMenu.tsx"
+  ],
+  "Click to learn a rank ({n} {currency}). Shift+click: every rank you can.": [
+    "src/ui/skilltree/SkillTreeMenu.tsx"
+  ],
+  "Click to learn it ({n} {currency}).": [
+    "src/ui/skilltree/SkillTreeMenu.tsx"
+  ],
+  "Click to look at it.": [
+    "src/ui/skilltree/SkillTreeMenu.tsx"
+  ],
+  "Click to open Raiders.": [
+    "src/ui/TopBar.tsx"
+  ],
+  "Click to see the whole chapter in Quests.": [
+    "src/ui/quests/PathTracker.tsx"
+  ],
+  "Close a window or menu": [
+    "src/ui/panels/HelpPanel.tsx"
+  ],
+  "Close the affinity card": [
+    "src/ui/AffinityInfo.tsx"
+  ],
+  "Close the text box": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Codex": [
+    "src/ui/artifacts/ArtifactsTab.tsx"
+  ],
+  "Cold Blood": [
+    "src/data/champions/index.ts"
+  ],
+  "Collect": [
+    "src/ui/panels/OtherPanels.tsx",
+    "src/ui/raids/RaidPanels.tsx"
+  ],
+  "Collection": [
+    "src/data/quests.ts",
+    "src/ui/artifacts/ArtifactsTab.tsx",
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "Come back to the march, day after day.": [
+    "src/data/quests.ts"
+  ],
+  "Comes with the reward, into the Inventory.": [
+    "src/ui/artifacts/parts.tsx"
+  ],
+  "Comfort": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Coming up": [
+    "src/ui/quests/EventsMenu.tsx"
+  ],
+  "Commander": [
+    "src/data/quests.ts",
+    "src/ui/TopBar.tsx",
+    "src/ui/intro/StarterScreen.tsx"
+  ],
+  "Commander {name}": [
+    "src/ui/title/panels.tsx"
+  ],
+  "Commander {name} · Lv {level}": [
+    "src/ui/TitleScreen.tsx"
+  ],
+  "Commander level {level}": [
+    "src/game/director.ts",
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Commander level {n}": [
+    "src/ui/TopBar.tsx"
+  ],
+  "Common": [
+    "src/ui/gear/InventoryMenu.tsx",
+    "src/ui/heroes/text.ts"
+  ],
+  "Completes {set}": [
+    "src/ui/gear/HeroGear.tsx"
+  ],
+  "Contagion": [
+    "src/data/champions/index.ts"
+  ],
+  "Continue": [
+    "src/ui/TitleScreen.tsx"
+  ],
+  "Controller": [
+    "src/ui/heroes/text.ts"
+  ],
+  "Cooldown -1": [
+    "src/data/champions/epic.ts"
+  ],
+  "Cooldown {n} turn": [
+    "src/ui/raids/RaidScreen.tsx",
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Cooldown {n} turns": [
+    "src/ui/raids/RaidScreen.tsx",
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Copy as text": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Copy the text in the box to keep your save.": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Coral Maul": [
+    "src/data/enemies.ts"
+  ],
+  "Corvin": [
+    "src/data/champions/index.ts"
+  ],
+  "Costs one tome of this champion’s rarity and a gold fee.": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Counter": [
+    "src/data/statuses.ts"
+  ],
+  "Court of Winter": [
+    "src/data/champions/epic.ts"
+  ],
+  "Credits": [
+    "src/ui/TitleScreen.tsx",
+    "src/ui/panels/HelpPanel.tsx",
+    "src/ui/title/panels.tsx"
+  ],
+  "Creeping Gloom": [
+    "src/data/enemies.ts"
+  ],
+  "Crescent Reap": [
+    "src/data/champions/index.ts"
+  ],
+  "Crit Damage +40%": [
+    "src/data/artifacts.ts"
+  ],
+  "Crit Up": [
+    "src/data/statuses.ts"
+  ],
+  "Critical damage": [
+    "src/ui/heroes/text.ts"
+  ],
+  "Critical rate": [
+    "src/ui/heroes/text.ts"
+  ],
+  "Crits leave 2 stacks of Poison on the target for 2 turns. When a Poisoned enemy dies, she gains Attack Up for 2 turns and 20% turn meter.": [
+    "src/data/champions/index.ts"
+  ],
+  "Crits Slow the target for 2 turns (60%). Kills grant Haste for 2 turns.": [
+    "src/data/champions/index.ts"
+  ],
+  "Crook and Flail": [
+    "src/data/champions/index.ts"
+  ],
+  "Crook of Ash": [
+    "src/data/enemies.ts"
+  ],
+  "Crown of Night": [
+    "src/data/raids.ts"
+  ],
+  "Crown of the Void": [
+    "src/data/artifacts.ts"
+  ],
+  "Crushing Depths": [
+    "src/data/enemies.ts"
+  ],
+  "Crystal Might": [
+    "src/data/statuses.ts"
+  ],
+  "Crystal rain hits all enemies hard. 60% chance of Armor Break for 2 turns.": [
+    "src/data/champions/index.ts"
+  ],
+  "Crystal Tyrant": [
+    "src/data/champions/index.ts"
+  ],
+  "Crystalline Growth": [
+    "src/data/champions/index.ts"
+  ],
+  "Curse": [
+    "src/data/statuses.ts"
+  ],
+  "Curse of the Sands": [
+    "src/data/enemies.ts"
+  ],
+  "Curses and breaks armour so every hit lands harder, and his lantern drinks life to keep him going.": [
+    "src/data/starter.ts"
+  ],
+  "Cutlass Flurry": [
+    "src/data/enemies.ts"
+  ],
+  "Daily": [
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "Daily chest": [
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "Daily shelf": [
+    "src/ui/merchant/MerchantMenu.tsx"
+  ],
+  "Damage": [
+    "src/ui/raids/RaidScreen.tsx"
+  ],
+  "Damage +10%": [
+    "src/data/champions/common.ts",
+    "src/data/champions/epic.ts"
+  ],
+  "Damage +5%": [
+    "src/data/champions/common.ts"
+  ],
+  "Damage dealt": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "Damage numbers": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Damage to the boss": [
+    "src/ui/raids/RaidScreen.tsx"
+  ],
+  "Damage, critical hits and affinity mastery.": [
+    "src/data/skilltree.ts"
+  ],
+  "Dances at caravan fires for coins. The chakrams on her hips are for the caravans that do not pay.": [
+    "src/data/champions/index.ts"
+  ],
+  "Danse Macabre": [
+    "src/data/champions/epic.ts"
+  ],
+  "Darius": [
+    "src/data/champions/index.ts"
+  ],
+  "Darkness closes over all enemies. 50% chance to Weaken for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "Dawnblade": [
+    "src/data/enemies.ts"
+  ],
+  "Dawnfire Nova": [
+    "src/data/champions/index.ts"
+  ],
+  "Day": [
+    "src/data/stages.ts"
+  ],
+  "Deadly Precision": [
+    "src/data/skilltree.ts"
+  ],
+  "Deals 20% less damage.": [
+    "src/data/artifacts.ts"
+  ],
+  "Death’s Touch": [
+    "src/data/enemies.ts"
+  ],
+  "Debuff": [
+    "src/ui/kit.tsx"
+  ],
+  "Deep Roots": [
+    "src/data/champions/index.ts"
+  ],
+  "DEF": [
+    "src/data/gear.ts"
+  ],
+  "DEF -40%.": [
+    "src/data/statuses.ts"
+  ],
+  "DEF +20%": [
+    "src/data/artifacts.ts"
+  ],
+  "DEF +30%": [
+    "src/data/artifacts.ts"
+  ],
+  "DEF +40%.": [
+    "src/data/statuses.ts"
+  ],
+  "DEF +5% per stack (max 8).": [
+    "src/data/statuses.ts"
+  ],
+  "DEF%": [
+    "src/data/gear.ts"
+  ],
+  "Defeat 120 enemies": [
+    "src/data/quests.ts"
+  ],
+  "Defeat 400 enemies": [
+    "src/data/quests.ts"
+  ],
+  "Defeat a raid boss": [
+    "src/data/quests.ts"
+  ],
+  "Defeat raid bosses 20 times": [
+    "src/data/quests.ts"
+  ],
+  "Defeat raid bosses 5 times": [
+    "src/data/quests.ts"
+  ],
+  "Defeated": [
+    "src/render/scene.ts"
+  ],
+  "Defender": [
+    "src/ui/heroes/text.ts"
+  ],
+  "Defense": [
+    "src/ui/heroes/text.ts"
+  ],
+  "Defense Up": [
+    "src/data/statuses.ts"
+  ],
+  "Devastates all enemies. 50% chance to Weaken for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "Devotion": [
+    "src/data/quests.ts"
+  ],
+  "Devour": [
+    "src/data/enemies.ts",
+    "src/data/raids.ts"
+  ],
+  "Devoured Souls": [
+    "src/data/statuses.ts"
+  ],
+  "Different artifacts open different builds: try them on different champions.": [
+    "src/data/quests.ts"
+  ],
+  "Digs the graves, fills the graves, and makes very sure they stay filled. Business has picked up lately.": [
+    "src/data/champions/index.ts"
+  ],
+  "Discipline": [
+    "src/data/skilltree.ts"
+  ],
+  "Divine Lance": [
+    "src/data/enemies.ts"
+  ],
+  "Done": [
+    "src/ui/gear/InventoryMenu.tsx",
+    "src/ui/quests/QuestsMenu.tsx",
+    "src/ui/summon/Results.tsx"
+  ],
+  "Done: click to claim the reward.": [
+    "src/ui/quests/PathTracker.tsx"
+  ],
+  "Done! Reward": [
+    "src/ui/quests/PathTracker.tsx"
+  ],
+  "Double Bolt": [
+    "src/data/champions/index.ts"
+  ],
+  "Drag a champion": [
+    "src/ui/panels/HelpPanel.tsx"
+  ],
+  "Drag champions to arrange the squad.": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "Drags every enemy into the same bad dream: damage, their turn meters drop by 20%, and a 65% chance to Silence them for 2 turns.": [
+    "src/data/champions/index.ts"
+  ],
+  "Drags the strongest enemy under: heavy damage and 50% of its turn meter lost.": [
+    "src/data/enemies.ts"
+  ],
+  "Dreadgaze": [
+    "src/data/champions/index.ts"
+  ],
+  "Dress the squad, then upgrade and enhance what they wear.": [
+    "src/data/quests.ts"
+  ],
+  "Dress the whole squad (30 pieces)": [
+    "src/data/quests.ts"
+  ],
+  "Drill Pay": [
+    "src/data/skilltree.ts"
+  ],
+  "Drillmaster": [
+    "src/data/skilltree.ts"
+  ],
+  "Drills": [
+    "src/data/skilltree.ts"
+  ],
+  "Drop on a slot to place or swap,{br}on empty space below to take off the squad.": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "Dropped by every enemy. Spent on upgrades of all kinds.": [
+    "src/data/currencies.ts"
+  ],
+  "Dropped by the bosses of waves 50 and 100, and found in raid chests. Used to ascend champions.": [
+    "src/data/currencies.ts"
+  ],
+  "Drowning Grasp": [
+    "src/data/enemies.ts"
+  ],
+  "Dune Reaver": [
+    "src/data/enemies.ts"
+  ],
+  "Duplicate": [
+    "src/ui/summon/Results.tsx"
+  ],
+  "Duplicate: {icon}+{amount} {currency}": [
+    "src/ui/summon/Results.tsx"
+  ],
+  "Duplicates": [
+    "src/ui/summon/Panels.tsx"
+  ],
+  "Duplicates become Soulfire": [
+    "src/ui/summon/Panels.tsx"
+  ],
+  "Dusk": [
+    "src/data/stages.ts"
+  ],
+  "Each blue star adds {main} to the main stat; at {at} the substats grow {sub} as well. Aether Crystals drop from bosses and from salvaging Epic and Legendary gear.": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Each boss has its own abilities and an affinity that changes every day. It grows angrier every 20 of its turns, so every try ends. The more damage a try does, the better its chest; a kill pays the Mythic Hoard.": [
+    "src/data/tutorial.ts"
+  ],
+  "Each level raises the main stat. At +{levels} the item gains a substat, or boosts one once it has {max}.": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Each one beats the next. Rift stands outside the circle.": [
+    "src/ui/AffinityInfo.tsx"
+  ],
+  "Each squad champion, in squad order, puts on the strongest gear from the bag (set effects included). Gear on champions outside the squad is left alone.": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "Each tier of a chapter pays out once its goal is reached: Gems, often a Skill Point or a shard. Claim them here.": [
+    "src/data/tutorial.ts"
+  ],
+  "Each try costs a Raid Key. Keys come back by themselves, one every 2 hours up to 3, so spend them before they are all back. The march waits while you are here.": [
+    "src/data/tutorial.ts"
+  ],
+  "Each turn: Weakens and Marks every enemy for 2 turns. Cannot be healed.": [
+    "src/data/artifacts.ts"
+  ],
+  "Earned by clearing waves. Every level brings gifts, a Skill Point among them, and some open new menus.": [
+    "src/ui/TopBar.tsx"
+  ],
+  "Earned in battle by the champions in the squad. Training pays a little too.": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Echo Hexer": [
+    "src/data/intro.ts"
+  ],
+  "Echo Mender": [
+    "src/data/intro.ts"
+  ],
+  "Echo Mirror": [
+    "src/data/artifacts.ts"
+  ],
+  "Effect chance +10%": [
+    "src/data/champions/common.ts",
+    "src/data/champions/epic.ts"
+  ],
+  "Effects": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Elder Grovekeeper": [
+    "src/data/champions/index.ts"
+  ],
+  "Elemental Mastery": [
+    "src/data/skilltree.ts"
+  ],
+  "Elite": [
+    "src/ui/BattleHud.tsx"
+  ],
+  "Elite wave": [
+    "src/ui/menu/BattleStrip.tsx"
+  ],
+  "Elite waves, bosses and commander levels bring shards.": [
+    "src/ui/summon/Panels.tsx"
+  ],
+  "Elowen": [
+    "src/data/champions/index.ts"
+  ],
+  "Ember Guard": [
+    "src/data/gear.ts"
+  ],
+  "Emberfall": [
+    "src/data/stages.ts"
+  ],
+  "Empties the ammunition pack over the field: damage to all enemies and a 65% chance to Burn for 2 turns.": [
+    "src/data/champions/epic.ts"
+  ],
+  "Empty {slot} slot: pick something to wear.": [
+    "src/ui/gear/HeroGear.tsx"
+  ],
+  "Empty slot": [
+    "src/ui/HeroBar.tsx"
+  ],
+  "Empty: pick an artifact to wear.": [
+    "src/ui/gear/HeroGear.tsx"
+  ],
+  "En garde.": [
+    "src/data/intro.ts"
+  ],
+  "End of the chapter": [
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "Endless Winter": [
+    "src/data/enemies.ts"
+  ],
+  "Endurance": [
+    "src/data/skilltree.ts"
+  ],
+  "Enemies of {stage}:": [
+    "src/ui/AffinityInfo.tsx"
+  ],
+  "Enemies that hit it are Weakened for 2 turns. Takes 20% more damage.": [
+    "src/data/artifacts.ts"
+  ],
+  "Enemies that hit the wearer are Weakened for 2 turns (ATK -30%)": [
+    "src/data/artifacts.ts"
+  ],
+  "English": [
+    "src/data/settings.ts"
+  ],
+  "Enhance": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Enhance and Awaken still make it stronger.": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Enhance gear once": [
+    "src/data/quests.ts"
+  ],
+  "Enrage": [
+    "src/data/statuses.ts"
+  ],
+  "Epic": [
+    "src/ui/heroes/text.ts"
+  ],
+  "Epic items give Aether Crystals {epic} of the time, Legendary ones {legendary}.": [
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "Epic Tome": [
+    "src/data/currencies.ts"
+  ],
+  "Epic Tomes": [
+    "src/data/currencies.ts"
+  ],
+  "Equip": [
+    "src/ui/gear/HeroGear.tsx"
+  ],
+  "Equip on…": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Eruption": [
+    "src/data/champions/index.ts"
+  ],
+  "Esc": [
+    "src/ui/panels/HelpPanel.tsx"
+  ],
+  "Event Horizon": [
+    "src/data/champions/epic.ts"
+  ],
+  "Event points": [
+    "src/ui/quests/EventsMenu.tsx"
+  ],
+  "Event Shard – Legendary": [
+    "src/data/currencies.ts",
+    "src/data/summon.ts"
+  ],
+  "Event Shards – Legendary": [
+    "src/data/currencies.ts"
+  ],
+  "Events": [
+    "src/data/features.ts",
+    "src/data/tutorial.ts",
+    "src/ui/quests/EventsMenu.tsx"
+  ],
+  "Events follow a four-week calendar. While one runs it may change a rule, like double gold, and it pays points for what it names.": [
+    "src/data/tutorial.ts"
+  ],
+  "Every {n}th wave is led by an elite. Wave {warlord} is a warlord and wave {boss} is the stage boss; only these two drop Starstones.": [
+    "src/ui/BattleHud.tsx"
+  ],
+  "Every 20 turns it gains a stack of Fury: damage x1.5 per stack (it multiplies) and +10% SPD per stack.": [
+    "src/data/raids.ts"
+  ],
+  "Every 3rd turn: lightning hits all enemies for 150% ATK and may Shock them.": [
+    "src/data/artifacts.ts"
+  ],
+  "Every 3rd turn: lightning hits all enemies for 150% ATK, with a 50% chance to Shock them (40% chance to lose a turn)": [
+    "src/data/artifacts.ts"
+  ],
+  "Every artifact you own. There is no limit: artifacts never fill the bag.": [
+    "src/ui/artifacts/ArtifactsTab.tsx"
+  ],
+  "Every champion, shard and upgrade is lost. This cannot be undone.": [
+    "src/ui/title/panels.tsx"
+  ],
+  "Every cleared wave gives Commander XP.": [
+    "src/data/quests.ts"
+  ],
+  "Every coin the squad earns is written down twice.": [
+    "src/data/artifacts.ts"
+  ],
+  "Every Commander level gives a Skill Point, and challenges give more; the levels you already have count too. Spend them in the Skill Tree: start next to the star in the middle and grow outwards into six branches of bonuses for battle, loot, summoning and the camp.": [
+    "src/data/tutorial.ts"
+  ],
+  "Every fight starts with all enemies Provoked for 2 turns: they must attack the wearer (bosses ignore it)": [
+    "src/data/artifacts.ts"
+  ],
+  "Every piece the waves dropped. Click one to upgrade, enhance or lock it, and hover it for its stats and set. The filters above narrow the bag down.": [
+    "src/data/tutorial.ts"
+  ],
+  "Every quest is claimed. Open it!": [
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "Every raid": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Every rank comes back as a {currency}, to spend again as you like.": [
+    "src/ui/skilltree/SkillTreeMenu.tsx"
+  ],
+  "Every reward claimed. Well raided!": [
+    "src/ui/quests/EventsMenu.tsx"
+  ],
+  "Every shard on his body is a world he liked enough to keep.": [
+    "src/data/champions/index.ts"
+  ],
+  "Every summon counts, whatever the shard.": [
+    "src/data/quests.ts"
+  ],
+  "Every third heartbeat, the sky answers.": [
+    "src/data/artifacts.ts"
+  ],
+  "Every thread of her web is a road, and she has walked every one of them. They all end at her.": [
+    "src/data/champions/index.ts"
+  ],
+  "Every tip and every menu guide shows once more. The guided tour can be taken again from Help (key H).": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Every try at a raid costs one. They come back by themselves, one every {hours} hours, up to {max}: {max} every {total} hours. Time spent full is lost, so spend one when all {max} are in.": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "Every try earns its own chest: the more damage, the bigger the chest.": [
+    "src/data/quests.ts"
+  ],
+  "Every wave starts with all skills ready": [
+    "src/data/skilltree.ts"
+  ],
+  "Everything he owns belonged to somebody else first. The pot on his head still smells of soup.": [
+    "src/data/champions/common.ts"
+  ],
+  "Executioner": [
+    "src/data/gear.ts",
+    "src/data/skilltree.ts"
+  ],
+  "Executioner's Brand": [
+    "src/data/artifacts.ts"
+  ],
+  "Executioner's Due": [
+    "src/data/champions/index.ts"
+  ],
+  "Executioner's Verdict": [
+    "src/data/champions/epic.ts"
+  ],
+  "Experience": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "EXTRA TURN!": [
+    "src/render/scene.ts"
+  ],
+  "Failed: next try {chance}": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Falcon Dive": [
+    "src/data/champions/epic.ts"
+  ],
+  "Fate": [
+    "src/data/skilltree.ts"
+  ],
+  "Fated": [
+    "src/data/skilltree.ts"
+  ],
+  "Fated Call": [
+    "src/data/skilltree.ts"
+  ],
+  "Feast of Fear": [
+    "src/data/champions/index.ts"
+  ],
+  "Fenrik": [
+    "src/data/champions/index.ts"
+  ],
+  "Ferocity": [
+    "src/data/skilltree.ts"
+  ],
+  "Field a full squad of 5": [
+    "src/data/quests.ts"
+  ],
+  "Fight": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Fight {boss} with {n} champion.": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Fight {boss} with {n} champions.": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Fight 10 raids": [
+    "src/data/quests.ts"
+  ],
+  "Fight 100 raids": [
+    "src/data/quests.ts"
+  ],
+  "Fight 15 raids": [
+    "src/data/quests.ts"
+  ],
+  "Fight 25 raids": [
+    "src/data/quests.ts"
+  ],
+  "Fight 250 raids": [
+    "src/data/quests.ts"
+  ],
+  "Fight 30 raids": [
+    "src/data/quests.ts"
+  ],
+  "Fight 5 raids": [
+    "src/data/quests.ts"
+  ],
+  "Fight 50 raids": [
+    "src/data/quests.ts"
+  ],
+  "Fight 500 raids": [
+    "src/data/quests.ts"
+  ],
+  "Fight a raid boss": [
+    "src/data/quests.ts"
+  ],
+  "Fighting to the end…": [
+    "src/ui/raids/RaidScreen.tsx"
+  ],
+  "Fights the rest of the try at once. The result is the same as watching it: the try is already decided by your formation.": [
+    "src/ui/raids/RaidScreen.tsx"
+  ],
+  "Fights with a basic attack.": [
+    "src/ui/heroes/text.ts"
+  ],
+  "Fill the Codex: all 16 kinds": [
+    "src/data/quests.ts"
+  ],
+  "Fill the squad": [
+    "src/data/tutorial.ts"
+  ],
+  "fills {n} places": [
+    "src/ui/artifacts/ArtifactsTab.tsx",
+    "src/ui/heroes/ChampionTip.tsx"
+  ],
+  "Fills the turn meter. Faster champions act more often.": [
+    "src/ui/heroes/text.ts"
+  ],
+  "Find 15 artifacts": [
+    "src/data/quests.ts"
+  ],
+  "Find 5 artifacts": [
+    "src/data/quests.ts"
+  ],
+  "Find an artifact": [
+    "src/data/quests.ts"
+  ],
+  "Find an artifact in a raid chest": [
+    "src/data/quests.ts"
+  ],
+  "Find, collect and wear artifacts.": [
+    "src/data/quests.ts"
+  ],
+  "Finishing Blow": [
+    "src/data/skilltree.ts"
+  ],
+  "Fire in the hole!": [
+    "src/data/intro.ts"
+  ],
+  "Fire rains on all enemies. 50% chance to Burn for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "Fires both cannons at one enemy.": [
+    "src/data/champions/index.ts"
+  ],
+  "Fires the cannon at one enemy. 35% chance to Burn for 2 turns.": [
+    "src/data/champions/epic.ts"
+  ],
+  "Fires two shards at random enemies.": [
+    "src/data/champions/index.ts"
+  ],
+  "Fishes the black rift-pools of the marsh for things that bite back. To him the rift is a very large pool.": [
+    "src/data/champions/common.ts"
+  ],
+  "Five missiles on random enemies, then shields itself for 15% of max HP for 2 turns.": [
+    "src/data/champions/index.ts"
+  ],
+  "Fixes one enemy with its great eye: damage, and its turn meter drops by 15%.": [
+    "src/data/champions/index.ts"
+  ],
+  "Flashes": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Fleet Foot": [
+    "src/data/skilltree.ts"
+  ],
+  "Flicks candle-fire at one enemy. 15% chance to Burn for 2 turns.": [
+    "src/data/champions/common.ts"
+  ],
+  "Flicks poisoned ink at one enemy. 50% chance to Poison for 2 turns.": [
+    "src/data/champions/epic.ts"
+  ],
+  "Flint": [
+    "src/data/champions/common.ts"
+  ],
+  "Focus": [
+    "src/data/skilltree.ts"
+  ],
+  "Focus: {name}": [
+    "src/ui/BattleHud.tsx"
+  ],
+  "Focused! Your raiders go for the Mender first. Click it again to let them choose.": [
+    "src/data/intro.ts"
+  ],
+  "Fonts": [
+    "src/ui/title/panels.tsx"
+  ],
+  "For {damage} damage or more in one try.": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "For a champion just ascended back to level 1, or a new one catching up. Swap it for something stronger at the level cap.": [
+    "src/data/artifacts.ts"
+  ],
+  "for a fresh copy at level 1": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "For killing {boss} in one try.": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "For older computers: the battle is drawn at half resolution and {fps} frames a second. The pixel art stays whole; small text in the battle gets coarser.": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "For raids only: give it to the formation's top damage dealer before a raid, and take it off for the march.": [
+    "src/data/artifacts.ts"
+  ],
+  "Forge": [
+    "src/data/quests.ts"
+  ],
+  "Forge Festival": [
+    "src/data/events.ts"
+  ],
+  "Formation": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Formation power": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Forsaken Footsoldier": [
+    "src/data/enemies.ts"
+  ],
+  "Fortify": [
+    "src/data/statuses.ts"
+  ],
+  "Fortune": [
+    "src/data/skilltree.ts"
+  ],
+  "Fortune’s Favour": [
+    "src/data/skilltree.ts"
+  ],
+  "Forty years building cannons for kings. Now he points them at the rift and asks it, politely, to hold still.": [
+    "src/data/champions/epic.ts"
+  ],
+  "Four champions 20% stronger, or five as they are? In a raid formation it lifts seven others.": [
+    "src/data/artifacts.ts"
+  ],
+  "Four strikes on one enemy with a 50% chance to Freeze for 1 turn.": [
+    "src/data/champions/index.ts"
+  ],
+  "Free": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "Freeze": [
+    "src/data/statuses.ts"
+  ],
+  "From {low} in the smallest chest to {high} in the chest of a kill.": [
+    "src/ui/artifacts/ArtifactsTab.tsx"
+  ],
+  "Front Row": [
+    "src/data/raids.ts"
+  ],
+  "Frostbitten Blade": [
+    "src/data/enemies.ts"
+  ],
+  "Frostspire Tundra": [
+    "src/data/stages.ts"
+  ],
+  "Frostveil Assassin": [
+    "src/data/champions/index.ts"
+  ],
+  "Full": [
+    "src/data/settings.ts",
+    "src/ui/raids/parts.tsx"
+  ],
+  "Fullscreen": [
+    "src/ui/panels/HelpPanel.tsx"
+  ],
+  "Fullscreen (F)": [
+    "src/ui/TopBar.tsx"
+  ],
+  "Fully ascended. This champion can reach level {level}.": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Fully awakened": [
+    "src/engine/account.ts"
+  ],
+  "Fully awakened: HP, ATK and DEF +{gain}.": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Fully awakened.": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Fully built": [
+    "src/ui/merchant/MerchantMenu.tsx"
+  ],
+  "Fully learned": [
+    "src/engine/skilltree.ts"
+  ],
+  "Fully upgraded": [
+    "src/engine/account.ts",
+    "src/engine/merchant.ts"
+  ],
+  "Fully upgraded.": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Fury": [
+    "src/data/raids.ts",
+    "src/data/skilltree.ts",
+    "src/data/statuses.ts",
+    "src/ui/raids/RaidScreen.tsx"
+  ],
+  "Fury {n}": [
+    "src/ui/raids/RaidScreen.tsx"
+  ],
+  "Fury {stacks}": [
+    "src/render/scene.ts"
+  ],
+  "Gain 10 champion levels": [
+    "src/data/quests.ts"
+  ],
+  "Gains Attack Up for 2 turns whenever he kills.": [
+    "src/data/champions/index.ts"
+  ],
+  "Gains Crystal Might at the start of each turn: ATK +6% per stack, up to 8, for the wave.": [
+    "src/data/champions/index.ts"
+  ],
+  "Game": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Game speed raises income: faster fights, more waves.": [
+    "src/ui/TopBar.tsx"
+  ],
+  "Game speed x{n} (key {key})": [
+    "src/ui/raids/RaidScreen.tsx"
+  ],
+  "Game speed x{n} (key {n})": [
+    "src/ui/HeroBar.tsx"
+  ],
+  "Garron": [
+    "src/data/champions/epic.ts"
+  ],
+  "Garrow the Reaver": [
+    "src/data/enemies.ts"
+  ],
+  "Gas engulfs all enemies: 2 stacks of Poison (80%) and Curse (50%) for 2 turns.": [
+    "src/data/champions/index.ts"
+  ],
+  "Gatekeeper": [
+    "src/data/skilltree.ts"
+  ],
+  "Gather champions under your banner.": [
+    "src/data/quests.ts"
+  ],
+  "Gauntlets": [
+    "src/data/gear.ts"
+  ],
+  "Gear": [
+    "src/data/tutorial.ts",
+    "src/ui/gear/InventoryMenu.tsx",
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Gear adds": [
+    "src/ui/gear/HeroGear.tsx"
+  ],
+  "Gear changes reach the battle from the next wave.": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Gear opens with the Inventory. {lock}": [
+    "src/ui/gear/HeroGear.tsx"
+  ],
+  "Gear sets and ascensions lift the whole squad.": [
+    "src/data/quests.ts"
+  ],
+  "Gear upgrades cost {pct}% less gold": [
+    "src/ui/quests/EventsMenu.tsx"
+  ],
+  "Gear with stats and set bonuses. Upgrade it, enhance it, awaken it.": [
+    "src/data/features.ts"
+  ],
+  "Gems": [
+    "src/data/currencies.ts"
+  ],
+  "Ghor’Malag": [
+    "src/data/raids.ts"
+  ],
+  "Ghor’Malag, the Worldbreaker": [
+    "src/data/raids.ts"
+  ],
+  "Giant bosses for a formation of up to 8 champions. Each try costs a Raid Key (one every 2 hours, up to 3); the more damage it does, the better its chest. Mythical gear and artifacts drop here. Entering pauses the march.": [
+    "src/data/features.ts"
+  ],
+  "Giant Slaying": [
+    "src/data/skilltree.ts"
+  ],
+  "Gift": [
+    "src/ui/summon/Panels.tsx"
+  ],
+  "Gilded Blade": [
+    "src/data/enemies.ts"
+  ],
+  "Gilded Judgement": [
+    "src/data/enemies.ts"
+  ],
+  "Glacial Spear": [
+    "src/data/enemies.ts"
+  ],
+  "Glacier Edge": [
+    "src/data/champions/index.ts"
+  ],
+  "Glacier Hammer": [
+    "src/data/enemies.ts"
+  ],
+  "Glass Heart": [
+    "src/data/artifacts.ts"
+  ],
+  "Glass Riposte": [
+    "src/data/champions/epic.ts"
+  ],
+  "Gloom Bolt": [
+    "src/data/enemies.ts"
+  ],
+  "Gloomcaller": [
+    "src/data/enemies.ts"
+  ],
+  "Gloomfall": [
+    "src/data/enemies.ts"
+  ],
+  "Goals with rewards": [
+    "src/data/tutorial.ts"
+  ],
+  "Gold": [
+    "src/data/currencies.ts"
+  ],
+  "Gold from waves and enemies ×{mult}": [
+    "src/ui/quests/EventsMenu.tsx"
+  ],
+  "Gold prices follow how far the squad has marched.": [
+    "src/ui/merchant/MerchantMenu.tsx"
+  ],
+  "Gold Rush": [
+    "src/data/events.ts"
+  ],
+  "Gold stars come from ascending: each one raises the level cap and all base stats, and starts the champion again at level 1, stronger than at the old cap.": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Gold stars set the item's tier: Enhance adds one. Blue stars come from Awaken.": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Gold, XP, gear drops and boss loot.": [
+    "src/data/skilltree.ts"
+  ],
+  "Golden Chest": [
+    "src/data/raids.ts"
+  ],
+  "Good hunting": [
+    "src/data/tutorial.ts"
+  ],
+  "Good to know": [
+    "src/ui/panels/HelpPanel.tsx"
+  ],
+  "Good. I was getting bored.": [
+    "src/data/intro.ts"
+  ],
+  "Gore": [
+    "src/data/enemies.ts"
+  ],
+  "Got it": [
+    "src/ui/tutorial/Tutorial.tsx"
+  ],
+  "Grave Blade": [
+    "src/data/enemies.ts"
+  ],
+  "Grave Bloom": [
+    "src/data/enemies.ts"
+  ],
+  "Grave Shovel": [
+    "src/data/champions/index.ts"
+  ],
+  "Grave Spade": [
+    "src/data/enemies.ts"
+  ],
+  "Grave Tide": [
+    "src/data/raids.ts"
+  ],
+  "Gravemoor": [
+    "src/data/stages.ts"
+  ],
+  "Graviton Fist": [
+    "src/data/champions/epic.ts"
+  ],
+  "Greenreach Plains": [
+    "src/data/stages.ts"
+  ],
+  "Grimswick": [
+    "src/data/champions/epic.ts"
+  ],
+  "Grow": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Grow the strength of the squad.": [
+    "src/data/quests.ts"
+  ],
+  "Growing stronger": [
+    "src/data/tutorial.ts"
+  ],
+  "Guaranteed {rarity}": [
+    "src/ui/summon/Panels.tsx"
+  ],
+  "Guaranteed {rarity} within {summons}": [
+    "src/ui/summon/Panels.tsx"
+  ],
+  "Guaranteed by bad-luck protection": [
+    "src/ui/summon/Results.tsx"
+  ],
+  "Guaranteed by bad-luck protection.": [
+    "src/ui/summon/Results.tsx"
+  ],
+  "Guide": [
+    "src/ui/panels/HelpPanel.tsx"
+  ],
+  "Guiding Light": [
+    "src/data/champions/index.ts"
+  ],
+  "Guile": [
+    "src/data/affinities.ts"
+  ],
+  "Ha! Who is next?": [
+    "src/data/intro.ts"
+  ],
+  "Hacks one enemy. 20% chance to Stun for 1 turn.": [
+    "src/data/champions/epic.ts"
+  ],
+  "Hall of Mirrors": [
+    "src/data/champions/epic.ts"
+  ],
+  "Has patched up raiders on every front of the rift. She has never lost a patient who did as they were told.": [
+    "src/data/champions/index.ts"
+  ],
+  "Haste": [
+    "src/data/statuses.ts"
+  ],
+  "Haymaker": [
+    "src/data/champions/common.ts"
+  ],
+  "He beats the drums. The sky does the rest because it is afraid not to.": [
+    "src/data/champions/index.ts"
+  ],
+  "He cured the plague once. Nobody paid him, so he kept a sample.": [
+    "src/data/champions/index.ts"
+  ],
+  "He held the sea wall for nine days alone. The sea remembers and so does he.": [
+    "src/data/champions/index.ts"
+  ],
+  "Head out again after the squad was beaten": [
+    "src/ui/panels/HelpPanel.tsx"
+  ],
+  "Head Start": [
+    "src/data/skilltree.ts"
+  ],
+  "Healing and shields +10%": [
+    "src/data/champions/epic.ts"
+  ],
+  "Healing received -60%.": [
+    "src/data/statuses.ts"
+  ],
+  "Heals 3% of max HP at the start of each turn.": [
+    "src/data/gear.ts"
+  ],
+  "Heals 7% max HP at the start of each turn.": [
+    "src/data/statuses.ts"
+  ],
+  "Heals all allies for 10% of their max HP, grants Regen for 3 turns and a shield worth 10% of his max HP.": [
+    "src/data/champions/index.ts"
+  ],
+  "Heals all allies for 18% of their max HP and removes up to 2 debuffs from each.": [
+    "src/data/champions/epic.ts"
+  ],
+  "Heals all allies for 22% of their max HP, removes one debuff from each and grants Attack Up for 2 turns.": [
+    "src/data/champions/index.ts"
+  ],
+  "Heals for 20% of the damage it deals": [
+    "src/data/artifacts.ts"
+  ],
+  "Heals for 20% of the damage it deals; 30% chance to cause Bleed. Takes 15% more damage.": [
+    "src/data/artifacts.ts"
+  ],
+  "Heals for 25% of the damage dealt.": [
+    "src/data/gear.ts"
+  ],
+  "Heals, shields and strengthens allies.": [
+    "src/ui/heroes/text.ts"
+  ],
+  "Health": [
+    "src/ui/heroes/text.ts"
+  ],
+  "Health, the yellow turn meter, skills with their cooldowns, and any buffs or debuffs. Hover anything in the game to read what it does.": [
+    "src/data/tutorial.ts"
+  ],
+  "Heaven’s Fall": [
+    "src/data/enemies.ts"
+  ],
+  "Heaven's Roll": [
+    "src/data/champions/index.ts"
+  ],
+  "Held at wave {n}": [
+    "src/ui/BattleHud.tsx",
+    "src/ui/menu/BattleStrip.tsx"
+  ],
+  "Helmet": [
+    "src/data/gear.ts"
+  ],
+  "Help": [
+    "src/ui/panels/HelpPanel.tsx"
+  ],
+  "Help (H)": [
+    "src/ui/TopBar.tsx"
+  ],
+  "Helps debuffs land on enemies.": [
+    "src/ui/heroes/text.ts"
+  ],
+  "Helps shrug off enemy debuffs.": [
+    "src/ui/heroes/text.ts"
+  ],
+  "Her blade and shield are cut from rift-glass. Whatever strikes at her meets its own reflection first.": [
+    "src/data/champions/epic.ts"
+  ],
+  "Her brood pours over all enemies: heavy damage, 50% more to targets below half HP, and a 70% chance to leave 2 stacks of Poison for 3 turns.": [
+    "src/data/champions/index.ts"
+  ],
+  "Her contracts are paid in advance. Nobody has ever asked for a refund.": [
+    "src/data/champions/index.ts"
+  ],
+  "Her strings jerk three random enemies into a dance. Each target has a 70% chance to be Weakened and a 50% chance to be Slowed, both for 2 turns.": [
+    "src/data/champions/epic.ts"
+  ],
+  "Her teacher said the candle was for reading. Nemi found a better use for it on the first day.": [
+    "src/data/champions/common.ts"
+  ],
+  "Her theatre burned down mid-performance. The puppets kept dancing, and so did the audience, though not by choice.": [
+    "src/data/champions/epic.ts"
+  ],
+  "Hex Doll": [
+    "src/data/artifacts.ts"
+  ],
+  "Hide the artifacts champions are wearing.": [
+    "src/ui/artifacts/ArtifactsTab.tsx"
+  ],
+  "Hide the items champions are wearing.": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "Hide worn": [
+    "src/ui/artifacts/ArtifactsTab.tsx",
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "Highest level reached": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "His gauntlets hold a captured storm. When he plants his feet, arrows forget which way is down.": [
+    "src/data/champions/epic.ts"
+  ],
+  "Hits all enemies. 35% chance of Armor Break for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "Hits all enemies. 35% chance to Bleed for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "Hits all enemies. 35% chance to Burn for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "Hits all enemies. 35% chance to Curse for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "Hits all enemies. 35% chance to Freeze for 1 turn.": [
+    "src/data/enemies.ts"
+  ],
+  "Hits all enemies. 35% chance to Mark for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "Hits all enemies. 35% chance to Poison for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "Hits all enemies. 35% chance to Shock for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "Hits all enemies. 35% chance to Slow for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "Hits all enemies. 35% chance to Weaken for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "Hits all enemies. 45% chance of Armor Break for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "Hits all enemies. 45% chance to Bleed for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "Hits all enemies. 45% chance to Burn for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "Hits all enemies. 45% chance to Curse for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "Hits all enemies. 45% chance to Freeze for 1 turn.": [
+    "src/data/enemies.ts"
+  ],
+  "Hits all enemies. 45% chance to Mark for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "Hits all enemies. 45% chance to Poison for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "Hits all enemies. 45% chance to Shock for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "Hits all enemies. 45% chance to Slow for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "Hits all enemies. 45% chance to Weaken for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "Hold the Line": [
+    "src/data/champions/common.ts"
+  ],
+  "Hold the line. I have you.": [
+    "src/data/intro.ts"
+  ],
+  "Holds a lock of hair from everyone it has saved.": [
+    "src/data/artifacts.ts"
+  ],
+  "Hollow Verdict": [
+    "src/data/champions/index.ts"
+  ],
+  "Hollowdeep Caverns": [
+    "src/data/stages.ts"
+  ],
+  "Hook and Chain": [
+    "src/data/enemies.ts"
+  ],
+  "Hourglass of Haste": [
+    "src/data/artifacts.ts"
+  ],
+  "Hourly shelf": [
+    "src/ui/merchant/MerchantMenu.tsx"
+  ],
+  "Hover": [
+    "src/ui/panels/HelpPanel.tsx"
+  ],
+  "How bright the full-screen flashes are: critical hits, a boss arriving, a raid boss growing angry, the summon burst.": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "How fast the march plays (keys 1, 2 and 3). A hidden tab always plays at x1.": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "How hard the field shakes on big hits, bosses and summons.": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "How much damage the champion can take before falling.": [
+    "src/ui/heroes/text.ts"
+  ],
+  "How the champion's Power rating changes with it. Some artifacts pay off in ways Power cannot show: gold, XP, or the rest of the squad.": [
+    "src/ui/artifacts/ArtifactPicker.tsx"
+  ],
+  "HP": [
+    "src/data/gear.ts"
+  ],
+  "HP cannot drop below 1.": [
+    "src/data/statuses.ts"
+  ],
+  "HP, defence, shields and healing.": [
+    "src/data/skilltree.ts"
+  ],
+  "HP%": [
+    "src/data/gear.ts"
+  ],
+  "Hrothgar Icebreaker": [
+    "src/data/enemies.ts"
+  ],
+  "Hurls burning rock at the back row, twice. 30% chance to Stun for 1 turn.": [
+    "src/data/raids.ts"
+  ],
+  "Hurls fire at one enemy. 35% chance to Burn for 2 turns.": [
+    "src/data/champions/index.ts"
+  ],
+  "Hush now.": [
+    "src/data/intro.ts"
+  ],
+  "If the squad falls, it trains at camp and tries again when it is stronger. Away from the game, the camp keeps a small share of the march going. The rest is yours to discover.": [
+    "src/data/tutorial.ts"
+  ],
+  "Ilyr": [
+    "src/data/champions/index.ts"
+  ],
+  "Immortal": [
+    "src/data/gear.ts"
+  ],
+  "IMMUNE": [
+    "src/render/scene.ts"
+  ],
+  "Immune to Burn, Stun, Freeze, Shock, Provoke and Silence; its turn meter cannot be pushed back. Below half HP the heart erupts: every champion may Burn and Ghor’Malag gains a stack of Fury.": [
+    "src/data/raids.ts"
+  ],
+  "Immune to Poison and Bleed. Gains DEF +5% each time it is hit, up to 8 stacks, for the wave.": [
+    "src/data/champions/index.ts"
+  ],
+  "Immune to Poison, Bleed, Stun, Freeze, Shock and Provoke; his turn meter cannot be pushed back. Takes a Soul from every champion that falls: +10% ATK each.": [
+    "src/data/raids.ts"
+  ],
+  "Immune to Stun and Freeze": [
+    "src/data/skilltree.ts"
+  ],
+  "Immune to Stun, Freeze and Provoke.": [
+    "src/data/enemies.ts"
+  ],
+  "Immune to Stun, Freeze and Provoke. 20% chance to strike back when hit.": [
+    "src/data/enemies.ts"
+  ],
+  "Immune to Stun, Freeze and Provoke. Enrages below 50% HP.": [
+    "src/data/enemies.ts"
+  ],
+  "Immunity": [
+    "src/data/statuses.ts"
+  ],
+  "Impales one enemy. 35% chance to Weaken for 2 turns.": [
+    "src/data/champions/index.ts"
+  ],
+  "Impales the strongest enemy. 70% chance of 2 stacks of Poison for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "Impales the strongest enemy. 70% chance to Slow for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "in {n}": [
+    "src/ui/raids/RaidScreen.tsx"
+  ],
+  "In battle": [
+    "src/data/skilltree.ts",
+    "src/ui/menu/BattleStrip.tsx"
+  ],
+  "In her mountain kingdom the cold does not kill. It keeps. She keeps her raiders the same way.": [
+    "src/data/champions/epic.ts"
+  ],
+  "In raids: damage +50% and Crit Rate +25%": [
+    "src/data/artifacts.ts"
+  ],
+  "In raids: damage +50%, Crit Rate +25%.": [
+    "src/data/artifacts.ts"
+  ],
+  "In the {row}. Click to take them out.": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "In the bag: nobody wears it.": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "In the collection: nobody wears it.": [
+    "src/ui/artifacts/ArtifactsTab.tsx"
+  ],
+  "In the Inventory, under Artifacts": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "In the squad, slot {n}. Click to open; drag onto a squad slot to move.": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "In the squad, slot {slot}": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "In the squad, slot {slot} (front line)": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "In your collection.": [
+    "src/ui/artifacts/ArtifactsTab.tsx"
+  ],
+  "Inkara": [
+    "src/data/champions/epic.ts"
+  ],
+  "Inkblot": [
+    "src/data/champions/epic.ts"
+  ],
+  "Insight": [
+    "src/data/skilltree.ts"
+  ],
+  "Interface sounds synthesised with zzfx": [
+    "src/ui/title/panels.tsx"
+  ],
+  "Inventory": [
+    "src/data/features.ts",
+    "src/ui/artifacts/ArtifactPicker.tsx",
+    "src/ui/gear/HeroGear.tsx",
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "Iron Chest": [
+    "src/data/raids.ts"
+  ],
+  "Iron Discipline": [
+    "src/data/skilltree.ts"
+  ],
+  "Iron Fist": [
+    "src/data/enemies.ts"
+  ],
+  "Iron Will": [
+    "src/data/skilltree.ts"
+  ],
+  "Ironbound Thrall": [
+    "src/data/enemies.ts"
+  ],
+  "Ironhide": [
+    "src/data/gear.ts"
+  ],
+  "Isolde": [
+    "src/data/champions/epic.ts"
+  ],
+  "It glows when something is about to die.": [
+    "src/data/artifacts.ts"
+  ],
+  "It has burned before. It will burn again.": [
+    "src/data/artifacts.ts"
+  ],
+  "It hits like a falling tower!": [
+    "src/data/intro.ts"
+  ],
+  "It is not sitting. It is listening. Stay close.": [
+    "src/data/intro.ts"
+  ],
+  "It whispers every enemy's weakness, and drinks its bearer's warmth to do it.": [
+    "src/data/artifacts.ts"
+  ],
+  "Items for the ticked slots go.": [
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "Items nobody wears. When the bag is full, new drops are sold on the spot.": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "Items of {n} star": [
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "Items of the ticked rarities go.": [
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "Items of the ticked sets go. Untick a set to keep it.": [
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "Items of up to {n} stars": [
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "Items up to +{level}": [
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "Items upgraded at most this far go. +0 means never upgraded.": [
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "Items whose main stat is ticked go.": [
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "Items with at most this many stars go.": [
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "Ithriel, the Last Ascendant": [
+    "src/data/enemies.ts"
+  ],
+  "Its attacks have a 30% chance to cause Bleed for 2 turns": [
+    "src/data/artifacts.ts"
+  ],
+  "Its bearer": [
+    "src/ui/HeroBar.tsx"
+  ],
+  "Jabs one enemy with a bone-tipped spear. 15% chance to Poison for 2 turns.": [
+    "src/data/champions/common.ts"
+  ],
+  "Jackal of the Dunes": [
+    "src/data/champions/index.ts"
+  ],
+  "Jersey 10, Jersey 25 and Jacquard 24 (SIL Open Font License 1.1)": [
+    "src/ui/title/panels.tsx"
+  ],
+  "Joins your banner when the chapter ends. No shard can call {name}.": [
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "Joins your banner. No shard calls {name}: the Path of the Raider is the only way.": [
+    "src/ui/rewards.tsx"
+  ],
+  "Judge of a buried kingdom. Court is always in session.": [
+    "src/data/champions/index.ts"
+  ],
+  "Judgement of the Scarab": [
+    "src/data/champions/epic.ts"
+  ],
+  "Judges all enemies: damage, Mark (75%) and Curse (60%) for 2 turns.": [
+    "src/data/champions/index.ts"
+  ],
+  "Just a scratch!": [
+    "src/data/intro.ts"
+  ],
+  "Kaida": [
+    "src/data/champions/index.ts"
+  ],
+  "Keen Eye": [
+    "src/data/gear.ts",
+    "src/data/skilltree.ts"
+  ],
+  "Keep if": [
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "Keep it": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Keep items with a {stat} substat": [
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "Keep marching. Every tenth wave is an elite pack.": [
+    "src/data/quests.ts"
+  ],
+  "Keep my journey": [
+    "src/ui/title/panels.tsx"
+  ],
+  "Keep raiding: every chest has a chance, from 5% in the smallest to 35% for a kill.": [
+    "src/data/quests.ts"
+  ],
+  "Keep the squad marching: stronger champions clear more waves.": [
+    "src/data/quests.ts"
+  ],
+  "Keeps going for up to": [
+    "src/ui/merchant/MerchantMenu.tsx"
+  ],
+  "Keeps the company standing with Regen and healing frost-light, and her lantern still bites.": [
+    "src/data/starter.ts"
+  ],
+  "Keeps trying until the item reaches +{level} or the gold runs out. Every failed try makes the next one likelier.": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Kept the wolves off her flock with a sling for nine winters. Rift beasts are bigger. So are her stones.": [
+    "src/data/champions/common.ts"
+  ],
+  "Keys": [
+    "src/ui/panels/HelpPanel.tsx"
+  ],
+  "Keystone": [
+    "src/ui/skilltree/text.ts"
+  ],
+  "Khar'Zul": [
+    "src/data/champions/index.ts"
+  ],
+  "Kheprakk": [
+    "src/data/champions/epic.ts"
+  ],
+  "Khopesh Rend": [
+    "src/data/champions/epic.ts"
+  ],
+  "Kill the boss": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "Killing Glyph": [
+    "src/data/champions/epic.ts"
+  ],
+  "Kindred Souls": [
+    "src/data/skilltree.ts"
+  ],
+  "Kinship": [
+    "src/data/skilltree.ts"
+  ],
+  "Kraag, Tyrant of the Tides": [
+    "src/data/enemies.ts"
+  ],
+  "Language": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Lantern Mend": [
+    "src/data/champions/index.ts"
+  ],
+  "Lantern of Dread": [
+    "src/data/champions/epic.ts"
+  ],
+  "Lashes the champion with the highest ATK. 85% chance each to Silence and Weaken for 2 turns.": [
+    "src/data/raids.ts"
+  ],
+  "Lashing Vine": [
+    "src/data/enemies.ts"
+  ],
+  "Last of the cliff-nesting hunters. She takes contracts from rooftops and never explains how she got up there.": [
+    "src/data/champions/epic.ts"
+  ],
+  "Last Rites": [
+    "src/data/enemies.ts"
+  ],
+  "Later": [
+    "src/ui/artifacts/ArtifactGift.tsx",
+    "src/ui/quests/Joined.tsx",
+    "src/ui/tutorial/Tutorial.tsx"
+  ],
+  "Lava Lance": [
+    "src/data/enemies.ts"
+  ],
+  "Leadership": [
+    "src/data/skilltree.ts"
+  ],
+  "Learn a node next to it first": [
+    "src/engine/skilltree.ts"
+  ],
+  "Left his pack to hunt alone. Every bone on his belt is a hunt that went the other way first.": [
+    "src/data/champions/index.ts"
+  ],
+  "Legendary": [
+    "src/ui/heroes/text.ts"
+  ],
+  "Legendary Tome": [
+    "src/data/currencies.ts"
+  ],
+  "Legendary Tomes": [
+    "src/data/currencies.ts"
+  ],
+  "Letting us in, or swallowing us whole. Inside, quickly.": [
+    "src/data/intro.ts"
+  ],
+  "Level": [
+    "src/ui/gear/HeroGear.tsx",
+    "src/ui/gear/InventoryMenu.tsx",
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "Level {level} / {max}": [
+    "src/ui/heroes/Champion.tsx",
+    "src/ui/heroes/ChampionTip.tsx"
+  ],
+  "Level {n} brings": [
+    "src/ui/TopBar.tsx"
+  ],
+  "level cap for these stars": [
+    "src/ui/heroes/ChampionTip.tsx"
+  ],
+  "Level cap: ascend to go further": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Level up, gear up or change the squad meanwhile, then retry.": [
+    "src/ui/BattleHud.tsx"
+  ],
+  "LEVEL UP!": [
+    "src/render/scene.ts"
+  ],
+  "Level, ascend and gear the five champions in the squad.": [
+    "src/data/quests.ts"
+  ],
+  "Level, ascend and gear the squad.": [
+    "src/data/quests.ts"
+  ],
+  "Lifeblood": [
+    "src/data/skilltree.ts"
+  ],
+  "Lifedrinker": [
+    "src/data/gear.ts"
+  ],
+  "Light falls on all enemies. 50% chance to Mark for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "Light graphics": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Lightning strikes all enemies. 50% chance to Shock for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "Lightning strikes one enemy and arcs to another for half damage.": [
+    "src/data/champions/index.ts"
+  ],
+  "Load from file": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Load it": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Load this game?": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Loading...": [
+    "src/ui/TitleScreen.tsx",
+    "src/ui/title/Ident.tsx"
+  ],
+  "Lobs a bomb at one enemy. 20% chance to Burn for 2 turns.": [
+    "src/data/champions/index.ts"
+  ],
+  "Lock": [
+    "src/ui/artifacts/ArtifactsTab.tsx",
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Locked artifacts cannot be sold.": [
+    "src/ui/artifacts/ArtifactsTab.tsx"
+  ],
+  "Locked artifacts cannot be sold. Unlock it first.": [
+    "src/ui/artifacts/ArtifactsTab.tsx"
+  ],
+  "Locked items cannot be sold or salvaged, one by one or in bulk.": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Locked items cannot be sold or salvaged. Unlock it first.": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Locked: cannot be sold or salvaged.": [
+    "src/ui/gear/parts.tsx"
+  ],
+  "Locked: cannot be sold.": [
+    "src/ui/artifacts/parts.tsx"
+  ],
+  "Locket of the Lost": [
+    "src/data/artifacts.ts"
+  ],
+  "Long Watch": [
+    "src/data/skilltree.ts"
+  ],
+  "Long-term goals": [
+    "src/data/tutorial.ts"
+  ],
+  "Long-term goals in six chapters: each tier pays out and points at what to do next.": [
+    "src/data/features.ts"
+  ],
+  "Longer watch": [
+    "src/data/merchant.ts"
+  ],
+  "Loot": [
+    "src/data/skilltree.ts"
+  ],
+  "Lord of the Dead": [
+    "src/data/champions/index.ts"
+  ],
+  "Low": [
+    "src/data/settings.ts"
+  ],
+  "Lucky Coin": [
+    "src/data/skilltree.ts"
+  ],
+  "Lv": [
+    "src/ui/HeroBar.tsx"
+  ],
+  "Lv {level}": [
+    "src/render/scene.ts",
+    "src/ui/artifacts/ArtifactsTab.tsx",
+    "src/ui/gear/ItemPanel.tsx",
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "Lyrabelle": [
+    "src/data/champions/epic.ts"
+  ],
+  "Magma Cleave": [
+    "src/data/raids.ts"
+  ],
+  "Magma Fist": [
+    "src/data/champions/index.ts"
+  ],
+  "Magma Slam": [
+    "src/data/enemies.ts"
+  ],
+  "Magmaros, the Molten Heart": [
+    "src/data/enemies.ts"
+  ],
+  "Main stat": [
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "Main stat {stat}": [
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "Main stat +{main}": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Main stat +{main}, substats +{sub}": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Make your gear count.": [
+    "src/data/quests.ts"
+  ],
+  "Mallet Thump": [
+    "src/data/champions/common.ts"
+  ],
+  "Malviora": [
+    "src/data/champions/epic.ts"
+  ],
+  "Manual": [
+    "src/ui/HeroBar.tsx"
+  ],
+  "March on through the second stage.": [
+    "src/data/quests.ts"
+  ],
+  "March on.": [
+    "src/data/quests.ts"
+  ],
+  "March through the stages of the rift.": [
+    "src/data/quests.ts"
+  ],
+  "March with {name}": [
+    "src/ui/intro/StarterScreen.tsx"
+  ],
+  "Mark": [
+    "src/data/statuses.ts"
+  ],
+  "Mass Salvage": [
+    "src/ui/gear/InventoryMenu.tsx",
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "Mass Sell": [
+    "src/ui/gear/InventoryMenu.tsx",
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "Mass Sell and Mass Salvage clear out what you do not need, by rules you set once. Salvaging leaves Star Ore to enhance gear with. Auto-equip squad dresses the whole squad in its strongest pieces.": [
+    "src/data/tutorial.ts"
+  ],
+  "Mastered": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Mastery": [
+    "src/data/quests.ts"
+  ],
+  "Materials": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "Maw": [
+    "src/data/enemies.ts"
+  ],
+  "Max": [
+    "src/ui/TopBar.tsx"
+  ],
+  "Maximum level reached.": [
+    "src/ui/TopBar.tsx"
+  ],
+  "Meet the company": [
+    "src/data/tutorial.ts"
+  ],
+  "Merchant": [
+    "src/data/features.ts",
+    "src/ui/merchant/MerchantMenu.tsx"
+  ],
+  "Merchant's Ledger": [
+    "src/data/artifacts.ts"
+  ],
+  "Meteor Rain": [
+    "src/data/raids.ts"
+  ],
+  "Miasma Burst": [
+    "src/data/champions/index.ts"
+  ],
+  "Midas Touch": [
+    "src/data/skilltree.ts"
+  ],
+  "Middle Row": [
+    "src/data/raids.ts"
+  ],
+  "Might": [
+    "src/data/affinities.ts",
+    "src/data/skilltree.ts"
+  ],
+  "Milestone {n}": [
+    "src/ui/SideMenu.tsx"
+  ],
+  "Mind your footing. Then mind theirs.": [
+    "src/data/intro.ts"
+  ],
+  "Minor star": [
+    "src/ui/skilltree/text.ts"
+  ],
+  "Mire Lurker": [
+    "src/data/enemies.ts"
+  ],
+  "Mire Slam": [
+    "src/data/enemies.ts"
+  ],
+  "Mirefen": [
+    "src/data/stages.ts"
+  ],
+  "Molten Core": [
+    "src/data/champions/index.ts"
+  ],
+  "Molten Grip": [
+    "src/data/enemies.ts"
+  ],
+  "Molten Heart": [
+    "src/data/raids.ts"
+  ],
+  "Molten rock falls on all enemies. 50% chance of Armor Break for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "Momentum": [
+    "src/data/skilltree.ts"
+  ],
+  "Mordrakk": [
+    "src/data/champions/index.ts"
+  ],
+  "More effects": [
+    "src/ui/HeroBar.tsx"
+  ],
+  "More of them ahead, and one is stitching the others back together.": [
+    "src/data/intro.ts"
+  ],
+  "Morpheth": [
+    "src/data/champions/index.ts"
+  ],
+  "Mortheon the Unburied": [
+    "src/data/enemies.ts"
+  ],
+  "Most damage scales with it.": [
+    "src/ui/heroes/text.ts"
+  ],
+  "Mouse": [
+    "src/ui/panels/HelpPanel.tsx"
+  ],
+  "Move to…": [
+    "src/ui/artifacts/ArtifactsTab.tsx",
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Mud Club": [
+    "src/data/enemies.ts"
+  ],
+  "Mudslide": [
+    "src/data/enemies.ts"
+  ],
+  "Murruk": [
+    "src/data/champions/common.ts"
+  ],
+  "Music": [
+    "src/ui/panels/SettingsPanel.tsx",
+    "src/ui/title/panels.tsx"
+  ],
+  "Must attack the unit that provoked it.": [
+    "src/data/statuses.ts"
+  ],
+  "Mute (M)": [
+    "src/ui/TopBar.tsx"
+  ],
+  "Myrr": [
+    "src/data/champions/index.ts"
+  ],
+  "Mythic Hoard": [
+    "src/data/raids.ts"
+  ],
+  "Mythic Shard": [
+    "src/data/currencies.ts",
+    "src/data/summon.ts"
+  ],
+  "Mythic Shards": [
+    "src/data/currencies.ts"
+  ],
+  "Mythical": [
+    "src/ui/heroes/text.ts",
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Name": [
+    "src/ui/artifacts/ArtifactsTab.tsx",
+    "src/ui/heroes/text.ts"
+  ],
+  "Needs {n} blue stars": [
+    "src/engine/account.ts"
+  ],
+  "Needs {n} gold stars: ascend first.": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Needs {need} blue stars: {name} has {have}. Awaken it on the Overview tab.": [
+    "src/ui/gear/HeroGear.tsx"
+  ],
+  "Nemi": [
+    "src/data/champions/common.ts"
+  ],
+  "Neutral: never at an advantage, never at a disadvantage.": [
+    "src/data/affinities.ts"
+  ],
+  "New": [
+    "src/ui/SideMenu.tsx",
+    "src/ui/artifacts/parts.tsx",
+    "src/ui/gear/parts.tsx",
+    "src/ui/summon/Results.tsx"
+  ],
+  "New best!": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "New champion": [
+    "src/ui/summon/Results.tsx"
+  ],
+  "New champions join at # of your best champion’s level (on an ascended star, level 1 counts as the old cap)": [
+    "src/data/skilltree.ts"
+  ],
+  "New champions wait at camp until you give them a place. Champions you already own come back as Soulfire instead. Open Raiders.": [
+    "src/data/tutorial.ts"
+  ],
+  "New Game": [
+    "src/ui/TitleScreen.tsx",
+    "src/ui/title/panels.tsx"
+  ],
+  "New offers at midnight, German time": [
+    "src/ui/merchant/MerchantMenu.tsx"
+  ],
+  "New offers every {n} waves cleared": [
+    "src/ui/merchant/MerchantMenu.tsx"
+  ],
+  "New offers every full hour": [
+    "src/ui/merchant/MerchantMenu.tsx"
+  ],
+  "new substat": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "New substat at +{level}": [
+    "src/ui/gear/parts.tsx"
+  ],
+  "New: a short guide shows you around the first time you open it.": [
+    "src/ui/SideMenu.tsx"
+  ],
+  "Newest": [
+    "src/ui/artifacts/ArtifactsTab.tsx",
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "Next": [
+    "src/ui/quests/PathTracker.tsx",
+    "src/ui/tutorial/Tutorial.tsx"
+  ],
+  "Next champion (→)": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Next chest: {chest} at {damage} damage.": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "next in {n}": [
+    "src/ui/raids/RaidScreen.tsx"
+  ],
+  "Next in {time}": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "Next stack in {n} boss turn.": [
+    "src/ui/raids/RaidScreen.tsx"
+  ],
+  "Next stack in {n} boss turns.": [
+    "src/ui/raids/RaidScreen.tsx"
+  ],
+  "Next: {affinities}.": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "Next: {step}": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Night": [
+    "src/data/stages.ts"
+  ],
+  "Night Watch": [
+    "src/data/skilltree.ts"
+  ],
+  "No {shards}": [
+    "src/ui/summon/Panels.tsx"
+  ],
+  "No {slot} anywhere yet.": [
+    "src/ui/gear/HeroGear.tsx"
+  ],
+  "No {slot} in the bag yet.": [
+    "src/ui/gear/HeroGear.tsx"
+  ],
+  "No artifacts anywhere yet.": [
+    "src/ui/artifacts/ArtifactPicker.tsx"
+  ],
+  "No artifacts in the collection yet.": [
+    "src/ui/artifacts/ArtifactPicker.tsx"
+  ],
+  "No artifacts left in the collection yet.": [
+    "src/ui/artifacts/ArtifactPicker.tsx"
+  ],
+  "No artifacts match these filters.": [
+    "src/ui/artifacts/ArtifactsTab.tsx"
+  ],
+  "No artifacts yet. Raid chests hold them.": [
+    "src/ui/artifacts/ArtifactsTab.tsx"
+  ],
+  "No champion has {n} blue stars yet. Awaken one on its Overview tab in Raiders.": [
+    "src/ui/artifacts/ArtifactsTab.tsx"
+  ],
+  "No champion matches these filters.": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "No chest this time: the {chest} needs {damage} damage in one try.": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "No gear worn yet.": [
+    "src/ui/gear/parts.tsx"
+  ],
+  "No gear yet. Waves drop it as the squad fights on.": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "No items match these filters.": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "No more substats": [
+    "src/ui/gear/parts.tsx"
+  ],
+  "No other champion has {n} blue stars yet. Awaken one on its Overview tab in Raiders.": [
+    "src/ui/artifacts/ArtifactsTab.tsx"
+  ],
+  "No Raid Key left. The next one comes in {time}.": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "No room in the squad: it fills {n} places. Take someone out of the squad first.": [
+    "src/engine/account.ts"
+  ],
+  "No set pieces worn yet.": [
+    "src/ui/gear/parts.tsx"
+  ],
+  "no shard yet": [
+    "src/ui/heroes/parts.tsx"
+  ],
+  "No Skill Points left": [
+    "src/engine/skilltree.ts"
+  ],
+  "No such item": [
+    "src/engine/account.ts"
+  ],
+  "No such skill": [
+    "src/engine/account.ts"
+  ],
+  "No try in progress": [
+    "src/ui/raids/RaidScreen.tsx"
+  ],
+  "nobody": [
+    "src/ui/AffinityInfo.tsx"
+  ],
+  "Nobody else to give it to yet.": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Nobody has the edge here.": [
+    "src/ui/AffinityInfo.tsx"
+  ],
+  "Nobody remembers falling asleep near Morpheth. Everybody remembers waking up, eventually.": [
+    "src/data/champions/index.ts"
+  ],
+  "None": [
+    "src/ui/gear/InventoryMenu.tsx",
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "None worn. {source}": [
+    "src/ui/gear/HeroGear.tsx"
+  ],
+  "Not enough Aether Crystals": [
+    "src/engine/account.ts"
+  ],
+  "Not enough Gems": [
+    "src/engine/merchant.ts",
+    "src/engine/skilltree.ts"
+  ],
+  "Not enough gold": [
+    "src/engine/account.ts"
+  ],
+  "Not enough Gold": [
+    "src/engine/merchant.ts",
+    "src/engine/skilltree.ts"
+  ],
+  "Not enough materials": [
+    "src/engine/account.ts"
+  ],
+  "Not enough room: with the {artifact} it fills {need} places, and {n} are free. Remove someone first.": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Not enough room: with the {artifact} it fills {need} places, and {n} is free. Remove someone first.": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Not enough Soulfire": [
+    "src/engine/account.ts"
+  ],
+  "Not found yet.": [
+    "src/ui/artifacts/ArtifactsTab.tsx"
+  ],
+  "Not learned": [
+    "src/engine/skilltree.ts"
+  ],
+  "Not owned": [
+    "src/engine/account.ts"
+  ],
+  "Not summoned": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "Not summoned yet": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Not summoned yet. Answers to: {shards}.": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "Not tried yet": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Not yet": [
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "Notable": [
+    "src/ui/skilltree/text.ts"
+  ],
+  "Nothing learned yet": [
+    "src/engine/skilltree.ts"
+  ],
+  "Nothing to learn here": [
+    "src/engine/skilltree.ts"
+  ],
+  "Nothing to swap yet": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "Nothing yet. Learn a star next to the centre to begin.": [
+    "src/ui/skilltree/SkillTreeMenu.tsx"
+  ],
+  "Now pick a champion below for the chosen place.": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Now: {bonuses}": [
+    "src/ui/skilltree/SkillTreeMenu.tsx"
+  ],
+  "Nyxara": [
+    "src/data/champions/index.ts"
+  ],
+  "Obsidian Hammer": [
+    "src/data/raids.ts"
+  ],
+  "Off": [
+    "src/data/settings.ts",
+    "src/ui/gear/InventoryMenu.tsx",
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Older than the forest around it. Myrr speaks rarely, and only to say what you should not eat.": [
+    "src/data/champions/index.ts"
+  ],
+  "Older than the road you walked in on. Slower to anger, too. Not by much.": [
+    "src/data/champions/index.ts"
+  ],
+  "On": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "On a champion with a strong basic attack or a short skill cooldown. Its debuffs land less often, so build it for damage.": [
+    "src/data/artifacts.ts"
+  ],
+  "On a damage dealer in the back row, with crit gear. A shield-giver or a healer keeps the glass in one piece.": [
+    "src/data/artifacts.ts"
+  ],
+  "On a fast attacker that hits many enemies at once: more hits mean more healing and more Bleed.": [
+    "src/data/artifacts.ts"
+  ],
+  "On a fast champion behind a shield-giver: it cannot be healed, but every enemy is weakened and marked, turn after turn.": [
+    "src/data/artifacts.ts"
+  ],
+  "On a fast champion: more turns, more lightning. Strongest against the packs of normal waves.": [
+    "src/data/artifacts.ts"
+  ],
+  "On a hard hitter in a squad that wears enemies down: it finishes them and is soon ready to act again.": [
+    "src/data/artifacts.ts"
+  ],
+  "On a sturdy front-liner that is hit often. With a provoker or the Warden's Bell, every strike can be answered.": [
+    "src/data/artifacts.ts"
+  ],
+  "On a sturdy support that lives to the end of the fight: the first ally to fall comes back.": [
+    "src/data/artifacts.ts"
+  ],
+  "On a support that deals little damage anyway: the squad earns more and loses little. Several Ledgers add up.": [
+    "src/data/artifacts.ts"
+  ],
+  "On the bench. Click to open; drag onto a squad slot to deploy.": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "On the bench. Only the squad earns XP.": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "On the champion that falls first. HP and DEF gear make the second life last.": [
+    "src/data/artifacts.ts"
+  ],
+  "On the champion whose skill should come first: an opening blow to all, a buff or a shield before the enemy moves.": [
+    "src/data/artifacts.ts"
+  ],
+  "On the march": [
+    "src/ui/menu/BattleStrip.tsx"
+  ],
+  "On the march: damage -30%.": [
+    "src/data/artifacts.ts"
+  ],
+  "On the toughest Defender, with DEF and HP gear: it takes the first blows while the rest act. Bosses ignore it.": [
+    "src/data/artifacts.ts"
+  ],
+  "On whoever takes the most hits: the front line, or a provoker. Every enemy that strikes it hits softer for a while.": [
+    "src/data/artifacts.ts"
+  ],
+  "On, the raiders cast their skills as soon as they are ready. Off, you arm each skill on their card (key A).": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Once per fight below 25% HP: heals 50% of its HP and gains Fortify for 2 turns.": [
+    "src/data/artifacts.ts"
+  ],
+  "Once per fight, when an ally falls: brings them back with 40% HP": [
+    "src/data/artifacts.ts"
+  ],
+  "Once per fight, when an ally falls: revives them with 40% HP.": [
+    "src/data/artifacts.ts"
+  ],
+  "Once per fight, when it drops below 25% HP: heals half its HP and cannot fall below 1 HP for 2 turns": [
+    "src/data/artifacts.ts"
+  ],
+  "Once per wave, the first ally to fall is revived with 35% HP.": [
+    "src/data/champions/index.ts"
+  ],
+  "Once, a single Gate joined every realm. Kings, beasts and gods walked through it like neighbours.": [
+    "src/data/intro.ts"
+  ],
+  "One artifact per champion: one or two strong boons, paid for with one or two banes.": [
+    "src/ui/gear/HeroGear.tsx"
+  ],
+  "One champion is not a company. You carry Stone Shards, an Arcane Shard and a gift: an Event Shard that calls a Legendary. Open the Summoning Gate.": [
+    "src/data/tutorial.ts"
+  ],
+  "One enormous chop on one enemy: heavy damage, 50% more if the target is below half HP.": [
+    "src/data/champions/epic.ts"
+  ],
+  "One event at a time": [
+    "src/data/tutorial.ts"
+  ],
+  "One event runs at a time on a four-week calendar. Each changes a rule while it runs, like double gold, and pays out along a reward track for points.": [
+    "src/data/tutorial.ts"
+  ],
+  "One for every Commander level, and more from challenges. Each rank of a star costs one.": [
+    "src/data/tutorial.ts"
+  ],
+  "One for every Commander level, more from challenges. Learns a rank in the Skill Tree.": [
+    "src/data/currencies.ts"
+  ],
+  "One per champion with {n} blue stars: strong boons, each paid for with a bane.": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "one per try: damage never adds up": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "One rating built from all of this champion's stats, skill upgrades, gear (set effects included), its artifact and the Skill Tree.": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "One toll, and every eye turns to the bearer.": [
+    "src/data/artifacts.ts"
+  ],
+  "One-off tips when something new happens, and a short guide the first time you open a menu.": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Only items never upgraded": [
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "Only the raw stats of each piece count, not set effects, so a set can break. Gear on the bench stays where it is.": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "Only what you do while the event runs counts. Rewards you reach but do not claim are paid out when it ends.": [
+    "src/ui/quests/EventsMenu.tsx"
+  ],
+  "Onward": [
+    "src/ui/tutorial/Tutorial.tsx"
+  ],
+  "Open": [
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "Open {name}": [
+    "src/ui/tutorial/Tutorial.tsx"
+  ],
+  "Open a champion who is not in the squad yet and press Add to squad. Up to five fight at once, and slot 1 stands in front.": [
+    "src/data/tutorial.ts"
+  ],
+  "Open a champion’s Skills tab in Raiders. Tomes come from bosses.": [
+    "src/data/quests.ts"
+  ],
+  "Open a squad champion’s Gear tab in Raiders and click the artifact slot.": [
+    "src/data/quests.ts"
+  ],
+  "Open Arms": [
+    "src/data/skilltree.ts"
+  ],
+  "Open it among the Artifacts in the Inventory: lock or sell it there.": [
+    "src/ui/artifacts/ArtifactPicker.tsx"
+  ],
+  "Open now: pick it in the side menu.": [
+    "src/ui/panels/OtherPanels.tsx"
+  ],
+  "Open Raiders and drag champions onto the squad slots.": [
+    "src/data/quests.ts"
+  ],
+  "Open Summon and spend your Stone Shards.": [
+    "src/data/quests.ts"
+  ],
+  "Open the daily chest": [
+    "src/data/quests.ts"
+  ],
+  "Open the daily chest 100 times": [
+    "src/data/quests.ts"
+  ],
+  "Open the daily chest 30 times": [
+    "src/data/quests.ts"
+  ],
+  "Open the daily chest 7 times": [
+    "src/data/quests.ts"
+  ],
+  "Open the daily chest on 4 days": [
+    "src/data/quests.ts"
+  ],
+  "Open the Inventory to upgrade, sell and salvage.": [
+    "src/ui/gear/HeroGear.tsx"
+  ],
+  "Open the weekly chest": [
+    "src/data/quests.ts"
+  ],
+  "Open the weekly chest 12 times": [
+    "src/data/quests.ts"
+  ],
+  "Open the weekly chest 4 times": [
+    "src/data/quests.ts"
+  ],
+  "Open this item in the Inventory to upgrade it.": [
+    "src/ui/gear/HeroGear.tsx"
+  ],
+  "Opened": [
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "Opened. A new chest comes with the next day.": [
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "Opened. A new chest comes with the next week.": [
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "Opens at {need} blue stars ({name} has {have}).": [
+    "src/ui/gear/HeroGear.tsx"
+  ],
+  "Opens at Commander level {level}.": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "Opens at Lv {n}": [
+    "src/ui/SideMenu.tsx"
+  ],
+  "or {n} more round": [
+    "src/ui/BattleHud.tsx"
+  ],
+  "or {n} more rounds": [
+    "src/ui/BattleHud.tsx"
+  ],
+  "Original character art by {studio}": [
+    "src/ui/title/panels.tsx"
+  ],
+  "Original soundtrack composed for Pixel Raiders": [
+    "src/ui/title/panels.tsx"
+  ],
+  "Ossyrian": [
+    "src/data/champions/index.ts"
+  ],
+  "Other learned nodes hang on this one": [
+    "src/engine/skilltree.ts"
+  ],
+  "Out of reach of the boss’s basic attack. Heals and shields +20%.": [
+    "src/data/raids.ts"
+  ],
+  "Overclock Barrage": [
+    "src/data/champions/index.ts"
+  ],
+  "Overdrive": [
+    "src/data/skilltree.ts"
+  ],
+  "Overview": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Overwhelm": [
+    "src/data/skilltree.ts"
+  ],
+  "Own 10 champions": [
+    "src/data/quests.ts"
+  ],
+  "Own 12 kinds of artifact": [
+    "src/data/quests.ts"
+  ],
+  "Own 15 champions": [
+    "src/data/quests.ts"
+  ],
+  "Own 20 champions": [
+    "src/data/quests.ts"
+  ],
+  "Own 25 champions": [
+    "src/data/quests.ts"
+  ],
+  "Own 3 Epic champions": [
+    "src/data/quests.ts"
+  ],
+  "Own 3 kinds of artifact": [
+    "src/data/quests.ts"
+  ],
+  "Own 3 Legendary champions": [
+    "src/data/quests.ts"
+  ],
+  "Own 30 champions": [
+    "src/data/quests.ts"
+  ],
+  "Own 35 champions": [
+    "src/data/quests.ts"
+  ],
+  "Own 4 kinds of artifact": [
+    "src/data/quests.ts"
+  ],
+  "Own 40 champions": [
+    "src/data/quests.ts"
+  ],
+  "Own 5 champions": [
+    "src/data/quests.ts"
+  ],
+  "Own 6 Epic champions": [
+    "src/data/quests.ts"
+  ],
+  "Own 8 kinds of artifact": [
+    "src/data/quests.ts"
+  ],
+  "Own a 4★ piece of gear": [
+    "src/data/quests.ts"
+  ],
+  "Own a 5★ piece of gear": [
+    "src/data/quests.ts"
+  ],
+  "Own a 6★ piece of gear": [
+    "src/data/quests.ts"
+  ],
+  "Own a Legendary champion": [
+    "src/data/quests.ts"
+  ],
+  "PALLY GAMES": [
+    "src/data/features.ts"
+  ],
+  "Passive": [
+    "src/ui/HeroBar.tsx",
+    "src/ui/raids/RaidScreen.tsx",
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Passive · always active": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Paste a save here.": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Paste text": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Path of the Raider": [
+    "src/ui/quests/PathTracker.tsx",
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "Patience": [
+    "src/data/skilltree.ts"
+  ],
+  "Patient Mind": [
+    "src/data/skilltree.ts"
+  ],
+  "Pause": [
+    "src/ui/HeroBar.tsx"
+  ],
+  "Pause (Space)": [
+    "src/ui/HeroBar.tsx",
+    "src/ui/raids/RaidScreen.tsx"
+  ],
+  "Pause and enter": [
+    "src/ui/raids/RaidPanels.tsx"
+  ],
+  "Pause lets the current move finish, then holds the battle.": [
+    "src/ui/HeroBar.tsx"
+  ],
+  "Pause lets the current move finish, then holds. Speed x2 unlocks when you clear Stage {x2}, x3 when you clear Stage {x3}. Click an enemy on the field to make the squad attack it first.": [
+    "src/data/tutorial.ts"
+  ],
+  "Pause the battle, or go on": [
+    "src/ui/panels/HelpPanel.tsx"
+  ],
+  "Pause the march?": [
+    "src/ui/raids/RaidPanels.tsx"
+  ],
+  "Pause, speed and focus": [
+    "src/data/tutorial.ts"
+  ],
+  "Paused": [
+    "src/ui/BattleHud.tsx",
+    "src/ui/menu/BattleStrip.tsx",
+    "src/ui/raids/RaidScreen.tsx"
+  ],
+  "Phoenix Feather": [
+    "src/data/artifacts.ts"
+  ],
+  "Pick a raider. Hover skills and tags to read what they do.": [
+    "src/ui/intro/StarterScreen.tsx"
+  ],
+  "Pick an artifact on the left to look after it.": [
+    "src/ui/artifacts/ArtifactsTab.tsx"
+  ],
+  "Pick an item in the Inventory and upgrade it with gold.": [
+    "src/data/quests.ts"
+  ],
+  "Pick an item on the left to look after it.": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "Piercing Note": [
+    "src/data/champions/epic.ts"
+  ],
+  "Pity guarantees come # sooner": [
+    "src/data/skilltree.ts"
+  ],
+  "Pixel art drawn in code for Pixel Raiders: stages, the title scene, frames, icons": [
+    "src/ui/title/panels.tsx"
+  ],
+  "Place at least one champion in the formation.": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "Places": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Plan a formation for the boss: its affinity of the day, its passive, the rows.": [
+    "src/data/quests.ts"
+  ],
+  "Planted to guard a field the rift swallowed whole. He guards it still. The crows stopped coming years ago.": [
+    "src/data/champions/epic.ts"
+  ],
+  "Play for 10 hours": [
+    "src/data/quests.ts"
+  ],
+  "Play for 20 minutes": [
+    "src/data/quests.ts"
+  ],
+  "Play for 200 hours": [
+    "src/data/quests.ts"
+  ],
+  "Play for 50 hours": [
+    "src/data/quests.ts"
+  ],
+  "Player +{n} Lv": [
+    "src/ui/panels/OtherPanels.tsx"
+  ],
+  "Plunder": [
+    "src/data/skilltree.ts"
+  ],
+  "Points and rewards only": [
+    "src/ui/quests/EventsMenu.tsx"
+  ],
+  "Points open the rewards along the track; claim them here. Coming up shows the next events, so you can save shards or Gold for them.": [
+    "src/data/tutorial.ts"
+  ],
+  "Points per summon: Stone 1, Arcane 4, Astral 12, Mythic 30.": [
+    "src/data/events.ts"
+  ],
+  "Poison": [
+    "src/data/statuses.ts"
+  ],
+  "Powder Lob": [
+    "src/data/champions/index.ts"
+  ],
+  "Power": [
+    "src/data/quests.ts",
+    "src/ui/artifacts/ArtifactPicker.tsx",
+    "src/ui/gear/parts.tsx",
+    "src/ui/heroes/Champion.tsx",
+    "src/ui/heroes/text.ts"
+  ],
+  "Power change if they wear it": [
+    "src/ui/artifacts/ArtifactsTab.tsx",
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Power gain": [
+    "src/ui/artifacts/ArtifactPicker.tsx",
+    "src/ui/gear/HeroGear.tsx"
+  ],
+  "Precision": [
+    "src/data/skilltree.ts"
+  ],
+  "presents": [
+    "src/ui/title/Ident.tsx"
+  ],
+  "Press any key or click to begin": [
+    "src/ui/title/Ident.tsx"
+  ],
+  "Previous champion (←)": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Prismatic Cataclysm": [
+    "src/data/champions/index.ts"
+  ],
+  "Progress wiped. The old game is now the backup.": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Prologue": [
+    "src/ui/intro/IntroScreen.tsx"
+  ],
+  "Prologue · Chamber {numeral}": [
+    "src/ui/intro/IntroScreen.tsx"
+  ],
+  "Provoke": [
+    "src/data/statuses.ts"
+  ],
+  "Provokes all enemies for 2 turns at the start of every fight.": [
+    "src/data/artifacts.ts"
+  ],
+  "Punches one enemy and shields the most wounded ally for 6% of his max HP for 2 turns.": [
+    "src/data/champions/epic.ts"
+  ],
+  "Punches one enemy. 10% chance to Stun for 1 turn.": [
+    "src/data/champions/common.ts"
+  ],
+  "Pure offence. Burns whatever he shoots and clears whole packs with one barrage.": [
+    "src/data/starter.ts"
+  ],
+  "Puts on the strongest gear from the bag for {name}, set effects included. Items other champions wear are left alone.": [
+    "src/ui/gear/HeroGear.tsx"
+  ],
+  "Puts the gear with the highest stats on every champion in the squad: the bag and what the squad wears are shared out, the biggest gain first.": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "PVFX Foundry by Studio Deimos (CC0)": [
+    "src/ui/title/panels.tsx"
+  ],
+  "Quests": [
+    "src/data/features.ts",
+    "src/data/tutorial.ts",
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "Quick Study": [
+    "src/data/skilltree.ts"
+  ],
+  "Quiet. The humming has stopped. Something below us is awake.": [
+    "src/data/intro.ts"
+  ],
+  "Radiant Arc": [
+    "src/data/enemies.ts"
+  ],
+  "Radiant Halo": [
+    "src/data/champions/index.ts"
+  ],
+  "Raid": [
+    "src/ui/raids/RaidScreen.tsx"
+  ],
+  "Raid bosses": [
+    "src/data/tutorial.ts",
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Raid bosses and the Path of the Raider give artifacts: one per champion, from 3 blue stars on. Each is a strong bonus with a catch.": [
+    "src/data/tutorial.ts"
+  ],
+  "Raid bosses change affinity every day at midnight, German time (in {time}).": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "Raid bosses change affinity every day at midnight, German time.": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "Raid chests hold artifacts: the bigger the chest, the likelier and the rarer.": [
+    "src/data/quests.ts"
+  ],
+  "Raid chests hold artifacts. A champion with 3 blue stars can wear one.": [
+    "src/data/quests.ts"
+  ],
+  "Raid chests hold them, once the Raids open.": [
+    "src/ui/artifacts/parts.tsx"
+  ],
+  "Raid chests hold them: the bigger the chest, the likelier and the rarer.": [
+    "src/ui/artifacts/parts.tsx"
+  ],
+  "Raid Keys": [
+    "src/data/tutorial.ts",
+    "src/ui/raids/parts.tsx"
+  ],
+  "Raid Keys full ({n}/{max}): spend one so the next starts coming": [
+    "src/ui/SideMenu.tsx"
+  ],
+  "Raiders": [
+    "src/data/features.ts",
+    "src/ui/heroes/HeroesMenu.tsx"
+  ],
+  "Raiders cast their skills as soon as they are ready.": [
+    "src/ui/HeroBar.tsx"
+  ],
+  "raiders have the edge here.": [
+    "src/ui/AffinityInfo.tsx"
+  ],
+  "Raiders only attack until you click a skill on their card; they cast it on their next turn it is ready.": [
+    "src/ui/HeroBar.tsx"
+  ],
+  "Raids": [
+    "src/data/features.ts",
+    "src/data/quests.ts",
+    "src/data/tutorial.ts",
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Raids are fought away from the march. Your squad stops where it is while you are in the Raids, and marches on when you leave them.": [
+    "src/ui/raids/RaidPanels.tsx"
+  ],
+  "Raids open at Commander level 50. A try costs a Raid Key, and keys come back with time.": [
+    "src/data/quests.ts"
+  ],
+  "Raijaku": [
+    "src/data/champions/index.ts"
+  ],
+  "Raise a champion to 5★": [
+    "src/data/quests.ts"
+  ],
+  "Raise a champion to 6★": [
+    "src/data/quests.ts"
+  ],
+  "Raise a champion to level 100": [
+    "src/data/quests.ts"
+  ],
+  "Raise a champion to level 25": [
+    "src/data/quests.ts"
+  ],
+  "Raise a champion to level 50": [
+    "src/data/quests.ts"
+  ],
+  "Raise a champion to level 80": [
+    "src/data/quests.ts"
+  ],
+  "Raise champions to their peak.": [
+    "src/data/quests.ts"
+  ],
+  "Raise it, and the whole line stands taller.": [
+    "src/data/artifacts.ts"
+  ],
+  "Raises the star tier. Main stat and substats all grow. Star Ore comes from elites, bosses and salvaging.": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Raking Claws": [
+    "src/data/enemies.ts"
+  ],
+  "Rallying Sweep": [
+    "src/data/enemies.ts"
+  ],
+  "Rare": [
+    "src/ui/heroes/text.ts"
+  ],
+  "Rare Tome": [
+    "src/data/currencies.ts"
+  ],
+  "Rare Tomes": [
+    "src/data/currencies.ts"
+  ],
+  "Rare. Earned from Commander levels, quests, challenges, the Path of the Raider and events. Spent at the Merchant.": [
+    "src/data/currencies.ts"
+  ],
+  "Rarer gear is dearer to upgrade: {rarity} items cost ×{n} the gold of Common ones.": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Rarity": [
+    "src/ui/artifacts/ArtifactPicker.tsx",
+    "src/ui/artifacts/ArtifactsTab.tsx",
+    "src/ui/gear/HeroGear.tsx",
+    "src/ui/gear/InventoryMenu.tsx",
+    "src/ui/gear/MassPanel.tsx",
+    "src/ui/heroes/Roster.tsx",
+    "src/ui/heroes/text.ts"
+  ],
+  "Reach Commander level 1,000": [
+    "src/data/quests.ts"
+  ],
+  "Reach Commander level 100": [
+    "src/data/quests.ts"
+  ],
+  "Reach Commander level 15": [
+    "src/data/quests.ts"
+  ],
+  "Reach Commander level 150": [
+    "src/data/quests.ts"
+  ],
+  "Reach Commander level 180": [
+    "src/data/quests.ts"
+  ],
+  "Reach Commander level 200": [
+    "src/data/quests.ts"
+  ],
+  "Reach Commander level 25": [
+    "src/data/quests.ts"
+  ],
+  "Reach Commander level 300": [
+    "src/data/quests.ts"
+  ],
+  "Reach Commander level 40": [
+    "src/data/quests.ts"
+  ],
+  "Reach Commander level 50": [
+    "src/data/quests.ts"
+  ],
+  "Reach Commander level 500": [
+    "src/data/quests.ts"
+  ],
+  "Reach Commander level 60": [
+    "src/data/quests.ts"
+  ],
+  "Reach Commander level 750": [
+    "src/data/quests.ts"
+  ],
+  "Reach Commander level 80": [
+    "src/data/quests.ts"
+  ],
+  "Reach level {level} first": [
+    "src/engine/account.ts"
+  ],
+  "Reach squad power 1,500": [
+    "src/data/quests.ts"
+  ],
+  "Reach squad power 10,000": [
+    "src/data/quests.ts"
+  ],
+  "Reach squad power 120,000": [
+    "src/data/quests.ts"
+  ],
+  "Reach squad power 15,000": [
+    "src/data/quests.ts"
+  ],
+  "Reach squad power 150,000": [
+    "src/data/quests.ts"
+  ],
+  "Reach squad power 200,000": [
+    "src/data/quests.ts"
+  ],
+  "Reach squad power 25,000": [
+    "src/data/quests.ts"
+  ],
+  "Reach squad power 28,000": [
+    "src/data/quests.ts"
+  ],
+  "Reach squad power 4,000": [
+    "src/data/quests.ts"
+  ],
+  "Reach squad power 40,000": [
+    "src/data/quests.ts"
+  ],
+  "Reach squad power 60,000": [
+    "src/data/quests.ts"
+  ],
+  "Reach squad power 75,000": [
+    "src/data/quests.ts"
+  ],
+  "Reach squad power 8,000": [
+    "src/data/quests.ts"
+  ],
+  "Reach squad power 95,000": [
+    "src/data/quests.ts"
+  ],
+  "Read": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Readiness": [
+    "src/data/skilltree.ts"
+  ],
+  "Ready": [
+    "src/ui/raids/RaidScreen.tsx"
+  ],
+  "Ready in {n} turn of the boss.": [
+    "src/ui/raids/RaidScreen.tsx"
+  ],
+  "Ready in {n} turn. Click to cast it as soon as it is.": [
+    "src/ui/HeroBar.tsx"
+  ],
+  "Ready in {n} turns of the boss.": [
+    "src/ui/raids/RaidScreen.tsx"
+  ],
+  "Ready in {n} turns. Click to cast it as soon as it is.": [
+    "src/ui/HeroBar.tsx"
+  ],
+  "Ready: the boss may use it on its next turn.": [
+    "src/ui/raids/RaidScreen.tsx"
+  ],
+  "Ready. Click to cast it on {name}'s next turn.": [
+    "src/ui/HeroBar.tsx"
+  ],
+  "Really wipe your progress?": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Reaping Arc": [
+    "src/data/enemies.ts"
+  ],
+  "Reaping Sweep": [
+    "src/data/champions/epic.ts"
+  ],
+  "Reaps one enemy with his scythe. The lantern drinks a share, healing him for 25% of the damage dealt.": [
+    "src/data/champions/epic.ts"
+  ],
+  "Reaver’s Axe": [
+    "src/data/enemies.ts"
+  ],
+  "Recovery": [
+    "src/data/skilltree.ts"
+  ],
+  "Reduces the damage of every hit taken.": [
+    "src/ui/heroes/text.ts"
+  ],
+  "Reflect": [
+    "src/data/statuses.ts"
+  ],
+  "Reflexes": [
+    "src/data/skilltree.ts"
+  ],
+  "Regen": [
+    "src/data/statuses.ts"
+  ],
+  "Relentless": [
+    "src/data/gear.ts"
+  ],
+  "Relics of the Rift": [
+    "src/data/quests.ts"
+  ],
+  "Remove": [
+    "src/ui/artifacts/ArtifactPicker.tsx",
+    "src/ui/artifacts/ArtifactsTab.tsx"
+  ],
+  "Remove from squad": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Rends one enemy with a hooked blade. 35% chance to Bleed for 2 turns.": [
+    "src/data/champions/epic.ts"
+  ],
+  "Replay the tour": [
+    "src/ui/panels/HelpPanel.tsx"
+  ],
+  "Requiem": [
+    "src/data/enemies.ts"
+  ],
+  "RES": [
+    "src/data/gear.ts"
+  ],
+  "Reset filters": [
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "Reset the tree": [
+    "src/ui/skilltree/SkillTreeMenu.tsx"
+  ],
+  "Reset tree": [
+    "src/ui/skilltree/SkillTreeMenu.tsx"
+  ],
+  "Resets at midnight": [
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "Resets on Monday at midnight": [
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "RESIST": [
+    "src/render/scene.ts"
+  ],
+  "Resistance": [
+    "src/ui/heroes/text.ts"
+  ],
+  "Resolve": [
+    "src/data/skilltree.ts"
+  ],
+  "Restless Camp": [
+    "src/data/skilltree.ts"
+  ],
+  "Restore": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Resume": [
+    "src/ui/HeroBar.tsx"
+  ],
+  "Resume (Space)": [
+    "src/ui/HeroBar.tsx",
+    "src/ui/raids/RaidScreen.tsx"
+  ],
+  "Retaliation": [
+    "src/data/gear.ts"
+  ],
+  "Retries need # less power gain": [
+    "src/data/skilltree.ts"
+  ],
+  "Retry now": [
+    "src/ui/BattleHud.tsx"
+  ],
+  "Returns 25% of damage taken to the attacker.": [
+    "src/data/statuses.ts"
+  ],
+  "REVIVED": [
+    "src/render/scene.ts"
+  ],
+  "Reward": [
+    "src/ui/quests/PathTracker.tsx",
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "Reward track": [
+    "src/ui/quests/EventsMenu.tsx"
+  ],
+  "Rhaegor": [
+    "src/data/champions/epic.ts"
+  ],
+  "Rift": [
+    "src/data/affinities.ts"
+  ],
+  "Rift is neutral: every champion fights {boss} on even terms.": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "Riftbreak": [
+    "src/data/intro.ts"
+  ],
+  "Right-click": [
+    "src/ui/panels/HelpPanel.tsx"
+  ],
+  "Right-click a star to take one rank back for Gold, or reset the whole tree for Gems. Every point comes back.": [
+    "src/data/tutorial.ts"
+  ],
+  "Right-click to take a rank back for {gold} Gold.": [
+    "src/ui/skilltree/SkillTreeMenu.tsx"
+  ],
+  "Rikkit": [
+    "src/data/champions/index.ts"
+  ],
+  "Rime Lantern": [
+    "src/data/champions/epic.ts"
+  ],
+  "Rime Shard": [
+    "src/data/enemies.ts"
+  ],
+  "Rimeguard Captain": [
+    "src/data/enemies.ts"
+  ],
+  "Ringing Palm": [
+    "src/data/champions/index.ts"
+  ],
+  "Riposte": [
+    "src/data/skilltree.ts"
+  ],
+  "Rips at the strongest enemy’s soul. 70% chance to Mark for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "Riptide": [
+    "src/data/enemies.ts"
+  ],
+  "Rise through the ranks, all the way to level 1,000.": [
+    "src/data/quests.ts"
+  ],
+  "Role": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "Roots burst under all enemies. 50% chance to Poison for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "Rotten Husk": [
+    "src/data/enemies.ts"
+  ],
+  "Rotting Claws": [
+    "src/data/enemies.ts"
+  ],
+  "Royal Chest": [
+    "src/data/raids.ts"
+  ],
+  "Ruinous Blow": [
+    "src/data/enemies.ts"
+  ],
+  "Runa": [
+    "src/data/champions/common.ts"
+  ],
+  "Running now · ends in {time}": [
+    "src/ui/quests/EventsMenu.tsx"
+  ],
+  "Rusted Blade": [
+    "src/data/enemies.ts"
+  ],
+  "Safe from the blows aimed at the front and the back. Damage +10%.": [
+    "src/data/raids.ts"
+  ],
+  "Salvage": [
+    "src/ui/gear/ItemPanel.tsx",
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "Salvage many items for Star Ore at once, chosen the same way. Your Mass Sell and Mass Salvage filters are kept apart and remembered.": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "Salvage the ticked items": [
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "Salvaged {item}: +{ore} Star Ore": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Salvaged {item}: +{ore} Star Ore, +{aether} Aether Crystal": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Salvaged {n} item: +{ore} Star Ore": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "Salvaged {n} item: +{ore} Star Ore, +{aether} Aether": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "Salvaged {n} items: +{ore} Star Ore": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "Salvaged {n} items: +{ore} Star Ore, +{aether} Aether": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "Salvaged from gear, and dropped by elites and bosses. Enhances gear to more stars.": [
+    "src/data/currencies.ts"
+  ],
+  "Sanctuary": [
+    "src/data/skilltree.ts"
+  ],
+  "Sanctuary Stones": [
+    "src/data/champions/index.ts"
+  ],
+  "Sand Scimitar": [
+    "src/data/enemies.ts"
+  ],
+  "Sandscour": [
+    "src/data/enemies.ts"
+  ],
+  "Sandscour Khet": [
+    "src/data/enemies.ts"
+  ],
+  "Sashira": [
+    "src/data/champions/index.ts"
+  ],
+  "Save": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Save loaded.": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Save loaded. The game you played before is now the backup.": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Save to file": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Saved as {file} in your downloads.": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Scavenging": [
+    "src/data/skilltree.ts"
+  ],
+  "Scholar's Lens": [
+    "src/data/artifacts.ts"
+  ],
+  "Scorched Dunes": [
+    "src/data/stages.ts"
+  ],
+  "Scorches all enemies, 60% chance to Burn for 2 turns, then heals the squad for 25% of the damage dealt.": [
+    "src/data/champions/index.ts"
+  ],
+  "Scouring Gale": [
+    "src/data/enemies.ts"
+  ],
+  "Screen shake": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Sealed in a tomb to guard a king. The king turned to dust long ago, and Kheprakk has decided the whole desert is the tomb now.": [
+    "src/data/champions/epic.ts"
+  ],
+  "Searing Axe": [
+    "src/data/enemies.ts"
+  ],
+  "See in Raiders": [
+    "src/ui/quests/Joined.tsx"
+  ],
+  "See it in the Inventory": [
+    "src/ui/artifacts/ArtifactGift.tsx"
+  ],
+  "Sell": [
+    "src/ui/artifacts/ArtifactsTab.tsx",
+    "src/ui/gear/ItemPanel.tsx",
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "Sell many items for gold at once: choose them by rarity, stars, level, slot, set and stats, or tick them by hand. Worn and locked items are never touched.": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "Sell or salvage 5 items": [
+    "src/data/quests.ts"
+  ],
+  "Sell the ticked items": [
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "Sells new drops of the chosen rarities the moment they drop, for gold. Items you already own are never touched.": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "Sells once while this shelf is up.": [
+    "src/ui/merchant/MerchantMenu.tsx"
+  ],
+  "Sentinel’s Spear": [
+    "src/data/enemies.ts"
+  ],
+  "Seraphine": [
+    "src/data/champions/epic.ts"
+  ],
+  "Set": [
+    "src/ui/gear/InventoryMenu.tsx",
+    "src/ui/gear/ItemPanel.tsx",
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "Sets": [
+    "src/ui/gear/HeroGear.tsx"
+  ],
+  "Settings": [
+    "src/ui/TitleScreen.tsx",
+    "src/ui/TopBar.tsx",
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Sexton Morrow": [
+    "src/data/enemies.ts"
+  ],
+  "Shakes a cloud of spores over one enemy. 30% chance to Weaken for 2 turns.": [
+    "src/data/champions/index.ts"
+  ],
+  "Shard Finding": [
+    "src/data/skilltree.ts"
+  ],
+  "Shard Volley": [
+    "src/data/champions/index.ts"
+  ],
+  "Shards": [
+    "src/ui/summon/Panels.tsx"
+  ],
+  "Shards, better odds, pity and Soulfire.": [
+    "src/data/skilltree.ts"
+  ],
+  "Share of battle income": [
+    "src/ui/merchant/MerchantMenu.tsx"
+  ],
+  "Sharper sentries": [
+    "src/data/merchant.ts"
+  ],
+  "Shatterwind": [
+    "src/data/enemies.ts"
+  ],
+  "She carries the last ember of a dead sun and intends to light a new one.": [
+    "src/data/champions/index.ts"
+  ],
+  "She played on while the concert hall fell around her. Nobody who listened to the end was hurt, and she has not stopped playing since.": [
+    "src/data/champions/epic.ts"
+  ],
+  "She weighs every soul once. For the squad she keeps a thumb on the scale.": [
+    "src/data/champions/index.ts"
+  ],
+  "Shield": [
+    "src/data/gear.ts",
+    "src/data/statuses.ts"
+  ],
+  "Shields every ally for 18% of his max HP and grants Defense Up, both for 2 turns.": [
+    "src/data/champions/index.ts"
+  ],
+  "Shift + click": [
+    "src/ui/panels/HelpPanel.tsx"
+  ],
+  "Shock": [
+    "src/data/statuses.ts"
+  ],
+  "Shoots one enemy.": [
+    "src/data/enemies.ts"
+  ],
+  "Show them all again": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Show unsummoned": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "Siege Automaton": [
+    "src/data/champions/index.ts"
+  ],
+  "Siege Barrage": [
+    "src/data/champions/epic.ts"
+  ],
+  "Silence": [
+    "src/data/statuses.ts"
+  ],
+  "Silk and Venom": [
+    "src/data/champions/index.ts"
+  ],
+  "Silver Chest": [
+    "src/data/raids.ts"
+  ],
+  "Skill": [
+    "src/ui/HeroBar.tsx",
+    "src/ui/heroes/Champion.tsx",
+    "src/ui/intro/IntroScreen.tsx",
+    "src/ui/intro/StarterScreen.tsx"
+  ],
+  "Skill Point": [
+    "src/data/currencies.ts"
+  ],
+  "Skill Points": [
+    "src/data/currencies.ts",
+    "src/data/tutorial.ts"
+  ],
+  "Skill Tree": [
+    "src/data/features.ts",
+    "src/ui/skilltree/SkillTreeMenu.tsx"
+  ],
+  "Skill Tree: learn every rank of a star": [
+    "src/ui/panels/HelpPanel.tsx"
+  ],
+  "Skill Tree: take a rank back. Raids: empty a place": [
+    "src/ui/panels/HelpPanel.tsx"
+  ],
+  "Skills": [
+    "src/ui/HeroBar.tsx",
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Skills by hand": [
+    "src/data/tutorial.ts"
+  ],
+  "Skills fire as soon as they are ready. Buffs and debuffs appear above each fighter: hover them to read what they do.": [
+    "src/data/intro.ts"
+  ],
+  "Skip": [
+    "src/ui/raids/RaidScreen.tsx",
+    "src/ui/tutorial/Tutorial.tsx"
+  ],
+  "Skip is locked": [
+    "src/ui/raids/RaidScreen.tsx"
+  ],
+  "Skip prologue": [
+    "src/ui/intro/IntroScreen.tsx"
+  ],
+  "Skip the tour": [
+    "src/ui/tutorial/Tutorial.tsx"
+  ],
+  "Skip to the end": [
+    "src/ui/raids/RaidScreen.tsx"
+  ],
+  "Skitterfang": [
+    "src/data/enemies.ts"
+  ],
+  "Skullsplitter": [
+    "src/data/enemies.ts"
+  ],
+  "Skyfall Strike": [
+    "src/data/enemies.ts"
+  ],
+  "Skyreach Citadel": [
+    "src/data/stages.ts"
+  ],
+  "Slag Fist": [
+    "src/data/enemies.ts"
+  ],
+  "Slams one enemy with his door-shield for DEF-scaling damage. 25% chance to Provoke for 1 turn.": [
+    "src/data/champions/index.ts"
+  ],
+  "Slams the ground: DEF-scaling damage to all enemies, 50% Burn for 2 turns, and Defense Up on himself.": [
+    "src/data/champions/index.ts"
+  ],
+  "Sling Stone": [
+    "src/data/champions/common.ts"
+  ],
+  "Slings a stone at one enemy.": [
+    "src/data/champions/common.ts"
+  ],
+  "Slot": [
+    "src/ui/gear/InventoryMenu.tsx",
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "Slot {n} is free. Drag a champion here, or open one below and press Add to squad.": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "Slot {n}, the front line. Click to open; drag to move, or onto empty space below to take off the squad.": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "Slot {n}. Click to open; drag to move, or onto empty space below to take off the squad.": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "Slot 1 is the front line. A change restarts the wave.": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "Slow": [
+    "src/data/statuses.ts"
+  ],
+  "Smashes a champion in the front row. 35% chance to Armor Break for 2 turns.": [
+    "src/data/raids.ts"
+  ],
+  "Solar Lash": [
+    "src/data/champions/index.ts"
+  ],
+  "Sold": [
+    "src/ui/merchant/MerchantMenu.tsx"
+  ],
+  "Sold {item} for {gold} Gold": [
+    "src/ui/artifacts/ArtifactsTab.tsx",
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Sold {n} item for {gold} Gold": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "Sold {n} item: +{gold} Gold": [
+    "src/game/director.ts"
+  ],
+  "Sold {n} items for {gold} Gold": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "Sold {n} items: +{gold} Gold": [
+    "src/game/director.ts"
+  ],
+  "Sold out": [
+    "src/engine/merchant.ts",
+    "src/ui/merchant/MerchantMenu.tsx"
+  ],
+  "Sold. The shelf restocks when it turns over.": [
+    "src/ui/merchant/MerchantMenu.tsx"
+  ],
+  "Solmara": [
+    "src/data/champions/index.ts"
+  ],
+  "Some of them are Epic or better, upgraded or awakened: click again to go ahead.": [
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "Sonata of Renewal": [
+    "src/data/champions/epic.ts"
+  ],
+  "Sort": [
+    "src/ui/artifacts/ArtifactPicker.tsx",
+    "src/ui/artifacts/ArtifactsTab.tsx",
+    "src/ui/gear/HeroGear.tsx",
+    "src/ui/gear/InventoryMenu.tsx",
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "Soul Binding": [
+    "src/data/skilltree.ts"
+  ],
+  "Soul Halo": [
+    "src/data/raids.ts"
+  ],
+  "Soul Harvest": [
+    "src/data/enemies.ts"
+  ],
+  "Soul Reap": [
+    "src/data/raids.ts"
+  ],
+  "Soulfire": [
+    "src/data/currencies.ts"
+  ],
+  "Soulfire comes from summoning a champion you already own (the copy turns into Soulfire) and from stage bosses.": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Soulfire from duplicate summons awakens a champion on its page in Raiders.": [
+    "src/data/quests.ts"
+  ],
+  "Sound": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Sound effects and ambience": [
+    "src/ui/title/panels.tsx"
+  ],
+  "Sound on or off": [
+    "src/ui/panels/HelpPanel.tsx"
+  ],
+  "Space": [
+    "src/ui/panels/HelpPanel.tsx"
+  ],
+  "Space pauses and resumes the march any time.": [
+    "src/ui/raids/RaidPanels.tsx"
+  ],
+  "Space to resume": [
+    "src/ui/BattleHud.tsx",
+    "src/ui/raids/RaidScreen.tsx"
+  ],
+  "Sparring Partners": [
+    "src/data/skilltree.ts"
+  ],
+  "SPD": [
+    "src/data/gear.ts"
+  ],
+  "SPD -30%.": [
+    "src/data/statuses.ts"
+  ],
+  "SPD +15%": [
+    "src/data/artifacts.ts"
+  ],
+  "SPD +30%.": [
+    "src/data/statuses.ts"
+  ],
+  "SPD%": [
+    "src/data/gear.ts"
+  ],
+  "Spears one enemy, then binds the wounds of the most wounded ally for 4% of their max HP.": [
+    "src/data/champions/common.ts"
+  ],
+  "Speed": [
+    "src/ui/HeroBar.tsx",
+    "src/ui/heroes/text.ts"
+  ],
+  "Speed x{n} unlocks when you clear Stage {stage}.": [
+    "src/ui/HeroBar.tsx",
+    "src/ui/panels/SettingsPanel.tsx",
+    "src/ui/raids/RaidScreen.tsx"
+  ],
+  "Speed x{speed} unlocked": [
+    "src/game/director.ts"
+  ],
+  "Speed, turn meter and skills.": [
+    "src/data/skilltree.ts"
+  ],
+  "Spend a Raid Key on a try. Only this try’s damage counts for its chest.": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Spend shards at the Summoning Gate to call new champions to your banner.": [
+    "src/data/features.ts"
+  ],
+  "Spend your Raid Keys: every try earns a chest, and a planned squad brings a boss down.": [
+    "src/data/quests.ts"
+  ],
+  "Spiked Club": [
+    "src/data/enemies.ts"
+  ],
+  "Spoils": [
+    "src/data/skilltree.ts"
+  ],
+  "Spore Puff": [
+    "src/data/champions/index.ts"
+  ],
+  "Squad": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "Squad {n}": [
+    "src/ui/artifacts/ArtifactsTab.tsx",
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Squad beaten": [
+    "src/ui/menu/BattleStrip.tsx"
+  ],
+  "Squad geared up: {n} slot changed": [
+    "src/ui/BattleHud.tsx"
+  ],
+  "Squad geared up: {n} slots changed": [
+    "src/ui/BattleHud.tsx"
+  ],
+  "Squad power": [
+    "src/ui/TopBar.tsx"
+  ],
+  "Squad power adds up the power of everyone in it.": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "Stage": [
+    "src/ui/BattleHud.tsx"
+  ],
+  "Stage {n}": [
+    "src/ui/menu/BattleStrip.tsx"
+  ],
+  "Stage {stage}: {title}": [
+    "src/game/director.ts"
+  ],
+  "Stage {stage}: {title}, {look}": [
+    "src/game/director.ts"
+  ],
+  "Stage boss": [
+    "src/ui/menu/BattleStrip.tsx"
+  ],
+  "Stage Boss": [
+    "src/render/scene.ts"
+  ],
+  "Star Hunting": [
+    "src/data/skilltree.ts"
+  ],
+  "Star Ore": [
+    "src/data/currencies.ts"
+  ],
+  "Star-Touched": [
+    "src/data/skilltree.ts"
+  ],
+  "Starlight Bolt": [
+    "src/data/champions/index.ts"
+  ],
+  "Stars": [
+    "src/ui/gear/HeroGear.tsx",
+    "src/ui/gear/InventoryMenu.tsx",
+    "src/ui/gear/ItemPanel.tsx",
+    "src/ui/gear/MassPanel.tsx",
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Stars & level": [
+    "src/ui/heroes/text.ts"
+  ],
+  "Starstones": [
+    "src/data/currencies.ts",
+    "src/data/tutorial.ts"
+  ],
+  "Starstones drop from the bosses of waves {mid} and {boss}, and from raid chests.": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Start at the star in the middle and grow outwards into six branches. Click a star to learn a rank, Shift+click for every rank. Drag the sky to move it and use the wheel to zoom.": [
+    "src/data/tutorial.ts"
+  ],
+  "Start over": [
+    "src/ui/title/panels.tsx"
+  ],
+  "Starting over erases the journey of {who} ({where}).": [
+    "src/ui/title/panels.tsx"
+  ],
+  "Starts each wave with Haste for 2 turns. Gains 10% turn meter whenever an ally crits.": [
+    "src/data/champions/index.ts"
+  ],
+  "Starts every fight with a full turn meter": [
+    "src/data/artifacts.ts"
+  ],
+  "Starts every fight with a full turn meter.": [
+    "src/data/artifacts.ts"
+  ],
+  "Starts every wave behind a shield worth 20% of max HP.": [
+    "src/data/gear.ts"
+  ],
+  "Static Charge": [
+    "src/data/champions/index.ts"
+  ],
+  "Stats": [
+    "src/ui/gear/ItemPanel.tsx",
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Stay": [
+    "src/ui/raids/RaidPanels.tsx"
+  ],
+  "Steadfast": [
+    "src/data/skilltree.ts"
+  ],
+  "Step {n} of {total}": [
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "Stitch THAT back together.": [
+    "src/data/intro.ts"
+  ],
+  "Stone Shard": [
+    "src/data/currencies.ts",
+    "src/data/summon.ts"
+  ],
+  "Stone Shards": [
+    "src/data/currencies.ts"
+  ],
+  "Stone Wall": [
+    "src/data/skilltree.ts"
+  ],
+  "Storm Mace": [
+    "src/data/enemies.ts"
+  ],
+  "Storm Oni": [
+    "src/data/champions/index.ts"
+  ],
+  "Storm over the Wilds": [
+    "src/data/quests.ts"
+  ],
+  "Stormcaller Totem": [
+    "src/data/artifacts.ts"
+  ],
+  "Stormcaller Varn": [
+    "src/data/enemies.ts"
+  ],
+  "Strangling Roots": [
+    "src/data/enemies.ts"
+  ],
+  "Strength": [
+    "src/data/skilltree.ts"
+  ],
+  "Strikes one enemy and heals the most wounded ally for 6% of their max HP.": [
+    "src/data/champions/index.ts"
+  ],
+  "Strikes one enemy with a single sharp note and washes one debuff off the most wounded ally.": [
+    "src/data/champions/epic.ts"
+  ],
+  "Strikes one enemy with a venomous thread. 35% chance to leave 2 stacks of Poison for 2 turns.": [
+    "src/data/champions/index.ts"
+  ],
+  "Strikes one enemy with frost from her lantern. 40% chance to grant Regen for 2 turns to the most wounded ally.": [
+    "src/data/champions/epic.ts"
+  ],
+  "Strikes one enemy with her staff and heals the most wounded ally for 6% of their max HP.": [
+    "src/data/champions/index.ts"
+  ],
+  "Strikes one enemy. 40% chance to Weaken for 2 turns.": [
+    "src/data/champions/index.ts"
+  ],
+  "Strikes the strongest enemy. 60% chance to Silence for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "Strikes with DEF-scaling damage. 40% chance to Provoke for 1 turn.": [
+    "src/data/champions/index.ts"
+  ],
+  "String Lash": [
+    "src/data/champions/epic.ts"
+  ],
+  "Strong against": [
+    "src/ui/AffinityInfo.tsx"
+  ],
+  "Strong against {boss} today: more damage, more crits, less taken.": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Strong against Arcana, weak against Might.": [
+    "src/data/affinities.ts"
+  ],
+  "Strong against Guile, weak against Arcana.": [
+    "src/data/affinities.ts"
+  ],
+  "Strong against Might, weak against Guile.": [
+    "src/data/affinities.ts"
+  ],
+  "Strong:": [
+    "src/ui/AffinityInfo.tsx"
+  ],
+  "Stun": [
+    "src/data/statuses.ts"
+  ],
+  "Stunlock": [
+    "src/data/gear.ts"
+  ],
+  "Suggest": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Suggest is locked": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Summon": [
+    "src/data/features.ts"
+  ],
+  "Summon {n} champions": [
+    "src/ui/summon/Panels.tsx"
+  ],
+  "Summon {name} to dress them in gear.": [
+    "src/ui/gear/HeroGear.tsx"
+  ],
+  "Summon 1,000 champions": [
+    "src/data/quests.ts"
+  ],
+  "Summon 10 champions": [
+    "src/data/quests.ts"
+  ],
+  "Summon 100 champions": [
+    "src/data/quests.ts"
+  ],
+  "Summon 2,000 champions": [
+    "src/data/quests.ts"
+  ],
+  "Summon 25 champions": [
+    "src/data/quests.ts"
+  ],
+  "Summon 250 champions": [
+    "src/data/quests.ts"
+  ],
+  "Summon 3 champions": [
+    "src/data/quests.ts"
+  ],
+  "Summon 3,500 champions": [
+    "src/data/quests.ts"
+  ],
+  "Summon 5 champions": [
+    "src/data/quests.ts"
+  ],
+  "Summon 50 champions": [
+    "src/data/quests.ts"
+  ],
+  "Summon 500 champions": [
+    "src/data/quests.ts"
+  ],
+  "Summon a {rarity}": [
+    "src/ui/summon/Panels.tsx"
+  ],
+  "Summon again": [
+    "src/ui/summon/Results.tsx"
+  ],
+  "Summon one champion": [
+    "src/ui/summon/Panels.tsx"
+  ],
+  "Summon with a Mythic Shard": [
+    "src/data/quests.ts"
+  ],
+  "Summon with an Astral Shard": [
+    "src/data/quests.ts"
+  ],
+  "Summon with every shard you find.": [
+    "src/data/quests.ts"
+  ],
+  "Summon x{n}": [
+    "src/ui/summon/Panels.tsx"
+  ],
+  "Summoner's Tide": [
+    "src/data/events.ts"
+  ],
+  "Summoning": [
+    "src/data/quests.ts",
+    "src/data/skilltree.ts"
+  ],
+  "Summoning Gate": [
+    "src/ui/summon/SummonScreen.tsx"
+  ],
+  "Sunblade": [
+    "src/data/enemies.ts"
+  ],
+  "Sunfire Decree": [
+    "src/data/enemies.ts"
+  ],
+  "Sunfire Priestess": [
+    "src/data/champions/index.ts"
+  ],
+  "Sunken Coast": [
+    "src/data/stages.ts"
+  ],
+  "Sunsworn Templar": [
+    "src/data/enemies.ts"
+  ],
+  "Support": [
+    "src/ui/heroes/text.ts"
+  ],
+  "Sure?": [
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "Sure? Salvage": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Sure? Sell": [
+    "src/ui/artifacts/ArtifactsTab.tsx",
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Swallowing Dark": [
+    "src/data/enemies.ts"
+  ],
+  "Swap slots {a} and {b}": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "Swiftfoot": [
+    "src/data/gear.ts"
+  ],
+  "Swiftness": [
+    "src/data/skilltree.ts"
+  ],
+  "Swings the golden censer for DEF-scaling damage. 40% chance to Provoke for 1 turn.": [
+    "src/data/champions/index.ts"
+  ],
+  "Sylvaris": [
+    "src/data/champions/index.ts"
+  ],
+  "Tactics": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Take": [
+    "src/ui/artifacts/ArtifactPicker.tsx",
+    "src/ui/gear/HeroGear.tsx"
+  ],
+  "Take everything off: it goes back to the bag.": [
+    "src/ui/gear/HeroGear.tsx"
+  ],
+  "Take it off in Raiders to free the place.": [
+    "src/ui/HeroBar.tsx"
+  ],
+  "Take it off on {name}'s Gear tab to free the place.": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "Take it off: it goes back to the bag.": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Take it off: it goes back to the collection.": [
+    "src/ui/artifacts/ArtifactsTab.tsx"
+  ],
+  "Take on the raid bosses.": [
+    "src/data/quests.ts"
+  ],
+  "Takes 2% max HP per stack at the start of each turn. Stacks up to 5.": [
+    "src/data/statuses.ts"
+  ],
+  "Takes 25% more damage.": [
+    "src/data/statuses.ts"
+  ],
+  "Takes 35% of the attacker's ATK per stack each turn, ignoring DEF. Stacks up to 5.": [
+    "src/data/statuses.ts"
+  ],
+  "Takes 4% max HP as damage at the start of each turn.": [
+    "src/data/statuses.ts"
+  ],
+  "Takes the boss’s blows first. DEF +25%.": [
+    "src/data/raids.ts"
+  ],
+  "Takes wing and looses three arrows into one enemy, then gains Haste for 2 turns.": [
+    "src/data/champions/epic.ts"
+  ],
+  "Tears at the weakest champion: much more damage below 30% HP. On a kill he heals 1% of his HP and takes a Soul.": [
+    "src/data/raids.ts"
+  ],
+  "Tempo": [
+    "src/data/skilltree.ts"
+  ],
+  "Thal'Kor": [
+    "src/data/champions/index.ts"
+  ],
+  "Thank you for playing.": [
+    "src/ui/title/panels.tsx"
+  ],
+  "That file could not be read.": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "That is not a Pixel Raiders save.": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "The armoury": [
+    "src/data/tutorial.ts",
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "the Ashpelt Tracker": [
+    "src/data/champions/index.ts"
+  ],
+  "The banner tests its champions: every level, star and skill earns points.": [
+    "src/data/events.ts"
+  ],
+  "The basics": [
+    "src/ui/panels/HelpPanel.tsx"
+  ],
+  "The bell in his chest tolls: DEF-scaling damage to all enemies and an 80% chance to Provoke them for 2 turns. He gains Reflect and Defense Up for 2 turns.": [
+    "src/data/champions/index.ts"
+  ],
+  "The best dealer’s bar is full.": [
+    "src/ui/raids/RaidScreen.tsx"
+  ],
+  "the Bog Spear": [
+    "src/data/champions/common.ts"
+  ],
+  "the Bone Executioner": [
+    "src/data/champions/epic.ts"
+  ],
+  "The bosses of waves 50 and 100 drop Starstones, and raid chests hold more. A champion at its level cap can ascend in the Raiders menu: one more star, better stats and a higher cap, starting again at level 1.": [
+    "src/data/tutorial.ts"
+  ],
+  "The Broken Banner": [
+    "src/data/quests.ts"
+  ],
+  "The camp earns a bigger share of what the squad earns in play.": [
+    "src/data/merchant.ts"
+  ],
+  "The camp keeps going # longer while away": [
+    "src/data/skilltree.ts"
+  ],
+  "The camp keeps the march going for longer while the game is closed.": [
+    "src/data/merchant.ts"
+  ],
+  "the Candle Witch": [
+    "src/data/champions/common.ts"
+  ],
+  "the Cathedral Colossus": [
+    "src/data/champions/index.ts"
+  ],
+  "The centre": [
+    "src/ui/skilltree/text.ts"
+  ],
+  "The champion starts again at level 1 of {stars} stars, already stronger than at level {now} now, and can climb to level {cap}. It can also hold {blue} blue stars.": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "The champions’ power added up, gear and Skill Tree included. Rows, sets and skills against this boss matter as much.": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "The cleaver was a jawbone once. Nobody has asked whose, and he has never felt the need to say.": [
+    "src/data/champions/epic.ts"
+  ],
+  "The Commander levels up from the experience every cleared wave brings. You are level {level}.": [
+    "src/ui/panels/OtherPanels.tsx"
+  ],
+  "The Commander’s Star": [
+    "src/data/skilltree.ts"
+  ],
+  "the Crimson Talon": [
+    "src/data/champions/epic.ts"
+  ],
+  "The cursed lantern flares over all enemies: damage, Armor Break (65%) and Curse (65%) for 2 turns.": [
+    "src/data/champions/epic.ts"
+  ],
+  "The dead rise against all enemies. 50% chance to Curse for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "The dead rise under the back row: pushes their turn meters back by 25%. 50% chance to Curse for 2 turns.": [
+    "src/data/raids.ts"
+  ],
+  "The Devourer of Souls": [
+    "src/data/raids.ts"
+  ],
+  "the Dreaming Dread": [
+    "src/data/champions/index.ts"
+  ],
+  "The Drowned Matron": [
+    "src/data/enemies.ts"
+  ],
+  "the Dune Dancer": [
+    "src/data/champions/index.ts"
+  ],
+  "The Echo Mender heals the others. Watch it work...": [
+    "src/data/intro.ts"
+  ],
+  "The Echo of the Gate": [
+    "src/data/quests.ts"
+  ],
+  "The Echo Warden": [
+    "src/data/enemies.ts",
+    "src/data/intro.ts"
+  ],
+  "The Echoing Deep": [
+    "src/data/intro.ts"
+  ],
+  "The enemies of this stage have an affinity. Might beats Guile, Guile beats Arcana, Arcana beats Might; Rift is neutral. The stronger side deals 25% more damage and crits more often.": [
+    "src/data/tutorial.ts"
+  ],
+  "The first chapter of the Path of the Raider is done, and {name} answers. No shard can call this champion.": [
+    "src/ui/quests/Joined.tsx"
+  ],
+  "The first time each wave he drops below 50% HP, all allies gain Fortify for 2 turns.": [
+    "src/data/champions/index.ts"
+  ],
+  "The Forge Beneath": [
+    "src/data/quests.ts"
+  ],
+  "The formation": [
+    "src/data/tutorial.ts"
+  ],
+  "The formation fills more than its {n} places: a Warlord's Banner bearer fills two. Take someone out.": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "The formation has {n} places. A champion carrying a Warlord's Banner fills two.": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "The formation is full: the Banner bearer fills two places, so one place stays open.": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "The game as it was before the last load, wipe or update. Restoring swaps it with the game you play now.": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "The game closed during this try, so it was fought to its end when you came back. The same formation always gets the same result.": [
+    "src/ui/raids/RaidPanels.tsx"
+  ],
+  "The game saves by itself every few seconds, in this browser. Keep a copy as a file, or take your game to another browser or computer.": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "The game you play now is kept as the backup.": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "THE GATE DOES NOT FORGIVE.": [
+    "src/data/intro.ts"
+  ],
+  "THE GATE REMEMBERS.": [
+    "src/data/intro.ts"
+  ],
+  "The Gate runs high: Arcane Shards call a Legendary twice as often.": [
+    "src/data/events.ts"
+  ],
+  "The Gloom Warden": [
+    "src/data/enemies.ts"
+  ],
+  "the Granite Mason": [
+    "src/data/champions/common.ts"
+  ],
+  "the Gravekeeper": [
+    "src/data/champions/index.ts"
+  ],
+  "the Gravity Warden": [
+    "src/data/champions/epic.ts"
+  ],
+  "The guided tour of the battle screen, the Summoning Gate and the Raiders, again from its first step.": [
+    "src/ui/panels/HelpPanel.tsx"
+  ],
+  "The Heart of the Vault": [
+    "src/data/intro.ts"
+  ],
+  "the Hill Shepherd": [
+    "src/data/champions/common.ts"
+  ],
+  "the Hollow Executioner": [
+    "src/data/champions/index.ts"
+  ],
+  "the Hollow Harvest": [
+    "src/data/champions/epic.ts"
+  ],
+  "the Ink Sorceress": [
+    "src/data/champions/epic.ts"
+  ],
+  "The Inventory opens at Commander level 3. Auto-equip in a champion’s Gear tab dresses them.": [
+    "src/data/quests.ts"
+  ],
+  "The language of the game. English is the first; others can follow in later updates.": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "The lantern is fed.": [
+    "src/data/intro.ts"
+  ],
+  "the Lantern Medic": [
+    "src/data/champions/index.ts"
+  ],
+  "The last ascension: Starstones from bosses and from Xal’Veryth.": [
+    "src/data/quests.ts"
+  ],
+  "the Last Sonata": [
+    "src/data/champions/epic.ts"
+  ],
+  "The last upgrades fail often, but each failure makes the next try likelier.": [
+    "src/data/quests.ts"
+  ],
+  "The level cap depends on stars: {caps}. Ascending starts again at level 1, and the levels of a higher star cost less XP each.": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "The march begins, {name}": [
+    "src/data/tutorial.ts"
+  ],
+  "The march goes on": [
+    "src/ui/menu/BattleStrip.tsx"
+  ],
+  "The Merchant": [
+    "src/data/tutorial.ts"
+  ],
+  "The Merchant has come to camp. One shelf restocks every 20 waves you clear, one every hour and one at midnight German time, and each offer sells once. The camp upgrades make time away pay more, and for longer.": [
+    "src/data/tutorial.ts"
+  ],
+  "The Merchant sells materials when the drops run dry.": [
+    "src/data/quests.ts"
+  ],
+  "the Mirror Duelist": [
+    "src/data/champions/epic.ts"
+  ],
+  "the Molten Colossus": [
+    "src/data/champions/index.ts"
+  ],
+  "the Old Standard": [
+    "src/data/champions/common.ts"
+  ],
+  "The Path of the Raider is a road of steps, with a big reward at the end of each chapter; the step you are on also shows on the battle screen. 12 daily quests reset at midnight and 5 weekly ones on Monday: claim 10 of a day, or all of a week, to open its chest.": [
+    "src/data/tutorial.ts"
+  ],
+  "The Path of the Raider, and daily and weekly goals that pay out gems, shards and materials.": [
+    "src/data/features.ts"
+  ],
+  "the Plague Alchemist": [
+    "src/data/champions/index.ts"
+  ],
+  "the Powder Rat": [
+    "src/data/champions/index.ts"
+  ],
+  "the Puppet Mistress": [
+    "src/data/champions/epic.ts"
+  ],
+  "The Raids are open. A raid boss is fought by a formation of up to 8 champions in three rows, and it grows angrier every 20 of its turns until the squad falls. Every try pays a chest for the damage it did, and only that try counts. Raid Keys come back over time: one every 2 hours, up to 3.": [
+    "src/data/tutorial.ts"
+  ],
+  "The rarest shard. Calls Epic champions and has the best chance of a Legendary.": [
+    "src/data/currencies.ts"
+  ],
+  "The reward track": [
+    "src/data/tutorial.ts"
+  ],
+  "The rift coughs up its hoard: waves and enemies drop double gold.": [
+    "src/data/events.ts"
+  ],
+  "The road ahead": [
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "The Rootmother": [
+    "src/data/enemies.ts"
+  ],
+  "The same holds for enemies. Rift is never strong or weak against anyone.": [
+    "src/ui/AffinityInfo.tsx"
+  ],
+  "The sand runs up for whoever holds it.": [
+    "src/data/artifacts.ts"
+  ],
+  "the Scrap Goblin": [
+    "src/data/champions/common.ts"
+  ],
+  "The sea tears at all enemies. 50% chance to Bleed for 2 turns.": [
+    "src/data/enemies.ts"
+  ],
+  "The seal is cracking open. The vault is letting us in.": [
+    "src/data/intro.ts"
+  ],
+  "The Sealed Door": [
+    "src/data/intro.ts"
+  ],
+  "The second cycle of the march: the lands return, stronger.": [
+    "src/data/quests.ts"
+  ],
+  "The shard has grown into the stone. Every crystal down here is humming.": [
+    "src/data/intro.ts"
+  ],
+  "The shard. It is the size of a cathedral door.": [
+    "src/data/intro.ts"
+  ],
+  "the Siege Engineer": [
+    "src/data/champions/epic.ts"
+  ],
+  "the Silk Queen": [
+    "src/data/champions/index.ts"
+  ],
+  "The Skill Tree": [
+    "src/data/tutorial.ts"
+  ],
+  "The Skill Tree is not open yet": [
+    "src/engine/skilltree.ts"
+  ],
+  "The Skill Tree opens at Commander level {level}": [
+    "src/engine/skilltree.ts"
+  ],
+  "The smiths of the camp light every forge: gear upgrades cost 40% less gold and waves drop twice the gear.": [
+    "src/data/events.ts"
+  ],
+  "The Soul Throne": [
+    "src/data/quests.ts"
+  ],
+  "The souls he holds scream at every champion. 35% chance to Silence for 1 turn.": [
+    "src/data/raids.ts"
+  ],
+  "the Spore Sage": [
+    "src/data/champions/index.ts"
+  ],
+  "The squad already wears the best gear in the bag": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "The squad attacks it first": [
+    "src/ui/panels/HelpPanel.tsx"
+  ],
+  "The squad falls back to the training grounds": [
+    "src/render/scene.ts"
+  ],
+  "The squad fights by itself. The tracker at the top shows the wave.": [
+    "src/data/quests.ts"
+  ],
+  "The squad has {max} places. Slot 1 stands in the front line; later slots stand further back. Only the squad earns XP.": [
+    "src/ui/heroes/Roster.tsx"
+  ],
+  "The squad has fallen. {boss} took the full blow of the try.": [
+    "src/game/raid.ts"
+  ],
+  "The squad heads back out once its power has grown by {gain}%, or after {rounds} training rounds, whichever comes first. The closer the lost fight was, the less it needs.": [
+    "src/ui/BattleHud.tsx"
+  ],
+  "The squad is full ({max} places). Remove someone first.": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "The squad is full: swap someone out in Raiders to bring {name} along.": [
+    "src/ui/quests/Joined.tsx"
+  ],
+  "The squad is training: the march waits at wave {n} until it heads out again.": [
+    "src/ui/BattleHud.tsx"
+  ],
+  "The squad needs at least one champion.": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "The squad was beaten on wave {n}. It trains here against dummies for a slow trickle of gold and XP until it is ready to go again.": [
+    "src/ui/BattleHud.tsx"
+  ],
+  "The squad was beaten, so it trains here for a trickle of gold and XP. It heads out again by itself once it is stronger, or press Retry. Summon, level, ascend, gear up and spend Skill Points to break through.": [
+    "src/data/tutorial.ts"
+  ],
+  "The stage boss waits at wave 100.": [
+    "src/data/quests.ts"
+  ],
+  "the Sun Scarab": [
+    "src/data/champions/epic.ts"
+  ],
+  "the Tavern Brawler": [
+    "src/data/champions/common.ts"
+  ],
+  "The try is over": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "the Unchained": [
+    "src/data/champions/index.ts"
+  ],
+  "The Vault of Echoes": [
+    "src/data/intro.ts"
+  ],
+  "The Vault of Echoes. Biggest shard anyone has ever heard of, and it is sitting right behind that door.": [
+    "src/data/intro.ts"
+  ],
+  "The vault tore open like wet paper. Four raiders fell into four different skies.": [
+    "src/data/intro.ts"
+  ],
+  "the Wandering Fist": [
+    "src/data/champions/index.ts"
+  ],
+  "The wave shelf restocks every 20 waves you clear, the hourly shelf every hour and the daily shelf at midnight, German time. Every offer sells once, for Gems or Gold.": [
+    "src/data/tutorial.ts"
+  ],
+  "The wearer earns double champion XP: back to its level cap fast after ascending": [
+    "src/data/artifacts.ts"
+  ],
+  "The whole tree (0)": [
+    "src/ui/skilltree/SkillTreeMenu.tsx"
+  ],
+  "the Winter Regent": [
+    "src/data/champions/epic.ts"
+  ],
+  "The Worldbreaker": [
+    "src/data/raids.ts"
+  ],
+  "The Worldforge Falls": [
+    "src/data/quests.ts"
+  ],
+  "then {n} more": [
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "Then something heard us knock. Guards, coming down the stair.": [
+    "src/data/intro.ts"
+  ],
+  "Then that one falls first.": [
+    "src/data/intro.ts"
+  ],
+  "Then the Gate of Echoes shattered. Its shards rained down across the world, and where they fell the land tore open.": [
+    "src/data/intro.ts"
+  ],
+  "They come from raid chests: the Raids open later.": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "They turn into gold.": [
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "They turn into Star Ore, and Epic or Legendary ones sometimes into Aether Crystals.": [
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "They will show again": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Thick Skin": [
+    "src/data/skilltree.ts"
+  ],
+  "Thirty years in the line and the banner never fell. He carries it into the rift so the young ones know where to stand.": [
+    "src/data/champions/common.ts"
+  ],
+  "This cannot be undone.": [
+    "src/ui/gear/MassPanel.tsx"
+  ],
+  "This help": [
+    "src/ui/panels/HelpPanel.tsx"
+  ],
+  "This is how you found yours.": [
+    "src/data/intro.ts"
+  ],
+  "This is the last step of the chapter.": [
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "Thorn Lance": [
+    "src/data/enemies.ts"
+  ],
+  "Thorn Volley": [
+    "src/data/enemies.ts"
+  ],
+  "Thornback Stalker": [
+    "src/data/enemies.ts"
+  ],
+  "Thornhide": [
+    "src/data/enemies.ts"
+  ],
+  "Thornhide Alpha": [
+    "src/data/enemies.ts"
+  ],
+  "Thornhide Idol": [
+    "src/data/artifacts.ts"
+  ],
+  "Thornlash": [
+    "src/data/champions/index.ts"
+  ],
+  "Those who march into the rift-lands to claim the shards are called Raiders.": [
+    "src/data/intro.ts"
+  ],
+  "Thousand Cuts of Winter": [
+    "src/data/champions/index.ts"
+  ],
+  "Three blue stars let a champion wear an artifact. Soulfire comes from duplicate summons and from Ghor’Malag.": [
+    "src/data/quests.ts"
+  ],
+  "Three bolts fall on random enemies. Each target has a 30% chance to be Stunned for 1 turn.": [
+    "src/data/champions/index.ts"
+  ],
+  "Three rotating shelves (every 20 waves, every hour, every day) and the camp upgrades. Paid with Gems and Gold.": [
+    "src/data/features.ts"
+  ],
+  "Three shelves": [
+    "src/data/tutorial.ts"
+  ],
+  "Through it, every fight reads like a lesson.": [
+    "src/data/artifacts.ts"
+  ],
+  "Throws a spinning chakram at one enemy. On a crit, gains 20% turn meter.": [
+    "src/data/champions/index.ts"
+  ],
+  "Throws a vial at one enemy. 70% chance to Poison for 2 turns.": [
+    "src/data/champions/index.ts"
+  ],
+  "Thumps one enemy with DEF-scaling damage.": [
+    "src/data/champions/common.ts"
+  ],
+  "Thunder Drum": [
+    "src/data/champions/index.ts"
+  ],
+  "Thunderhead": [
+    "src/data/enemies.ts"
+  ],
+  "Tidal Bulwark": [
+    "src/data/champions/index.ts"
+  ],
+  "Tidebound Corsair": [
+    "src/data/enemies.ts"
+  ],
+  "Tideguard": [
+    "src/data/champions/index.ts"
+  ],
+  "Tidewarden": [
+    "src/data/champions/index.ts"
+  ],
+  "Tiers": [
+    "src/data/tutorial.ts"
+  ],
+  "Timed events on a fixed four-week calendar, with their own rules and reward tracks.": [
+    "src/data/features.ts"
+  ],
+  "Tink": [
+    "src/data/champions/common.ts"
+  ],
+  "Tips and guides": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Titan Hunter": [
+    "src/data/skilltree.ts"
+  ],
+  "To +{level}": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "To pick a target, click an enemy on the field: the squad attacks it first.": [
+    "src/ui/HeroBar.tsx"
+  ],
+  "to spend": [
+    "src/ui/skilltree/SkillTreeMenu.tsx"
+  ],
+  "To the Summoning Gate": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Today": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Toll of the Great Bell": [
+    "src/data/champions/index.ts"
+  ],
+  "Tough. Takes the hits and protects the squad.": [
+    "src/ui/heroes/text.ts"
+  ],
+  "Toughness": [
+    "src/data/skilltree.ts"
+  ],
+  "Toxic Vial": [
+    "src/data/champions/index.ts"
+  ],
+  "Training and time away": [
+    "src/data/skilltree.ts"
+  ],
+  "Training at camp": [
+    "src/ui/menu/BattleStrip.tsx"
+  ],
+  "Training dummies count too": [
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "Training Dummy": [
+    "src/data/enemies.ts"
+  ],
+  "Training Grounds": [
+    "src/ui/BattleHud.tsx"
+  ],
+  "Training pays a fraction of real waves.": [
+    "src/ui/TopBar.tsx"
+  ],
+  "Training rounds count too": [
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "Training, retries and time away.": [
+    "src/data/skilltree.ts"
+  ],
+  "Treasure Hunter": [
+    "src/data/skilltree.ts"
+  ],
+  "Trident Thrust": [
+    "src/data/champions/index.ts"
+  ],
+  "Trophy Hunter": [
+    "src/data/skilltree.ts"
+  ],
+  "Truesight": [
+    "src/data/gear.ts"
+  ],
+  "Try other champions, rows, gear sets or skills against its passive and affinity.": [
+    "src/ui/raids/parts.tsx"
+  ],
+  "Turn it off to choose the moment yourself, like saving an area skill for a full wave.": [
+    "src/ui/HeroBar.tsx"
+  ],
+  "Turn it on to let the squad decide again.": [
+    "src/ui/HeroBar.tsx"
+  ],
+  "Turn the artifact into gold for good.": [
+    "src/ui/artifacts/ArtifactsTab.tsx"
+  ],
+  "Turn the item into gold for good.": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Twin Cannons": [
+    "src/data/champions/index.ts"
+  ],
+  "Twin Chakrams": [
+    "src/data/champions/index.ts"
+  ],
+  "Twin Claws": [
+    "src/data/enemies.ts"
+  ],
+  "Twin Fletch": [
+    "src/data/champions/epic.ts"
+  ],
+  "Two crossbow bolts at one enemy. 20% chance to Bleed for 2 turns.": [
+    "src/data/champions/index.ts"
+  ],
+  "Two lashes of puppet string. 30% chance to Weaken for 2 turns.": [
+    "src/data/champions/epic.ts"
+  ],
+  "Two quick arrows at one enemy.": [
+    "src/data/champions/epic.ts"
+  ],
+  "Two quick chops at one enemy.": [
+    "src/data/champions/common.ts"
+  ],
+  "Two quick cuts. 30% chance to Slow for 2 turns.": [
+    "src/data/champions/index.ts"
+  ],
+  "Two sunlit cuts on one enemy, leaving 2 stacks of Bleed for 3 turns (80%).": [
+    "src/data/champions/epic.ts"
+  ],
+  "Tyrant": [
+    "src/data/enemies.ts"
+  ],
+  "Umbral Devourer": [
+    "src/data/enemies.ts"
+  ],
+  "Unclaimed rewards collected": [
+    "src/game/ticker.ts"
+  ],
+  "Undertow": [
+    "src/data/enemies.ts"
+  ],
+  "Unequip": [
+    "src/ui/gear/HeroGear.tsx",
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Unequip all": [
+    "src/ui/gear/HeroGear.tsx"
+  ],
+  "Unit nine of a series of nine. It has not been told that the war ended.": [
+    "src/data/champions/index.ts"
+  ],
+  "Unlock": [
+    "src/ui/artifacts/ArtifactsTab.tsx",
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Unlocks at Commander level {n}.": [
+    "src/ui/SideMenu.tsx"
+  ],
+  "Unmute (M)": [
+    "src/ui/TopBar.tsx"
+  ],
+  "Unshakable": [
+    "src/data/enemies.ts"
+  ],
+  "Up to 8 champions in three rows. Front Row: Takes the boss’s blows first. Middle Row: Safe from the blows aimed at the front and the back. Back Row: Out of reach of the boss’s basic attack. Click champions below to place them, or drag them.": [
+    "src/data/tutorial.ts"
+  ],
+  "Up to Epic": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "Up to Rare": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "Upgrade": [
+    "src/ui/gear/HeroGear.tsx",
+    "src/ui/gear/ItemPanel.tsx",
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Upgrade {skill}": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Upgrade a piece of gear to +12": [
+    "src/data/quests.ts"
+  ],
+  "Upgrade a piece of gear to +16": [
+    "src/data/quests.ts"
+  ],
+  "Upgrade a piece of gear to +20": [
+    "src/data/quests.ts"
+  ],
+  "Upgrade a piece of gear to +4": [
+    "src/data/quests.ts"
+  ],
+  "Upgrade a piece of gear to +8": [
+    "src/data/quests.ts"
+  ],
+  "Upgrade a skill": [
+    "src/data/quests.ts"
+  ],
+  "Upgrade gear 3 times": [
+    "src/data/quests.ts"
+  ],
+  "Upgrade gear 30 times": [
+    "src/data/quests.ts"
+  ],
+  "Upgrade level": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Upgrade skills 10 times": [
+    "src/data/quests.ts"
+  ],
+  "Upgrade to +{level}": [
+    "src/ui/gear/ItemPanel.tsx"
+  ],
+  "Upgrades": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Upgrades {done} / {total}": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Upgrades a skill of a Common or Rare champion.": [
+    "src/data/currencies.ts"
+  ],
+  "Upgrades a skill of a Legendary champion.": [
+    "src/data/currencies.ts"
+  ],
+  "Upgrades a skill of an Epic champion.": [
+    "src/data/currencies.ts"
+  ],
+  "Upgrades past +8 can fail, but a failure never harms the item.": [
+    "src/data/quests.ts"
+  ],
+  "Upgrading can fail, but a failure never harms the item and makes the next try likelier. Locked items are safe from selling and salvaging.": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "Vael'Zhor": [
+    "src/data/champions/index.ts"
+  ],
+  "Vault Crawler": [
+    "src/data/intro.ts"
+  ],
+  "Vault Guard": [
+    "src/data/intro.ts"
+  ],
+  "Vault Thrall": [
+    "src/data/intro.ts"
+  ],
+  "Veil": [
+    "src/data/statuses.ts"
+  ],
+  "Venom Kiss": [
+    "src/data/champions/index.ts"
+  ],
+  "Venom Tongue": [
+    "src/data/enemies.ts"
+  ],
+  "Verdant Renewal": [
+    "src/data/champions/index.ts"
+  ],
+  "Vesperion": [
+    "src/data/champions/index.ts"
+  ],
+  "Veteran’s Patience": [
+    "src/data/skilltree.ts"
+  ],
+  "Vhaless": [
+    "src/data/champions/index.ts"
+  ],
+  "Victory": [
+    "src/render/scene.ts"
+  ],
+  "Vigil": [
+    "src/data/skilltree.ts"
+  ],
+  "Visual effects": [
+    "src/ui/title/panels.tsx"
+  ],
+  "Vitality": [
+    "src/data/skilltree.ts"
+  ],
+  "Wailing Dirge": [
+    "src/data/raids.ts"
+  ],
+  "Waits at the end of the chapter, with the last step: {step}.": [
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "Waking Nightmare": [
+    "src/data/champions/index.ts"
+  ],
+  "Walked from monastery to monastery, challenging every master. The rings on her wrists are theirs.": [
+    "src/data/champions/index.ts"
+  ],
+  "Warcry": [
+    "src/data/gear.ts"
+  ],
+  "Warden's Bell": [
+    "src/data/artifacts.ts"
+  ],
+  "Warden’s Grace": [
+    "src/data/skilltree.ts"
+  ],
+  "Warden’s Maul": [
+    "src/data/enemies.ts"
+  ],
+  "Warding": [
+    "src/data/gear.ts",
+    "src/data/skilltree.ts"
+  ],
+  "Wares for the road. Gems and Gold only; every offer sells once.": [
+    "src/ui/merchant/MerchantMenu.tsx"
+  ],
+  "Warleader": [
+    "src/data/enemies.ts"
+  ],
+  "Warlord": [
+    "src/render/scene.ts",
+    "src/ui/BattleHud.tsx",
+    "src/ui/menu/BattleStrip.tsx"
+  ],
+  "Warlord's Banner": [
+    "src/data/artifacts.ts"
+  ],
+  "Warm Welcome": [
+    "src/data/skilltree.ts"
+  ],
+  "Warrior’s Heart": [
+    "src/data/skilltree.ts"
+  ],
+  "Wave {n}": [
+    "src/ui/BattleHud.tsx",
+    "src/ui/menu/BattleStrip.tsx"
+  ],
+  "Wave {n} of {max}": [
+    "src/ui/BattleHud.tsx"
+  ],
+  "Wave {n} of 100": [
+    "src/game/text.ts"
+  ],
+  "Wave 50 is a boss. Only the bosses of waves 50 and 100 drop the Starstones that ascend champions.": [
+    "src/data/quests.ts"
+  ],
+  "Wave cleared": [
+    "src/ui/menu/BattleStrip.tsx"
+  ],
+  "Wave shelf": [
+    "src/ui/merchant/MerchantMenu.tsx"
+  ],
+  "Waves and stages": [
+    "src/data/tutorial.ts"
+  ],
+  "Waves drop gear ×{mult}": [
+    "src/ui/quests/EventsMenu.tsx"
+  ],
+  "Waves drop gear as the squad fights on.": [
+    "src/ui/gear/HeroGear.tsx"
+  ],
+  "Waves drop gear: {chance} of normal waves, every elite, {midboss} pieces from the wave {wave} boss and {boss} from the stage boss.": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "Weak against": [
+    "src/ui/AffinityInfo.tsx"
+  ],
+  "Weak against {boss} today: less damage, more taken.": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Weak:": [
+    "src/ui/AffinityInfo.tsx"
+  ],
+  "Weaken": [
+    "src/data/statuses.ts"
+  ],
+  "Weakens and disables enemies.": [
+    "src/ui/heroes/text.ts"
+  ],
+  "Weapon": [
+    "src/data/gear.ts"
+  ],
+  "Weapons and armour: upgrade, enhance and awaken them.": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "Wear": [
+    "src/ui/artifacts/ArtifactPicker.tsx"
+  ],
+  "Wear 18 pieces of gear in the squad": [
+    "src/data/quests.ts"
+  ],
+  "Wear 3 artifacts in the squad": [
+    "src/data/quests.ts"
+  ],
+  "Wear 5 artifacts in the squad": [
+    "src/data/quests.ts"
+  ],
+  "Wear 6 pieces of gear in the squad": [
+    "src/data/quests.ts"
+  ],
+  "Wear an artifact in the squad": [
+    "src/data/quests.ts"
+  ],
+  "Wear on…": [
+    "src/ui/artifacts/ArtifactsTab.tsx"
+  ],
+  "Wearing now": [
+    "src/ui/artifacts/ArtifactPicker.tsx",
+    "src/ui/gear/HeroGear.tsx"
+  ],
+  "Wears {artifact}: fills {n} places.": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Wears {artifact}.": [
+    "src/ui/raids/RaidsMenu.tsx"
+  ],
+  "Weekly": [
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "Weekly chest": [
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "Weighing of Souls": [
+    "src/data/champions/index.ts"
+  ],
+  "What is left when a champion you already own answers the call again. Stage bosses carry some too. Used to awaken champions.": [
+    "src/data/currencies.ts"
+  ],
+  "What it does": [
+    "src/ui/artifacts/ArtifactsTab.tsx"
+  ],
+  "What it sees, it does again.": [
+    "src/data/artifacts.ts"
+  ],
+  "What the squad has been earning per minute, measured over the last minute.": [
+    "src/ui/TopBar.tsx"
+  ],
+  "What the tree gives": [
+    "src/ui/skilltree/SkillTreeMenu.tsx"
+  ],
+  "What this champion does in battle.": [
+    "src/ui/heroes/Champion.tsx"
+  ],
+  "Whatever she writes down comes true by morning. She has learned to keep her letters short.": [
+    "src/data/champions/epic.ts"
+  ],
+  "When a Poisoned enemy dies, every other enemy is Poisoned for 2 turns.": [
+    "src/data/champions/index.ts"
+  ],
+  "Whenever an enemy dies, all allies gain 12% turn meter and heal 5% of their max HP.": [
+    "src/data/champions/index.ts"
+  ],
+  "Where every path starts. Learn a star next to it, then grow outwards into the six branches.": [
+    "src/ui/skilltree/SkillTreeMenu.tsx"
+  ],
+  "Where his heart was there is only a hole, and the crescent blade keeps trying to fill it.": [
+    "src/data/champions/index.ts"
+  ],
+  "While he stands, all allies take 10% less damage.": [
+    "src/data/champions/index.ts"
+  ],
+  "While the game is closed, the camp keeps a share of the march going. Build it up to earn more, for longer.": [
+    "src/ui/merchant/MerchantMenu.tsx"
+  ],
+  "While the game is closed, the camp keeps a share of the march going. These upgrades make that time pay more, and for longer. They last for good.": [
+    "src/data/tutorial.ts"
+  ],
+  "While you were away": [
+    "src/ui/panels/OtherPanels.tsx"
+  ],
+  "Whips one enemy with thorns. 35% chance to Slow for 2 turns.": [
+    "src/data/champions/index.ts"
+  ],
+  "Whisperwood": [
+    "src/data/stages.ts"
+  ],
+  "Who can answer": [
+    "src/ui/summon/Panels.tsx"
+  ],
+  "Who wears it well": [
+    "src/ui/artifacts/ArtifactsTab.tsx"
+  ],
+  "Who wears it well:": [
+    "src/ui/artifacts/ArtifactGift.tsx"
+  ],
+  "Whoever strikes its bearer feels the pins.": [
+    "src/data/artifacts.ts"
+  ],
+  "Whom does your banner call back?": [
+    "src/ui/intro/StarterScreen.tsx"
+  ],
+  "Wick Hex": [
+    "src/data/champions/common.ts"
+  ],
+  "Winter keeps. Stand fast.": [
+    "src/data/intro.ts"
+  ],
+  "Wipe progress": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "With Auto skills off: the raider casts it on their next turn": [
+    "src/ui/panels/HelpPanel.tsx"
+  ],
+  "Wobble": [
+    "src/data/enemies.ts"
+  ],
+  "Woke up in a quarry one morning, already wearing the apron. He has been building walls ever since.": [
+    "src/data/champions/common.ts"
+  ],
+  "World, interface and logo": [
+    "src/ui/title/panels.tsx"
+  ],
+  "Worldbreaker Quake": [
+    "src/data/raids.ts"
+  ],
+  "Worldheart Shard": [
+    "src/data/artifacts.ts"
+  ],
+  "Worn by {name}": [
+    "src/ui/artifacts/ArtifactPicker.tsx",
+    "src/ui/artifacts/ArtifactsTab.tsx",
+    "src/ui/artifacts/parts.tsx",
+    "src/ui/gear/HeroGear.tsx",
+    "src/ui/gear/ItemPanel.tsx",
+    "src/ui/gear/parts.tsx"
+  ],
+  "Worn by others": [
+    "src/ui/artifacts/ArtifactPicker.tsx",
+    "src/ui/gear/HeroGear.tsx"
+  ],
+  "Worth {gold} Gold": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "Worth {ore} Star Ore": [
+    "src/ui/gear/InventoryMenu.tsx"
+  ],
+  "Wraps himself in night: throws off up to 3 debuffs and gains Defense Up for 2 turns.": [
+    "src/data/raids.ts"
+  ],
+  "Writes a glyph on one enemy: heavy damage and 3 stacks of Poison for 3 turns (85%).": [
+    "src/data/champions/epic.ts"
+  ],
+  "Xal’Veryth": [
+    "src/data/raids.ts"
+  ],
+  "Xal’Veryth, the Devourer of Souls": [
+    "src/data/raids.ts"
+  ],
+  "Xal’Veryth, the second raid boss, wakes at Commander level 100.": [
+    "src/data/quests.ts"
+  ],
+  "You already own this champion, so the Gate paid {currency} instead.": [
+    "src/ui/summon/Results.tsx"
+  ],
+  "You also start with": [
+    "src/ui/intro/StarterScreen.tsx"
+  ],
+  "You have {have}, this needs {need}.": [
+    "src/ui/heroes/parts.tsx"
+  ],
+  "You have walked the whole Path of the Raider. New chapters come with later milestones.": [
+    "src/ui/quests/QuestsMenu.tsx"
+  ],
+  "You were gone for {time}.": [
+    "src/ui/text.tsx"
+  ],
+  "You were gone for {time}. The camp kept a little of the march going: {rate} of what the squad earns in battle, for the first {cap}.": [
+    "src/ui/panels/OtherPanels.tsx"
+  ],
+  "You were gone for {time}. The camp kept a little of the march going: {rate} of what the squad earns in battle.": [
+    "src/ui/panels/OtherPanels.tsx"
+  ],
+  "Your camp now: up to {cap} away, at {rate} of battle income.": [
+    "src/ui/merchant/MerchantMenu.tsx"
+  ],
+  "Your champions: level them, ascend their stars, awaken them and upgrade their skills.": [
+    "src/data/features.ts"
+  ],
+  "Your company fights its way through the rift-lands on its own, wave after wave, for as long as it can stand. Your job is to make it stronger.": [
+    "src/data/tutorial.ts"
+  ],
+  "Your Event Shard calls one Legendary champion for sure, and breaks after one use: summon with it first. Then break the Stone Shards, ten at a time. Each shard shows its chances; rarer shards call rarer champions.": [
+    "src/data/tutorial.ts"
+  ],
+  "Your first piece of gear dropped. Each champion wears six pieces; matching pieces of a set add a bonus. Open the Inventory to look after it, or open a champion in Raiders and their Gear tab to dress them (Auto-equip picks the strongest).": [
+    "src/data/tutorial.ts"
+  ],
+  "Your last raid try": [
+    "src/ui/raids/RaidPanels.tsx"
+  ],
+  "Your move": [
+    "src/ui/tutorial/Tutorial.tsx"
+  ],
+  "Your name, Commander": [
+    "src/ui/intro/StarterScreen.tsx"
+  ],
+  "Your points": [
+    "src/ui/quests/EventsMenu.tsx"
+  ],
+  "Your raiders fight on their own. Each one acts when the yellow turn meter under their health fills up.": [
+    "src/data/intro.ts"
+  ],
+  "Your save is on the clipboard as text. Keep it somewhere safe.": [
+    "src/ui/panels/SettingsPanel.tsx"
+  ],
+  "Your squad": [
+    "src/data/tutorial.ts"
+  ],
+  "Your squad keeps fighting while you are in a menu. Close the menu (Esc) to watch it.": [
+    "src/ui/menu/BattleStrip.tsx"
+  ],
+  "Ysvara, the Rime Queen": [
+    "src/data/enemies.ts"
+  ],
+  "Zero-IX": [
+    "src/data/champions/index.ts"
+  ],
+  "Zoom in (+, or the mouse wheel)": [
+    "src/ui/skilltree/SkillTreeMenu.tsx"
+  ],
+  "Zoom out (-, or the mouse wheel)": [
+    "src/ui/skilltree/SkillTreeMenu.tsx"
+  ]
+}
